@@ -2926,7 +2926,7 @@ msgstr "%(n)d gg"
 #: app/templates/users/list.html:10
 #, python-format
 msgid "%(n)d accounts · %(m)d managers"
-msgstr "%(n)d account · %(m)d referenti"
+msgstr "%(n)d account · %(m)d responsabili"
 
 #: app/templates/users/list.html:15
 msgid "Import users from the connected Plex server?"
