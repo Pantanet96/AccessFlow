@@ -159,6 +159,9 @@ class NotificationLog(SQLModel, table=True):
     # Plain column, not a FK: withdrawing an invite deletes the invite row and
     # the send history must survive that (see migration bab6915f4e8c).
     invite_id: int | None = Field(default=None, index=True)
+    # Broadcast rows only: which Broadcast text they pushed (plain column, so
+    # the content preview can regenerate it without storing message bodies).
+    broadcast_id: int | None = Field(default=None, index=True)
     subscription_id: int | None = Field(
         default=None, foreign_key="subscription.id"
     )
