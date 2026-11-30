@@ -164,3 +164,10 @@ templates.env.globals["currency_code"] = lambda: _currency()["code"]
 # <html data-theme="..."> in base.html so every page (not just Settings)
 # picks up the SuperAdmin's chosen palette.
 templates.env.globals["color_theme"] = _color_theme
+
+# Users list + user detail: avatars and state pills (app/templates/users/_ui.html).
+from app.services import user_status as _user_status  # noqa: E402
+
+templates.env.globals["user_initials"] = _user_status.initials
+templates.env.globals["avatar_tone"] = _user_status.avatar_tone
+templates.env.globals["STATE_BADGE"] = _user_status.STATE_BADGE

@@ -382,3 +382,104 @@ def test_dismiss_next_never_points_at_post_route(client, db_session, login_as):
     resp = client.post(f"/users/{mod.id}/role", data={"role": "user"})
     assert resp.status_code == 400
     assert f'name="next" value="/users/{mod.id}/role"' not in resp.text
+
+
+# ---- Redesign (KPI, quick filters, no inline edits) ----
+
+import re
+from datetime import timedelta
+
+
+def _kpi(page, key):
+    m = re.search(r'data-kpi="%s".*?data-kpi-count[^>]*>(\d+)<' % key, page, re.S)
+    assert m, f"KPI {key} not found"
+    return int(m.group(1))
+
+
+def _sub(session, user, days):
+    from app.models import Plan, utcnow
+    from app.services import subscriptions as sub_svc
+
+    plan = session.exec(select(Plan).where(Plan.slug == "bronze")).one()
+    sub = sub_svc.create_subscription(session, user, plan)
+    sub.expiry_at = utcnow() + timedelta(days=days)
+    session.add(sub)
+    session.commit()
+    return sub
+
+
+def test_users_list_kpis_count_states(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "KpiAdmin")
+    far = _mk(db_session, Role.user, "KpiFar")
+    soon = _mk(db_session, Role.user, "KpiSoon")
+    susp = _mk(db_session, Role.user, "KpiSusp")
+    off = _mk(db_session, Role.user, "KpiOff")
+    _sub(db_session, far, 60)
+    _sub(db_session, soon, 3)
+    susp.access_suspended = True
+    off.is_active = False
+    db_session.add_all([susp, off])
+    db_session.commit()
+    login_as(client, admin.id)
+
+    page = client.get("/users").text
+    visible = len(db_session.exec(select(AppUser)).all())
+    assert _kpi(page, "all") == visible
+    assert _kpi(page, "active") == 1
+    assert _kpi(page, "soon") == 1
+    assert _kpi(page, "attention") == 1
+
+
+def test_users_list_kpis_scoped_to_moderator(client, db_session, login_as):
+    mod = _mk(db_session, Role.moderator, "KpiMod")
+    other = _mk(db_session, Role.moderator, "KpiOtherMod")
+    mine = _mk(db_session, Role.user, "KpiMine", manager_id=mod.id)
+    _mk(db_session, Role.user, "KpiTheirs1", manager_id=other.id)
+    _mk(db_session, Role.user, "KpiTheirs2", manager_id=other.id)
+    _sub(db_session, mine, 3)
+    login_as(client, mod.id)
+
+    page = client.get("/users").text
+    assert _kpi(page, "all") == 1
+    assert _kpi(page, "soon") == 1
+
+
+def test_users_list_has_no_inline_edit_forms(client, db_session, login_as):
+    superadmin = db_session.exec(select(AppUser).where(AppUser.role == Role.superadmin)).first()
+    target = _mk(db_session, Role.user, "NoInlineTarget")
+    login_as(client, superadmin.id)
+
+    page = client.get("/users").text
+    assert f'action="/users/{target.id}/role"' not in page
+    assert f'action="/users/{target.id}/manager"' not in page
+    assert 'name="real_name"' not in page
+    # Delete moved into the row's "⋯" menu.
+    menu = page.split(f'id="rowMenu-{target.id}"')[1].split("</details>")[0]
+    assert f'action="/users/{target.id}/delete"' in menu
+
+
+def test_users_list_rows_carry_state(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "StateAdmin")
+    susp = _mk(db_session, Role.user, "StateSusp")
+    susp.access_suspended = True
+    db_session.add(susp)
+    db_session.commit()
+    login_as(client, admin.id)
+
+    page = client.get("/users").text
+    table = page.split('id="usersTable"')[1].split("</table>")[0]
+    cards = page.split('id="usersCards"')[1].split("</ul>")[0]
+    for part in (table, cards):
+        assert 'data-state="suspended"' in part
+
+
+def test_users_list_manager_count_scoped_to_moderator(client, db_session, login_as):
+    # The subtitle counts the managers of the users the viewer can see, not
+    # every admin/moderator on the server.
+    mod = _mk(db_session, Role.moderator, "CountMod")
+    other = _mk(db_session, Role.moderator, "CountOtherMod")
+    _mk(db_session, Role.admin, "CountAdmin")
+    _mk(db_session, Role.user, "CountMine", manager_id=mod.id)
+    _mk(db_session, Role.user, "CountTheirs", manager_id=other.id)
+    login_as(client, mod.id)
+    assert 'data-managers="1"' in client.get("/users").text

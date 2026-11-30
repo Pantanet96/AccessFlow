@@ -14,6 +14,7 @@ from app.models import (
 )
 from app.permissions import Capability, has_capability
 from app.services import audit, notifications
+from app.services.user_status import expiry_meta, user_state
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
 from app.templating import templates
@@ -96,12 +97,30 @@ def subscription_detail(
 
         sections = plex_service.list_sections_safe()
         user_libraries = access_service.libraries_for(session, target)
+    meta = (
+        expiry_meta(sub.start_at, sub.expiry_at, local_date(utcnow())) if sub else None
+    )
+    info = (
+        {**meta, "plan": plan.name if plan else "—", "expiry": sub.expiry_at,
+         "_active": sub.status == SubscriptionStatus.active}
+        if sub else None
+    )
+    manager = session.get(AppUser, target.manager_id) if target.manager_id else None
     return templates.TemplateResponse(
         request,
         "subscriptions/detail.html",
         {
             "current_user": viewer,
             "target": target,
+            "state": user_state(target, info),
+            "info": info,
+            "manager_name": manager.real_name if manager else None,
+            # Admin-only, like the audit log itself (routers/audit.py).
+            "activity": (
+                audit.list_for_user(session, target.id) if (can_manage and is_admin) else []
+            ),
+            "show_activity": can_manage and is_admin,
+            "lib_count": (len(user_libraries), len(sections)) if sections else None,
             "sub": sub,
             "plan": plan,
             "renewals": renewals,

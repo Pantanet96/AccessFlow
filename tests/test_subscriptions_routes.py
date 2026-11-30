@@ -424,3 +424,102 @@ def test_plain_user_cannot_suspend_reactivate_or_grace(client, db_session, login
         for target in (me, other):
             resp = client.post(f"/users/{target.id}/{action}", follow_redirects=False)
             assert resp.status_code == 403, (action, target.real_name)
+
+
+# ---- Redesigned detail page (header, stats, tabs, activity) ----
+
+import re
+
+
+def test_detail_has_tabs_and_panels_without_hidden(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "TabsAdmin")
+    target = _mk(db_session, Role.user, "TabsTarget", manager_id=admin.id)
+    svc.create_subscription(db_session, target, _plan(db_session, "bronze"))
+    login_as(client, admin.id)
+
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'role="tablist"' in page
+    for tab in ("panoramica", "abbonamento", "accesso"):
+        assert f'id="tab-{tab}"' in page
+    # Without JS every panel must stay readable: the server never hides one.
+    panels = re.findall(r'<section[^>]*role="tabpanel"[^>]*>', page)
+    assert len(panels) == 3
+    assert not any(re.search(r"\shidden[\s>=]", p) for p in panels)
+
+
+def test_detail_shows_recent_activity_for_manager(client, db_session, login_as):
+    from app.services import audit
+
+    admin = _mk(db_session, Role.admin, "ActAdmin")
+    target = _mk(db_session, Role.user, "ActTarget", manager_id=admin.id)
+    audit.record(db_session, admin.id, "assign_manager", "app_user", target.id, {"manager_id": admin.id})
+    label = audit.list_for_target(db_session, "app_user", target.id)[0]["action"]
+    login_as(client, admin.id)
+
+    page = client.get(f"/users/{target.id}/subscription").text
+    section = page.split('id="recentActivity"')[1].split("</section>")[0]
+    assert label in section
+
+
+def test_detail_self_view_has_no_activity(client, db_session, login_as):
+    user = _mk(db_session, Role.user, "SelfActivity")
+    login_as(client, user.id)
+    page = client.get(f"/users/{user.id}/subscription").text
+    assert 'id="recentActivity"' not in page
+
+
+def test_detail_admin_self_view_has_no_expiry_override(client, db_session, login_as):
+    # can_manage_user lets only the superadmin act on themselves: an admin on
+    # their own page must not get a form the route answers with 403.
+    admin = _mk(db_session, Role.admin, "SelfAdmin")
+    svc.create_subscription(db_session, admin, _plan(db_session, "bronze"))
+    login_as(client, admin.id)
+    page = client.get(f"/users/{admin.id}/subscription").text
+    assert f'action="/users/{admin.id}/subscription/expiry"' not in page
+
+
+def test_detail_activity_is_admin_only(client, db_session, login_as):
+    # The audit stream is admin-only (routers/audit.py): moderators manage the
+    # user but don't read who did what.
+    from app.services import audit
+
+    mod = _mk(db_session, Role.moderator, "ActMod")
+    target = _mk(db_session, Role.user, "ActModTarget", manager_id=mod.id)
+    audit.record(db_session, mod.id, "suspend_access", "app_user", target.id)
+    login_as(client, mod.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'id="recentActivity"' not in page
+
+
+def test_detail_tab_links_point_at_panels(client, db_session, login_as):
+    # Without JS a tab link must still jump to its section.
+    admin = _mk(db_session, Role.admin, "LinkAdmin")
+    target = _mk(db_session, Role.user, "LinkTarget", manager_id=admin.id)
+    login_as(client, admin.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'href="#panel-panoramica"' in page
+    assert 'id="panel-panoramica"' in page
+
+
+def test_detail_long_handle_can_wrap(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "HandleAdmin")
+    target = AppUser(role=Role.user, real_name="HandleTarget", manager_id=admin.id,
+                     plex_username="a" * 60)
+    db_session.add(target)
+    db_session.commit()
+    login_as(client, admin.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'class="font-mono break-all">@' + "a" * 60 in page
+
+
+def test_detail_italian_wording(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "WordAdmin")
+    target = AppUser(role=Role.user, real_name="WordTarget", manager_id=admin.id,
+                     notify_email="w@x.com")
+    db_session.add(target)
+    db_session.commit()
+    login_as(client, admin.id)
+    page = client.get(f"/users/{target.id}/subscription?locale=it").text
+    assert "Utente dal" in page          # not "Cliente dal": staff have pages too
+    channels = page.split("channel-row")[1]
+    assert ">On<" in channels             # pairs with "Off"

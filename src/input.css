@@ -633,27 +633,143 @@
   .launch-tile--brand { @apply text-primary-container; }
   .launch-tile--seer { @apply text-tertiary; }
 
-  /* ---- Users table toolbar (search / filters / sort) ---- */
-  .users-toolbar { @apply flex gap-[.6rem] flex-wrap mt-4 mb-1; }
-  .users-toolbar input[type="search"] { @apply flex-[3_1_16rem] m-0; }
-  .users-toolbar select { @apply flex-[1_1_8rem] m-0; }
+  /* ---- Users page (list) ---- */
+  .users-toolbar { @apply flex gap-[.6rem] flex-wrap items-center mt-1 mb-2; }
   .users-count { @apply text-on-surface-variant text-[.85rem] mt-[.1rem] mb-3; }
 
-  /* ---- Users toolbar: i filtri si raccolgono in un <details> solo su
-     mobile. `display:contents` toglie il box del <details> su desktop così
-     i figli tornano nel flusso flex di `.users-toolbar`; i browser però
-     nascondono i figli non-<summary> di un <details> chiuso a prescindere
-     da `display:contents` — va annullato esplicitamente per il breakpoint
-     desktop. Il nascondimento nativo agisce sullo slot interno
-     `::details-content` (via content-visibility), non sui figli in
-     light DOM: va riaperto anche quello, altrimenti `display: revert`
-     sui figli non basta. ---- */
-  .filters-details { @apply flex flex-wrap gap-gap-sm; }
+  /* KPI tiles: also quick-filter toggles (aria-pressed). */
+  .kpi-card {
+    @apply flex flex-col items-start gap-2 text-left rounded-2xl border border-outline-variant
+           bg-surface-container-low px-4 py-3.5 transition-colors cursor-pointer
+           hover:bg-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .kpi-card[aria-pressed="true"] { @apply border-primary bg-surface-container; }
+
+  /* Segmented All / Clients / Staff. */
+  .seg { @apply flex p-1 gap-0.5 rounded-xl bg-surface-container-low border border-outline-variant; }
+  .seg > button {
+    @apply h-8 px-3 rounded-lg text-sm font-medium text-on-surface-variant transition-colors
+           hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .seg > button[aria-pressed="true"] { @apply bg-surface-container-highest text-on-surface font-semibold; }
+  .seg__n { @apply ml-0.5 text-text-muted font-normal; }
+
+  /* Filters: a disclosure on every width. Phone: the panel opens inline,
+     full width. Desktop: a dropdown under the button. */
+  .filters-details { @apply relative; }
+  .filters-details[open] { flex-basis: 100%; }
+  .filters-details > summary { @apply list-none; }
+  .filters-details > summary::-webkit-details-marker { display: none; }
+  .filters-panel {
+    @apply mt-2 grid grid-cols-1 gap-gap-sm rounded-xl border border-outline-variant
+           bg-surface-container p-3;
+  }
+  .filters-panel select {
+    @apply w-full rounded-lg bg-surface-container-low border border-outline-variant text-on-surface
+           px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
+  }
   @media (min-width: 768px) {
-    .filters-details { display: contents; }
-    .filters-details > summary { display: none; }
-    .filters-details:not([open]) > *:not(summary) { display: revert; }
-    .filters-details::details-content { content-visibility: visible; display: contents; }
+    .filters-details[open] { flex-basis: auto; }
+    .filters-panel { @apply absolute right-0 top-full z-30 w-[34rem] grid-cols-2 shadow-xl; }
+  }
+  .filter-count {
+    @apply inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full
+           bg-primary text-on-primary text-xs font-bold;
+  }
+  .filter-count.hidden { display: none; }
+  .filter-chip {
+    @apply inline-flex items-center gap-1 h-8 pl-3 pr-1 rounded-full bg-surface-container-high
+           text-sm text-on-surface;
+  }
+  .filter-chip button {
+    @apply w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant
+           hover:bg-surface-container-highest hover:text-on-surface;
+  }
+  .filter-chip .material-symbols-outlined { font-size: 16px; }
+
+  /* Compact notices above the toolbar. */
+  .notice { @apply flex items-start gap-3 rounded-xl border px-4 py-2.5 mb-3 text-sm; }
+  .notice--warn { @apply bg-status-suspended/10 border-status-suspended/35 text-on-surface; }
+  .notice--warn > .material-symbols-outlined { @apply text-status-suspended; }
+  .notice a { @apply text-primary hover:underline; }
+
+  .role-chip {
+    @apply flex-none px-2 py-0.5 rounded-md bg-surface-container-highest text-primary
+           text-[11px] font-semibold;
+  }
+
+  /* Notification channels column. */
+  .chan {
+    @apply w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center
+           text-outline-variant;
+  }
+  .chan .material-symbols-outlined { font-size: 16px; }
+  .chan--on { @apply text-primary; }
+  .chan--warn { @apply text-status-suspended bg-status-suspended/15; }
+
+  /* Row "⋯" menu: opens sideways (a pill left of the button) so the table's
+     overflow box never clips it, last row included. */
+  .row-menu { @apply relative inline-block; }
+  .row-menu > summary { @apply list-none; }
+  .row-menu > summary::-webkit-details-marker { display: none; }
+  .row-menu__btn {
+    @apply w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant cursor-pointer
+           hover:bg-surface-container-high hover:text-on-surface
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .row-menu[open] > .row-menu__btn { @apply bg-surface-container-high text-on-surface; }
+  .row-menu__panel {
+    @apply absolute right-full top-1/2 -translate-y-1/2 mr-1 z-20 flex items-center gap-1
+           rounded-xl border border-outline-variant bg-surface-container-highest p-1 shadow-lg
+           whitespace-nowrap;
+  }
+  .row-menu__item {
+    @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm text-on-surface no-underline
+           hover:bg-surface-container-high;
+  }
+  .row-menu__item--danger { @apply text-status-suspended; }
+
+  /* ---- User detail page (subscriptions/detail.html) ---- */
+  .stat-card {
+    @apply flex flex-col gap-1 min-w-0 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3.5;
+  }
+  .stat-card__label { @apply text-xs uppercase tracking-wide text-text-muted; }
+  .stat-card__value { @apply text-xl font-bold text-on-surface; }
+  .stat-card__hint { @apply text-xs text-on-surface-variant truncate; }
+
+  /* Tabs scroll sideways on a phone instead of wrapping. */
+  .user-tabs {
+    @apply flex gap-1 mb-gap-md border-b border-outline-variant overflow-x-auto whitespace-nowrap;
+    scrollbar-width: none;
+  }
+  .user-tab {
+    @apply px-4 py-3 -mb-px border-b-2 border-transparent text-sm font-medium text-on-surface-variant
+           no-underline hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .user-tab[aria-selected="true"] { @apply border-primary text-on-surface font-semibold; }
+
+  .panel-card {
+    @apply flex flex-col gap-gap-md rounded-2xl border border-outline-variant bg-surface-container-low p-5;
+  }
+  .panel-card__title { @apply text-base font-semibold text-on-surface m-0; }
+
+  .field { @apply flex flex-col gap-1.5 text-sm font-medium text-on-surface-variant; }
+  .field input:not([type="checkbox"]), .field select {
+    @apply w-full rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm font-normal
+           text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
+  }
+  .field small { @apply text-xs font-normal text-on-surface-variant; }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5
+           font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface;
+  }
+  .channel-row {
+    @apply flex items-center justify-between gap-3 rounded-xl bg-surface-container px-3 py-2.5;
+  }
+  .lib-chip {
+    @apply inline-flex items-center gap-2 text-sm text-on-surface bg-surface-container border border-outline-variant
+           rounded-full px-3 py-1.5 cursor-pointer hover:border-primary-container;
   }
 
   /* Contact column folds plex email + notify + telegram into one cell */

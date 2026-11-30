@@ -1,0 +1,85 @@
+{#- Shared pieces of the Users list and the user detail page.
+    Class names are written out in full (no string building) so Tailwind's
+    content scanner keeps them; all colors are theme tokens. -#}
+
+{%- set _TONES = {
+  'primary': 'bg-primary/20 text-primary',
+  'secondary': 'bg-secondary/20 text-secondary',
+  'tertiary': 'bg-tertiary/25 text-tertiary',
+  'status-active': 'bg-status-active/25 text-status-active',
+  'status-suspended': 'bg-status-suspended/20 text-status-suspended',
+  'outline': 'bg-outline/20 text-on-surface-variant',
+} -%}
+{%- set _DOT = {
+  'active': 'bg-status-active', 'soon': 'bg-status-suspended',
+  'suspended': 'bg-status-suspended', 'expired': 'bg-status-expired',
+  'off': 'bg-outline-variant', 'staff': 'bg-outline', 'none': 'bg-outline-variant',
+} -%}
+{%- set _RING = {
+  'active': 'border-status-active', 'soon': 'border-status-suspended',
+  'suspended': 'border-status-suspended', 'expired': 'border-status-expired',
+  'off': 'border-outline-variant', 'staff': 'border-outline', 'none': 'border-outline-variant',
+} -%}
+{%- set _BAR = {
+  'later': 'bg-status-active', 'unlimited': 'bg-status-active',
+  'soon': 'bg-status-suspended', 'expired': 'bg-status-expired',
+} -%}
+{#- `expired` text is not status-expired: too dark for small text on the dark
+    surfaces (~2:1); the pill next to it already carries the severity. -#}
+{%- set _LEFT = {
+  'later': 'text-on-surface-variant', 'unlimited': 'text-on-surface-variant',
+  'soon': 'text-status-suspended', 'expired': 'text-on-surface-variant',
+} -%}
+
+{% macro state_label(state) -%}
+  {%- if state == 'active' %}{{ _("Active") }}
+  {%- elif state == 'soon' %}{{ _("Expiring soon") }}
+  {%- elif state == 'suspended' %}{{ _("Suspended") }}
+  {%- elif state == 'expired' %}{{ _("Expired") }}
+  {%- elif state == 'off' %}{{ _("Off") }}
+  {%- elif state == 'staff' %}{{ _("Staff") }}
+  {%- else %}{{ _("No plan") }}{% endif -%}
+{%- endmacro %}
+
+{% macro state_pill(state) -%}
+<span class="badge {{ STATE_BADGE[state] }} whitespace-nowrap">{{ state_label(state) }}</span>
+{%- endmacro %}
+
+{#- size: sm (cards), md (table), lg (detail header, with a state ring). -#}
+{% macro avatar(user, state, size='md') -%}
+{%- set tone = _TONES[avatar_tone(user.id)] -%}
+{%- if size == 'lg' %}
+<span class="relative flex-none w-20 h-20 rounded-full p-1 border-[3px] {{ _RING[state] }}">
+  <span class="w-full h-full rounded-full flex items-center justify-center text-2xl font-bold {{ tone }}">{{ user_initials(user.real_name) }}</span>
+</span>
+{%- else %}
+{%- set box = 'w-9 h-9 text-xs' if size == 'sm' else 'w-10 h-10 text-sm' -%}
+<span class="relative flex-none">
+  <span class="{{ box }} rounded-full flex items-center justify-center font-bold {{ tone }}" aria-hidden="true">{{ user_initials(user.real_name) }}</span>
+  <span class="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border-2 border-surface-container-low {{ _DOT[state] }}" aria-hidden="true"></span>
+</span>
+{%- endif %}
+{%- endmacro %}
+
+{#- Expiry date + days left + remaining-time bar. `info` is a sub_info entry
+    (plan, expiry, cat, days_left, pct) or None. -#}
+{% macro expiry_bar(info, extra='') -%}
+{%- if not info %}<span class="text-on-surface-variant">—</span>
+{%- else %}
+{#- A cancelled/expired sub reads as expired whatever its date says. -#}
+{%- set cat = info.cat if info['_active'] else 'expired' -%}
+<span class="flex flex-col gap-1.5 min-w-0 {{ extra }}">
+  <span class="flex items-baseline justify-between gap-2 text-[.85rem] whitespace-nowrap">
+    <span class="text-on-surface">{% if cat == 'unlimited' %}{{ _("Unlimited") }}{% elif info.expiry %}{{ info.expiry | date }}{% else %}—{% endif %}</span>
+    <span class="font-semibold {{ _LEFT[cat] }}">
+      {%- if cat == 'unlimited' %}∞
+      {%- elif cat == 'expired' %}{{ _("expired") }}
+      {%- else %}{{ _("%(n)d d") % {'n': info.days_left} }}{% endif -%}
+    </span>
+  </span>
+  <span class="block h-1 rounded-full bg-surface-container-highest overflow-hidden" aria-hidden="true">
+    <span class="block h-1 rounded-full {{ _BAR[cat] }}" style="width: {{ info.pct }}%"></span>
+  </span>
+</span>
+{%- endif %}
+{%- endmacro %}
