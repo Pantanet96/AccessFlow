@@ -729,6 +729,49 @@
   }
   .row-menu__item--danger { @apply text-status-suspended; }
 
+  /* ---- User detail page (subscriptions/detail.html) ---- */
+  .stat-card {
+    @apply flex flex-col gap-1 min-w-0 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-3.5;
+  }
+  .stat-card__label { @apply text-xs uppercase tracking-wide text-text-muted; }
+  .stat-card__value { @apply text-xl font-bold text-on-surface; }
+  .stat-card__hint { @apply text-xs text-on-surface-variant truncate; }
+
+  /* Tabs scroll sideways on a phone instead of wrapping. */
+  .user-tabs {
+    @apply flex gap-1 mb-gap-md border-b border-outline-variant overflow-x-auto whitespace-nowrap;
+    scrollbar-width: none;
+  }
+  .user-tab {
+    @apply px-4 py-3 -mb-px border-b-2 border-transparent text-sm font-medium text-on-surface-variant
+           no-underline hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .user-tab[aria-selected="true"] { @apply border-primary text-on-surface font-semibold; }
+
+  .panel-card {
+    @apply flex flex-col gap-gap-md rounded-2xl border border-outline-variant bg-surface-container-low p-5;
+  }
+  .panel-card__title { @apply text-base font-semibold text-on-surface m-0; }
+
+  .field { @apply flex flex-col gap-1.5 text-sm font-medium text-on-surface-variant; }
+  .field input:not([type="checkbox"]), .field select {
+    @apply w-full rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm font-normal
+           text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
+  }
+  .field small { @apply text-xs font-normal text-on-surface-variant; }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5
+           font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface;
+  }
+  .channel-row {
+    @apply flex items-center justify-between gap-3 rounded-xl bg-surface-container px-3 py-2.5;
+  }
+  .lib-chip {
+    @apply inline-flex items-center gap-2 text-sm text-on-surface bg-surface-container border border-outline-variant
+           rounded-full px-3 py-1.5 cursor-pointer hover:border-primary-container;
+  }
+
   /* Contact column folds plex email + notify + telegram into one cell */
   .contact-cell { @apply flex flex-col gap-[.1rem] min-w-0; }
   .contact-cell span { @apply overflow-hidden text-ellipsis; }

@@ -1,296 +1,431 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Subscription") }} — {{ target.real_name }}{% endblock %}
+{% from "users/_ui.html" import avatar, state_pill, expiry_bar with context %}
+{% block title %}{{ target.real_name }}{% endblock %}
 {% block content %}
-<div class="flex items-center gap-gap-sm mb-1">
-  <span class="material-symbols-outlined text-primary-container" aria-hidden="true">account_circle</span>
-  <h2 class="text-2xl font-bold text-on-surface">{{ _("Subscription") }}</h2>
-</div>
-<p class="text-on-surface-variant text-sm mb-gap-lg">{{ target.real_name }} ({{ target.role.value }})</p>
+{%- set show_sub_tab = can_change_paid or can_change_any or can_renew or (is_admin and sub) or renewals -%}
+{%- set tabs = [('panoramica', _("Overview"))] -%}
+{%- if show_sub_tab %}{% set tabs = tabs + [('abbonamento', _("Subscription"))] %}{% endif -%}
+{%- if can_manage %}{% set tabs = tabs + [('accesso', _("Access"))] %}{% endif -%}
+{%- set show_account = can_rename or can_manage_roles or can_assign_manager or can_delete or can_manage -%}
 
-{% if can_rename or can_manage_roles or can_assign_manager or can_delete %}
-<div class="rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow mb-gap-lg">
-  <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-gap-md">
-    <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">badge</span>
-    {{ _("Account") }}
-  </h3>
-  <div class="flex flex-col gap-gap-md">
-    {% if can_rename %}
-    <form method="post" action="/users/{{ target.id }}/name" class="flex flex-col gap-1">
-      <label class="text-sm font-medium text-on-surface-variant" for="acct-name">{{ _("Real name") }}</label>
-      <input type="hidden" name="next" value="{{ request.url.path }}">
-      <div class="flex gap-gap-sm">
-        <input id="acct-name" name="real_name" value="{{ target.real_name }}"
-               class="flex-1 min-w-0 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
-        <button type="submit" class="btn-sm border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors">{{ _("Save") }}</button>
-      </div>
-    </form>
-    {% endif %}
-    {% if can_manage_roles %}
-    <div class="flex flex-col gap-1">
-      <label class="text-sm font-medium text-on-surface-variant" for="acct-role">{{ _("Role") }}</label>
-      <form method="post" action="/users/{{ target.id }}/role">
-        <input type="hidden" name="next" value="{{ request.url.path }}">
-        <select id="acct-role" name="role" onchange="this.form.submit()"
-                class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
-          {% for r in roles %}
-          <option value="{{ r.value }}" {% if r == target.role %}selected{% endif %}>{{ r.value }}</option>
-          {% endfor %}
-        </select>
-      </form>
-    </div>
-    {% endif %}
-    {% if can_assign_manager %}
-    <div class="flex flex-col gap-1">
-      <label class="text-sm font-medium text-on-surface-variant" for="acct-manager">{{ _("Manager") }}</label>
-      <form method="post" action="/users/{{ target.id }}/manager">
-        <input type="hidden" name="next" value="{{ request.url.path }}">
-        <select id="acct-manager" name="manager_id" onchange="this.form.submit()"
-                class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
-          <option value="">{{ _("— none —") }}</option>
-          {% for c in manager_candidates %}
-          <option value="{{ c.id }}" {% if c.id == target.manager_id %}selected{% endif %}>{{ c.real_name }}</option>
-          {% endfor %}
-        </select>
-      </form>
-    </div>
-    {% endif %}
-    {% if can_delete %}
-    <form method="post" action="/users/{{ target.id }}/delete"
-          onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
-      <input type="hidden" name="next" value="/users">
-      <button type="submit" class="btn-sm btn-red inline-flex items-center gap-1">
-        <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
-        {{ _("Delete") }}
-      </button>
-    </form>
-    {% endif %}
-  </div>
-</div>
-{% endif %}
-
-{% if sub %}
-<div class="rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow mb-gap-lg">
-  <dl class="grid grid-cols-1 sm:grid-cols-3 gap-gap-md m-0">
-    <div>
-      <dt class="text-xs uppercase tracking-wide text-on-surface-variant mb-1">{{ _("Plan") }}</dt>
-      <dd class="text-on-surface font-semibold m-0">{{ plan.name }} <span class="text-on-surface-variant font-normal">({{ plan.price_cents | euros }})</span></dd>
-    </div>
-    <div>
-      <dt class="text-xs uppercase tracking-wide text-on-surface-variant mb-1">{{ _("Status") }}</dt>
-      <dd class="m-0"><span class="badge badge--{{ sub.status.value }}">{{ _(sub.status.value|capitalize) }}</span></dd>
-    </div>
-    <div>
-      <dt class="text-xs uppercase tracking-wide text-on-surface-variant mb-1">{{ _("Expires") }}</dt>
-      <dd class="text-on-surface font-semibold m-0">{{ sub.expiry_at | date }}</dd>
-    </div>
-  </dl>
-</div>
-{% else %}
-<p class="text-on-surface-variant text-center py-8 border border-dashed border-outline-variant rounded-xl mb-gap-lg">{{ _("No active subscription.") }}</p>
-{% endif %}
-
-{% if can_change_paid or can_change_any %}
-<div class="rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow mb-gap-lg">
-  <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-gap-md">
-    <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">workspace_premium</span>
-    {{ _("Change / assign plan") }}
-  </h3>
-  <form method="post" action="/users/{{ target.id }}/subscription/plan" class="space-y-gap-md">
-    <div class="max-w-sm">
-      <select name="plan_slug" required
-              class="w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-        {% for p in plans %}
-          {% if can_change_any or p.is_paid %}
-          <option value="{{ p.slug }}">{{ p.name }} ({{ p.price_cents | euros }})</option>
-          {% endif %}
-        {% endfor %}
-      </select>
-    </div>
-    <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant max-w-xs">
-      {{ _("Trial days (only for Trial plan, max 30)") }}
-      <input type="number" name="trial_days" min="1" max="30"
-             class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-    </label>
-    <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant max-w-xs">
-      {{ _("Periods (paid plans — pay several up-front)") }}
-      <input type="number" name="periods" min="1" max="60" step="1" value="1"
-             class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-      <small class="block text-xs text-on-surface-variant mt-1">{{ _("Each period = one plan duration. E.g. a monthly plan with 5 = 5 months. Ignored for Trial/F&F.") }}</small>
-    </label>
-    {% if not sub or plan.is_trial or plan.is_unlimited %}
-    <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant max-w-xs">
-      {{ _("Start date (optional — for already-paying users)") }}
-      <input type="date" name="start_date"
-             class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-      <small class="block text-xs text-on-surface-variant mt-1">{{ _("Back-date the subscription start; expiry is computed from it. For first assignment or when moving from Trial/F&F to a paid plan.") }}</small>
-    </label>
-    {% endif %}
-    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2.5 font-semibold text-on-primary transition-colors hover:bg-primary">{{ _("Apply plan") }}</button>
-  </form>
-</div>
-{% endif %}
-
-{% if can_manage %}
-<div class="rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow mb-gap-lg">
-  <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-gap-md">
-    <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">lock</span>
-    {{ _("Access") }}
-  </h3>
-  <p class="text-on-surface mb-gap-md">{{ _("Plex access") }}:
-    {% if target.access_suspended %}<span class="badge badge--suspended">{{ _("Suspended") }}</span>
-    {% else %}<span class="badge badge--active">{{ _("Active") }}</span>{% endif %}
-  </p>
-  {% if suspend_failed %}
-  <p class="flex items-center gap-2 text-status-expired bg-status-expired/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
-    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
-    {{ _("Plex could not be reached: access not suspended. Try again later.") }}
-  </p>
-  {% endif %}
-  <div class="flex flex-wrap gap-gap-sm mb-gap-md">
-    {% if target.access_suspended %}
-    <form method="post" action="/users/{{ target.id }}/reactivate" class="m-0">
-      <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2.5 font-semibold text-on-primary transition-colors hover:bg-primary">{{ _("Reactivate access") }}</button>
-    </form>
-    {% else %}
-    <form method="post" action="/users/{{ target.id }}/suspend" class="m-0">
-      <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5 font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">{{ _("Suspend access") }}</button>
-    </form>
-    {% endif %}
-    {% if is_admin %}
-    <form method="post" action="/users/{{ target.id }}/remove-plex" class="m-0"
-          onsubmit='return confirm({{ _("Remove this user from Plex entirely?")|tojson }});'>
-      <button type="submit" class="btn-red inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-semibold transition-colors">{{ _("Remove from Plex") }}</button>
-    </form>
-    {% endif %}
-  </div>
-
-  <form method="post" action="/users/{{ target.id }}/grace" class="flex flex-wrap items-end gap-gap-sm pt-gap-md border-t border-outline-variant">
-    <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-      {{ _("Grace days after expiry (max 15)") }}
-      <input type="number" name="grace_days" min="0" max="15" value="{{ target.grace_days }}"
-             class="mt-1 w-32 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-    </label>
-    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5 font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">{{ _("Save grace") }}</button>
-  </form>
-
-  {% if is_admin and sub %}
-  <form method="post" action="/users/{{ target.id }}/subscription/expiry" class="flex flex-wrap items-end gap-gap-sm pt-gap-md mt-gap-md border-t border-outline-variant">
-    <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-      {{ _("Expiry date (manual override)") }}
-      <input type="date" name="expiry_date" required
-             value="{{ sub.expiry_at | date if sub.expiry_at else '' }}"
-             class="mt-1 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-      <small class="block text-xs text-on-surface-variant mt-1 max-w-xs">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
-    </label>
-    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5 font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">{{ _("Save expiry") }}</button>
-  </form>
-  {% endif %}
-
-  {% if is_admin and sections %}
-  <form method="post" action="/users/{{ target.id }}/libraries" class="pt-gap-md mt-gap-md border-t border-outline-variant">
-    <fieldset class="border border-outline-variant rounded-lg p-4">
-      <legend class="text-sm font-semibold text-on-surface-variant px-1">{{ _("Shared libraries (override)") }}</legend>
-      <div class="flex flex-wrap gap-gap-sm mt-2">
-        {% for s in sections %}
-        <label class="inline-flex items-center gap-2 text-sm text-on-surface bg-surface-container-low border border-outline-variant rounded-full px-3 py-1.5 cursor-pointer hover:border-primary-container">
-          <input type="checkbox" name="libraries" value="{{ s.title }}" class="accent-primary-container"
-            {% if s.title in user_libraries %}checked{% endif %}> {{ s.title }}
-        </label>
-        {% endfor %}
-      </div>
-    </fieldset>
-    <button type="submit" class="mt-gap-md inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5 font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">{{ _("Save libraries") }}</button>
-  </form>
-  {% endif %}
-</div>
+{% if current_user.role.value != 'user' %}
+<nav aria-label="{{ _('Breadcrumb') }}" class="flex items-center gap-2 text-sm text-text-muted mb-3">
+  <a href="/users" class="text-on-surface-variant hover:text-primary no-underline">{{ _("Users") }}</a>
+  <span aria-hidden="true">/</span>
+  <span class="text-on-surface-variant truncate">{{ target.real_name }}</span>
+</nav>
 {% endif %}
 
 {% if reminder_sent is not none %}
   {% if reminder_sent|int > 0 %}
-  <p class="flex items-center gap-2 text-status-active bg-status-active/10 rounded-lg py-2 px-3 mb-gap-lg text-sm" role="status">
+  <p class="flex items-center gap-2 text-status-active bg-status-active/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="status">
     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
     {{ _("Reminder sent.") }}
   </p>
   {% else %}
-  <p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-lg text-sm" role="status">
+  <p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="status">
     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
     {{ _("No reminder sent (user has no enabled channel).") }}
   </p>
   {% endif %}
 {% endif %}
+{% if suspend_failed %}
+<p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
+  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+  {{ _("Plex could not be reached: access not suspended. Try again later.") }}
+</p>
+{% endif %}
 
-{% if can_renew %}
-<div class="rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow mb-gap-lg">
-  <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-gap-md">
-    <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">autorenew</span>
-    {{ _("Renew") }}
-  </h3>
-  <form method="post" action="/subscriptions/{{ sub.id }}/renew" class="flex flex-wrap items-end gap-gap-sm">
-    <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-      {{ _("Periods to renew") }}
-      <input type="number" name="periods" min="1" max="60" step="1" value="1"
-             class="mt-1 w-28 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
-      <small class="block text-xs text-on-surface-variant mt-1">{{ _("Each period = one plan duration; amount = periods × %(p)s.") % {'p': plan.price_cents|euros} }}</small>
-    </label>
-    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-2.5 font-semibold text-on-primary transition-colors hover:bg-primary">{{ _("Create renewal (pending)") }}</button>
+{#- Header: who, in what state, and the actions used most. -#}
+<section class="flex flex-wrap items-center gap-gap-md rounded-2xl border border-outline-variant bg-surface-container-low p-5 mb-gap-md">
+  {{ avatar(target, state, 'lg') }}
+  <div class="flex-[1_1_16rem] min-w-0 flex flex-col gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 class="text-2xl font-bold tracking-tight text-on-surface break-words min-w-0">{{ target.real_name }}</h2>
+      {{ state_pill(state) }}
+      <span class="role-chip">{{ target.role.value }}</span>
+    </div>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-on-surface-variant min-w-0">
+      {% if target.plex_username %}<span class="font-mono">@{{ target.plex_username }}</span>{% endif %}
+      {% if target.plex_email %}<span class="break-all">{{ target.plex_email }}</span>{% endif %}
+      <span>{{ _("Member since %(d)s") % {'d': target.created_at | date} }}</span>
+    </div>
+  </div>
+  {% if can_remind or can_manage or can_renew %}
+  <div class="flex flex-wrap gap-gap-sm w-full sm:w-auto">
+    {% if can_remind %}
+    <form method="post" action="/subscriptions/{{ sub.id }}/remind" class="m-0 flex-1 sm:flex-none">
+      <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>{{ _("Send reminder") }}</button>
+    </form>
+    {% endif %}
+    {% if can_manage %}
+      {% if target.access_suspended %}
+      <form method="post" action="/users/{{ target.id }}/reactivate" class="m-0 flex-1 sm:flex-none">
+        <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-status-active/60 text-status-active hover:bg-status-active/10 transition-colors">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">lock_open</span>{{ _("Reactivate access") }}</button>
+      </form>
+      {% else %}
+      <form method="post" action="/users/{{ target.id }}/suspend" class="m-0 flex-1 sm:flex-none">
+        <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-status-suspended/60 text-status-suspended hover:bg-status-suspended/10 transition-colors">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">block</span>{{ _("Suspend access") }}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    {% if can_renew %}
+    <a href="#renew" data-tab-link="abbonamento" class="flex-1 sm:flex-none btn-sm h-10 inline-flex items-center justify-center gap-1.5 bg-primary-container text-on-primary font-semibold no-underline hover:bg-primary transition-colors">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">autorenew</span>{{ _("Renew") }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{#- Stats row. -#}
+<section aria-label="{{ _('Summary') }}" class="grid grid-cols-2 lg:grid-cols-4 gap-gap-sm mb-gap-md">
+  <div class="stat-card">
+    <span class="stat-card__label">{{ _("Expires in") }}</span>
+    {% if not info %}<span class="stat-card__value">—</span><span class="stat-card__hint">{{ _("No plan") }}</span>
+    {% elif info.cat == 'unlimited' %}<span class="stat-card__value">∞</span><span class="stat-card__hint">{{ _("Unlimited") }}</span>
+    {% elif state == 'expired' or info.cat == 'expired' %}<span class="stat-card__value text-status-suspended">{{ _("Expired") }}</span><span class="stat-card__hint">{{ info.expiry | date }}</span>
+    {% else %}<span class="stat-card__value {{ 'text-status-suspended' if info.cat == 'soon' else '' }}">{{ _("%(n)d days") % {'n': info.days_left} }}</span><span class="stat-card__hint">{{ info.expiry | date }}</span>
+    {% endif %}
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__label">{{ _("Plan") }}</span>
+    <span class="stat-card__value truncate">{{ plan.name if plan else '—' }}</span>
+    <span class="stat-card__hint">{{ plan.price_cents | euros if plan else _("No active subscription.") }}</span>
+  </div>
+  {% if lib_count %}
+  <div class="stat-card">
+    <span class="stat-card__label">{{ _("Libraries") }}</span>
+    <span class="stat-card__value">{{ lib_count[0] }} / {{ lib_count[1] }}</span>
+    <span class="stat-card__hint">{{ _("shared on Plex") }}</span>
+  </div>
+  {% endif %}
+  <div class="stat-card">
+    <span class="stat-card__label">{{ _("Manager") }}</span>
+    <span class="stat-card__value truncate">{{ manager_name or '—' }}</span>
+    <span class="stat-card__hint">{{ _("Grace: %(n)d days") % {'n': target.grace_days} }}</span>
+  </div>
+</section>
+
+<div class="flex flex-wrap items-start gap-gap-md">
+<div class="flex-[999_1_34rem] min-w-0">
+
+<div role="tablist" aria-label="{{ _('Sections') }}" class="user-tabs">
+  {% for key, label in tabs %}
+  <a href="#{{ key }}" role="tab" id="tab-{{ key }}" data-tab="{{ key }}" aria-controls="panel-{{ key }}"
+     aria-selected="{{ 'true' if loop.first else 'false' }}" class="user-tab">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{#- Panels are never hidden server-side: without JS they read top to bottom. -#}
+<section id="panel-panoramica" role="tabpanel" aria-labelledby="tab-panoramica" class="flex flex-col gap-gap-md">
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Current subscription") }}</h3>
+    {% if sub %}
+    <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <span class="text-on-surface"><span class="text-on-surface-variant">{{ _("Plan") }}</span> <strong>{{ plan.name }}</strong> <span class="text-on-surface-variant">({{ plan.price_cents | euros }})</span></span>
+      <span class="badge badge--{{ sub.status.value }}">{{ _(sub.status.value|capitalize) }}</span>
+    </div>
+    <p class="text-sm text-on-surface-variant m-0">{{ sub.start_at | date }} → {{ sub.expiry_at | date if sub.expiry_at else '∞' }}</p>
+    {{ expiry_bar(info) }}
+    {% else %}
+    <p class="text-on-surface-variant text-center py-6 border border-dashed border-outline-variant rounded-xl m-0">{{ _("No active subscription.") }}</p>
+    {% endif %}
+  </div>
+
+  {% if can_manage %}
+  <section id="recentActivity" class="panel-card" aria-labelledby="recentActivityTitle">
+    <div class="flex items-center justify-between gap-3">
+      <h3 id="recentActivityTitle" class="panel-card__title">{{ _("Recent activity") }}</h3>
+      {% if is_admin %}<a href="/audit" class="text-sm text-primary no-underline hover:underline">{{ _("See all") }}</a>{% endif %}
+    </div>
+    {% if activity %}
+    <ul class="flex flex-col m-0 p-0 list-none">
+      {% for e in activity %}
+      <li class="flex gap-3 py-2.5 border-t border-outline-variant/60 first:border-0 text-sm">
+        <span class="mt-1.5 w-2 h-2 rounded-full flex-none bg-outline" aria-hidden="true"></span>
+        <span class="flex-1 min-w-0">
+          <span class="text-on-surface"><strong>{{ e.actor }}</strong> {{ e.action }}</span>
+          {% if e.detail %}<small class="block text-on-surface-variant break-words">{{ e.detail }}</small>{% endif %}
+        </span>
+        <time class="text-text-muted whitespace-nowrap">{{ e.when | date }}</time>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-on-surface-variant m-0">{{ _("No activity yet.") }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</section>
+
+{% if show_sub_tab %}
+<section id="panel-abbonamento" role="tabpanel" aria-labelledby="tab-abbonamento" class="flex flex-col gap-gap-md">
+  {% if can_change_paid or can_change_any %}
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Change / assign plan") }}</h3>
+    <form method="post" action="/users/{{ target.id }}/subscription/plan" class="flex flex-col gap-gap-md">
+      <label class="field">{{ _("Plan") }}
+        <select name="plan_slug" required>
+          {% for p in plans %}
+            {% if can_change_any or p.is_paid %}
+            <option value="{{ p.slug }}">{{ p.name }} ({{ p.price_cents | euros }})</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gap-md">
+        <label class="field">{{ _("Trial days (only for Trial plan, max 30)") }}
+          <input type="number" name="trial_days" min="1" max="30">
+        </label>
+        <label class="field">{{ _("Periods (paid plans — pay several up-front)") }}
+          <input type="number" name="periods" min="1" max="60" step="1" value="1">
+          <small>{{ _("Each period = one plan duration. E.g. a monthly plan with 5 = 5 months. Ignored for Trial/F&F.") }}</small>
+        </label>
+      </div>
+      {% if not sub or plan.is_trial or plan.is_unlimited %}
+      <label class="field sm:max-w-xs">{{ _("Start date (optional — for already-paying users)") }}
+        <input type="date" name="start_date">
+        <small>{{ _("Back-date the subscription start; expiry is computed from it. For first assignment or when moving from Trial/F&F to a paid plan.") }}</small>
+      </label>
+      {% endif %}
+      <div><button type="submit" class="btn-primary">{{ _("Apply plan") }}</button></div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if can_renew %}
+  <div class="panel-card" id="renew">
+    <h3 class="panel-card__title">{{ _("Renew") }}</h3>
+    <form method="post" action="/subscriptions/{{ sub.id }}/renew" class="flex flex-wrap items-end gap-gap-sm">
+      <label class="field">{{ _("Periods to renew") }}
+        <input type="number" name="periods" min="1" max="60" step="1" value="1" class="sm:w-28">
+        <small>{{ _("Each period = one plan duration; amount = periods × %(p)s.") % {'p': plan.price_cents|euros} }}</small>
+      </label>
+      <button type="submit" class="btn-primary">{{ _("Create renewal (pending)") }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if is_admin and sub %}
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Expiry date (manual override)") }}</h3>
+    <form method="post" action="/users/{{ target.id }}/subscription/expiry" class="flex flex-wrap items-end gap-gap-sm">
+      <label class="field">{{ _("Expiry date") }}
+        <input type="date" name="expiry_date" required value="{{ sub.expiry_at | date if sub.expiry_at else '' }}">
+        <small class="max-w-xs">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
+      </label>
+      <button type="submit" class="btn-outline">{{ _("Save expiry") }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if renewals %}
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Renewals") }}</h3>
+    <div class="overflow-x-auto -mx-1">
+    <table class="responsive w-full text-left text-sm">
+      <thead>
+        <tr class="border-b border-outline-variant text-text-muted text-xs uppercase tracking-wide">
+          <th class="px-2 py-2">{{ _("Created") }}</th>
+          <th class="px-2 py-2">{{ _("Plan") }}</th>
+          <th class="px-2 py-2">{{ _("Amount") }}</th>
+          <th class="px-2 py-2">{{ _("Status") }}</th>
+          <th class="px-2 py-2">{{ _("Due") }}</th>
+          <th class="px-2 py-2">{{ _("Paid") }}</th>
+          <th class="px-2 py-2">{{ _("Causale") }}</th>
+          <th class="px-2 py-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in renewals %}
+        <tr class="border-b border-outline-variant/60 last:border-0">
+          <td class="px-2 py-2.5" data-label="{{ _('Created') }}">{{ r.created_at | date }}</td>
+          <td class="px-2 py-2.5" data-label="{{ _('Plan') }}">{{ plan_by_id[r.plan_id].name if r.plan_id in plan_by_id else r.plan_id }}{% if r.periods and r.periods > 1 %} <span class="account-handle">×{{ r.periods }}</span>{% endif %}</td>
+          <td class="px-2 py-2.5" data-label="{{ _('Amount') }}">{{ r.amount_cents | euros }}</td>
+          <td class="px-2 py-2.5" data-label="{{ _('Status') }}">{{ r.status.value }}</td>
+          <td class="px-2 py-2.5" data-label="{{ _('Due') }}">{{ r.due_at | date }}</td>
+          <td class="px-2 py-2.5" data-label="{{ _('Paid') }}">{{ r.paid_at | date if r.paid_at else '—' }}</td>
+          <td class="px-2 py-2.5" data-label="{{ _('Causale') }}">{{ r.causale or '—' }}</td>
+          <td class="px-2 py-2.5" data-label="">
+            {% if can_renew and r.status.value == 'pending' %}
+            <form method="post" action="/renewals/{{ r.id }}/pay" class="inline-validate">
+              <input type="text" name="causale" placeholder="{{ _("Transaction text") }}" required
+                     class="flex-1 min-w-0 rounded-lg bg-surface-container-low border border-outline-variant px-3 py-1.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container">
+              <button type="submit" class="btn-sm bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors">{{ _("Mark paid") }}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_manage %}
+<section id="panel-accesso" role="tabpanel" aria-labelledby="tab-accesso" class="flex flex-col gap-gap-md">
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Plex access") }}</h3>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span class="text-sm text-on-surface">{{ _("Plex access") }}:
+        {% if target.access_suspended %}<span class="badge badge--suspended">{{ _("Suspended") }}</span>
+        {% else %}<span class="badge badge--active">{{ _("Active") }}</span>{% endif %}</span>
+      {% if is_admin %}
+      <form method="post" action="/users/{{ target.id }}/remove-plex" class="m-0"
+            onsubmit='return confirm({{ _("Remove this user from Plex entirely?")|tojson }});'>
+        <button type="submit" class="btn-red btn-sm inline-flex items-center gap-1.5 font-semibold">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">person_remove</span>{{ _("Remove from Plex") }}</button>
+      </form>
+      {% endif %}
+    </div>
+    <form method="post" action="/users/{{ target.id }}/grace" class="flex flex-wrap items-end gap-gap-sm pt-gap-md border-t border-outline-variant">
+      <label class="field">{{ _("Grace days after expiry (max 15)") }}
+        <input type="number" name="grace_days" min="0" max="15" value="{{ target.grace_days }}" class="sm:w-32">
+      </label>
+      <button type="submit" class="btn-outline">{{ _("Save grace") }}</button>
+    </form>
+  </div>
+
+  {% if is_admin and sections %}
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Shared libraries (override)") }}</h3>
+    <form method="post" action="/users/{{ target.id }}/libraries" class="flex flex-col gap-gap-md">
+      <fieldset class="m-0 p-0 border-0">
+        <legend class="sr-only">{{ _("Shared libraries (override)") }}</legend>
+        <div class="flex flex-wrap gap-gap-sm">
+          {% for s in sections %}
+          <label class="lib-chip">
+            <input type="checkbox" name="libraries" value="{{ s.title }}" class="accent-primary-container"
+              {% if s.title in user_libraries %}checked{% endif %}> {{ s.title }}
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div><button type="submit" class="btn-outline">{{ _("Save libraries") }}</button></div>
+    </form>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+</div>
+
+{% if show_account %}
+<aside class="flex-[1_1_18rem] min-w-0 flex flex-col gap-gap-md" aria-label="{{ _('Account') }}">
+  {% if can_rename or can_manage_roles or can_assign_manager %}
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Account") }}</h3>
+    {% if can_rename %}
+    <form method="post" action="/users/{{ target.id }}/name" class="field">
+      <label for="acct-name">{{ _("Real name") }}</label>
+      <input type="hidden" name="next" value="{{ request.url.path }}">
+      <div class="flex gap-gap-sm">
+        <input id="acct-name" name="real_name" value="{{ target.real_name }}" class="flex-1 min-w-0">
+        <button type="submit" class="btn-outline">{{ _("Save") }}</button>
+      </div>
+    </form>
+    {% endif %}
+    {% if can_manage_roles %}
+    <form method="post" action="/users/{{ target.id }}/role" class="field">
+      <label for="acct-role">{{ _("Role") }}</label>
+      <input type="hidden" name="next" value="{{ request.url.path }}">
+      <select id="acct-role" name="role" onchange="this.form.submit()">
+        {% for r in roles %}
+        <option value="{{ r.value }}" {% if r == target.role %}selected{% endif %}>{{ r.value }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+    {% if can_assign_manager %}
+    <form method="post" action="/users/{{ target.id }}/manager" class="field">
+      <label for="acct-manager">{{ _("Manager") }}</label>
+      <input type="hidden" name="next" value="{{ request.url.path }}">
+      <select id="acct-manager" name="manager_id" onchange="this.form.submit()">
+        <option value="">{{ _("— none —") }}</option>
+        {% for c in manager_candidates %}
+        <option value="{{ c.id }}" {% if c.id == target.manager_id %}selected{% endif %}>{{ c.real_name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if can_manage %}
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Notification channels") }}</h3>
+    <div class="channel-row">
+      <span class="min-w-0"><strong class="block text-sm text-on-surface">{{ _("Email") }}</strong>
+        <small class="block text-on-surface-variant truncate">{{ target.effective_notify_email or _("No email") }}</small></span>
+      {% if target.effective_notify_email and target.notify_via_email %}<span class="badge badge--active">{{ _("On") }}</span>
+      {% else %}<span class="badge badge--cancelled">{{ _("Off") }}</span>{% endif %}
+    </div>
+    <div class="channel-row">
+      <span class="min-w-0"><strong class="block text-sm text-on-surface">Telegram</strong>
+        <small class="block text-on-surface-variant">{{ _("Telegram linked") if target.telegram_id else _("Telegram not linked") }}</small></span>
+      {% if target.telegram_id and target.notify_via_telegram %}<span class="badge badge--active">{{ _("On") }}</span>
+      {% else %}<span class="badge badge--cancelled">{{ _("Off") }}</span>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if can_delete %}
+  <form method="post" action="/users/{{ target.id }}/delete" class="m-0"
+        onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
+    <input type="hidden" name="next" value="/users">
+    <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-status-suspended/50 text-status-suspended hover:bg-status-suspended/10 transition-colors">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete user") }}</button>
   </form>
-</div>
+  {% endif %}
+</aside>
 {% endif %}
+</div>
 
-{% if can_remind %}
-<div class="rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow mb-gap-lg">
-  <h3 class="flex items-center gap-2 text-lg font-semibold text-on-surface mb-gap-md">
-    <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">notifications</span>
-    {{ _("Reminder") }}
-  </h3>
-  <form method="post" action="/subscriptions/{{ sub.id }}/remind" class="m-0">
-    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5 font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">{{ _("Send reminder now") }}</button>
-  </form>
-</div>
-{% endif %}
-
-{% if renewals %}
-<div class="flex items-center gap-gap-sm mb-gap-md">
-  <span class="material-symbols-outlined text-primary-container" aria-hidden="true">receipt_long</span>
-  <h3 class="text-lg font-semibold text-on-surface m-0">{{ _("Renewals") }}</h3>
-</div>
-<div class="bg-surface-container-low rounded-xl border border-outline-variant overflow-x-auto mb-gap-lg">
-<table class="responsive w-full text-left text-sm">
-  <thead>
-    <tr class="border-b border-outline-variant text-on-surface-variant text-xs uppercase tracking-wide">
-      <th class="px-4 py-3">{{ _("Created") }}</th>
-      <th class="px-4 py-3">{{ _("Plan") }}</th>
-      <th class="px-4 py-3">{{ _("Amount") }}</th>
-      <th class="px-4 py-3">{{ _("Status") }}</th>
-      <th class="px-4 py-3">{{ _("Due") }}</th>
-      <th class="px-4 py-3">{{ _("Paid") }}</th>
-      <th class="px-4 py-3">{{ _("Causale") }}</th>
-      <th class="px-4 py-3"></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for r in renewals %}
-    <tr class="border-b border-outline-variant last:border-0 hover:bg-surface-container/60">
-      <td class="px-4 py-3" data-label="{{ _('Created') }}">{{ r.created_at | date }}</td>
-      <td class="px-4 py-3" data-label="{{ _('Plan') }}">{{ plan_by_id[r.plan_id].name if r.plan_id in plan_by_id else r.plan_id }}{% if r.periods and r.periods > 1 %} <span class="account-handle">×{{ r.periods }}</span>{% endif %}</td>
-      <td class="px-4 py-3" data-label="{{ _('Amount') }}">{{ r.amount_cents | euros }}</td>
-      <td class="px-4 py-3" data-label="{{ _('Status') }}">{{ r.status.value }}</td>
-      <td class="px-4 py-3" data-label="{{ _('Due') }}">{{ r.due_at | date }}</td>
-      <td class="px-4 py-3" data-label="{{ _('Paid') }}">{{ r.paid_at | date if r.paid_at else '—' }}</td>
-      <td class="px-4 py-3" data-label="{{ _('Causale') }}">{{ r.causale or '—' }}</td>
-      <td class="px-4 py-3" data-label="">
-        {% if can_renew and r.status.value == 'pending' %}
-        <form method="post" action="/renewals/{{ r.id }}/pay" class="inline-validate">
-          <input type="text" name="causale" placeholder="{{ _("Transaction text") }}" required
-                 class="flex-1 min-w-0 rounded-lg bg-surface-container-low border border-outline-variant px-3 py-1.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container">
-          <button type="submit" class="btn-sm bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors">{{ _("Mark paid") }}</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
-{% endif %}
+<script>
+(function(){
+  // Tabs: one panel at a time. Active tab from the URL hash, else from this
+  // user's last tab (survives the redirect after a form POST), else the first.
+  const tabs = Array.from(document.querySelectorAll('.user-tabs [role="tab"]'));
+  if (!tabs.length) return;
+  const ids = tabs.map(t => t.dataset.tab);
+  const KEY = 'userTab:{{ target.id }}';
+  function show(id, remember) {
+    tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById('panel-' + t.dataset.tab);
+      if (panel) panel.hidden = !on;
+    });
+    if (remember) {
+      try { sessionStorage.setItem(KEY, id); } catch (e) {}
+      history.replaceState(null, '', '#' + id);
+    }
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', e => { e.preventDefault(); show(t.dataset.tab, true); });
+    t.addEventListener('keydown', e => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      next.focus(); show(next.dataset.tab, true);
+    });
+  });
+  document.querySelectorAll('[data-tab-link]').forEach(a => a.addEventListener('click', e => {
+    if (!ids.includes(a.dataset.tabLink)) return;
+    e.preventDefault();
+    show(a.dataset.tabLink, true);
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  let start = location.hash.slice(1);
+  if (!ids.includes(start)) { try { start = sessionStorage.getItem(KEY); } catch (e) { start = null; } }
+  show(ids.includes(start) ? start : ids[0], false);
+})();
+</script>
 {% endblock %}

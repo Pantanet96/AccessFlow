@@ -424,3 +424,45 @@ def test_plain_user_cannot_suspend_reactivate_or_grace(client, db_session, login
         for target in (me, other):
             resp = client.post(f"/users/{target.id}/{action}", follow_redirects=False)
             assert resp.status_code == 403, (action, target.real_name)
+
+
+# ---- Redesigned detail page (header, stats, tabs, activity) ----
+
+import re
+
+
+def test_detail_has_tabs_and_panels_without_hidden(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "TabsAdmin")
+    target = _mk(db_session, Role.user, "TabsTarget", manager_id=admin.id)
+    svc.create_subscription(db_session, target, _plan(db_session, "bronze"))
+    login_as(client, admin.id)
+
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'role="tablist"' in page
+    for tab in ("panoramica", "abbonamento", "accesso"):
+        assert f'id="tab-{tab}"' in page
+    # Without JS every panel must stay readable: the server never hides one.
+    panels = re.findall(r'<section[^>]*role="tabpanel"[^>]*>', page)
+    assert len(panels) == 3
+    assert not any(re.search(r"\shidden[\s>=]", p) for p in panels)
+
+
+def test_detail_shows_recent_activity_for_manager(client, db_session, login_as):
+    from app.services import audit
+
+    admin = _mk(db_session, Role.admin, "ActAdmin")
+    target = _mk(db_session, Role.user, "ActTarget", manager_id=admin.id)
+    audit.record(db_session, admin.id, "assign_manager", "app_user", target.id, {"manager_id": admin.id})
+    label = audit.list_for_target(db_session, "app_user", target.id)[0]["action"]
+    login_as(client, admin.id)
+
+    page = client.get(f"/users/{target.id}/subscription").text
+    section = page.split('id="recentActivity"')[1].split("</section>")[0]
+    assert label in section
+
+
+def test_detail_self_view_has_no_activity(client, db_session, login_as):
+    user = _mk(db_session, Role.user, "SelfActivity")
+    login_as(client, user.id)
+    page = client.get(f"/users/{user.id}/subscription").text
+    assert 'id="recentActivity"' not in page
