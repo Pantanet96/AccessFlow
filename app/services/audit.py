@@ -143,8 +143,24 @@ def list_recent(session: Session, limit: int = 200, actor_id: int | None = None)
         stmt = select(AuditLog).where(AuditLog.actor_id == actor_id).order_by(
             AuditLog.id.desc()
         ).limit(limit)
-    rows = session.exec(stmt).all()
+    return _enrich_audit(session, session.exec(stmt).all())
 
+
+def list_for_target(
+    session: Session, target_type: str, target_id: int | str, limit: int = 5
+) -> list[dict]:
+    """Newest audit entries about one target (e.g. a user's detail page)."""
+    stmt = (
+        select(AuditLog)
+        .where(AuditLog.target_type == target_type)
+        .where(AuditLog.target_id == str(target_id))
+        .order_by(AuditLog.id.desc())
+        .limit(limit)
+    )
+    return _enrich_audit(session, session.exec(stmt).all())
+
+
+def _enrich_audit(session: Session, rows) -> list[dict]:
     # Resolve actor + (app_user) target names in one pass.
     ids: set[int] = set()
     for r in rows:

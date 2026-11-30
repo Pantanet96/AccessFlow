@@ -47,3 +47,21 @@ def test_audit_page_moderator_notifications_only_user_forbidden(client, db_sessi
     user = _mk(db_session, Role.user, "AuditUser")
     login_as(client, user.id)
     assert client.get("/audit", follow_redirects=False).status_code == 403
+
+
+def test_list_for_target_filters_by_target(db_session):
+    actor = _mk(db_session, Role.admin, "TgtActor")
+    a = _mk(db_session, Role.user, "TgtA")
+    b = _mk(db_session, Role.user, "TgtB")
+    audit.record(db_session, actor.id, "change_plan", "app_user", a.id, {"plan": "gold"})
+    audit.record(db_session, actor.id, "assign_manager", "app_user", b.id, {"manager_id": 1})
+    audit.record(db_session, actor.id, "suspend_access", "app_user", a.id)
+    audit.record(db_session, actor.id, "assign_manager", "app_user", a.id, {"manager_id": 2})
+
+    entries = audit.list_for_target(db_session, "app_user", a.id, limit=2)
+    assert len(entries) == 2
+    assert all(e["target_id"] == str(a.id) for e in entries)
+    assert entries[0]["action_key"] == "assign_manager"  # newest first
+    assert entries[1]["action_key"] == "suspend_access"
+    assert entries[0]["actor"] == "TgtActor"
+    assert entries[0]["action"]  # human label, not empty
