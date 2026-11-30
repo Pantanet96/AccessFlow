@@ -24,9 +24,11 @@
   'later': 'bg-status-active', 'unlimited': 'bg-status-active',
   'soon': 'bg-status-suspended', 'expired': 'bg-status-expired',
 } -%}
+{#- `expired` text is not status-expired: too dark for small text on the dark
+    surfaces (~2:1); the pill next to it already carries the severity. -#}
 {%- set _LEFT = {
   'later': 'text-on-surface-variant', 'unlimited': 'text-on-surface-variant',
-  'soon': 'text-status-suspended', 'expired': 'text-status-expired',
+  'soon': 'text-status-suspended', 'expired': 'text-on-surface-variant',
 } -%}
 
 {% macro state_label(state) -%}
