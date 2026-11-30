@@ -466,3 +466,26 @@ def test_detail_self_view_has_no_activity(client, db_session, login_as):
     login_as(client, user.id)
     page = client.get(f"/users/{user.id}/subscription").text
     assert 'id="recentActivity"' not in page
+
+
+def test_detail_admin_self_view_has_no_expiry_override(client, db_session, login_as):
+    # can_manage_user lets only the superadmin act on themselves: an admin on
+    # their own page must not get a form the route answers with 403.
+    admin = _mk(db_session, Role.admin, "SelfAdmin")
+    svc.create_subscription(db_session, admin, _plan(db_session, "bronze"))
+    login_as(client, admin.id)
+    page = client.get(f"/users/{admin.id}/subscription").text
+    assert f'action="/users/{admin.id}/subscription/expiry"' not in page
+
+
+def test_detail_activity_is_admin_only(client, db_session, login_as):
+    # The audit stream is admin-only (routers/audit.py): moderators manage the
+    # user but don't read who did what.
+    from app.services import audit
+
+    mod = _mk(db_session, Role.moderator, "ActMod")
+    target = _mk(db_session, Role.user, "ActModTarget", manager_id=mod.id)
+    audit.record(db_session, mod.id, "suspend_access", "app_user", target.id)
+    login_as(client, mod.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'id="recentActivity"' not in page

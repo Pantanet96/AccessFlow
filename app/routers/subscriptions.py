@@ -115,9 +115,11 @@ def subscription_detail(
             "state": user_state(target, info),
             "info": info,
             "manager_name": manager.real_name if manager else None,
+            # Admin-only, like the audit log itself (routers/audit.py).
             "activity": (
-                audit.list_for_target(session, "app_user", target.id) if can_manage else []
+                audit.list_for_user(session, target.id) if (can_manage and is_admin) else []
             ),
+            "show_activity": can_manage and is_admin,
             "lib_count": (len(user_libraries), len(sections)) if sections else None,
             "sub": sub,
             "plan": plan,

@@ -2,7 +2,10 @@
 {% from "users/_ui.html" import avatar, state_pill, expiry_bar with context %}
 {% block title %}{{ target.real_name }}{% endblock %}
 {% block content %}
-{%- set show_sub_tab = can_change_paid or can_change_any or can_renew or (is_admin and sub) or renewals -%}
+{#- The expiry override needs can_manage too: the route refuses an admin on
+    their own subscription. -#}
+{%- set can_override_expiry = can_manage and is_admin and sub -%}
+{%- set show_sub_tab = can_change_paid or can_change_any or can_renew or can_override_expiry or renewals -%}
 {%- set tabs = [('panoramica', _("Overview"))] -%}
 {%- if show_sub_tab %}{% set tabs = tabs + [('abbonamento', _("Subscription"))] %}{% endif -%}
 {%- if can_manage %}{% set tabs = tabs + [('accesso', _("Access"))] %}{% endif -%}
@@ -135,7 +138,7 @@
     {% endif %}
   </div>
 
-  {% if can_manage %}
+  {% if show_activity %}
   <section id="recentActivity" class="panel-card" aria-labelledby="recentActivityTitle">
     <div class="flex items-center justify-between gap-3">
       <h3 id="recentActivityTitle" class="panel-card__title">{{ _("Recent activity") }}</h3>
@@ -209,7 +212,7 @@
   </div>
   {% endif %}
 
-  {% if is_admin and sub %}
+  {% if can_override_expiry %}
   <div class="panel-card">
     <h3 class="panel-card__title">{{ _("Expiry date (manual override)") }}</h3>
     <form method="post" action="/users/{{ target.id }}/subscription/expiry" class="flex flex-wrap items-end gap-gap-sm">

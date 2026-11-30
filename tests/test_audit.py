@@ -65,3 +65,25 @@ def test_list_for_target_filters_by_target(db_session):
     assert entries[1]["action_key"] == "suspend_access"
     assert entries[0]["actor"] == "TgtActor"
     assert entries[0]["action"]  # human label, not empty
+
+
+def test_list_for_user_includes_subscription_and_renewal_events(db_session):
+    from app.models import Plan
+    from app.services import subscriptions as sub_svc
+
+    actor = _mk(db_session, Role.admin, "UsrActor")
+    user = _mk(db_session, Role.user, "UsrTarget")
+    other = _mk(db_session, Role.user, "UsrOther")
+    plan = db_session.exec(select(Plan).where(Plan.slug == "bronze")).one()
+    sub = sub_svc.create_subscription(db_session, user, plan)
+    other_sub = sub_svc.create_subscription(db_session, other, plan)
+    ren = sub_svc.create_renewal(db_session, sub, actor_id=actor.id, collected_by=actor.id)
+
+    audit.record(db_session, actor.id, "change_plan", "app_user", user.id)
+    audit.record(db_session, actor.id, "send_reminder", "subscription", sub.id, {"sent": 1})
+    audit.record(db_session, actor.id, "pay_renewal", "renewal", ren.id, {"causale": "x"})
+    audit.record(db_session, user.id, "unsubscribe_email", "user", user.id)
+    audit.record(db_session, actor.id, "send_reminder", "subscription", other_sub.id)
+
+    keys = [e["action_key"] for e in audit.list_for_user(db_session, user.id, limit=10)]
+    assert keys == ["unsubscribe_email", "pay_renewal", "send_reminder", "change_plan"]

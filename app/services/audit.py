@@ -1,6 +1,7 @@
 """Append-only audit trail for sensitive actions."""
 import json
 
+from sqlalchemy import and_, or_
 from sqlmodel import Session, select
 
 from app.i18n import N_
@@ -12,6 +13,7 @@ from app.models import (
     NotificationLog,
     NotificationType,
     Plan,
+    Renewal,
     Subscription,
 )
 
@@ -157,6 +159,30 @@ def list_for_target(
         .order_by(AuditLog.id.desc())
         .limit(limit)
     )
+    return _enrich_audit(session, session.exec(stmt).all())
+
+
+def list_for_user(session: Session, user_id: int, limit: int = 5) -> list[dict]:
+    """Newest audit entries about one user: the user row itself plus their
+    subscriptions and renewals, which are logged under their own target types
+    (reminders, renewals, payments, expiry overrides)."""
+    sub_ids = list(session.exec(
+        select(Subscription.id).where(Subscription.user_id == user_id)
+    ).all())
+    ren_ids = list(session.exec(
+        select(Renewal.id).where(Renewal.subscription_id.in_(sub_ids))
+    ).all()) if sub_ids else []
+    cond = and_(
+        AuditLog.target_type.in_(("app_user", "user")),  # "user": unsubscribe link
+        AuditLog.target_id == str(user_id),
+    )
+    if sub_ids:
+        cond = or_(cond, and_(AuditLog.target_type == "subscription",
+                              AuditLog.target_id.in_([str(i) for i in sub_ids])))
+    if ren_ids:
+        cond = or_(cond, and_(AuditLog.target_type == "renewal",
+                              AuditLog.target_id.in_([str(i) for i in ren_ids])))
+    stmt = select(AuditLog).where(cond).order_by(AuditLog.id.desc()).limit(limit)
     return _enrich_audit(session, session.exec(stmt).all())
 
 
