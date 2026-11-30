@@ -2828,3 +2828,39 @@ msgstr ""
 msgid "No users match your filters."
 msgstr ""
 
+#: app/templates/audit.html
+msgid "View content"
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Notification content"
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Loading…"
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Could not load the preview."
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Close"
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Subject"
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Email preview"
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Content no longer available: the data it was built from has been removed."
+msgstr ""
+
+#: app/templates/audit.html
+msgid "Preview regenerated with the current template: it may differ from what was sent."
+msgstr ""
+

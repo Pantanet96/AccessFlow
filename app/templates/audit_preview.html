@@ -1,0 +1,38 @@
+{#- Popup body for one sent notification, loaded into #notif-preview by audit.html.
+    The content is regenerated on every open (never stored), hence the note. -#}
+<header class="np-head">
+  <div class="min-w-0">
+    <h3 class="np-title">{{ n.type_label | capitalize }} · {{ n.channel | capitalize }}</h3>
+    <p class="np-meta">{{ n.recipient }} · <time>{{ n.when | datetime }}</time></p>
+  </div>
+  <button type="button" class="np-close" data-preview-close aria-label="{{ _('Close') }}">
+    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+  </button>
+</header>
+
+{% if not p.available %}
+<div class="np-empty" data-preview-state="unavailable">
+  <span class="material-symbols-outlined text-4xl opacity-40" aria-hidden="true">visibility_off</span>
+  <p>{{ _("Content no longer available: the data it was built from has been removed.") }}</p>
+</div>
+{% else %}
+<p class="np-note">
+  <span class="material-symbols-outlined" aria-hidden="true">info</span>
+  {{ _("Preview regenerated with the current template: it may differ from what was sent.") }}
+</p>
+<div class="np-body" data-preview-state="ok">
+  {% if p.channel == 'telegram' %}
+  <div class="tg-chat"><div class="tg-bubble">{{ p.telegram_html | safe }}</div></div>
+  {% else %}
+  <p class="np-subject"><span>{{ _("Subject") }}:</span> {{ p.subject }}</p>
+  {% if p.html %}
+  {#- sandbox="" : no scripts, no same-origin, no top navigation. The email's own
+      CSS stays inside the frame and cannot touch the page. -#}
+  <iframe class="np-frame" sandbox="" referrerpolicy="no-referrer"
+          title="{{ _('Email preview') }}" srcdoc="{{ p.html }}"></iframe>
+  {% else %}
+  <pre class="np-text">{{ p.text }}</pre>
+  {% endif %}
+  {% endif %}
+</div>
+{% endif %}

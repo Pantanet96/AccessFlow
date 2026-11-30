@@ -2951,6 +2951,42 @@ msgstr "Pagina successiva"
 msgid "No users match your filters."
 msgstr "Nessun utente corrisponde ai filtri."
 
+#: app/templates/audit.html
+msgid "View content"
+msgstr "Vedi contenuto"
+
+#: app/templates/audit.html
+msgid "Notification content"
+msgstr "Contenuto notifica"
+
+#: app/templates/audit.html
+msgid "Loading…"
+msgstr "Caricamento…"
+
+#: app/templates/audit.html
+msgid "Could not load the preview."
+msgstr "Impossibile caricare l'anteprima."
+
+#: app/templates/audit.html
+msgid "Close"
+msgstr "Chiudi"
+
+#: app/templates/audit.html
+msgid "Subject"
+msgstr "Oggetto"
+
+#: app/templates/audit.html
+msgid "Email preview"
+msgstr "Anteprima email"
+
+#: app/templates/audit.html
+msgid "Content no longer available: the data it was built from has been removed."
+msgstr "Contenuto non più disponibile: i dati da cui era generato sono stati rimossi."
+
+#: app/templates/audit.html
+msgid "Preview regenerated with the current template: it may differ from what was sent."
+msgstr "Anteprima rigenerata con il template attuale: può differire da quanto inviato."
+
 #~ msgid "Plex User Manager"
 #~ msgstr "Plex User Manager"
 

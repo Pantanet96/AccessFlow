@@ -206,3 +206,67 @@ def test_telegram_to_html():
         '<b>Ciao</b> - prova <a href="https://x.y">link</a>'
     )
     assert telegram_to_html("_it_ <script>") == "<i>it</i> &lt;script&gt;"
+
+
+# ---- route -------------------------------------------------------------------
+
+def _staff(session, role, name):
+    u = AppUser(role=role, real_name=name)
+    session.add(u)
+    session.commit()
+    session.refresh(u)
+    return u
+
+
+def _url(row):
+    return f"/audit/notifications/{row.id}/preview"
+
+
+def test_preview_route_permissions(client, db_session, login_as):
+    admin = _staff(db_session, Role.admin, "Adm")
+    mod = _staff(db_session, Role.moderator, "Mod")
+    other_mod = _staff(db_session, Role.moderator, "Other")
+    mine = _user(db_session, "Mio", plex_email="mio@example.com", manager_id=mod.id)
+    theirs = _user(db_session, "Suo", plex_email="suo@example.com", manager_id=other_mod.id)
+    rows = {}
+    for u in (mine, theirs):
+        sub = _sub(db_session, u, _plan(db_session), days_left=3)
+        rows[u.real_name] = _expiry_row(db_session, u, sub, NotificationChannel.email)
+
+    login_as(client, admin.id)
+    r = client.get(_url(rows["Mio"]))
+    assert r.status_code == 200 and "srcdoc=" in r.text
+    assert client.get("/audit/notifications/999999/preview").status_code == 404
+
+    login_as(client, mod.id)
+    assert client.get(_url(rows["Mio"])).status_code == 200
+    assert client.get(_url(rows["Suo"])).status_code == 404
+
+    login_as(client, mine.id)
+    assert client.get(_url(rows["Mio"]), follow_redirects=False).status_code == 403
+
+
+def test_preview_route_unavailable_and_telegram(client, db_session, login_as):
+    admin = _staff(db_session, Role.admin, "Adm2")
+    login_as(client, admin.id)
+    gone = _log(db_session, invite_id=424242, type=NotificationType.invite,
+                channel=NotificationChannel.email)
+    r = client.get(_url(gone))
+    assert r.status_code == 200 and 'data-preview-state="unavailable"' in r.text
+
+    u = _user(db_session, "Tele", telegram_id="7")
+    sub = _sub(db_session, u, _plan(db_session), days_left=3)
+    tg = _expiry_row(db_session, u, sub, NotificationChannel.telegram)
+    r = client.get(_url(tg))
+    assert 'class="tg-bubble"' in r.text and "<b>Bronze</b>" in r.text
+
+
+def test_audit_list_has_preview_buttons(client, db_session, login_as):
+    admin = _staff(db_session, Role.admin, "Adm3")
+    u = _user(db_session, "Lista", plex_email="l@example.com")
+    sub = _sub(db_session, u, _plan(db_session), days_left=3)
+    row = _expiry_row(db_session, u, sub, NotificationChannel.email)
+    login_as(client, admin.id)
+    r = client.get("/audit?tab=notifications")
+    assert f'data-preview="{row.id}"' in r.text
+    assert 'id="notif-preview"' in r.text

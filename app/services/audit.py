@@ -280,7 +280,30 @@ def list_notifications(
     rows = session.exec(
         stmt.order_by(NotificationLog.id.desc()).limit(limit)
     ).all()
+    return _enrich(session, rows)
 
+
+def get_notification(
+    session: Session, log_id: int, for_manager_id: int | None = None
+) -> NotificationLog | None:
+    """One log row, or None if missing or outside a manager's scope (same rule
+    as list_notifications: their users + themselves; invite rows excluded)."""
+    row = session.get(NotificationLog, log_id)
+    if row is None:
+        return None
+    if for_manager_id is not None and row.user_id not in _managed_ids(
+        session, for_manager_id
+    ):
+        return None
+    return row
+
+
+def describe_notification(session: Session, row: NotificationLog) -> dict:
+    """The same enriched dict list_notifications builds, for a single row."""
+    return _enrich(session, [row])[0]
+
+
+def _enrich(session: Session, rows) -> list[dict]:
     # Resolve recipient names + plan names in one pass each.
     names: dict[int, str] = {}
     uids = {r.user_id for r in rows if r.user_id is not None}

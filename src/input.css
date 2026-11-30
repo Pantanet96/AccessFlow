@@ -498,6 +498,62 @@
   /* failed notification row: tint the disclosure marker + summary text */
   .audit-item.af-failed > summary { @apply text-status-expired; }
 
+  /* ---- Notification content preview (native <dialog>, in-page popup) ----
+     Desktop: centred panel. Phone: full screen, close button always reachable,
+     the email scrolls inside its frame so the page never scrolls sideways. */
+  .np-open { @apply inline-flex items-center gap-1 border border-outline-variant text-on-surface
+                     hover:bg-surface-container-high transition-colors; }
+  .np-open .material-symbols-outlined { font-size: 1.05rem; }
+  .np-dialog {
+    @apply p-0 bg-transparent text-on-surface;
+    width: min(46rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+  }
+  .np-dialog::backdrop { background: rgb(0 0 0 / .7); }
+  .np-panel {
+    @apply flex flex-col bg-surface-container-high border border-outline-variant rounded-xl overflow-hidden;
+    max-height: calc(100dvh - 2rem);
+  }
+  .np-head {
+    @apply flex items-start justify-between gap-3 px-4 py-3 border-b border-outline-variant;
+  }
+  .np-title { @apply text-base font-bold text-on-surface leading-snug; }
+  .np-meta { @apply text-xs text-on-surface-variant mt-0.5 break-words; }
+  .np-close {
+    @apply flex-none inline-flex items-center justify-center w-9 h-9 rounded-full
+           text-on-surface-variant hover:bg-surface-container-highest transition-colors;
+  }
+  .np-note {
+    @apply flex items-center gap-1.5 px-4 py-2 text-xs text-on-surface-variant
+           bg-surface-container border-b border-outline-variant;
+  }
+  .np-note .material-symbols-outlined { font-size: 1rem; }
+  .np-body { @apply flex flex-col flex-1 min-h-0 p-4 gap-3 overflow-auto; }
+  .np-subject { @apply text-sm font-semibold text-on-surface break-words; }
+  .np-subject span { @apply font-normal text-on-surface-variant; }
+  .np-frame {
+    @apply w-full flex-1 rounded-lg border border-outline-variant bg-white;
+    min-height: 60vh;
+  }
+  .np-text {
+    @apply text-sm whitespace-pre-wrap break-words font-sans m-0 p-3 rounded-lg
+           bg-surface-container border border-outline-variant;
+  }
+  .np-empty { @apply flex flex-col items-center gap-2 px-4 py-10 text-center text-sm text-on-surface-variant; }
+  .tg-chat { @apply p-3 rounded-lg bg-surface-container; }
+  .tg-bubble {
+    @apply max-w-[34rem] px-3 py-2 rounded-2xl rounded-bl-sm text-sm leading-relaxed
+           whitespace-pre-wrap break-words bg-primary/15 border border-primary/30 text-on-surface;
+  }
+  .tg-bubble a { @apply underline; }
+  @media (max-width: 767px) {
+    .np-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; }
+    .np-panel { height: 100%; max-height: none; border-radius: 0; border: 0; }
+    .np-head { @apply sticky top-0 bg-surface-container-high z-10; }
+    .np-frame { min-height: 0; }
+  }
+
   /* ---- Notifications history: tab bar + filter row ---- */
   .notif-tabs { @apply flex gap-1 mb-gap-md border-b border-outline-variant; }
   .notif-tab {

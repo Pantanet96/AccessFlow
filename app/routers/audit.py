@@ -3,7 +3,7 @@
 Audit tab: SuperAdmin/Admin only. Notifications tab: also moderators, scoped to
 their own users.
 """
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlmodel import Session
 
@@ -11,6 +11,7 @@ from app.auth.deps import require_role
 from app.db import get_session
 from app.models import AppUser, NotificationType, Role
 from app.services import audit
+from app.services import notification_preview as notification_preview_service
 from app.templating import templates
 
 router = APIRouter()
@@ -65,3 +66,23 @@ def audit_page(
         ctx["entries"] = audit.list_recent(session, limit=300)
 
     return templates.TemplateResponse(request, "audit.html", ctx)
+
+
+@router.get("/audit/notifications/{log_id}/preview", response_class=HTMLResponse)
+def notification_preview(
+    request: Request,
+    log_id: int,
+    viewer: AppUser = Depends(
+        require_role(Role.superadmin, Role.admin, Role.moderator)
+    ),
+    session: Session = Depends(get_session),
+):
+    """Popup fragment: the message regenerated now (never stored)."""
+    for_manager_id = viewer.id if viewer.role == Role.moderator else None
+    row = audit.get_notification(session, log_id, for_manager_id)
+    if row is None:
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(request, "audit_preview.html", {
+        "n": audit.describe_notification(session, row),
+        "p": notification_preview_service.build_preview(session, row),
+    })
