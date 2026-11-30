@@ -102,7 +102,9 @@
     if (!dlg.open) dlg.showModal();
     fetch('/audit/notifications/' + btn.getAttribute('data-preview') + '/preview',
           {credentials: 'same-origin'})
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      // A redirect means the session expired (-> login page): never show that
+      // page inside the popup.
+      .then(function (r) { if (!r.ok || r.redirected) throw new Error(r.status); return r.text(); })
       .then(function (html) { body.innerHTML = html; })
       .catch(function () { shell(failed); });
   });
