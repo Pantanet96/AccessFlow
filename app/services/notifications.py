@@ -171,6 +171,19 @@ def _send_telegram(session, *, recipient, sub_id, ntype, dedup_key, type_, ctx) 
     )
 
 
+def _expiry_ctx(user: AppUser, plan: Plan, exp: str, days: int) -> dict:
+    """Context shared by user_expiry / user_overdue (send + content preview)."""
+    grace_left = user.grace_days + days    # days <= 0 when overdue
+    return {
+        "name": user.real_name,
+        "plan_name": plan.name,
+        "expiry_date": exp,
+        "days": days,
+        "grace_left": grace_left,
+        "suspended": days <= 0 and grace_left <= 0,
+    }
+
+
 def notify_expiry(
     session: Session, sub: Subscription, days: int, bucket: int | None = None
 ) -> None:
@@ -185,18 +198,9 @@ def notify_expiry(
     ntype = _ntype_for(days)
     exp = local_date(sub.expiry_at).isoformat()
     tag = "ovd" if overdue else "exp"      # dedup namespace per phase
-    grace_left = user.grace_days + days    # days <= 0 when overdue
-    suspended = overdue and grace_left <= 0
 
     user_type = "user_overdue" if overdue else "user_expiry"
-    uctx = {
-        "name": user.real_name,
-        "plan_name": plan.name,
-        "expiry_date": exp,
-        "days": days,
-        "grace_left": grace_left,
-        "suspended": suspended,
-    }
+    uctx = _expiry_ctx(user, plan, exp, days)
     _send_email(
         session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,
         dedup_key=f"{tag}:{sub.id}:{step}:{exp}:user:email", ctx=uctx,
@@ -346,6 +350,30 @@ def run_manager_digests(session, today=None) -> int:
 
 # ---- Invite email (no AppUser yet: the invitee signs up on Plex first) ----
 
+def _invite_ctx(session: Session, invite) -> dict:
+    """Invite email context (send + content preview)."""
+    import json
+
+    base = runtime_config.public_base_url()
+    try:
+        libraries = json.loads(invite.libraries) if invite.libraries else []
+    except (ValueError, TypeError):
+        libraries = []
+    if not libraries:
+        libraries = runtime_config.plex_default_sections()
+    plan = session.get(Plan, invite.plan_id) if invite.plan_id else None
+    inviter = session.get(AppUser, invite.created_by) if invite.created_by else None
+    return {
+        "name": invite.real_name,
+        "email": invite.email,
+        "login_url": f"{base}/login" if base else "",
+        "libraries": libraries,
+        "plan_name": plan.name if plan else "",
+        "inviter_name": (inviter.real_name if inviter else "") or "AccessFlow",
+        "expires_date": local_date(invite.expires_at).isoformat() if invite.expires_at else "",
+    }
+
+
 def notify_invite(session: Session, invite, *, resend: bool = False) -> bool:
     """Email an invitee the two ways in to the shared server. Returns True if the
     message went out.
@@ -359,26 +387,7 @@ def notify_invite(session: Session, invite, *, resend: bool = False) -> bool:
     The dedup key is built from `invite.token`, not `invite.id`: SQLite reuses
     row ids after a DELETE, and withdrawing an invite deletes it — an id-keyed
     send would be silently deduped away for whoever inherited the id next."""
-    import json
-
-    base = runtime_config.public_base_url()
-    try:
-        libraries = json.loads(invite.libraries) if invite.libraries else []
-    except (ValueError, TypeError):
-        libraries = []
-    if not libraries:
-        libraries = runtime_config.plex_default_sections()
-    plan = session.get(Plan, invite.plan_id) if invite.plan_id else None
-    inviter = session.get(AppUser, invite.created_by) if invite.created_by else None
-    ctx = {
-        "name": invite.real_name,
-        "email": invite.email,
-        "login_url": f"{base}/login" if base else "",
-        "libraries": libraries,
-        "plan_name": plan.name if plan else "",
-        "inviter_name": (inviter.real_name if inviter else "") or "AccessFlow",
-        "expires_date": local_date(invite.expires_at).isoformat() if invite.expires_at else "",
-    }
+    ctx = _invite_ctx(session, invite)
     locale = get_settings().default_locale
     subject, html, text = render_email(session, "invite", locale, ctx)
     if not (subject or html or text):
@@ -454,17 +463,9 @@ def notify_expiry_manual(session: Session, sub: Subscription) -> int:
     ntype = _ntype_for(days)
     exp = local_date(sub.expiry_at).isoformat()
     tag = "ovd" if overdue else "exp"
-    grace_left = user.grace_days + days
     user_type = "user_overdue" if overdue else "user_expiry"
     stamp = uuid.uuid4().hex  # unique per click -> every manual send fires, none deduped
-    ctx = {
-        "name": user.real_name,
-        "plan_name": plan.name,
-        "expiry_date": exp,
-        "days": days,
-        "grace_left": grace_left,
-        "suspended": overdue and grace_left <= 0,
-    }
+    ctx = _expiry_ctx(user, plan, exp, days)
     sent = 0
     sent += _send_email(
         session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,

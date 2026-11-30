@@ -1,0 +1,216 @@
+"""Content preview for the sent-notifications history.
+
+Message bodies are never stored: the preview rebuilds the context from the log
+row plus the data as it is today, and renders it with the CURRENT templates. So
+it shows what kind of message went out, not a byte-exact copy of it.
+
+Nothing "live" leaks into a preview: the unsubscribe link and the welcome's
+Telegram link (it carries an account-binding token) are replaced by "#".
+"""
+import html as _html
+import re
+from dataclasses import dataclass
+
+from sqlmodel import Session, select
+
+from app import runtime_config
+from app.config import get_settings
+from app.models import (
+    AppUser,
+    Broadcast,
+    Invite,
+    NotificationLog,
+    Plan,
+    Subscription,
+    local_date,
+)
+from app.services import broadcast as broadcast_service
+from app.services import notifications
+from app.services.notification_templates import render_email, render_telegram
+
+_PLACEHOLDER = "#"
+
+# exp|ovd:<sub>:<step|"manual">:[<stamp>:]<YYYY-MM-DD>:user:<channel>
+_EXPIRY_KEY_RE = re.compile(r"^(?:exp|ovd):\d+:[^:]+:(?:[0-9a-f]+:)?(\d{4}-\d{2}-\d{2}):")
+
+
+@dataclass
+class Preview:
+    available: bool
+    channel: str            # "email" | "telegram"
+    subject: str = ""
+    html: str = ""          # full email HTML (goes into an iframe srcdoc)
+    text: str = ""          # plain-text email body when there is no HTML
+    telegram_html: str = ""  # Telegram text, already converted to safe HTML
+
+
+def build_preview(session: Session, log: NotificationLog) -> Preview:
+    channel = log.channel.value
+    builder = _BUILDERS.get(_kind(log.type.value))
+    result = builder(session, log) if builder else None
+    if result is None:
+        return Preview(available=False, channel=channel)
+    if result.html or result.text or result.telegram_html:
+        return result
+    return Preview(available=False, channel=channel)  # template blanked out
+
+
+def _kind(type_value: str) -> str:
+    # Legacy day-specific members ("expiry_7d", "overdue_1d") -> generic ones.
+    if type_value.startswith("expiry_"):
+        return "expiry_reminder"
+    if type_value.startswith("overdue_"):
+        return "overdue_reminder"
+    return type_value
+
+
+def _render(session: Session, log: NotificationLog, type_: str, locale: str,
+            ctx: dict) -> Preview:
+    channel = log.channel.value
+    if channel == "telegram":
+        return Preview(True, channel,
+                       telegram_html=telegram_to_html(render_telegram(session, type_, locale, ctx)))
+    subject, html, text = render_email(session, type_, locale, ctx,
+                                       unsubscribe_url=_PLACEHOLDER)
+    return Preview(True, channel, subject=subject, html=html,
+                   text="" if html else text)
+
+
+def _expiry(session: Session, log: NotificationLog) -> Preview | None:
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    plan = session.get(Plan, sub.plan_id) if sub else None
+    if user is None or sub is None or plan is None:
+        return None
+    m = _EXPIRY_KEY_RE.match(log.dedup_key)
+    if m:
+        exp = m.group(1)
+    elif sub.expiry_at is not None:
+        exp = local_date(sub.expiry_at).isoformat()  # "fail:" rows carry no date
+    else:
+        return None
+    from datetime import date
+
+    days = (date.fromisoformat(exp) - local_date(log.sent_at)).days
+    type_ = "user_overdue" if days <= 0 else "user_expiry"
+    return _render(session, log, type_, user.locale,
+                   notifications._expiry_ctx(user, plan, exp, days))
+
+
+def _welcome(session: Session, log: NotificationLog) -> Preview | None:
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    plan = session.get(Plan, sub.plan_id) if sub else None
+    if user is None or sub is None or plan is None:
+        return None
+    ctx = notifications._welcome_ctx(session, user, plan, sub.expiry_at)
+    if ctx.get("telegram_link"):
+        ctx["telegram_link"] = _PLACEHOLDER  # carries an account-binding token
+    return _render(session, log, "welcome", user.locale, ctx)
+
+
+def _digest(session: Session, log: NotificationLog) -> Preview | None:
+    mgr = session.get(AppUser, log.user_id) if log.user_id else None
+    if mgr is None:
+        return None
+    lookahead = runtime_config.digest_lookahead()
+    items = notifications.collectables(session, manager_id=mgr.id,
+                                       lookahead=lookahead, today=log.sent_at)
+    ctx = {
+        "name": mgr.real_name,
+        "items": items,
+        "count": len(items),
+        "window_days": lookahead,
+        "total_eur": f"{sum(r['amount_cents'] for r in items) / 100:.2f}",
+    }
+    return _render(session, log, "manager_digest", mgr.locale, ctx)
+
+
+def _invite(session: Session, log: NotificationLog) -> Preview | None:
+    inv = session.get(Invite, log.invite_id) if log.invite_id else None
+    if inv is None:
+        return None
+    return _render(session, log, "invite", get_settings().default_locale,
+                   notifications._invite_ctx(session, inv))
+
+
+def _broadcast(session: Session, log: NotificationLog) -> Preview | None:
+    if log.broadcast_id is not None:
+        b = session.get(Broadcast, log.broadcast_id)
+    else:
+        # Rows from before broadcast_id: the latest broadcast created up to the
+        # send (the row is written right after its Broadcast, within seconds).
+        b = session.exec(
+            select(Broadcast)
+            .where(Broadcast.created_at <= log.sent_at)
+            .order_by(Broadcast.created_at.desc())
+        ).first()
+        if b is not None and (log.sent_at - b.created_at).total_seconds() > 3600:
+            b = None  # too far apart to be the same broadcast
+    if b is None:
+        return None
+    channel = log.channel.value
+    if channel == "telegram":
+        # Broadcasts go to Telegram as plain text (no parse_mode).
+        return Preview(True, channel, telegram_html=_html.escape(b.message, quote=False))
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    subjects = broadcast_service._EMAIL_SUBJECT
+    subject = subjects.get(user.locale if user else "", subjects["it"])
+    return Preview(True, channel, subject=subject, text=b.message)
+
+
+_BUILDERS = {
+    "expiry_reminder": _expiry,
+    "overdue_reminder": _expiry,
+    "welcome": _welcome,
+    "manager_digest": _digest,
+    "invite": _invite,
+    "broadcast": _broadcast,
+}
+
+
+# ---- Telegram MarkdownV2 -> HTML (display only) -------------------------------
+
+_MD_TAGS = {"*": "b", "_": "i", "~": "s", "`": "code"}
+_LINK_RE = re.compile(r"\[((?:\\.|[^\]\\])*)\]\(((?:\\.|[^)\\])*)\)")
+
+
+def _unescape(s: str) -> str:
+    return re.sub(r"\\(.)", r"\1", s)
+
+
+def telegram_to_html(md: str) -> str:
+    """Readable HTML from a MarkdownV2 message: drops escapes, maps *bold*,
+    _italic_, ~strike~, `code`, [text](url). Everything else is escaped."""
+    out: list[str] = []
+    open_tags: list[str] = []
+    i = 0
+    while i < len(md):
+        ch = md[i]
+        if ch == "\\" and i + 1 < len(md):
+            out.append(_html.escape(md[i + 1], quote=False))
+            i += 2
+            continue
+        if ch == "[":
+            m = _LINK_RE.match(md, i)
+            if m:
+                url = _unescape(m.group(2))
+                safe = url if url.startswith(("http://", "https://", "tg://")) else _PLACEHOLDER
+                out.append('<a href="%s">%s</a>' % (
+                    _html.escape(safe), telegram_to_html(m.group(1))))
+                i = m.end()
+                continue
+        if ch in _MD_TAGS:
+            tag = _MD_TAGS[ch]
+            if open_tags and open_tags[-1] == tag:
+                open_tags.pop()
+                out.append(f"</{tag}>")
+            else:
+                open_tags.append(tag)
+                out.append(f"<{tag}>")
+            i += 1
+            continue
+        out.append(_html.escape(ch, quote=False))
+        i += 1
+    out.extend(f"</{t}>" for t in reversed(open_tags))  # unbalanced input
+    return "".join(out)
