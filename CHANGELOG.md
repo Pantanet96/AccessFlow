@@ -5,6 +5,18 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-11-30
+
+### Added
+
+- Users page redesign: summary tiles (all users, active, expiring within 7 days, expired or suspended) that double as quick filters, an All / Clients / Staff switch, a Filters panel with removable chips for the active filters, initials avatars with a status dot, a status pill, a days-left bar and email/Telegram channel icons. Row actions (open, delete) sit in a "⋯" menu. On a phone the list uses matching cards.
+- User page redesign: a header with status and the main actions (send reminder, suspend or reactivate, renew), a stats row, and Overview / Subscription / Access tabs. The tab you were on is kept after saving a form.
+- Admins see a user's recent activity on their page: plan, access and manager changes, reminders, renewals, payments and email unsubscribes.
+
+### Changed
+
+- Name, role and manager are edited from the user page only; the users list no longer has inline editors.
+
 ## [1.7.0] - 2026-11-30
 
 ### Added
