@@ -489,3 +489,37 @@ def test_detail_activity_is_admin_only(client, db_session, login_as):
     login_as(client, mod.id)
     page = client.get(f"/users/{target.id}/subscription").text
     assert 'id="recentActivity"' not in page
+
+
+def test_detail_tab_links_point_at_panels(client, db_session, login_as):
+    # Without JS a tab link must still jump to its section.
+    admin = _mk(db_session, Role.admin, "LinkAdmin")
+    target = _mk(db_session, Role.user, "LinkTarget", manager_id=admin.id)
+    login_as(client, admin.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'href="#panel-panoramica"' in page
+    assert 'id="panel-panoramica"' in page
+
+
+def test_detail_long_handle_can_wrap(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "HandleAdmin")
+    target = AppUser(role=Role.user, real_name="HandleTarget", manager_id=admin.id,
+                     plex_username="a" * 60)
+    db_session.add(target)
+    db_session.commit()
+    login_as(client, admin.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'class="font-mono break-all">@' + "a" * 60 in page
+
+
+def test_detail_italian_wording(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "WordAdmin")
+    target = AppUser(role=Role.user, real_name="WordTarget", manager_id=admin.id,
+                     notify_email="w@x.com")
+    db_session.add(target)
+    db_session.commit()
+    login_as(client, admin.id)
+    page = client.get(f"/users/{target.id}/subscription?locale=it").text
+    assert "Utente dal" in page          # not "Cliente dal": staff have pages too
+    channels = page.split("channel-row")[1]
+    assert ">On<" in channels             # pairs with "Off"

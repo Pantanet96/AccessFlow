@@ -7,7 +7,7 @@
 <div class="flex flex-wrap items-end justify-between gap-gap-md mb-gap-md">
   <div class="flex flex-col gap-1">
     <h2 class="text-2xl font-bold text-on-surface tracking-tight">{{ _("Users") }}</h2>
-    <p class="text-sm text-on-surface-variant">{{ _("%(n)d accounts · %(m)d managers") % {'n': kpis.total, 'm': managers_by_id|length} }}</p>
+    <p class="text-sm text-on-surface-variant" data-managers="{{ manager_count }}">{{ _("%(n)d accounts · %(m)d managers") % {'n': kpis.total, 'm': manager_count} }}</p>
   </div>
   {% if can_import %}
   <div class="flex flex-wrap gap-gap-sm">

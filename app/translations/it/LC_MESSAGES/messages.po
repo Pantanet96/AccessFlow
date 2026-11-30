@@ -2685,7 +2685,7 @@ msgstr "Plex non raggiungibile: accesso non sospeso. Riprova più tardi."
 #: app/templates/subscriptions/detail.html:51
 #, python-format
 msgid "Member since %(d)s"
-msgstr "Cliente dal %(d)s"
+msgstr "Utente dal %(d)s"
 
 #: app/templates/subscriptions/detail.html:59
 msgid "Send reminder"
@@ -2882,7 +2882,7 @@ msgstr "Nessuna email"
 #: app/templates/subscriptions/detail.html:365
 #: app/templates/subscriptions/detail.html:371
 msgid "On"
-msgstr "Attivo"
+msgstr "On"
 
 #: app/templates/subscriptions/detail.html:366
 #: app/templates/subscriptions/detail.html:372 app/templates/users/_ui.html:39

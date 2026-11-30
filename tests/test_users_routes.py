@@ -471,3 +471,15 @@ def test_users_list_rows_carry_state(client, db_session, login_as):
     cards = page.split('id="usersCards"')[1].split("</ul>")[0]
     for part in (table, cards):
         assert 'data-state="suspended"' in part
+
+
+def test_users_list_manager_count_scoped_to_moderator(client, db_session, login_as):
+    # The subtitle counts the managers of the users the viewer can see, not
+    # every admin/moderator on the server.
+    mod = _mk(db_session, Role.moderator, "CountMod")
+    other = _mk(db_session, Role.moderator, "CountOtherMod")
+    _mk(db_session, Role.admin, "CountAdmin")
+    _mk(db_session, Role.user, "CountMine", manager_id=mod.id)
+    _mk(db_session, Role.user, "CountTheirs", manager_id=other.id)
+    login_as(client, mod.id)
+    assert 'data-managers="1"' in client.get("/users").text

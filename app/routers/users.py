@@ -59,6 +59,8 @@ def _render_list(request, viewer, session, error=None, message=None,
             "sub_info": sub_info,
             "states": states,
             "kpis": kpis,
+            # Managers of the users this viewer sees (a moderator: just them).
+            "manager_count": len({u.manager_id for u in user_rows if u.manager_id}),
             "plans_in_use": plans_in_use,
             "stale": stale or [],
             "error": error,
