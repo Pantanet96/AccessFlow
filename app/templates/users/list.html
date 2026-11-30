@@ -1,10 +1,14 @@
 {% extends "base.html" %}
+{% from "users/_ui.html" import avatar, state_pill, expiry_bar with context %}
 {% block title %}{{ _("Users") }}{% endblock %}
 {% block content %}
 {# Hierarchy ranks: you can only delete someone strictly below you. #}
 {% set RANK = {'user': 0, 'moderator': 1, 'admin': 2, 'superadmin': 3} %}
-<div class="flex flex-wrap items-center justify-between gap-gap-md mb-gap-md">
-  <h2 class="text-2xl font-bold text-on-surface tracking-tight">{{ _("Users") }}</h2>
+<div class="flex flex-wrap items-end justify-between gap-gap-md mb-gap-md">
+  <div class="flex flex-col gap-1">
+    <h2 class="text-2xl font-bold text-on-surface tracking-tight">{{ _("Users") }}</h2>
+    <p class="text-sm text-on-surface-variant">{{ _("%(n)d accounts · %(m)d managers") % {'n': kpis.total, 'm': managers_by_id|length} }}</p>
+  </div>
   {% if can_import %}
   <div class="flex flex-wrap gap-gap-sm">
     <form method="post" action="/users/import-plex"
@@ -29,263 +33,218 @@
 {% if message %}<p class="text-status-active text-sm font-medium mb-3">{{ message }}</p>{% endif %}
 {% if error %}<p class="text-status-expired text-sm font-medium mb-3">{{ error }}</p>{% endif %}
 
+{#- KPI tiles double as quick filters (JS). "All" clears the quick filters. -#}
+<section aria-label="{{ _('Summary') }}" class="grid grid-cols-2 lg:grid-cols-4 gap-gap-sm mb-gap-md">
+  {% for key, label, n, hint, dot in [
+      ('all', _("All users"), kpis.total, _("%(c)d clients · %(s)d staff") % {'c': kpis.clients, 's': kpis.staff}, 'bg-outline'),
+      ('active', _("Active"), kpis.active, _("valid subscription"), 'bg-status-active'),
+      ('soon', _("Expiring ≤ 7 days"), kpis.soon, _("to renew"), 'bg-status-suspended'),
+      ('attention', _("Expired / suspended"), kpis.attention, _("access at risk"), 'bg-status-expired'),
+  ] %}
+  <button type="button" class="kpi-card" data-kpi="{{ key }}" aria-pressed="false">
+    <span class="flex items-center justify-between gap-2 w-full text-sm text-on-surface-variant">{{ label }}<span class="w-2 h-2 rounded-full flex-none {{ dot }}" aria-hidden="true"></span></span>
+    <span data-kpi-count class="text-3xl font-bold tracking-tight text-on-surface">{{ n }}</span>
+    <span class="text-xs text-text-muted">{{ hint }}</span>
+  </button>
+  {% endfor %}
+</section>
+
 {% if stale %}
-<div class="suspend-banner">
-  <strong class="flex items-center gap-2">
-    <span class="material-symbols-outlined text-base" aria-hidden="true">warning</span>
-    {{ _("No longer shared on Plex (removed outside the app):") }}
-  </strong>
-  <p>{{ stale|join(', ') }}</p>
-  <small class="text-on-surface-variant">{{ _("Review and delete them here if access was revoked on purpose.") }}</small>
+<div class="notice notice--warn">
+  <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
+  <span class="flex-1 min-w-[14rem]"><strong>{{ _("No longer shared on Plex (removed outside the app):") }}</strong> {{ stale|join(', ') }}
+    <small class="block text-on-surface-variant">{{ _("Review and delete them here if access was revoked on purpose.") }}</small></span>
 </div>
 {% endif %}
 
 {% if lib_drift %}
-<div class="rounded-lg py-3 px-4 mb-4 bg-status-suspended/10 border-l-4 border-status-suspended">
-  <strong class="flex items-center gap-2 text-status-suspended">
-    <span class="material-symbols-outlined text-base" aria-hidden="true">warning</span>
-    {{ _("Plex libraries changed") }}
-  </strong>
-  {% if lib_drift.new_on_plex %}
-  <p class="mt-2 mb-0">{{ _("New on Plex, not shared by any plan/default yet:") }}
-    <strong class="text-on-surface">{{ lib_drift.new_on_plex|join(', ') }}</strong></p>
-  <small class="text-on-surface-variant">{{ _("Add them to a plan or the default in Settings if you want them shared. New libraries are never shared automatically.") }}</small>
-  {% endif %}
-  {% if lib_drift.stale_refs %}
-  <p class="mt-2 mb-0">{{ _("Referenced in config but no longer on Plex:") }}
-    <strong class="text-on-surface">{{ lib_drift.stale_refs|join(', ') }}</strong></p>
-  <small class="text-on-surface-variant">{{ _("These titles are skipped when sharing; remove them from the plan/default/overrides.") }}</small>
-  {% endif %}
+<div class="notice notice--warn">
+  <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
+  <span class="flex-1 min-w-[14rem]">
+    <strong>{{ _("Plex libraries changed") }}</strong>
+    {% if lib_drift.new_on_plex %}
+    <span class="block mt-1">{{ _("New on Plex, not shared by any plan/default yet:") }}
+      <strong class="text-on-surface">{{ lib_drift.new_on_plex|join(', ') }}</strong></span>
+    <small class="block text-on-surface-variant">{{ _("Add them to a plan or the default in Settings if you want them shared. New libraries are never shared automatically.") }}</small>
+    {% endif %}
+    {% if lib_drift.stale_refs %}
+    <span class="block mt-1">{{ _("Referenced in config but no longer on Plex:") }}
+      <strong class="text-on-surface">{{ lib_drift.stale_refs|join(', ') }}</strong></span>
+    <small class="block text-on-surface-variant">{{ _("These titles are skipped when sharing; remove them from the plan/default/overrides.") }}</small>
+    {% endif %}
+  </span>
 </div>
 {% endif %}
+
 {% if needs_sub %}
-<div class="rounded-lg py-3 px-4 mb-4 bg-status-suspended/10 border-l-4 border-status-suspended">
-  <details>
-    <summary class="lib-sum font-semibold text-status-suspended">
-      <span class="material-symbols-outlined text-base" aria-hidden="true">warning</span>
-      {{ _("Users without an active subscription (%(n)d):") % {'n': needs_sub|length} }}
-    </summary>
-    <ul class="mt-2 mb-0 pl-5 list-disc">
-      {% for u in needs_sub %}
-      <li><a href="/users/{{ u.id }}/subscription" class="text-primary-container hover:text-primary">{{ u.real_name }}</a>
-        {% if u.plex_email %}<small class="text-on-surface-variant">({{ u.plex_email }})</small>{% endif %}</li>
-      {% endfor %}
-    </ul>
-    <small class="text-on-surface-variant">{{ _("Assign a plan and a manager so they enter the billing lifecycle.") }}</small>
-  </details>
+<div class="notice notice--warn">
+  <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
+  <span class="flex-1 min-w-[14rem]">
+    <strong>{{ _("Users without an active subscription (%(n)d):") % {'n': needs_sub|length} }}</strong>
+    {% for u in needs_sub[:3] %}<a href="/users/{{ u.id }}/subscription" class="font-medium">{{ u.real_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    {%- if needs_sub|length > 3 %} {{ _("+%(n)d more") % {'n': needs_sub|length - 3} }}{% endif %}
+    <small class="block text-on-surface-variant">{{ _("Assign a plan and a manager so they enter the billing lifecycle.") }}</small>
+  </span>
 </div>
 {% endif %}
+
 <div class="users-toolbar">
   <div class="relative flex-[3_1_16rem]">
     <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 -mt-px text-lg text-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
-    <input type="search" id="userSearch" placeholder="{{ _('Search name or email…') }}" aria-label="{{ _('Search') }}"
-           class="w-full pl-10 pr-3 py-2 rounded-lg bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+    <input type="search" id="userSearch" placeholder="{{ _('Search name, username or email…') }}" aria-label="{{ _('Search') }}"
+           class="w-full h-10 pl-10 pr-3 rounded-lg bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+  </div>
+  <div class="seg" role="group" aria-label="{{ _('Show') }}">
+    <button type="button" data-group="all" aria-pressed="true">{{ _("All") }} <span class="seg__n">{{ kpis.total }}</span></button>
+    <button type="button" data-group="clients" aria-pressed="false">{{ _("Clients") }} <span class="seg__n">{{ kpis.clients }}</span></button>
+    <button type="button" data-group="staff" aria-pressed="false">{{ _("Staff") }} <span class="seg__n">{{ kpis.staff }}</span></button>
   </div>
   <details class="filters-details">
-    <summary class="btn-sm inline-flex items-center gap-2 border border-outline-variant text-on-surface-variant cursor-pointer select-none [&::-webkit-details-marker]:hidden">
+    <summary class="btn-sm h-10 inline-flex items-center gap-2 border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface cursor-pointer select-none">
       <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
       {{ _("Filters") }}
-      <span id="filterCount" class="badge badge--cancelled hidden"></span>
+      <span id="filterCount" class="filter-count hidden"></span>
     </summary>
-    <select id="filterRole" aria-label="{{ _('Role') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="">{{ _("All roles") }}</option>
-      <option value="superadmin">superadmin</option>
-      {% for r in roles %}<option value="{{ r.value }}">{{ r.value }}</option>{% endfor %}
-    </select>
-    <select id="filterStatus" aria-label="{{ _('Access') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="">{{ _("All") }}</option>
-      <option value="active">{{ _("Active") }}</option>
-      <option value="suspended">{{ _("Suspended") }}</option>
-      <option value="off">{{ _("Off") }}</option>
-    </select>
-    <select id="filterSub" aria-label="{{ _('Subscription') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="">{{ _("All") }}</option>
-      <option value="active">{{ _("Active") }}</option>
-      <option value="expired">{{ _("Expired") }}</option>
-      <option value="none">{{ _("No plan") }}</option>
-    </select>
-    {% if can_assign_manager %}
-    <select id="filterManager" aria-label="{{ _('Manager') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="">{{ _("All managers") }}</option>
-      {% for c in candidates %}<option value="{{ c.real_name|lower }}">{{ c.real_name }}</option>{% endfor %}
-      <option value="__none__">{{ _("— none —") }}</option>
-    </select>
-    {% endif %}
-    <select id="filterPlan" aria-label="{{ _('Plan') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="">{{ _("All plans") }}</option>
-      {% for p in plans_in_use %}<option value="{{ p|lower }}">{{ p }}</option>{% endfor %}
-    </select>
-    <select id="filterExp" aria-label="{{ _('Expiry') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="">{{ _("Any expiry") }}</option>
-      <option value="expired">{{ _("Expired") }}</option>
-      <option value="soon">{{ _("Expiring ≤7 days") }}</option>
-      <option value="later">{{ _("Valid") }}</option>
-      <option value="unlimited">{{ _("Unlimited") }}</option>
-      <option value="none">{{ _("No plan") }}</option>
-    </select>
-    <select id="sortBy" aria-label="{{ _('Sort') }}"
-            class="rounded-lg bg-surface-container border border-outline-variant text-on-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-      <option value="name">{{ _("Name A→Z") }}</option>
-      <option value="name-desc">{{ _("Name Z→A") }}</option>
-      <option value="role">{{ _("Role") }}</option>
-      <option value="manager">{{ _("Manager") }}</option>
-      <option value="expts">{{ _("Expiry (soonest)") }}</option>
-    </select>
+    <div class="filters-panel">
+      <select id="filterRole" aria-label="{{ _('Role') }}">
+        <option value="">{{ _("All roles") }}</option>
+        <option value="superadmin">superadmin</option>
+        {% for r in roles %}<option value="{{ r.value }}">{{ r.value }}</option>{% endfor %}
+      </select>
+      <select id="filterStatus" aria-label="{{ _('Access') }}">
+        <option value="">{{ _("Access: all") }}</option>
+        <option value="active">{{ _("Active") }}</option>
+        <option value="suspended">{{ _("Suspended") }}</option>
+        <option value="off">{{ _("Off") }}</option>
+      </select>
+      <select id="filterSub" aria-label="{{ _('Subscription') }}">
+        <option value="">{{ _("Subscription: all") }}</option>
+        <option value="active">{{ _("Active") }}</option>
+        <option value="expired">{{ _("Expired") }}</option>
+        <option value="none">{{ _("No plan") }}</option>
+      </select>
+      {% if can_assign_manager %}
+      <select id="filterManager" aria-label="{{ _('Manager') }}">
+        <option value="">{{ _("All managers") }}</option>
+        {% for c in candidates %}<option value="{{ c.real_name|lower }}">{{ c.real_name }}</option>{% endfor %}
+        <option value="__none__">{{ _("— none —") }}</option>
+      </select>
+      {% endif %}
+      <select id="filterPlan" aria-label="{{ _('Plan') }}">
+        <option value="">{{ _("All plans") }}</option>
+        {% for p in plans_in_use %}<option value="{{ p|lower }}">{{ p }}</option>{% endfor %}
+      </select>
+      <select id="filterExp" aria-label="{{ _('Expiry') }}">
+        <option value="">{{ _("Any expiry") }}</option>
+        <option value="expired">{{ _("Expired") }}</option>
+        <option value="soon">{{ _("Expiring ≤7 days") }}</option>
+        <option value="later">{{ _("Valid") }}</option>
+        <option value="unlimited">{{ _("Unlimited") }}</option>
+        <option value="none">{{ _("No plan") }}</option>
+      </select>
+      <select id="sortBy" aria-label="{{ _('Sort') }}">
+        <option value="name">{{ _("Name A→Z") }}</option>
+        <option value="name-desc">{{ _("Name Z→A") }}</option>
+        <option value="role">{{ _("Role") }}</option>
+        <option value="manager">{{ _("Manager") }}</option>
+        <option value="expts">{{ _("Expiry (soonest)") }}</option>
+      </select>
+    </div>
   </details>
 </div>
+<div id="filterChips" class="flex flex-wrap gap-2 empty:hidden mb-2" aria-live="polite"></div>
 <p id="userCount" class="users-count" data-tpl="{{ _('{shown} of {total} users') }}"></p>
 
-{#- No `responsive` class / data-label here, unlike the other tables: this one
-   is `hidden md:block` and the mobile viewport gets the card list below
-   instead, so the stacked-card CSS would never fire. -#}
-<div class="hidden md:block rounded-xl border border-outline-variant bg-surface-container-low overflow-x-auto">
+{#- Desktop table; the phone gets the card list below (same data-* so one
+    filter pass drives both). -#}
+<div class="hidden md:block rounded-2xl border border-outline-variant bg-surface-container-low overflow-x-auto">
 <table class="w-full text-sm text-left" id="usersTable">
   <thead>
-    <tr class="border-b border-outline-variant text-on-surface-variant text-xs uppercase tracking-wide">
-      <th class="py-3 px-3 font-semibold min-w-[14rem]">{{ _("Real name") }}</th>
-      <th class="py-3 px-3 font-semibold">{{ _("Role") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[12rem]">{{ _("Contact") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[9rem]">{{ _("Manager") }}</th>
+    <tr class="border-b border-outline-variant text-text-muted text-xs uppercase tracking-wide">
+      <th class="py-3 pl-5 pr-3 font-semibold min-w-[15rem]">{{ _("User") }}</th>
+      <th class="py-3 px-3 font-semibold">{{ _("Status") }}</th>
       <th class="py-3 px-3 font-semibold min-w-[7rem]">{{ _("Plan") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[6rem] text-center">{{ _("Subscription") }}</th>
-      <th class="py-3 px-3 font-semibold text-center">{{ _("Access") }}</th>
-      <th class="py-3 px-3 font-semibold">{{ _("Actions") }}</th>
+      <th class="py-3 px-3 font-semibold min-w-[11rem]">{{ _("Expiry") }}</th>
+      <th class="py-3 px-3 font-semibold min-w-[8rem]">{{ _("Manager") }}</th>
+      <th class="py-3 px-3 font-semibold">{{ _("Channels") }}</th>
+      <th class="py-3 pl-3 pr-5"><span class="sr-only">{{ _("Actions") }}</span></th>
     </tr>
   </thead>
   <tbody>
     {% for u in users %}
     {% set info = sub_info.get(u.id) %}
-    <tr class="border-b border-outline-variant last:border-0 hover:bg-surface-container-high/40 transition-colors cursor-pointer"
+    {% set st = states[u.id] %}
+    <tr class="border-b border-outline-variant/60 last:border-0 hover:bg-surface-container-high/40 transition-colors cursor-pointer"
         data-href="/users/{{ u.id }}/subscription"
         data-name="{{ u.real_name|lower }}"
         data-email="{{ (u.plex_email or '')|lower }} {{ (u.effective_notify_email or '')|lower }} {{ (u.plex_username or '')|lower }}"
         data-role="{{ u.role.value }}"
+        data-group="{{ 'clients' if u.role.value == 'user' else 'staff' }}"
+        data-state="{{ st }}"
         data-status="{{ 'off' if not u.is_active else ('suspended' if u.access_suspended else 'active') }}"
         data-sub="{{ 'active' if (info and info['_active']) else ('expired' if info else 'none') }}"
         data-manager="{{ managers_by_id.get(u.manager_id, '')|lower }}"
         data-plan="{{ (info.plan if info else '')|lower }}"
         data-expcat="{{ info.cat if info else 'none' }}"
         data-expts="{{ info.expiry.strftime('%Y-%m-%d') if (info and info.expiry) else ('9999' if (info and info.cat == 'unlimited') else '') }}">
-      {# Username sits under the name instead of owning a column: same pairing
-         the mobile card already uses, and it buys the name field the width it
-         needs to show a full "Firstname Lastname" without clipping. #}
-      <td class="py-3 px-3 font-medium text-on-surface">
-        {% if can_rename %}
-        <form method="post" action="/users/{{ u.id }}/name">
-          <input name="real_name" value="{{ u.real_name }}"
-                 class="w-full bg-transparent border border-transparent hover:border-outline-variant focus:bg-surface-container rounded px-2 py-1 -mx-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
-                 onchange="this.form.submit()" aria-label="{{ _('Real name') }}">
-        </form>
-        {% else %}{{ u.real_name }}{% endif %}
-        <span class="account-handle block truncate" title="{{ u.plex_username or '' }}">{{ u.plex_username or '—' }}</span>
-      </td>
-      <td class="py-3 px-3">
-        {% if can_manage_roles and u.role.value != 'superadmin' %}
-        <form method="post" action="/users/{{ u.id }}/role">
-          <select name="role" onchange="this.form.submit()"
-                  class="bg-surface-container border border-outline-variant rounded-md px-2 py-1 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-            {% for r in roles %}
-            <option value="{{ r.value }}" {% if r == u.role %}selected{% endif %}>{{ r.value }}</option>
-            {% endfor %}
-          </select>
-        </form>
-        {% else %}<span class="text-on-surface-variant">{{ u.role.value }}</span>{% endif %}
-      </td>
-      <td class="py-3 px-3">
-        <div class="contact-cell">
-          <span>{{ u.plex_email or '—' }}</span>
-          {% if u.effective_notify_email and u.effective_notify_email != u.plex_email %}
-          <small title="{{ _('Notify') }}" class="flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm" aria-hidden="true">mail</span>{{ u.effective_notify_email }}
-          </small>{% endif %}
-          {% if u.telegram_id %}
-          <small class="flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm" aria-hidden="true">send</span>{{ _("Telegram linked") }}
-          </small>{% endif %}
-          {# Only where an address exists: with none on file there is nothing
-             to switch off. The one-click link in an email flips this without
-             the user ever opening the app, so it has to show up here. #}
-          {% if u.effective_notify_email and not u.notify_via_email %}
-          <small class="flex items-center gap-1 text-error" data-flag="email-off"
-                 title="{{ _('This user turned off email notifications: expiry warnings are not emailed.') }}">
-            <span class="material-symbols-outlined text-sm" aria-hidden="true">notifications_off</span>{{ _("Email off") }}
-          </small>{% endif %}
+      <td class="py-3 pl-5 pr-3">
+        <div class="flex items-center gap-3 min-w-0">
+          {{ avatar(u, st) }}
+          <span class="flex flex-col gap-0.5 min-w-0">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-on-surface truncate">{{ u.real_name }}</span>
+              {% if u.role.value != 'user' %}<span class="role-chip">{{ u.role.value }}</span>{% endif %}
+            </span>
+            {% if u.plex_username %}<span class="account-handle truncate">@{{ u.plex_username }}</span>{% endif %}
+          </span>
         </div>
       </td>
+      <td class="py-3 px-3">{{ state_pill(st) }}</td>
+      <td class="py-3 px-3 text-on-surface">{{ info.plan if info else '—' }}</td>
+      <td class="py-3 px-3">{{ expiry_bar(info, 'max-w-[11rem]') }}</td>
+      <td class="py-3 px-3 text-on-surface-variant whitespace-nowrap">{{ managers_by_id.get(u.manager_id, '—') }}</td>
       <td class="py-3 px-3">
-        {% if can_assign_manager and u.role.value == 'user' %}
-        <form method="post" action="/users/{{ u.id }}/manager">
-          <select name="manager_id" onchange="this.form.submit()"
-                  class="bg-surface-container border border-outline-variant rounded-md px-2 py-1 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-            <option value="">{{ _("— none —") }}</option>
-            {% for c in candidates %}
-            <option value="{{ c.id }}" {% if c.id == u.manager_id %}selected{% endif %}>{{ c.real_name }}</option>
-            {% endfor %}
-          </select>
-        </form>
-        {% else %}<span class="text-on-surface-variant">{{ managers_by_id.get(u.manager_id, '—') }}</span>{% endif %}
-      </td>
-      <td class="py-3 px-3 text-on-surface-variant">{{ info.plan if info else '—' }}</td>
-      {# Expiry + Subscription were two columns saying the same thing twice (an
-         expired subscription is an expired date). One cell: the date, plus the
-         badge that qualifies it. #}
-      {# Date over badge, not side by side: stacked, the column only has to be
-         as wide as the wider of the two (~6rem) instead of their sum. #}
-      <td class="py-3 px-3 text-on-surface-variant text-center">
-        {% if not info %}<span class="text-on-surface-variant">—</span>
-        {% else %}
-        <span class="flex flex-col items-center gap-1 whitespace-nowrap">
-          <span>{% if info.cat == 'unlimited' %}∞{% else %}{{ info.expiry | date }}{% endif %}</span>
-          {# One badge, not two: a non-active subscription reads "Expired"
-             whatever the date says, so the status wins over the date category. #}
-          {% if not info['_active'] or info.cat == 'expired' %}
-            <span class="badge badge--cancelled">{{ _("Expired") }}</span>
-          {% elif info.cat == 'soon' %}
-            <span class="badge badge--suspended">{{ _("Soon") }}</span>
+        <span class="flex gap-1.5">
+          {% if u.effective_notify_email and not u.notify_via_email %}
+          {# The one-click link in an email flips this without the user ever
+             opening the app, so it has to show up here. #}
+          <span class="chan chan--warn" data-flag="email-off" role="img"
+                aria-label="{{ _('Email off') }}"
+                title="{{ _('This user turned off email notifications: expiry warnings are not emailed.') }}">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications_off</span></span>
+          {% elif u.effective_notify_email %}
+          <span class="chan chan--on" role="img" aria-label="{{ _('Email') }}: {{ u.effective_notify_email }}" title="{{ u.effective_notify_email }}">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span></span>
           {% else %}
-            <span class="badge badge--active">{{ _("Active") }}</span>
+          <span class="chan" role="img" aria-label="{{ _('No email') }}" title="{{ _('No email') }}">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span></span>
+          {% endif %}
+          {% if u.telegram_id %}
+          <span class="chan chan--on" role="img" aria-label="{{ _('Telegram linked') }}" title="{{ _('Telegram linked') }}">
+            <span class="material-symbols-outlined" aria-hidden="true">send</span></span>
+          {% else %}
+          <span class="chan" role="img" aria-label="{{ _('Telegram not linked') }}" title="{{ _('Telegram not linked') }}">
+            <span class="material-symbols-outlined" aria-hidden="true">send</span></span>
           {% endif %}
         </span>
-        {% endif %}
       </td>
-      <td class="py-3 px-3 text-center">
-        {% if not u.is_active %}<span class="badge badge--cancelled">{{ _("Off") }}</span>
-        {% elif u.access_suspended %}<span class="badge badge--suspended">{{ _("Suspended") }}</span>
-        {% else %}<span class="badge badge--active">{{ _("Active") }}</span>{% endif %}
-      </td>
-      <td class="py-3 px-3">
-        <div class="row-actions">
-          {% if can_rename %}
-          <button type="button"
-                  class="btn-sm inline-flex items-center gap-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
-                  title="{{ _('Edit name') }}"
-                  onclick="var i=this.closest('tr').querySelector('input[name=real_name]'); if(i){i.focus(); i.select();}">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">edit</span>
-          </button>
-          {% endif %}
-          {# Icon-only: the labels cost ~180px of table width per row and the
-             icons are already paired with title + aria-label. #}
-          <a href="/users/{{ u.id }}/subscription" role="button"
-             class="btn-sm inline-flex items-center gap-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
-             title="{{ _('Subscription') }}" aria-label="{{ _('Subscription') }}">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">credit_card</span>
-          </a>
-          {% if can_delete and u.id != current_user.id and u.is_active and RANK[u.role.value] < RANK[current_user.role.value] %}
-          <form method="post" action="/users/{{ u.id }}/delete"
-                onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
-            <button type="submit" class="btn-sm btn-red inline-flex items-center gap-1"
-                    title="{{ _('Delete') }}" aria-label="{{ _('Delete') }}">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
-            </button>
-          </form>
-          {% endif %}
-        </div>
+      <td class="py-3 pl-3 pr-5 text-right">
+        <details class="row-menu" id="rowMenu-{{ u.id }}">
+          <summary class="row-menu__btn" aria-label="{{ _('Actions') }}: {{ u.real_name }}">
+            <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+          </summary>
+          <div class="row-menu__panel">
+            <a href="/users/{{ u.id }}/subscription" class="row-menu__item">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">person</span>{{ _("Open") }}</a>
+            {% if can_delete and u.id != current_user.id and u.is_active and RANK[u.role.value] < RANK[current_user.role.value] %}
+            <form method="post" action="/users/{{ u.id }}/delete" class="m-0"
+                  onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
+              <button type="submit" class="row-menu__item row-menu__item--danger">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete") }}</button>
+            </form>
+            {% endif %}
+          </div>
+        </details>
       </td>
     </tr>
     {% endfor %}
@@ -295,47 +254,35 @@
 <ul class="md:hidden flex flex-col gap-gap-sm" id="usersCards">
   {% for u in users %}
   {% set info = sub_info.get(u.id) %}
-  {% set parts = u.real_name.split() %}
-  {% set initials = (parts[0][0] ~ (parts[1][0] if parts|length > 1 else ''))|upper %}
-  {% if not u.is_active %}
-    {% set card_badge = _("Off") %}
-    {% set card_cls = "badge--cancelled" %}
-  {% elif u.access_suspended %}
-    {% set card_badge = _("Suspended") %}
-    {% set card_cls = "badge--suspended" %}
-  {% elif info and info.cat == 'expired' %}
-    {% set card_badge = _("Expired") %}
-    {% set card_cls = "badge--expired" %}
-  {% elif info and info.cat == 'soon' %}
-    {% set card_badge = _("Expiring soon") %}
-    {% set card_cls = "badge--suspended" %}
-  {% else %}
-    {% set card_badge = _("Active") %}
-    {% set card_cls = "badge--active" %}
-  {% endif %}
+  {% set st = states[u.id] %}
   <li data-name="{{ u.real_name|lower }}"
       data-email="{{ (u.plex_email or '')|lower }} {{ (u.effective_notify_email or '')|lower }} {{ (u.plex_username or '')|lower }}"
       data-role="{{ u.role.value }}"
+      data-group="{{ 'clients' if u.role.value == 'user' else 'staff' }}"
+      data-state="{{ st }}"
       data-status="{{ 'off' if not u.is_active else ('suspended' if u.access_suspended else 'active') }}"
       data-sub="{{ 'active' if (info and info['_active']) else ('expired' if info else 'none') }}"
       data-manager="{{ managers_by_id.get(u.manager_id, '')|lower }}"
       data-plan="{{ (info.plan if info else '')|lower }}"
       data-expcat="{{ info.cat if info else 'none' }}"
       data-expts="{{ info.expiry.strftime('%Y-%m-%d') if (info and info.expiry) else ('9999' if (info and info.cat == 'unlimited') else '') }}">
-    <a href="/users/{{ u.id }}/subscription" class="flex items-center gap-gap-sm rounded-xl border border-outline-variant bg-surface-container-low p-3 no-underline text-inherit hover:bg-surface-container-high transition-colors">
-      <span class="w-9 h-9 flex-none rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-xs font-bold text-on-surface-variant">{{ initials }}</span>
-      <span class="flex-1 min-w-0">
-        <span class="block font-medium text-on-surface truncate">{{ u.real_name }}</span>
-        {# Role and Plex handle share one line so the card keeps its height.
-           No "—" when there's no handle (local accounts): the separator and the
-           dash would cost a third of the line to say nothing. #}
-        <span class="block text-xs text-on-surface-variant truncate">{{ u.role.value }}{% if u.plex_username %} · <span class="font-mono">{{ u.plex_username }}</span>{% endif %}</span>
+    <a href="/users/{{ u.id }}/subscription" class="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-3 no-underline text-inherit hover:bg-surface-container-high transition-colors">
+      {{ avatar(u, st, 'sm') }}
+      <span class="flex-1 min-w-0 flex flex-col gap-0.5">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="flex-1 min-w-0 font-semibold text-on-surface truncate">{{ u.real_name }}</span>
+          {% if u.effective_notify_email and not u.notify_via_email %}
+          <span class="material-symbols-outlined text-base text-status-suspended flex-none" data-flag="email-off"
+                role="img" aria-label="{{ _('Email off') }}" title="{{ _('Email off') }}">notifications_off</span>
+          {% endif %}
+          <span class="flex-none">{{ state_pill(st) }}</span>
+        </span>
+        {# Role and Plex handle share one line so the card keeps its height. #}
+        <span class="block text-xs text-on-surface-variant truncate">
+          {%- if u.role.value != 'user' %}{{ u.role.value }}{% else %}{{ info.plan if info else _("No plan") }}{% endif %}
+          {%- if u.plex_username %} · <span class="font-mono">@{{ u.plex_username }}</span>{% endif %}</span>
+        {% if info %}<span class="block mt-1.5">{{ expiry_bar(info) }}</span>{% endif %}
       </span>
-      {% if u.effective_notify_email and not u.notify_via_email %}
-      <span class="material-symbols-outlined text-base text-error flex-none" data-flag="email-off"
-            role="img" aria-label="{{ _('Email off') }}" title="{{ _('Email off') }}">notifications_off</span>
-      {% endif %}
-      <span class="badge {{ card_cls }} flex-none">{{ card_badge }}</span>
     </a>
   </li>
   {% endfor %}
@@ -382,11 +329,15 @@
   const tbody  = document.querySelector('#usersTable tbody');
   const count  = document.getElementById('userCount');
   const empty  = document.getElementById('noUsers');
+  const chips  = document.getElementById('filterChips');
   const pagePrev = document.getElementById('pagePrev');
   const pageNext = document.getElementById('pageNext');
   const pageInfo = document.getElementById('pageInfo');
   const perPage  = document.getElementById('perPage');
+  const kpiBtns  = Array.from(document.querySelectorAll('[data-kpi]'));
+  const groupBtns = Array.from(document.querySelectorAll('.seg [data-group]'));
   if (!tbody) return;
+  const selects = [fRole, fStat, fSub, fMan, fPlan, fExp].filter(Boolean);
   const cardsList = document.getElementById('usersCards');
   // cards[i] is the mobile card of rows[i]; sort() reorders both together.
   let cards = cardsList ? Array.from(cardsList.children) : [];
@@ -396,7 +347,31 @@
   let PER_PAGE = 20;
   let page = 1;
   let matches = rows;
+  // Quick filters: KPI tile + Clients/Staff toggle. They stack with the
+  // search box and the Filters panel.
+  let kpi = 'all', group = 'all';
+  const KPI_STATES = { active: ['active'], soon: ['soon'], attention: ['expired', 'suspended'] };
 
+  function syncPressed() {
+    kpiBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kpi === kpi)));
+    groupBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+  }
+  function renderChips() {
+    chips.replaceChildren();
+    selects.forEach(sel => {
+      if (!sel.value) return;
+      const chip = document.createElement('span');
+      chip.className = 'filter-chip';
+      chip.textContent = sel.getAttribute('aria-label') + ': ' + sel.options[sel.selectedIndex].text;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', {{ _("Remove filter")|tojson }} + ' ' + chip.textContent);
+      x.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+      x.addEventListener('click', () => { sel.value = ''; apply(); });
+      chip.appendChild(x);
+      chips.appendChild(chip);
+    });
+  }
   function apply() {
     const q = search.value.trim().toLowerCase();
     const r = fRole.value, st = fStat.value, sb = fSub.value, pl = fPlan.value, ex = fExp.value;
@@ -405,17 +380,22 @@
     const activeCount = [r, st, sb, mn, pl, ex].filter(Boolean).length;
     filterCount.textContent = activeCount || '';
     filterCount.classList.toggle('hidden', activeCount === 0);
+    const kpiStates = KPI_STATES[kpi];
     matches = rows.filter(tr => {
-      const manOk = !mn || (mn === '__none__' ? !tr.dataset.manager : tr.dataset.manager === mn);
-      return (!q || tr.dataset.name.includes(q) || tr.dataset.email.includes(q))
-          && (!r || tr.dataset.role === r)
-          && (!st || tr.dataset.status === st)
-          && (!sb || tr.dataset.sub === sb)
+      const d = tr.dataset;
+      const manOk = !mn || (mn === '__none__' ? !d.manager : d.manager === mn);
+      return (!q || d.name.includes(q) || d.email.includes(q))
+          && (!kpiStates || kpiStates.includes(d.state))
+          && (group === 'all' || d.group === group)
+          && (!r || d.role === r)
+          && (!st || d.status === st)
+          && (!sb || d.sub === sb)
           && manOk
-          && (!pl || tr.dataset.plan === pl)
-          && (!ex || tr.dataset.expcat === ex);
+          && (!pl || d.plan === pl)
+          && (!ex || d.expcat === ex);
     });
     page = 1;
+    renderChips();
     paginate();
   }
   function paginate() {
@@ -449,17 +429,35 @@
       if (card && cardsList) cardsList.appendChild(card);
     });
   }
-  // Click anywhere on a row -> subscription page, same as the mobile card.
-  // Delegated on tbody so it survives the sort() re-append. The credit_card
-  // link in the actions cell stays: it's the keyboard-reachable path, and a
-  // row is not focusable.
+  // Click anywhere on a row -> detail page, same as the mobile card. The
+  // "⋯" menu holds the keyboard-reachable Open link.
   tbody.addEventListener('click', (e) => {
-    if (e.target.closest('a, button, input, select, textarea, label, form')) return;
+    if (e.target.closest('a, button, input, select, textarea, label, form, details')) return;
     if (window.getSelection().toString()) return;  // don't hijack text selection
     const tr = e.target.closest('tr[data-href]');
     if (tr) window.location.href = tr.dataset.href;
   });
+  // One open popup at a time (row menus, Filters); a click outside closes them.
+  const popups = () => document.querySelectorAll('details.row-menu[open], details.filters-details[open]');
+  document.addEventListener('toggle', (e) => {
+    if (!e.target.open || !e.target.matches('details.row-menu, details.filters-details')) return;
+    popups().forEach(d => { if (d !== e.target) d.open = false; });
+  }, true);
+  document.addEventListener('click', (e) => {
+    popups().forEach(d => { if (!d.contains(e.target)) d.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') popups().forEach(d => { d.open = false; });
+  });
 
+  kpiBtns.forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.kpi === 'all') { kpi = 'all'; group = 'all'; }
+    else kpi = (kpi === b.dataset.kpi) ? 'all' : b.dataset.kpi;
+    syncPressed(); apply();
+  }));
+  groupBtns.forEach(b => b.addEventListener('click', () => {
+    group = b.dataset.group; syncPressed(); apply();
+  }));
   pagePrev.addEventListener('click', () => { page--; paginate(); });
   pageNext.addEventListener('click', () => { page++; paginate(); });
   perPage.addEventListener('change', () => {
@@ -467,8 +465,9 @@
     page = 1;
     paginate();
   });
-  [search, fRole, fStat, fSub, fMan, fPlan, fExp].forEach(el => el && el.addEventListener('input', apply));
+  [search, ...selects].forEach(el => el.addEventListener('input', apply));
   sortBy.addEventListener('change', () => { sort(); apply(); });
+  syncPressed();
   apply();
 })();
 </script>

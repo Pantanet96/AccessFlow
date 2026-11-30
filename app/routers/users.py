@@ -10,6 +10,7 @@ from app.models import AppUser, Plan, Role, Subscription, SubscriptionStatus, lo
 from app.permissions import Capability
 from app.config import get_settings
 from app.services import access_service, audit, plex_import, plex_service, users as users_svc
+from app.services.user_status import expiry_meta, kpi_counts, user_state
 from app.security import safe_next_url
 from app.services.plex_service import PlexNotConnected
 from app.templating import templates
@@ -37,6 +38,8 @@ def _render_list(request, viewer, session, error=None, message=None,
     )
     # Warn-only: libraries added/removed on Plex vs what the app shares.
     lib_drift = access_service.library_drift(session) if is_admin else {}
+    states = {u.id: user_state(u, sub_info.get(u.id)) for u in user_rows}
+    kpis = kpi_counts([states[u.id] for u in user_rows], [u.role for u in user_rows])
     return templates.TemplateResponse(
         request,
         "users/list.html",
@@ -54,6 +57,8 @@ def _render_list(request, viewer, session, error=None, message=None,
             "needs_sub": needs_sub,
             "lib_drift": lib_drift,
             "sub_info": sub_info,
+            "states": states,
+            "kpis": kpis,
             "plans_in_use": plans_in_use,
             "stale": stale or [],
             "error": error,
@@ -87,15 +92,11 @@ def _subscription_info(session, user_ids):
         prev = info.get(s.user_id)
         if prev and prev["_active"] and not is_active:
             continue
-        if s.expiry_at is None:
-            cat = "unlimited"
-        else:
-            dleft = (local_date(s.expiry_at) - today).days
-            cat = "expired" if dleft < 0 else ("soon" if dleft <= 7 else "later")
+        meta = expiry_meta(s.start_at, s.expiry_at, today)
         plan = plan_map.get(s.plan_id)
         name = plan.name if plan else "—"
         info[s.user_id] = {
-            "plan": name, "expiry": s.expiry_at, "cat": cat, "_active": is_active,
+            "plan": name, "expiry": s.expiry_at, "_active": is_active, **meta,
         }
         if plan:
             plans_in_use.add(name)
