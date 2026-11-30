@@ -5,6 +5,16 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-11-30
+
+### Added
+
+- Sent notifications: each row has a "View content" button that opens the message in a popup (email with its subject and layout, Telegram as a chat bubble, broadcast text). The content is regenerated on demand with the current templates, never stored. Unsubscribe and Telegram-binding links are disabled in the preview. Moderators can open only their own users' notifications.
+
+### Changed
+
+- Broadcast log rows now record which broadcast they belong to (migration `e5f6a7b8c9d0`).
+
 ## [1.6.1] - 2026-11-16
 
 ### Changed
