@@ -81,7 +81,7 @@
 </section>
 
 {#- Stats row. -#}
-<section aria-label="{{ _('Summary') }}" class="grid grid-cols-2 lg:grid-cols-4 gap-gap-sm mb-gap-md">
+<section aria-label="{{ _('Summary') }}" class="grid grid-cols-2 {{ 'lg:grid-cols-4' if lib_count else 'lg:grid-cols-3' }} gap-gap-sm mb-gap-md">
   <div class="stat-card">
     <span class="stat-card__label">{{ _("Expires in") }}</span>
     {% if not info %}<span class="stat-card__value">—</span><span class="stat-card__hint">{{ _("No plan") }}</span>
