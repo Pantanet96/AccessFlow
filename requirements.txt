@@ -1,14 +1,14 @@
-fastapi==0.162.5
-uvicorn==0.54.0
+fastapi==0.165.0
+uvicorn==0.55.0
 # The two [standard] extras we actually want (fast event loop + HTTP parser).
 # The rest of [standard] is dead weight here: websockets (unused protocol),
 # watchfiles (--reload, dev only) and PyYAML (~6MB combined).
 uvloop==0.23.0
 httptools==0.9.0
-sqlmodel==0.0.49
+sqlmodel==0.0.50
 alembic==1.20.1
 pydantic-settings==2.16.3
-passlib[bcrypt]==1.7.4
+passlib[bcrypt]==1.9.5
 itsdangerous==2.2.0
 plexapi==4.18.3
 python-telegram-bot==21.11.1
@@ -17,9 +17,9 @@ jinja2==3.1.6
 python-dateutil==4.0.0
 bcrypt==4.0.1
 cryptography==50.0.2
-python-multipart==0.0.33
+python-multipart==0.0.34
 segno==1.6.6  # QR code for the two-step verification setup (pure Python, no deps)
-httpx==0.28.1
+httpx==0.29.0
 
 # Dropped: aiosmtplib — it was unused (mail_service uses stdlib smtplib), so
 # removing it also removes CVE-2026-53533 from the tree.

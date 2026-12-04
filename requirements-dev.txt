@@ -5,4 +5,4 @@
 pytest==9.2.0
 # pybabel (extract/update/compile). Build-time only — the production image
 # compiles catalogs in a throwaway stage, see Dockerfile.
-babel==2.18.0
+babel==2.19.0
