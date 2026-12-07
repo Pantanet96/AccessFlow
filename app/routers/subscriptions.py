@@ -72,6 +72,14 @@ def subscription_detail(
         and sub is not None
         and sub.expiry_at is not None
     )
+    # Trial renewal: converting to a paid plan is a paid-plan change + a renewal
+    # (moderator OK); extending hands out free days, so it needs change_plan_any.
+    is_trial_sub = (
+        can_manage and sub is not None and plan is not None and plan.is_trial
+        and has_capability(viewer, Capability.renew_subscription)
+    )
+    can_convert_trial = is_trial_sub and has_capability(viewer, Capability.change_plan_paid)
+    can_extend_trial = is_trial_sub and has_capability(viewer, Capability.change_plan_any)
     reminder_sent = request.query_params.get("sent")
     suspend_failed = bool(request.query_params.get("suspend_failed"))
     can_change_paid = can_manage and has_capability(viewer, Capability.change_plan_paid)
@@ -126,6 +134,12 @@ def subscription_detail(
             "renewals": renewals,
             "plans": plans,
             "can_renew": can_renew,
+            "can_convert_trial": can_convert_trial,
+            "can_extend_trial": can_extend_trial,
+            "trial_max_days": sub_svc.TRIAL_MAX_DAYS,
+            "paid_plans": [
+                p for p in plans if p.is_paid and not p.is_trial and not p.is_unlimited
+            ],
             "can_remind": can_remind,
             "reminder_sent": reminder_sent,
             "suspend_failed": suspend_failed,
@@ -385,6 +399,73 @@ def create_renewal(
         session, viewer.id, "create_renewal", "subscription", sub_id,
         {"periods": max(1, periods)},
     )
+    return RedirectResponse(
+        f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@router.post("/subscriptions/{sub_id}/trial/convert")
+def convert_trial(
+    sub_id: int,
+    plan_slug: str = Form(...),
+    periods: int = Form(1),
+    viewer: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    """Trial -> paid plan, then the classic flow: a pending renewal to mark paid
+    (paying it re-grants access)."""
+    sub = session.get(Subscription, sub_id)
+    target = _load_sub_for_renew(session, viewer, sub)
+    if not has_capability(viewer, Capability.change_plan_paid):
+        raise HTTPException(status_code=403)
+    plan = sub_svc.get_plan_by_slug(session, plan_slug)
+    if plan is None or not plan.active:
+        raise HTTPException(status_code=404)
+    try:
+        sub_svc.convert_trial(
+            session, sub, plan, periods=periods, actor_id=viewer.id,
+            collected_by=target.manager_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    audit.record(
+        session, viewer.id, "change_plan", "app_user", target.id, {"plan": plan.slug}
+    )
+    audit.record(
+        session, viewer.id, "create_renewal", "subscription", sub_id,
+        {"periods": max(1, periods)},
+    )
+    from app.services import access_service
+
+    access_service.sync_overseerr_permissions(session, target)
+    return RedirectResponse(
+        f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@router.post("/subscriptions/{sub_id}/trial/extend")
+def extend_trial(
+    sub_id: int,
+    days: int = Form(...),
+    viewer: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    """Give a trial more days (max TRIAL_MAX_DAYS) and re-grant access."""
+    sub = session.get(Subscription, sub_id)
+    target = _load_sub_for_renew(session, viewer, sub)
+    if not has_capability(viewer, Capability.change_plan_any):
+        raise HTTPException(status_code=403)
+    try:
+        sub_svc.extend_trial(session, sub, days)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    audit.record(
+        session, viewer.id, "extend_trial", "subscription", sub_id, {"days": days}
+    )
+    if target.access_suspended:
+        from app.services import access_service
+
+        access_service.reactivate(session, target)
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
     )

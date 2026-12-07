@@ -3015,6 +3015,35 @@ msgstr ""
 msgid "Remove filter"
 msgstr ""
 
+msgid "extended the trial"
+msgstr ""
+
+#, python-format
+msgid "+%(n)s days"
+msgstr ""
+
+msgid "Renew trial"
+msgstr ""
+
+msgid "Paid plan"
+msgstr ""
+
+msgid "Switch plan and create renewal (pending)"
+msgstr ""
+
+msgid "Paid time starts when you mark the renewal as paid; access is restored then."
+msgstr ""
+
+#, python-format
+msgid "Extend trial by (days, max %(n)d)"
+msgstr ""
+
+msgid "Extend trial"
+msgstr ""
+
+msgid "Counted from today if the trial has already expired. Access is restored."
+msgstr ""
+
 #~ msgid "Your %(plan)s subscription expires in %(days)d day(s)"
 #~ msgstr ""
 
