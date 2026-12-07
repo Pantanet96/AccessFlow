@@ -20,6 +20,7 @@ from app.models import (
     NotificationLog,
     NotificationType,
     Plan,
+    Role,
     Subscription,
     SubscriptionStatus,
     local_date,
@@ -345,6 +346,59 @@ def run_manager_digests(session, today=None) -> int:
                 ntype=NotificationType.manager_digest, type_="manager_digest",
                 dedup_key=f"digest:{mid}:{period}:telegram", ctx=ctx,
             )
+    return sent
+
+
+# ---- Lapsed trial still on the server: ask staff to remove the user ----
+
+def _trial_removal_ctx(recipient: AppUser, row: dict) -> dict:
+    """Context for manager_trial_removal (send + content preview)."""
+    return {
+        "name": recipient.real_name,
+        "user_name": row["user"].real_name,
+        "plan_name": row["plan"].name,
+        "expiry_date": local_date(row["sub"].expiry_at).isoformat(),
+        "days": row["days_over"],
+    }
+
+
+def _trial_removal_recipients(session: Session, user: AppUser) -> list[AppUser]:
+    """The user's manager plus every admin/superadmin (only they can remove from
+    Plex; the manager is told because the user is theirs)."""
+    staff = session.exec(
+        select(AppUser)
+        .where(AppUser.is_active.is_(True))
+        .where(AppUser.role.in_((Role.admin, Role.superadmin)))
+    ).all()
+    out = {u.id: u for u in staff}
+    if user.manager_id and user.manager_id not in out:
+        mgr = session.get(AppUser, user.manager_id)
+        if mgr is not None and mgr.is_active and mgr.role != Role.user:
+            out[mgr.id] = mgr
+    return list(out.values())
+
+
+def run_trial_removal_reminders(session: Session, today: datetime | None = None) -> int:
+    """Once per lapsed trial period (dedup on sub + its expiry date): tell the
+    manager and admins that the user is still on the Plex server. A trial that
+    is extended and lapses again has a new expiry, so it is reminded again."""
+    from app.services.trial_cleanup import all_lapsed_trials
+
+    sent = 0
+    with mail_service.bulk_session():
+        for row in all_lapsed_trials(session, today=today):
+            sub = row["sub"]
+            exp = local_date(sub.expiry_at).isoformat()
+            for rcpt in _trial_removal_recipients(session, row["user"]):
+                ctx = _trial_removal_ctx(rcpt, row)
+                for channel, send in (("email", _send_email), ("telegram", _send_telegram)):
+                    sent += send(
+                        session, recipient=rcpt, sub_id=sub.id,
+                        ntype=NotificationType.trial_removal,
+                        type_="manager_trial_removal",
+                        dedup_key=f"trialrm:{sub.id}:{exp}:{rcpt.id}:{channel}",
+                        ctx=ctx,
+                    )
     return sent
 
 

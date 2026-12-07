@@ -31,6 +31,7 @@ _ACTION_LABELS = {
     "create_subscription": N_("assigned a plan"),
     "change_plan": N_("changed the plan"),
     "create_renewal": N_("created a renewal"),
+    "extend_trial": N_("extended the trial"),
     "pay_renewal": N_("confirmed a payment / renewal"),
     "request_renewal": N_("requested a renewal"),
     "delete_renewal": N_("deleted a renewal request"),
@@ -107,6 +108,8 @@ def _detail_summary(action: str, detail: dict | None) -> str:
         return detail.get("plan", "")
     if action == "telegram_sync_overseerr":
         return detail.get("direction", "")
+    if action == "extend_trial":
+        return _("+%(n)s days") % {"n": detail.get("days", "?")}
     if action == "set_grace":
         return str(detail.get("grace_days", ""))
     if action == "change_role":
@@ -231,6 +234,7 @@ _NTYPE_LABELS = {
     "welcome": N_("welcome"),
     "manager_digest": N_("manager digest"),
     "manager_collect": N_("manager collect"),
+    "trial_removal": N_("lapsed trial: remove from server"),
     "broadcast": N_("broadcast"),
     "invite": N_("invite"),
     "expiry_7d": N_("expiry reminder"),
@@ -249,6 +253,7 @@ _FILTER_NTYPES = (
     NotificationType.overdue_reminder,
     NotificationType.welcome,
     NotificationType.manager_digest,
+    NotificationType.trial_removal,
     NotificationType.broadcast,
     NotificationType.invite,
 )

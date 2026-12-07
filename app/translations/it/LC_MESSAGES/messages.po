@@ -3130,6 +3130,44 @@ msgstr "Nessun utente corrisponde ai filtri."
 msgid "Remove filter"
 msgstr "Rimuovi filtro"
 
+msgid "extended the trial"
+msgstr "ha prolungato la prova"
+
+#, python-format
+msgid "+%(n)s days"
+msgstr "+%(n)s giorni"
+
+msgid "Renew trial"
+msgstr "Rinnova prova"
+
+msgid "Paid plan"
+msgstr "Piano a pagamento"
+
+msgid "Switch plan and create renewal (pending)"
+msgstr "Cambia piano e crea rinnovo (in sospeso)"
+
+msgid "Paid time starts when you mark the renewal as paid; access is restored then."
+msgstr "Il periodo pagato parte quando segni il rinnovo come pagato; l'accesso viene ripristinato in quel momento."
+
+#, python-format
+msgid "Extend trial by (days, max %(n)d)"
+msgstr "Prolunga la prova di (giorni, max %(n)d)"
+
+msgid "Extend trial"
+msgstr "Prolunga prova"
+
+msgid "Counted from today if the trial has already expired. Access is restored."
+msgstr "Contati da oggi se la prova è già scaduta. L'accesso viene ripristinato."
+
+msgid "lapsed trial: remove from server"
+msgstr "prova scaduta: da rimuovere dal server"
+
+msgid "Manager — lapsed trial to remove from the server"
+msgstr "Manager — prova scaduta da rimuovere dal server"
+
+msgid "Lapsed trials to remove from the server"
+msgstr "Prove scadute da rimuovere dal server"
+
 #~ msgid "Plex User Manager"
 #~ msgstr "Plex User Manager"
 

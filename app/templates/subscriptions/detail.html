@@ -5,7 +5,8 @@
 {#- The expiry override needs can_manage too: the route refuses an admin on
     their own subscription. -#}
 {%- set can_override_expiry = can_manage and is_admin and sub -%}
-{%- set show_sub_tab = can_change_paid or can_change_any or can_renew or can_override_expiry or renewals -%}
+{%- set can_renew_trial = can_convert_trial or can_extend_trial -%}
+{%- set show_sub_tab = can_change_paid or can_change_any or can_renew or can_renew_trial or can_override_expiry or renewals -%}
 {%- set tabs = [('panoramica', _("Overview"))] -%}
 {%- if show_sub_tab %}{% set tabs = tabs + [('abbonamento', _("Subscription"))] %}{% endif -%}
 {%- if can_manage %}{% set tabs = tabs + [('accesso', _("Access"))] %}{% endif -%}
@@ -54,7 +55,7 @@
       <span>{{ _("Member since %(d)s") % {'d': target.created_at | date} }}</span>
     </div>
   </div>
-  {% if can_remind or can_manage or can_renew %}
+  {% if can_remind or can_manage or can_renew or can_renew_trial %}
   <div class="flex flex-wrap gap-gap-sm w-full sm:w-auto">
     {% if can_remind %}
     <form method="post" action="/subscriptions/{{ sub.id }}/remind" class="m-0 flex-1 sm:flex-none">
@@ -75,7 +76,7 @@
       </form>
       {% endif %}
     {% endif %}
-    {% if can_renew %}
+    {% if can_renew or can_renew_trial %}
     <a href="#renew" data-tab-link="abbonamento" class="flex-1 sm:flex-none btn-sm h-10 inline-flex items-center justify-center gap-1.5 bg-primary-container text-on-primary font-semibold no-underline hover:bg-primary transition-colors">
       <span class="material-symbols-outlined text-base" aria-hidden="true">autorenew</span>{{ _("Renew") }}</a>
     {% endif %}
@@ -209,6 +210,37 @@
       </label>
       <button type="submit" class="btn-primary">{{ _("Create renewal (pending)") }}</button>
     </form>
+  </div>
+  {% endif %}
+
+  {% if can_renew_trial %}
+  <div class="panel-card flex flex-col gap-gap-md" id="renew">
+    <h3 class="panel-card__title">{{ _("Renew trial") }}</h3>
+    {% if can_convert_trial and paid_plans %}
+    <form method="post" action="/subscriptions/{{ sub.id }}/trial/convert" class="flex flex-wrap items-end gap-gap-sm">
+      <label class="field">{{ _("Paid plan") }}
+        <select name="plan_slug" required>
+          {% for p in paid_plans %}
+          <option value="{{ p.slug }}">{{ p.name }} ({{ p.price_cents | euros }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">{{ _("Periods to renew") }}
+        <input type="number" name="periods" min="1" max="60" step="1" value="1" class="sm:w-28">
+      </label>
+      <button type="submit" class="btn-primary">{{ _("Switch plan and create renewal (pending)") }}</button>
+      <small class="basis-full text-on-surface-variant">{{ _("Paid time starts when you mark the renewal as paid; access is restored then.") }}</small>
+    </form>
+    {% endif %}
+    {% if can_extend_trial %}
+    <form method="post" action="/subscriptions/{{ sub.id }}/trial/extend" class="flex flex-wrap items-end gap-gap-sm">
+      <label class="field">{{ _("Extend trial by (days, max %(n)d)") % {'n': trial_max_days} }}
+        <input type="number" name="days" min="1" max="{{ trial_max_days }}" step="1" value="7" required class="sm:w-28">
+      </label>
+      <button type="submit" class="btn-outline">{{ _("Extend trial") }}</button>
+      <small class="basis-full text-on-surface-variant">{{ _("Counted from today if the trial has already expired. Access is restored.") }}</small>
+    </form>
+    {% endif %}
   </div>
   {% endif %}
 

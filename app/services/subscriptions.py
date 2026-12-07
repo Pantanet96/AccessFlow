@@ -3,7 +3,9 @@
 Rules:
 - Expiry on renewal: new_expiry = max(today, current_expiry) + plan_duration.
 - F&F (is_unlimited): expiry is None (never expires); not renewable.
-- Trial: expiry = start + trial_days (<= TRIAL_MAX_DAYS); not renewable.
+- Trial: expiry = start + trial_days (<= TRIAL_MAX_DAYS). Not renewed like a
+  paid plan: it is extended (extend_trial) or converted to a paid plan through
+  a pending renewal (convert_trial).
 - Changing a plan never grants paid time: F&F clears expiry; switching away
   from unlimited sets expiry to now (a renewal then adds time); paid->paid
   keeps the current expiry (new price/duration apply at the next renewal).
@@ -206,6 +208,52 @@ def change_plan(
             periods=periods, causale="Plan upgrade", paid_at=start,
         )
     return sub
+
+
+def extend_trial(session: Session, sub: Subscription, days: int) -> Subscription:
+    """Give a trial `days` more days (1..TRIAL_MAX_DAYS): from today if it has
+    already run out (the lapsed days are not owed back), else from its current
+    expiry. Access is re-granted by the caller (access_service.reactivate)."""
+    plan = session.get(Plan, sub.plan_id)
+    if plan is None or not plan.is_trial:
+        raise ValueError("Only a trial can be extended")
+    if not 1 <= days <= TRIAL_MAX_DAYS:
+        raise ValueError(f"Trial extension must be 1-{TRIAL_MAX_DAYS} days")
+    now = utcnow()
+    base = max(now, sub.expiry_at) if sub.expiry_at else now
+    sub.expiry_at = base + timedelta(days=days)
+    sub.status = SubscriptionStatus.active
+    session.add(sub)
+    session.commit()
+    session.refresh(sub)
+    return sub
+
+
+def convert_trial(
+    session: Session,
+    sub: Subscription,
+    new_plan: Plan,
+    *,
+    periods: int = 1,
+    actor_id: int | None,
+    collected_by: int | None,
+) -> Renewal:
+    """Move a trial onto a paid plan through the classic two-step renewal: the
+    plan switches now and a *pending* renewal is opened; paying it
+    (mark_renewal_paid) adds the paid time from today -- or from the trial's end
+    if it is still running -- and the pay route re-grants access."""
+    plan = session.get(Plan, sub.plan_id)
+    if plan is None or not plan.is_trial:
+        raise ValueError("Only a trial can be converted")
+    if not new_plan.is_paid or new_plan.is_trial or new_plan.is_unlimited:
+        raise ValueError("A trial can only be converted to a paid plan")
+    # No start date: the trial's expiry is kept, so the payment's base is
+    # max(today, trial end) and no paid time is granted before the payment.
+    change_plan(session, sub, new_plan)
+    return create_renewal(
+        session, sub, actor_id=actor_id, collected_by=collected_by,
+        due_at=utcnow(), periods=periods,
+    )
 
 
 def create_renewal(

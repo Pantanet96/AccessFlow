@@ -126,6 +126,23 @@ def _digest(session: Session, log: NotificationLog) -> Preview | None:
     return _render(session, log, "manager_digest", mgr.locale, ctx)
 
 
+def _trial_removal(session: Session, log: NotificationLog) -> Preview | None:
+    rcpt = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    if rcpt is None or sub is None or sub.expiry_at is None:
+        return None
+    user = session.get(AppUser, sub.user_id)
+    plan = session.get(Plan, sub.plan_id)
+    if user is None or plan is None:
+        return None
+    row = {
+        "user": user, "sub": sub, "plan": plan,
+        "days_over": (local_date(log.sent_at) - local_date(sub.expiry_at)).days,
+    }
+    return _render(session, log, "manager_trial_removal", rcpt.locale,
+                   notifications._trial_removal_ctx(rcpt, row))
+
+
 def _invite(session: Session, log: NotificationLog) -> Preview | None:
     inv = session.get(Invite, log.invite_id) if log.invite_id else None
     if inv is None:
@@ -164,6 +181,7 @@ _BUILDERS = {
     "overdue_reminder": _expiry,
     "welcome": _welcome,
     "manager_digest": _digest,
+    "trial_removal": _trial_removal,
     "invite": _invite,
     "broadcast": _broadcast,
 }

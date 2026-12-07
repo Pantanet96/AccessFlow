@@ -81,6 +81,9 @@ class AppUser(SQLModel, table=True):
     # Access lifecycle / library sharing
     shared_libraries: str | None = None  # JSON list of section titles; null = global default
     access_suspended: bool = Field(default=False)  # libraries removed on Plex
+    # Set by "Remove from Plex" (friend removed), cleared by "Reactivate access".
+    # access_suspended alone can't tell a suspension from a removal.
+    plex_removed_at: NaiveDatetime | None = None
     grace_days: int = Field(default=0)  # days after expiry before auto-suspend (0..15)
     overseerr_prev_permissions: int | None = None  # saved before disabling, restored on enable
 

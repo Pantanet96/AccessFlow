@@ -34,6 +34,7 @@ def _run_expiry_scan() -> None:
         prune_old_notifications,
         run_expiry_scan,
         run_manager_digests,
+        run_trial_removal_reminders,
     )
 
     log = logging.getLogger("pum.scheduler")
@@ -51,6 +52,8 @@ def _run_expiry_scan() -> None:
         ("expire_invites", expire_invites),
         # Weekly per-manager collect digest (only fires on each manager's weekday).
         ("manager_digests", run_manager_digests),
+        # Trials lapsed 15+ days ago, still on Plex: ask staff to remove (once).
+        ("trial_removal_reminders", run_trial_removal_reminders),
         # Trim notification_log to the admin-configured retention window (no-op at 0).
         ("prune_notifications", prune_old_notifications),
     )

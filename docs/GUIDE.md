@@ -36,7 +36,8 @@ users under the same server, each one seeing only their own.
 By default only two special plans exist:
 
 - **Family & Friends** — free, never expires.
-- **Trial** — timed trial period (max 30 days), not renewable.
+- **Trial** — timed trial period (max 30 days). When it ends it can be moved to a
+  paid plan or extended (see "Trial expired" below).
 
 **Paid plans** (with custom price and duration) are created by the SuperAdmin as
 needed from the Plans page — there are no predefined ones.
@@ -59,6 +60,19 @@ needed from the Plans page — there are no predefined ones.
       method** (e.g. "PayPal", "cash"). Only then is the expiration extended and the
       revenue counted.
    - Multiple periods can be renewed at once.
+
+**2b. Trial expired**
+   - From the user page, **Renew trial** offers two options:
+     - **Switch to a paid plan**: choose the plan and the periods → a *pending* renewal
+       is created, then it follows the two-step renewal above. Paid time starts when
+       it is marked as paid, and access is restored then. Moderators can do this for
+       their own users.
+     - **Extend the trial** by 1–30 days (admins only), counted from today if it has
+       already expired. Access is restored.
+   - At expiry the libraries are hidden, but the user stays on the Plex server. If
+     the trial isn't renewed within **15 days**, the manager and the admins get one
+     reminder (email/Telegram) and the user appears in the home page to-do list until
+     an admin uses **Remove from Plex**.
 
 **3. Expiration reminders (automatic)**
    - A daily job checks who's about to expire and sends reminders via **email** and

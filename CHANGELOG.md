@@ -5,6 +5,22 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-07
+
+### Fixed
+
+- An expired trial can now be renewed from the user page ("Renew trial"). Switching to a paid plan opens a pending renewal, like a normal renewal: marking it paid starts the paid time from today and restores access. Before, the only way was "Change plan", which skipped the payment step and never restored access. Admins can also extend a trial by 1 to 30 days, counted from today if it has already expired; access is restored.
+
+### Added
+
+- 15 days after a trial expires without being renewed, the user's manager and the admins get one email/Telegram reminder to remove the user from the Plex server. Their libraries are already hidden at expiry, but they stay on the server until removed. The message can be edited in Settings → Notification templates.
+- Lapsed trials still on the server are listed in the home page to-do list until someone removes them from Plex.
+
+### Changed
+
+- The app now records when a user was removed from Plex (migration `a9b0c1d2e3f4`, filled in from the activity log for users already removed). "Reactivate access" clears it.
+- Dependencies updated: fastapi 0.165.0, uvicorn 0.55.0, sqlmodel 0.0.50, passlib 1.9.5, python-multipart 0.0.34, httpx 0.29.0.
+
 ## [1.8.0] - 2026-11-30
 
 ### Added
