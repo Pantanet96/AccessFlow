@@ -136,3 +136,24 @@ def test_history_preview_rebuilds_the_reminder(db_session, monkeypatch):
     ).first()
     p = build_preview(db_session, log)
     assert p.available and "Preview" in p.html
+
+
+# ---- worklist ----
+
+def test_worklist_lists_lapsed_trial_until_removed(client, db_session, login_as, monkeypatch):
+    from app.services.worklist import build_worklist
+
+    monkeypatch.setattr(plex_service, "remove_friend", lambda email: None)
+    mod = _staff(db_session, Role.moderator, "ModWl", "modwl@ex.com")
+    other = _staff(db_session, Role.moderator, "OtherWl", "otherwl@ex.com")
+    u, _ = _trial_user(db_session, "Lingering", days_over=20, manager_id=mod.id)
+
+    assert [r["user"].id for r in build_worklist(db_session, mod)["trial_to_remove"]] == [u.id]
+    assert build_worklist(db_session, other)["trial_to_remove"] == []
+
+    login_as(client, mod.id)
+    page = client.get("/").text
+    assert f"/users/{u.id}/subscription#panel-accesso" in page
+
+    access_service.remove_from_plex(db_session, u)
+    assert build_worklist(db_session, mod)["trial_to_remove"] == []

@@ -144,7 +144,7 @@
     <span class="material-symbols-outlined text-primary-container" aria-hidden="true">checklist</span>
     {{ _("To do") }}
   </h2>
-  {% if not (worklist.pending or worklist.to_collect or worklist.paid_suspended or worklist.no_sub or worklist.invites) %}
+  {% if not (worklist.pending or worklist.to_collect or worklist.paid_suspended or worklist.no_sub or worklist.invites or worklist.trial_to_remove) %}
   <p class="flex items-center gap-gap-sm text-on-surface-variant">
     <span class="material-symbols-outlined text-status-active" aria-hidden="true">task_alt</span>
     {{ _("All clear — nothing needs attention.") }}
@@ -193,6 +193,21 @@
     <ul class="m-0 list-none divide-y divide-outline-variant p-0">
       {% for it in worklist.paid_suspended %}
       <li class="py-2"><a class="text-primary no-underline hover:underline" href="/users/{{ it.user.id }}/subscription">{{ it.user.real_name }}</a></li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endif %}
+
+  {% if worklist.trial_to_remove %}
+  <article class="cinematic-shadow mb-gap-md rounded-xl border-l-4 border-status-suspended bg-surface-container p-gap-md">
+    <h3 class="mb-gap-sm flex items-center gap-gap-sm text-base font-semibold text-on-surface">
+      <span class="material-symbols-outlined text-status-suspended" aria-hidden="true">person_remove</span>
+      {{ _("Lapsed trials to remove from the server") }} ({{ worklist.trial_to_remove|length }})
+    </h3>
+    <ul class="m-0 list-none divide-y divide-outline-variant p-0">
+      {% for it in worklist.trial_to_remove %}
+      <li class="py-2"><a class="text-primary no-underline hover:underline" href="/users/{{ it.user.id }}/subscription#panel-accesso">{{ it.user.real_name }}</a> —
+        {{ _("Expired %(d)d day(s) ago") % {'d': it.days_over} }}</li>
       {% endfor %}
     </ul>
   </article>

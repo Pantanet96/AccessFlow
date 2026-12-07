@@ -3050,6 +3050,9 @@ msgstr ""
 msgid "Manager — lapsed trial to remove from the server"
 msgstr ""
 
+msgid "Lapsed trials to remove from the server"
+msgstr ""
+
 #~ msgid "Your %(plan)s subscription expires in %(days)d day(s)"
 #~ msgstr ""
 

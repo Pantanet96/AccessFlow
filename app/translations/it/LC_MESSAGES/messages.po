@@ -3165,6 +3165,9 @@ msgstr "prova scaduta: da rimuovere dal server"
 msgid "Manager — lapsed trial to remove from the server"
 msgstr "Manager — prova scaduta da rimuovere dal server"
 
+msgid "Lapsed trials to remove from the server"
+msgstr "Prove scadute da rimuovere dal server"
+
 #~ msgid "Plex User Manager"
 #~ msgstr "Plex User Manager"
 
