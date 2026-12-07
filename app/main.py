@@ -242,6 +242,41 @@ def create_app() -> FastAPI:
     app.include_router(audit_router.router)
     app.include_router(tutorial_router.router)
 
+    # Web app manifest: lets phones and desktop browsers install the site as
+    # an app (home-screen icon, opens standalone, no browser bars). A route
+    # rather than a static file so the bar colour follows the colour theme
+    # picked in Settings. Public on purpose: browsers fetch it without
+    # cookies. No service worker: installability no longer needs one, and
+    # caching logged-in pages offline is exactly what this app must not do.
+    @app.get("/manifest.webmanifest", include_in_schema=False)
+    def web_manifest():
+        from fastapi.responses import JSONResponse
+
+        bg = runtime_config.theme_background()
+        icon = "/static/icons/"
+        return JSONResponse(
+            {
+                "name": "AccessFlow",
+                "short_name": "AccessFlow",
+                "id": "/",
+                "start_url": "/",
+                "scope": "/",
+                "display": "standalone",
+                "background_color": bg,
+                "theme_color": bg,
+                "icons": [
+                    {"src": icon + "icon-192.png", "sizes": "192x192",
+                     "type": "image/png", "purpose": "any"},
+                    {"src": icon + "icon-512.png", "sizes": "512x512",
+                     "type": "image/png", "purpose": "any"},
+                    {"src": icon + "icon-maskable-512.png", "sizes": "512x512",
+                     "type": "image/png", "purpose": "maskable"},
+                ],
+            },
+            media_type="application/manifest+json",
+            headers={"Cache-Control": "no-cache"},
+        )
+
     @app.get("/healthz")
     def healthz(request: Request):
         """Deep liveness/readiness probe.

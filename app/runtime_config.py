@@ -342,6 +342,17 @@ def _load_color_theme() -> str:
     return raw if raw in COLOR_THEMES else DEFAULT_COLOR_THEME
 
 
+# Page background per theme (src/input.css --color-background), for the
+# browser/app bar: <meta name="theme-color"> and the web app manifest.
+THEME_BACKGROUNDS: dict[str, str] = {
+    "rame": "#15130F", "inchiostro": "#15151C", "muschio": "#131410",
+}
+
+
+def theme_background() -> str:
+    return THEME_BACKGROUNDS.get(color_theme(), THEME_BACKGROUNDS[DEFAULT_COLOR_THEME])
+
+
 def notification_retention_days() -> int:
     """Days to keep notification_log rows (0 = keep forever). DB-only setting;
     defaults to DEFAULT_NOTIFICATION_RETENTION_DAYS when never configured."""

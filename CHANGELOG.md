@@ -5,6 +5,12 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.2] - 2026-12-07
+
+### Added
+
+- The site can be installed as an app: on a phone it gets its own icon on the home screen and opens full screen, without the browser bars; on a computer Chrome and Edge offer "Install". On Android/Chrome use the menu → "Install app" (or "Add to Home screen"); on iPhone/iPad open it in Safari → Share → "Add to Home Screen". It needs the site to be reached over HTTPS. The app bar takes the colour theme picked in Settings. It works online only: no offline mode and no push notifications.
+
 ## [1.8.1] - 2026-12-07
 
 ### Fixed
