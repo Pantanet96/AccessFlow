@@ -205,6 +205,27 @@
     {% endif %}
   </section>
 
+  {#- Variants revealed by static/pwa.js; all hidden without JS. -#}
+  <section class="sub-card">
+    <div class="flex items-center gap-2 mb-5">
+      <span class="material-symbols-outlined text-primary-container" aria-hidden="true">install_mobile</span>
+      <h2 class="text-lg font-semibold text-on-surface">{{ _("Install the app") }}</h2>
+    </div>
+    <p class="text-sm text-on-surface-variant mb-4">{{ _("Put AccessFlow on your home screen or desktop: it gets its own icon and opens full screen, without the browser bars.") }}</p>
+    <div data-pwa="prompt" hidden>
+      <button type="button" data-pwa-install class="inline-flex items-center gap-2 rounded-lg bg-primary-container text-on-primary font-semibold text-sm px-5 py-2.5 hover:bg-primary transition-colors">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+        {{ _("Install") }}
+      </button>
+    </div>
+    <p data-pwa="ios" hidden class="text-sm text-on-surface">{{ _("In Safari, tap Share and then “Add to Home Screen”.") }}</p>
+    <p data-pwa="other" hidden class="text-sm text-on-surface">{{ _("Open your browser menu and choose “Install app” or “Add to Home screen”. If it isn't there, try Chrome, Edge or Safari.") }}</p>
+    <p data-pwa="installed" hidden class="flex items-center gap-1.5 text-sm text-status-active">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+      {{ _("You're using the installed app.") }}
+    </p>
+  </section>
+
   {% if current_user.password_hash %}
   <section class="sub-card">
     <div class="flex items-center gap-2 mb-5">

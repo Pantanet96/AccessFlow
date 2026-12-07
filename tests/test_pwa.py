@@ -57,3 +57,43 @@ def test_bar_colour_follows_the_theme(client, db_session, theme):
         assert f'name="theme-color" content="{colour}"' in client.get("/login").text
     finally:
         settings_store.delete_value(db_session, "color_theme")
+
+
+# ---- install nudges: home banner + profile section ----
+
+def _user(db_session, role):
+    from app.models import AppUser, Role
+    u = AppUser(role=getattr(Role, role), real_name=f"Pwa{role}")
+    db_session.add(u)
+    db_session.commit()
+    db_session.refresh(u)
+    return u
+
+
+def test_install_script_is_served_and_loaded(client):
+    r = client.get("/static/pwa.js")
+    assert r.status_code == 200
+    assert "beforeinstallprompt" in r.text
+    assert "/static/pwa.js" in client.get("/login").text
+
+
+@pytest.mark.parametrize("role", ["user", "admin"])
+def test_home_has_a_hidden_dismissable_banner(client, db_session, login_as, role):
+    login_as(client, _user(db_session, role).id)
+    page = client.get("/").text
+    # Starts hidden: pwa.js reveals it only when installable and not dismissed.
+    assert "<div data-pwa-banner hidden>" in page
+    assert "data-pwa-install" in page and "data-pwa-dismiss" in page
+
+
+def test_profile_has_the_install_section(client, db_session, login_as):
+    login_as(client, _user(db_session, "user").id)
+    page = client.get("/profile").text
+    for variant in ("prompt", "ios", "other", "installed"):
+        assert f'data-pwa="{variant}" hidden' in page
+
+
+def test_install_texts_are_translated(client, db_session, login_as):
+    login_as(client, _user(db_session, "user").id)
+    client.cookies.set("locale", "it")
+    assert "Installa l&#39;app" in client.get("/profile").text

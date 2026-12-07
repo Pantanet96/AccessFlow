@@ -16,6 +16,25 @@
   {% if current_user.role.value == 'user' %}<p class="mt-1 text-on-surface-variant">{{ _("Your subscription overview") }}</p>{% endif %}
 </hgroup>
 
+{#- Install-as-app nudge: revealed by static/pwa.js only when the browser can
+   install (or on iPhone/iPad) and it was never dismissed on this device. -#}
+<div data-pwa-banner hidden>
+  <aside class="mb-gap-lg flex items-start gap-gap-sm rounded-xl bg-surface-container p-gap-md text-sm" aria-label="{{ _('Install the app') }}">
+    <span class="material-symbols-outlined flex-none text-primary-container" aria-hidden="true">install_mobile</span>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold text-on-surface">{{ _("Use AccessFlow as an app") }}</p>
+      <div data-pwa="prompt" hidden>
+        <p class="text-on-surface-variant">{{ _("Add it to your home screen: it opens full screen, like any other app.") }}</p>
+        <button type="button" data-pwa-install class="mt-2 btn-sm bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors">{{ _("Install") }}</button>
+      </div>
+      <p data-pwa="ios" hidden class="text-on-surface-variant">{{ _("In Safari, tap Share and then “Add to Home Screen”.") }}</p>
+    </div>
+    <button type="button" data-pwa-dismiss class="flex-none rounded-full p-1 text-on-surface-variant hover:text-on-surface" aria-label="{{ _('Dismiss') }}" title="{{ _('Dismiss') }}">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+    </button>
+  </aside>
+</div>
+
 <section class="launch">
   <a class="launch-tile launch-tile--brand" href="https://app.plex.tv/" target="_blank" rel="noopener">
     <span class="material-symbols-outlined text-[2rem] flex-none" aria-hidden="true">movie</span>

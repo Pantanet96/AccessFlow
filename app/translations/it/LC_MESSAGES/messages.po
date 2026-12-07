@@ -3168,6 +3168,30 @@ msgstr "Manager — prova scaduta da rimuovere dal server"
 msgid "Lapsed trials to remove from the server"
 msgstr "Prove scadute da rimuovere dal server"
 
+msgid "Install the app"
+msgstr "Installa l'app"
+
+msgid "Use AccessFlow as an app"
+msgstr "Usa AccessFlow come app"
+
+msgid "Add it to your home screen: it opens full screen, like any other app."
+msgstr "Aggiungila alla schermata Home: si apre a schermo intero, come qualsiasi altra app."
+
+msgid "Install"
+msgstr "Installa"
+
+msgid "In Safari, tap Share and then “Add to Home Screen”."
+msgstr "In Safari tocca Condividi e poi “Aggiungi alla schermata Home”."
+
+msgid "Put AccessFlow on your home screen or desktop: it gets its own icon and opens full screen, without the browser bars."
+msgstr "Metti AccessFlow nella schermata Home o sul desktop: avrà la sua icona e si aprirà a schermo intero, senza le barre del browser."
+
+msgid "Open your browser menu and choose “Install app” or “Add to Home screen”. If it isn't there, try Chrome, Edge or Safari."
+msgstr "Apri il menu del browser e scegli “Installa app” o “Aggiungi a schermata Home”. Se non c'è, prova con Chrome, Edge o Safari."
+
+msgid "You're using the installed app."
+msgstr "Stai usando l'app installata."
+
 #~ msgid "Plex User Manager"
 #~ msgstr "Plex User Manager"
 

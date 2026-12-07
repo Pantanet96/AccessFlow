@@ -5,6 +5,13 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.3] - 2026-12-07
+
+### Added
+
+- "Install the app" in the profile: an Install button where the browser supports it (Chrome, Edge, Android), the steps to follow on iPhone/iPad, or a "you're using the installed app" note.
+- A small banner on the home page offers the same install. It only shows where the app can actually be installed and isn't already, and once closed with ✕ it never comes back on that device. It replaces Chrome's own install bar.
+
 ## [1.8.2] - 2026-12-07
 
 ### Added
