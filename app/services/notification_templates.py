@@ -32,6 +32,7 @@ TYPES: dict[str, list[str]] = {
     "user_overdue": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended"],
     "manager_overdue": ["name", "user_name", "plan_name", "expiry_date", "amount_eur"],
     "manager_digest": ["name", "items", "count", "window_days", "total_eur"],
+    "manager_trial_removal": ["name", "user_name", "plan_name", "expiry_date", "days"],
     "welcome": ["name", "plan_name", "expiry_date", "public_url", "telegram_link"],
     "invite": ["name", "email", "login_url", "libraries", "plan_name", "inviter_name",
                "expires_date"],
@@ -416,6 +417,39 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "{{ it.expiry_date|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
         "{% if count > 25 %}\\+{{ count - 25 }} not shown\n{% endif %}"
         "Total: *{{ total_eur|tgmoney }}*",
+    ),
+    # ---- manager_trial_removal (lapsed trial still on the Plex server) ----
+    ("manager_trial_removal", "email_subject"): _d(
+        "Da rimuovere dal server: {{ user_name }} — prova scaduta da {{ days }} giorni",
+        "Remove from the server: {{ user_name }} — trial expired {{ days }} days ago",
+    ),
+    ("manager_trial_removal", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        '{{ notice("La prova di " ~ user_name ~ " è scaduta da " ~ days ~'
+        ' " giorni e non è stata rinnovata.", "warn") }}'
+        '{{ facts("Utente", user_name, "Piano", plan_name,'
+        ' "Scaduta il", expiry_date|longdate) }}'
+        "<p>Le librerie sono già nascoste, ma l'utente è ancora sul server Plex. "
+        "Se non rinnova, va tolto dal server con <strong>Rimuovi da Plex</strong> "
+        "(azione riservata agli admin).</p>"
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        '{{ notice(user_name ~ "\'s trial expired " ~ days ~'
+        ' " days ago and was not renewed.", "warn") }}'
+        '{{ facts("User", user_name, "Plan", plan_name,'
+        ' "Expired on", expiry_date|longdate) }}'
+        "<p>The libraries are already hidden, but the user is still on the Plex "
+        "server. If they don't renew, they should be taken off with <strong>Remove "
+        "from Plex</strong> (admins only).</p>"
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("manager_trial_removal", "telegram"): _d(
+        "🧹 *{{ user_name|tg }}* — prova scaduta il {{ expiry_date|tg }} "
+        "\\({{ days }}g fa\\), non rinnovata\\. È ancora sul server Plex: "
+        "se non rinnova, va rimosso\\.",
+        "🧹 *{{ user_name|tg }}* — trial expired {{ expiry_date|tg }} "
+        "\\({{ days }}d ago\\), not renewed\\. Still on the Plex server: "
+        "they should be removed if they don't renew\\.",
     ),
     # ---- welcome ----
     ("welcome", "email_subject"): _d(

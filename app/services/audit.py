@@ -234,6 +234,7 @@ _NTYPE_LABELS = {
     "welcome": N_("welcome"),
     "manager_digest": N_("manager digest"),
     "manager_collect": N_("manager collect"),
+    "trial_removal": N_("lapsed trial: remove from server"),
     "broadcast": N_("broadcast"),
     "invite": N_("invite"),
     "expiry_7d": N_("expiry reminder"),
@@ -252,6 +253,7 @@ _FILTER_NTYPES = (
     NotificationType.overdue_reminder,
     NotificationType.welcome,
     NotificationType.manager_digest,
+    NotificationType.trial_removal,
     NotificationType.broadcast,
     NotificationType.invite,
 )

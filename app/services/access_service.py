@@ -141,6 +141,7 @@ def suspend(session: Session, user: AppUser) -> bool:
 
 def reactivate(session: Session, user: AppUser) -> None:
     user.access_suspended = False
+    user.plex_removed_at = None  # share() re-invites a removed user
     session.add(user)
     session.commit()
     if user.plex_email:
@@ -162,6 +163,7 @@ def remove_from_plex(session: Session, user: AppUser) -> None:
     # so an active flag would re-invite the user on the next daily run.
     # "Reactivate access" is the way back (share() re-invites).
     user.access_suspended = True
+    user.plex_removed_at = utcnow()
     session.add(user)
     session.commit()
     if user.plex_email:

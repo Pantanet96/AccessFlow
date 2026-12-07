@@ -3159,6 +3159,12 @@ msgstr "Prolunga prova"
 msgid "Counted from today if the trial has already expired. Access is restored."
 msgstr "Contati da oggi se la prova è già scaduta. L'accesso viene ripristinato."
 
+msgid "lapsed trial: remove from server"
+msgstr "prova scaduta: da rimuovere dal server"
+
+msgid "Manager — lapsed trial to remove from the server"
+msgstr "Manager — prova scaduta da rimuovere dal server"
+
 #~ msgid "Plex User Manager"
 #~ msgstr "Plex User Manager"
 
