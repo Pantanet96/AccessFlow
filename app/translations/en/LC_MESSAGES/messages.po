@@ -3053,6 +3053,30 @@ msgstr ""
 msgid "Lapsed trials to remove from the server"
 msgstr ""
 
+msgid "Install the app"
+msgstr ""
+
+msgid "Use AccessFlow as an app"
+msgstr ""
+
+msgid "Add it to your home screen: it opens full screen, like any other app."
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "In Safari, tap Share and then “Add to Home Screen”."
+msgstr ""
+
+msgid "Put AccessFlow on your home screen or desktop: it gets its own icon and opens full screen, without the browser bars."
+msgstr ""
+
+msgid "Open your browser menu and choose “Install app” or “Add to Home screen”. If it isn't there, try Chrome, Edge or Safari."
+msgstr ""
+
+msgid "You're using the installed app."
+msgstr ""
+
 #~ msgid "Your %(plan)s subscription expires in %(days)d day(s)"
 #~ msgstr ""
 

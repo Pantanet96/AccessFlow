@@ -95,6 +95,10 @@ needed from the Plans page — there are no predefined ones.
    - Android / Chrome: menu → **Install app** (or **Add to Home screen**). iPhone /
      iPad: open it in **Safari** → Share → **Add to Home Screen**. Desktop
      Chrome / Edge: the install icon in the address bar.
+   - **Profile → Install the app** has an Install button (or the iPhone steps).
+     The home page shows a small banner with the same offer, only where the app
+     can be installed and isn't yet; closed with ✕, it doesn't come back on that
+     device.
    - The site must be reached over **HTTPS** (your reverse proxy), otherwise the
      browsers don't offer the install.
    - It's the same site, always online: no offline mode, no push notifications.
