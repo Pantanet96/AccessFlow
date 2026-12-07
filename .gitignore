@@ -17,3 +17,5 @@ node_modules/
 .claude/
 .superpowers/
 docs/superpowers/
+.agents/
+skills-lock.json
