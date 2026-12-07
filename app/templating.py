@@ -28,6 +28,11 @@ def _color_theme() -> str:
     return runtime_config.color_theme()
 
 
+def _theme_background() -> str:
+    from app import runtime_config
+    return runtime_config.theme_background()
+
+
 def _fmt_money(value: float) -> str:
     c = _currency()
     n = f"{value:.2f}"
@@ -164,6 +169,7 @@ templates.env.globals["currency_code"] = lambda: _currency()["code"]
 # <html data-theme="..."> in base.html so every page (not just Settings)
 # picks up the SuperAdmin's chosen palette.
 templates.env.globals["color_theme"] = _color_theme
+templates.env.globals["theme_background"] = _theme_background
 
 # Users list + user detail: avatars and state pills (app/templates/users/_ui.html).
 from app.services import user_status as _user_status  # noqa: E402

@@ -89,6 +89,16 @@ needed from the Plans page — there are no predefined ones.
    - Users link their own Telegram account to the portal to receive reminders.
    - Admin can send manual broadcasts.
 
+**6. Use it as an app**
+   - Everyone (staff and users) can install the site on their phone or computer:
+     it gets its own icon and opens full screen, without the browser bars.
+   - Android / Chrome: menu → **Install app** (or **Add to Home screen**). iPhone /
+     iPad: open it in **Safari** → Share → **Add to Home Screen**. Desktop
+     Chrome / Edge: the install icon in the address bar.
+   - The site must be reached over **HTTPS** (your reverse proxy), otherwise the
+     browsers don't offer the install.
+   - It's the same site, always online: no offline mode, no push notifications.
+
 Other automations: audit log of every action, soft-delete with orphan protection,
 nightly backup of the SQLite database.
 
