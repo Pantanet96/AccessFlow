@@ -10,6 +10,9 @@ permissions:
 jobs:
   docker:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@v7
       # A tag that disagrees with app/__init__.py would ship an image lying
@@ -20,11 +23,16 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           grep -q "__version__ = \"$version\"" app/__init__.py
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # The GitHub release notes come from this section (job below). Check it
+      # here so a tag without a changelog entry fails before the image ships.
+      - name: CHANGELOG has an entry for this version
+        run: grep -qF "## [${{ steps.v.outputs.version }}]" CHANGELOG.md
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
         with:
           context: .
           push: true
@@ -32,3 +40,50 @@ jobs:
           tags: |
             pantanet96/accessflow:${{ steps.v.outputs.version }}
             pantanet96/accessflow:latest
+
+  # Publish the GitHub release once the image is on Docker Hub, with the
+  # CHANGELOG section as notes, so the Releases page never falls behind the tags.
+  github-release:
+    needs: docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build release notes from CHANGELOG
+        env:
+          VERSION: ${{ needs.docker.outputs.version }}
+          DIGEST: ${{ needs.docker.outputs.digest }}
+        run: |
+          # The lines between "## [VERSION]" and the next "## [" heading.
+          awk -v h="## [$VERSION]" '
+            index($0, "## [") == 1 { if (found) exit; if (index($0, h) == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md | sed '/./,$!d' > notes.md
+          test -s notes.md
+          {
+            echo
+            echo "### Upgrading"
+            echo
+            echo '```bash'
+            echo "docker pull pantanet96/accessflow:latest"
+            echo '```'
+            echo
+            echo "Image: \`pantanet96/accessflow:$VERSION\` (\`$DIGEST\`)"
+          } >> notes.md
+      - name: Create or update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # A tag like v1.9.0-rc1 is a prerelease and must not become "Latest".
+          case "$TAG" in
+            *-*) flags="--prerelease --latest=false" ;;
+            *)   flags="--latest" ;;
+          esac
+          # Re-running the workflow updates the notes instead of failing.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md $flags
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md $flags
+          fi
