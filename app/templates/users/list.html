@@ -522,6 +522,59 @@
   // an inner box), so it closes like Esc does.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('change', (e) => { if (e.target.type === 'checkbox') apply(); });
+  // Phone: drag the bottom sheet down to close it. The drag starts anywhere
+  // on the sheet, except in a list that is scrolled: there the finger scrolls
+  // back up first. Past a quarter of the height, or on a quick flick, the
+  // sheet closes; otherwise it springs back.
+  const isSheet = window.matchMedia('(max-width: 767px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sheetBody = dialog.querySelector('.filters-sheet__body');
+  let drag = null, settling = 0;
+  function endSettle() {
+    clearTimeout(settling); settling = 0;
+    dialog.style.transition = dialog.style.transform = '';
+  }
+  function settle(close) {
+    const finish = () => { if (close) dialog.close(); endSettle(); };
+    if (calm.matches) return finish();
+    dialog.style.transition = 'transform .2s ease-out';
+    dialog.style.transform = close ? 'translateY(100%)' : 'translateY(0)';
+    settling = setTimeout(finish, 200);
+  }
+  dialog.addEventListener('touchstart', (e) => {
+    drag = null;
+    if (settling || !isSheet.matches || e.touches.length !== 1 || e.target === dialog) return;
+    if (sheetBody.contains(e.target) && sheetBody.scrollTop > 0) return;
+    const t = e.touches[0];
+    drag = { x: t.clientX, y: t.clientY, dy: 0, on: false, trail: [] };
+  }, { passive: true });
+  dialog.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const t = e.touches[0], dy = t.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) < 6 && Math.abs(t.clientX - drag.x) < 6) return;
+      // Upwards or sideways is not a close: leave it to the browser.
+      if (dy <= Math.abs(t.clientX - drag.x) || !e.cancelable) { drag = null; return; }
+      drag.on = true;
+      dialog.style.transition = 'none';
+    }
+    e.preventDefault();
+    drag.dy = Math.max(0, dy);
+    // Last ~100 ms of movement: a flick is judged by how the finger leaves.
+    drag.trail = drag.trail.filter(m => e.timeStamp - m.at < 100);
+    drag.trail.push({ at: e.timeStamp, dy: drag.dy });
+    dialog.style.transform = 'translateY(' + drag.dy + 'px)';
+  }, { passive: false });
+  dialog.addEventListener('touchend', (e) => {
+    if (drag && drag.on) {
+      const from = drag.trail.find(m => e.timeStamp - m.at < 100);
+      const speed = from ? (drag.dy - from.dy) / Math.max(1, e.timeStamp - from.at) : 0;  // px/ms
+      settle(drag.dy > dialog.offsetHeight / 4 || (drag.dy > 40 && speed > 0.5));
+    }
+    drag = null;
+  });
+  dialog.addEventListener('touchcancel', () => { if (drag && drag.on) settle(false); drag = null; });
+  dialog.addEventListener('close', endSettle);
   document.getElementById('filtersReset').addEventListener('click', () => {
     facets.forEach(f => f.boxes.forEach(b => { b.checked = false; }));
     apply();

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Users list: click a column header (User, Status, Plan, Expiry, Manager) to sort; click again to reverse. Every column reverses completely: users with no plan, expiry or manager come last going up and first going down. The last order is remembered on the device.
-- Users list: the Filters button opens a side panel (a bottom sheet on the phone) with every filter and the sort order. Each group accepts several values at once, shows how many users each option would match and updates the list as you tick. Active filters stay as removable chips under the search box, which is always visible.
+- Users list: the Filters button opens a side panel (a bottom sheet on the phone) with every filter and the sort order. Each group accepts several values at once, shows how many users each option would match and updates the list as you tick. On the phone, drag the sheet down to close it. Active filters stay as removable chips under the search box, which is always visible.
 
 ## [1.8.3] - 2026-12-07
 
