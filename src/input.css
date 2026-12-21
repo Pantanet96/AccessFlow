@@ -357,7 +357,70 @@
   }
   .sidebar-link:hover { @apply bg-surface-container text-on-surface; }
   .sidebar-link.active { @apply bg-surface-container-high text-primary font-semibold; }
-  .sidebar-link .material-symbols-outlined { font-size: 20px; }
+  .sidebar-link:focus-visible { @apply outline-none ring-2 ring-inset ring-primary; }
+  .sidebar-link .material-symbols-outlined { @apply flex-none w-5 text-center; font-size: 20px; }
+
+  /* Desktop sidebar: open, or a rail of icons. <html data-sidebar> decides
+     (set before first paint in base.html); the rail is as wide as an icon
+     plus its paddings, so only the text appears and disappears. */
+  :root { --sidebar-w: 15rem; }
+  :root[data-sidebar="collapsed"] { --sidebar-w: 4.25rem; }
+  .sidebar {
+    @apply hidden fixed inset-y-0 left-0 z-40 flex-col overflow-y-auto overflow-x-hidden
+           bg-surface-container-low border-r border-outline-variant;
+    width: var(--sidebar-w);
+  }
+  @media (min-width: 768px) {
+    .sidebar { display: flex; }
+    .shell-content { padding-left: var(--sidebar-w); }
+  }
+  .sidebar-brand { @apply flex items-center gap-gap-sm py-4 font-bold text-on-surface no-underline; padding-left: 1.375rem; }
+  .sidebar-nav { @apply flex-1 px-gap-sm pb-gap-md; }
+  .sidebar-group { @apply space-y-1; }
+  .sidebar-group + .sidebar-group { @apply mt-4; }
+  .sidebar-group__title { @apply relative h-6 px-gap-md m-0 flex items-center text-xs font-semibold text-text-muted; }
+  .sidebar-foot { @apply sticky bottom-0 mt-auto p-gap-sm bg-surface-container-low border-t border-outline-variant; }
+  .sidebar-foot .sidebar-link { @apply bg-transparent border-0 cursor-pointer text-left; font: inherit; }
+  .sidebar-text { @apply whitespace-nowrap; }
+  [data-sidebar="collapsed"] .sidebar-text { opacity: 0; }
+  /* Collapsed, a group title is just a thin rule between the icons. */
+  .sidebar-group__title::before { content: ""; @apply absolute inset-x-3 top-1/2 h-px bg-outline-variant opacity-0; }
+  [data-sidebar="collapsed"] .sidebar-group + .sidebar-group .sidebar-group__title::before { opacity: 1; }
+  [data-sidebar="collapsed"] .sidebar-toggle__icon { transform: rotate(180deg); }
+  /* Animated only while toggling, never on page load. */
+  .sidebar-moving .sidebar { transition: width .2s ease; }
+  .sidebar-moving .shell-content { transition: padding-left .2s ease; }
+  .sidebar-moving .sidebar-text, .sidebar-moving .sidebar-toggle__icon { transition: opacity .15s ease, transform .2s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar-moving .sidebar, .sidebar-moving .shell-content,
+    .sidebar-moving .sidebar-text, .sidebar-moving .sidebar-toggle__icon { transition: none; }
+  }
+  /* Name of a rail icon, on hover or keyboard focus (placed by shell.js:
+     inside the scrolling sidebar it would be cut off). */
+  .sidebar-tip {
+    @apply fixed z-50 px-3 py-1.5 rounded-lg text-sm whitespace-nowrap pointer-events-none
+           bg-surface-container-highest text-on-surface border border-outline-variant shadow-lg;
+    transform: translateY(-50%);
+  }
+  .sidebar-tip[hidden] { display: none; }
+
+  .topbar-title { @apply hidden font-semibold text-on-surface truncate opacity-0 transition-opacity; }
+  .topbar-title.is-shown { opacity: 1; }
+  .account-menu { @apply hidden relative; }
+  @media (min-width: 768px) { .topbar-title, .account-menu { display: block; } }
+  .account-menu > summary {
+    @apply list-none flex items-center gap-1 rounded-full p-0.5 cursor-pointer text-on-surface-variant
+           hover:bg-surface-container hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .account-menu > summary::-webkit-details-marker { display: none; }
+  .account-menu > summary .material-symbols-outlined { font-size: 20px; }
+  .account-menu__avatar { @apply w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-primary/20 text-primary; }
+  .account-menu__panel {
+    @apply absolute right-0 top-full mt-2 w-56 p-2 rounded-xl border border-outline-variant bg-surface-container shadow-xl;
+  }
+  .account-menu__panel .sidebar-link:hover { @apply bg-surface-container-high; }
+  .account-menu__who { @apply m-0 px-gap-md py-2 mb-1 flex flex-col border-b border-outline-variant text-on-surface; }
+  .account-menu__who small { @apply text-text-muted; }
 
   .bottomnav-link {
     @apply relative z-30 flex flex-1 flex-col items-center justify-center py-3.5 text-on-surface-variant no-underline;

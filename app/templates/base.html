@@ -20,121 +20,141 @@
   <meta name="apple-mobile-web-app-title" content="AccessFlow">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script src="{{ url_for('static', path='pwa.js') }}?v=1" defer></script>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=39">
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=40">
+  {% if current_user %}
+  {#- Before the first paint, so a collapsed sidebar never flashes open. No
+     choice made on this device yet: collapsed below 1280px. shell.js does
+     the rest (toggle, tooltips, account menu). -#}
+  <script>
+    (function () {
+      var v = null;
+      try { v = localStorage.getItem('accessflow.sidebar'); } catch (e) {}
+      if (v !== 'open' && v !== 'collapsed') v = window.matchMedia('(min-width: 1280px)').matches ? 'open' : 'collapsed';
+      document.documentElement.dataset.sidebar = v;
+    })();
+  </script>
+  <script src="{{ url_for('static', path='shell.js') }}?v=1" defer></script>
+  {% endif %}
 </head>
 <body class="bg-background text-on-surface font-sans min-h-screen">
 
-{#- Single rendering macro shared by the desktop sidebar and the mobile
-   bottom-nav: the role-gating conditions live in nav_items()/nav_primary()/
-   nav_overflow() (app/templating.py), registered as Jinja globals. Only the
-   leaf-level markup (icon+label row vs icon-only tile) differs by `mode`,
-   via the _nav_link helper below. -#}
+{#- The AccessFlow person+swoosh mark. -#}
+{% macro _logo(cls='') %}
+<svg viewBox="0 0 32 32" fill="none" class="text-primary-container flex-none {{ cls }}" aria-hidden="true" style="width:24px;height:24px">
+  <circle cx="12" cy="9" r="3.6" stroke="currentColor" stroke-width="2"/>
+  <path d="M4.5 26.5a8 8 0 0 1 14.8-5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="22" cy="11" r="4.2" stroke="currentColor" stroke-width="2" stroke-dasharray="1.8 1.6"/>
+  <circle cx="22" cy="11" r="1" fill="currentColor" stroke="none"/>
+  <path d="M6 27c7 3 15.5.5 18-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
+
+{#- Nav rendering. Which items a role gets lives in nav_items() and its
+   splits nav_groups() (sidebar) and nav_primary()/nav_overflow() (bottom
+   nav), in app/templating.py; only the markup is here. -#}
 {% macro _nav_link(href, icon, label, mode) %}
   {% set path = request.url.path %}
-  {% set active = path == href or (href != '/' and path.startswith(href)) %}
+  {% set target = href.split('?')[0] %}
+  {% set active = path == target or path.startswith(target ~ '/') %}
   {% if mode == 'bottom' %}
-  <a href="{{ href }}" class="bottomnav-link{% if active %} active{% endif %}">
+  <a href="{{ href }}" class="bottomnav-link{% if active %} active{% endif %}" aria-label="{{ label }}"{% if active %} aria-current="page"{% endif %}>
     <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
   </a>
   {% else %}
-  <a href="{{ href }}" class="sidebar-link{% if active %} active{% endif %}">
+  <a href="{{ href }}" class="sidebar-link{% if active %} active{% endif %}" data-tip="{{ label }}"{% if active %} aria-current="page"{% endif %}>
     <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
-    <span>{{ label }}</span>
+    <span class="sidebar-text">{{ label }}</span>
   </a>
   {% endif %}
 {% endmacro %}
 
-{% macro _logout_link(mode) %}
-  {% if mode == 'bottom' %}
-  <form action="/logout" method="post" class="logout-form contents"
-        onsubmit='return confirm({{ _("Sign out?")|tojson }});'>
-    <button type="submit" class="logout-btn bottomnav-link">
-      <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-    </button>
-  </form>
-  {% else %}
-  <form action="/logout" method="post" class="logout-form"
-        onsubmit='return confirm({{ _("Sign out?")|tojson }});'>
-    <button type="submit" class="logout-btn sidebar-link w-full text-left">
-      <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-      <span>{{ _("Sign out") }}</span>
-    </button>
-  </form>
-  {% endif %}
+{% macro _logout_row() %}
+<form action="/logout" method="post" class="logout-form"
+      onsubmit='return confirm({{ _("Sign out?")|tojson }});'>
+  <button type="submit" class="logout-btn sidebar-link w-full text-left">
+    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+    <span>{{ _("Sign out") }}</span>
+  </button>
+</form>
 {% endmacro %}
 
-{% macro menu_links(u, mode='sidebar') %}
-  {% if u %}
-    {% set items = nav_items(u) %}
-    {% if mode == 'sidebar' or (items | length + 1) <= 5 %}
-      {% for href, icon, label in items %}
-        {{ _nav_link(href, icon, label, mode) }}
-      {% endfor %}
-      {{ _logout_link(mode) }}
-    {% else %}
-      {% for href, icon, label in nav_primary(u) %}
-        {{ _nav_link(href, icon, label, mode) }}
-      {% endfor %}
-      <details class="bottomnav-more">
-        <summary class="bottomnav-link list-none [&::-webkit-details-marker]:hidden">
-          <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
-        </summary>
-        <div class="bottomnav-more-sheet">
-          {% for href, icon, label in nav_overflow(u) %}
-          <a href="{{ href }}" class="sidebar-link">
-            <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
-            <span>{{ label }}</span>
-          </a>
-          {% endfor %}
-          <form action="/logout" method="post" class="logout-form"
-                onsubmit='return confirm({{ _("Sign out?")|tojson }});'>
-            <button type="submit" class="logout-btn sidebar-link w-full text-left">
-              <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-              <span>{{ _("Sign out") }}</span>
-            </button>
-          </form>
-        </div>
-      </details>
-    {% endif %}
+{% macro bottom_links(u) %}
+  {% set items = nav_items(u) %}
+  {% if (items | length + 1) <= 5 %}
+    {% for href, icon, label in items %}
+      {{ _nav_link(href, icon, label, 'bottom') }}
+    {% endfor %}
+    <form action="/logout" method="post" class="logout-form contents"
+          onsubmit='return confirm({{ _("Sign out?")|tojson }});'>
+      <button type="submit" class="logout-btn bottomnav-link" aria-label="{{ _('Sign out') }}">
+        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+      </button>
+    </form>
+  {% else %}
+    {% for href, icon, label in nav_primary(u) %}
+      {{ _nav_link(href, icon, label, 'bottom') }}
+    {% endfor %}
+    <details class="bottomnav-more">
+      <summary class="bottomnav-link list-none [&::-webkit-details-marker]:hidden" aria-label="{{ _('More') }}">
+        <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+      </summary>
+      <div class="bottomnav-more-sheet">
+        {% for href, icon, label in nav_overflow(u) %}
+        <a href="{{ href }}" class="sidebar-link">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+          <span>{{ label }}</span>
+        </a>
+        {% endfor %}
+        {{ _logout_row() }}
+      </div>
+    </details>
   {% endif %}
 {% endmacro %}
 
 <div class="flex min-h-screen">
   {% if current_user %}
-  <!-- Desktop sidebar -->
-  <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:left-0 bg-surface-container-low border-r border-outline-variant custom-scrollbar overflow-y-auto">
-    <a href="/" class="flex items-center gap-gap-sm px-gap-md py-5 no-underline text-on-surface">
-      <svg viewBox="0 0 32 32" fill="none" class="text-primary-container" aria-hidden="true" style="width:24px;height:24px">
-        <circle cx="12" cy="9" r="3.6" stroke="currentColor" stroke-width="2"/>
-        <path d="M4.5 26.5a8 8 0 0 1 14.8-5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="22" cy="11" r="4.2" stroke="currentColor" stroke-width="2" stroke-dasharray="1.8 1.6"/>
-        <circle cx="22" cy="11" r="1" fill="currentColor" stroke="none"/>
-        <path d="M6 27c7 3 15.5.5 18-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-      <span class="font-bold text-on-surface">{{ _("AccessFlow") }}</span>
+  {#- Desktop sidebar: open (icon + text) or a rail of icons, set by
+     <html data-sidebar>. The icons never move between the two. -#}
+  <aside class="sidebar custom-scrollbar" id="sidebar">
+    <a href="/" class="sidebar-brand">
+      {{ _logo() }}
+      <span class="sidebar-text">{{ _("AccessFlow") }}</span>
     </a>
-    <nav class="flex-1 px-gap-sm space-y-1 pb-gap-md" id="sidebar-nav">
-      {{ menu_links(current_user, 'sidebar') }}
+    <nav class="sidebar-nav" id="sidebar-nav" aria-label="{{ _('Sections') }}">
+      {% set groups = nav_groups(current_user) %}
+      {% for title, items in groups %}
+      <div class="sidebar-group"{% if title %} role="group" aria-label="{{ title }}"{% endif %}>
+        {% if title and groups | length > 1 %}<p class="sidebar-group__title" aria-hidden="true"><span class="sidebar-text">{{ title }}</span></p>{% endif %}
+        {% for href, icon, label in items %}
+        {{ _nav_link(href, icon, label, 'sidebar') }}
+        {% endfor %}
+      </div>
+      {% endfor %}
     </nav>
+    <div class="sidebar-foot">
+      <button type="button" class="sidebar-link w-full" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true"
+              data-collapse="{{ _('Collapse menu') }}" data-expand="{{ _('Expand menu') }}">
+        <span class="material-symbols-outlined sidebar-toggle__icon" aria-hidden="true">keyboard_double_arrow_left</span>
+        <span class="sidebar-text">{{ _("Collapse menu") }}</span>
+      </button>
+    </div>
   </aside>
   {% endif %}
 
   {#- The bottom padding that clears the fixed mobile nav belongs here, not on
      <main>: the footer is a sibling of <main>, so padding on <main> alone left
      the footer underneath the nav bar. -#}
-  <div class="flex-1 flex flex-col min-w-0 {% if current_user %}md:pl-64 pb-24 md:pb-0{% endif %}">
-    <!-- Sticky topbar: title/logo + language switcher only, no nav duplication -->
-    <header class="glass-panel sticky top-0 z-30 flex items-center justify-between gap-gap-md px-gap-md py-3">
-      <a href="/" class="flex items-center gap-gap-sm no-underline text-on-surface">
-        <svg viewBox="0 0 32 32" fill="none" class="text-primary-container md:hidden" aria-hidden="true" style="width:24px;height:24px">
-          <circle cx="12" cy="9" r="3.6" stroke="currentColor" stroke-width="2"/>
-          <path d="M4.5 26.5a8 8 0 0 1 14.8-5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="22" cy="11" r="4.2" stroke="currentColor" stroke-width="2" stroke-dasharray="1.8 1.6"/>
-          <circle cx="22" cy="11" r="1" fill="currentColor" stroke="none"/>
-          <path d="M6 27c7 3 15.5.5 18-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
+  <div class="flex-1 flex flex-col min-w-0 {% if current_user %}shell-content pb-24 md:pb-0{% endif %}">
+    {#- Sticky topbar. Signed in on desktop the brand is in the sidebar, so the
+       left side is free: it shows the page title once the heading in the page
+       has scrolled away. -#}
+    <header class="glass-panel sticky top-0 z-30 flex items-center gap-gap-sm px-gap-md py-3">
+      <a href="/" class="flex items-center gap-gap-sm no-underline text-on-surface{% if current_user %} md:hidden{% endif %}">
+        {{ _logo('md:hidden') }}
         <strong>{{ _("AccessFlow") }}</strong>
       </a>
+      {% if current_user %}<span class="topbar-title" id="topbarTitle" aria-hidden="true">{{ self.title() }}</span>{% endif %}
+      <span class="flex-1"></span>
       {% set LANGNAME = {'it': 'Italiano', 'en': 'English'} %}
       <select class="lang-select" aria-label="{{ _('Language') }}"
               onchange="if(this.value){window.location.href='?locale='+this.value;}">
@@ -142,6 +162,23 @@
         <option value="{{ loc }}" {% if get_locale() == loc %}selected{% endif %}>{{ LANGNAME.get(loc, loc|upper) }}</option>
         {% endfor %}
       </select>
+      {% if current_user %}
+      {#- Desktop only: on the phone Profile and Sign out are in the bottom nav. -#}
+      <details class="account-menu" id="accountMenu">
+        <summary aria-label="{{ _('Account') }}: {{ current_user.real_name }}">
+          <span class="account-menu__avatar" aria-hidden="true">{{ (current_user.real_name or '?')[:1]|upper }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="account-menu__panel">
+          <p class="account-menu__who"><strong>{{ current_user.real_name }}</strong><small>{{ current_user.role.value }}</small></p>
+          <a href="/profile" class="sidebar-link{% if request.url.path.startswith('/profile') %} active{% endif %}">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            <span>{{ _("Profile") }}</span>
+          </a>
+          {{ _logout_row() }}
+        </div>
+      </details>
+      {% endif %}
     </header>
 
     <main class="flex-1 w-full max-w-app mx-auto px-gap-md py-gap-lg">
@@ -186,7 +223,7 @@
 {% if current_user %}
 <!-- Mobile bottom nav: same role-gated links as the sidebar, icons only -->
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 flex items-stretch bg-surface-container-low border-t border-outline-variant" id="bottomnav">
-  {{ menu_links(current_user, 'bottom') }}
+  {{ bottom_links(current_user) }}
 </nav>
 {% endif %}
 

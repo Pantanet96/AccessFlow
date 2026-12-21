@@ -12,6 +12,7 @@ module.exports = {
     "active",
     "glass-panel", "cinematic-shadow", "custom-scrollbar",
     "sidebar-link", "bottomnav-link",
+    "sidebar-tip", "sidebar-moving", "is-shown",  // set by static/shell.js only
     "badge", "badge--active", "badge--expired", "badge--suspended", "badge--cancelled",
     "btn-sm", "btn-red", "btn-brand",
     "row-actions", "responsive",

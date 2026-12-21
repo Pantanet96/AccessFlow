@@ -131,7 +131,30 @@ def nav_overflow(u) -> list[tuple[str, str, str]]:
     return [it for it in nav_items(u) if it[0] not in _BOTTOM_NAV_PRIMARY]
 
 
+_NAV_GROUPS = (
+    (lambda: _("Management"), ("/users", "/requests", "/invites", "/plans")),
+    (lambda: _("Activity"), ("/broadcast", "/reports", "/audit")),
+    (lambda: _("System"), ("/settings",)),
+)
+
+
+def nav_groups(u) -> list[tuple[str, list[tuple[str, str, str]]]]:
+    """Desktop sidebar only: nav_items() in titled groups, [(title, items)].
+    Profile is left out (it lives in the topbar's account menu, with Sign
+    out); an item no group claims comes first, under an empty title."""
+    items = [it for it in nav_items(u) if it[0] != "/profile"]
+    groups, claimed = [], set()
+    for title, hrefs in _NAV_GROUPS:
+        found = [it for h in hrefs for it in items if it[0].split("?")[0] == h]
+        if found:
+            groups.append((title(), found))
+            claimed.update(it[0] for it in found)
+    rest = [it for it in items if it[0] not in claimed]
+    return ([("", rest)] if rest else []) + groups
+
+
 templates.env.globals["nav_items"] = nav_items
+templates.env.globals["nav_groups"] = nav_groups
 templates.env.globals["nav_primary"] = nav_primary
 templates.env.globals["nav_overflow"] = nav_overflow
 templates.env.globals["active_broadcast"] = _active_broadcast
