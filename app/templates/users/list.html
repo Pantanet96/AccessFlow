@@ -429,14 +429,19 @@
   const sortVal = (el, key) => key === 'state'
     ? String(STATE_RANK[el.dataset.state] ?? 9) : (el.dataset[key] || '');
   const SORT_KEY = 'accessflow.users.sort';
+  // Natural, accent- and case-insensitive order ("utente 2" before "utente 10").
+  const collator = new Intl.Collator(document.documentElement.lang || undefined,
+    { numeric: true, sensitivity: 'base' });
+  // Every column is a total order and descending is its exact mirror. An
+  // empty value (no plan, no expiry, no manager) counts as the highest, like
+  // SQL's NULLS LAST: last going up, first going down - never stuck anywhere.
+  const cmpVal = (x, y) => (!x || !y) ? (!x) - (!y) : collator.compare(x, y);
   function sort() {
     const v = sortBy.value, key = v.replace('-desc', ''), dir = v.endsWith('-desc') ? -1 : 1;
-    const order = rows.map((tr, i) => [tr, cards[i]]).sort(([a], [b]) => {
-      const x = sortVal(a, key), y = sortVal(b, key);
-      // No plan / expiry / manager stays at the bottom in both directions.
-      if (!x !== !y) return x ? -1 : 1;
-      return x.localeCompare(y) * dir || a.dataset.name.localeCompare(b.dataset.name);
-    });
+    const order = rows.map((tr, i) => [tr, cards[i]]).sort(([a], [b]) =>
+      cmpVal(sortVal(a, key), sortVal(b, key)) * dir
+      // Ties always read A→Z by name, so a group stays easy to scan.
+      || collator.compare(a.dataset.name, b.dataset.name));
     // Reorder the arrays, not just the DOM: apply()/paginate() slice `rows`,
     // so page 1 was the first 20 by name, merely re-sorted among themselves.
     rows = order.map(([tr]) => tr);
