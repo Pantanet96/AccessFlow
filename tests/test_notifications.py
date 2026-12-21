@@ -124,13 +124,14 @@ def test_run_manager_digests_weekday_gate_and_dedup(db_session, monkeypatch):
     from datetime import datetime, timedelta
 
     from app.models import utcnow
+    from app.models import local_date
 
     sent = _capture(monkeypatch)
     bronze = _plan(db_session, "bronze")
     when = utcnow()
     mgr = AppUser(
         role=Role.moderator, real_name="Mgr", notify_email="mgr@example.com",
-        telegram_id="999", digest_enabled=True, digest_weekday=when.weekday(),
+        telegram_id="999", digest_enabled=True, digest_weekday=local_date(when).weekday(),
     )
     db_session.add(mgr)
     db_session.commit()
@@ -218,12 +219,14 @@ def test_expiry_scan_sends_inside_one_bulk_session(db_session, monkeypatch):
 
 
 def test_manager_digests_send_inside_a_bulk_session(db_session, monkeypatch):
+    from app.models import local_date
+
     seen = _bulk_probe(monkeypatch)
     bronze = _plan(db_session, "bronze")
     when = utcnow()
     mgr = AppUser(
         role=Role.moderator, real_name="BulkMgr", notify_email="bm@example.com",
-        digest_enabled=True, digest_weekday=when.weekday(),
+        digest_enabled=True, digest_weekday=local_date(when).weekday(),
     )
     db_session.add(mgr)
     db_session.commit()

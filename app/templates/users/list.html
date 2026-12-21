@@ -99,59 +99,85 @@
     <button type="button" data-group="clients" aria-pressed="false">{{ _("Clients") }} <span class="seg__n">{{ kpis.clients }}</span></button>
     <button type="button" data-group="staff" aria-pressed="false">{{ _("Staff") }} <span class="seg__n">{{ kpis.staff }}</span></button>
   </div>
-  <details class="filters-details">
-    <summary class="btn-sm h-10 inline-flex items-center gap-2 border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-on-surface cursor-pointer select-none">
-      <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
-      {{ _("Filters") }}
-      <span id="filterCount" class="filter-count hidden"></span>
-    </summary>
-    <div class="filters-panel">
-      <select id="filterRole" aria-label="{{ _('Role') }}">
-        <option value="">{{ _("All roles") }}</option>
-        <option value="superadmin">superadmin</option>
-        {% for r in roles %}<option value="{{ r.value }}">{{ r.value }}</option>{% endfor %}
-      </select>
-      <select id="filterStatus" aria-label="{{ _('Access') }}">
-        <option value="">{{ _("Access: all") }}</option>
-        <option value="active">{{ _("Active") }}</option>
-        <option value="suspended">{{ _("Suspended") }}</option>
-        <option value="off">{{ _("Off") }}</option>
-      </select>
-      <select id="filterSub" aria-label="{{ _('Subscription') }}">
-        <option value="">{{ _("Subscription: all") }}</option>
-        <option value="active">{{ _("Active") }}</option>
-        <option value="expired">{{ _("Expired") }}</option>
-        <option value="none">{{ _("No plan") }}</option>
-      </select>
-      {% if can_assign_manager %}
-      <select id="filterManager" aria-label="{{ _('Manager') }}">
-        <option value="">{{ _("All managers") }}</option>
-        {% for c in candidates %}<option value="{{ c.real_name|lower }}">{{ c.real_name }}</option>{% endfor %}
-        <option value="__none__">{{ _("— none —") }}</option>
-      </select>
-      {% endif %}
-      <select id="filterPlan" aria-label="{{ _('Plan') }}">
-        <option value="">{{ _("All plans") }}</option>
-        {% for p in plans_in_use %}<option value="{{ p|lower }}">{{ p }}</option>{% endfor %}
-      </select>
-      <select id="filterExp" aria-label="{{ _('Expiry') }}">
-        <option value="">{{ _("Any expiry") }}</option>
-        <option value="expired">{{ _("Expired") }}</option>
-        <option value="soon">{{ _("Expiring ≤7 days") }}</option>
-        <option value="later">{{ _("Valid") }}</option>
-        <option value="unlimited">{{ _("Unlimited") }}</option>
-        <option value="none">{{ _("No plan") }}</option>
-      </select>
-      <select id="sortBy" aria-label="{{ _('Sort') }}">
-        <option value="name">{{ _("Name A→Z") }}</option>
-        <option value="name-desc">{{ _("Name Z→A") }}</option>
-        <option value="role">{{ _("Role") }}</option>
-        <option value="manager">{{ _("Manager") }}</option>
-        <option value="expts">{{ _("Expiry (soonest)") }}</option>
-      </select>
-    </div>
-  </details>
+  <button type="button" id="filtersOpen" class="filters-btn" aria-haspopup="dialog" aria-controls="filtersDialog">
+    <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
+    <span class="filters-btn__label">{{ _("Filters") }}</span>
+    <span id="filterCount" class="filter-count hidden"></span>
+  </button>
 </div>
+
+{#- Filters + sort live in a modal sheet: a drawer from the right on
+    desktop, a bottom sheet on the phone. <dialog> gives the top layer
+    (above the nav bars), Esc, focus trap and focus return for free.
+    Choices apply as they are ticked; the footer button only closes. -#}
+<dialog id="filtersDialog" class="filters-sheet" aria-labelledby="filtersTitle">
+  <div class="filters-sheet__inner">
+    <div class="filters-sheet__head">
+      <h3 id="filtersTitle">{{ _("Filters") }}</h3>
+      <button type="button" class="icon-btn" data-close aria-label="{{ _('Close') }}">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="filters-sheet__body">
+      <fieldset class="filter-group filter-group--sort">
+        <legend>{{ _("Sort by") }}</legend>
+        <div class="sort-row">
+          <div class="filter-opts">
+            {% for key, label in [('name', _("Name")), ('state', _("Status")), ('plan', _("Plan")),
+                                  ('expts', _("Expiry")), ('manager', _("Manager")), ('role', _("Role"))] %}
+            <label class="filter-opt"><input type="radio" name="sortKey" value="{{ key }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
+            {% endfor %}
+          </div>
+          {#- Two arrows, exactly one pressed: the direction of the order. -#}
+          <div class="sort-dir" role="group" aria-label="{{ _('Order') }}">
+            <button type="button" data-dir="asc" aria-pressed="true" title="{{ _('Ascending') }}" aria-label="{{ _('Ascending') }}">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
+            <button type="button" data-dir="desc" aria-pressed="false" title="{{ _('Descending') }}" aria-label="{{ _('Descending') }}">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></button>
+          </div>
+        </div>
+      </fieldset>
+      {#- Each group filters one data-* attribute of the rows; several ticks in
+          a group mean "any of these". The number is how many users the
+          option would show with every other filter as it is. -#}
+      {% macro facet(key, title) -%}
+      <fieldset class="filter-group" data-facet="{{ key }}" data-title="{{ title }}">
+        <legend>{{ title }}</legend>
+        <div class="filter-opts">{{ caller() }}</div>
+      </fieldset>
+      {%- endmacro %}
+      {% macro opt(value, label) -%}
+      <label class="filter-opt"><input type="checkbox" value="{{ value }}"><span>{{ label }} <em data-n></em></span></label>
+      {%- endmacro %}
+      {% call facet('status', _("Access")) %}
+        {{ opt('active', _("Active")) }}{{ opt('suspended', _("Suspended")) }}{{ opt('off', _("Off")) }}
+      {% endcall %}
+      {% call facet('sub', _("Subscription")) %}
+        {{ opt('active', _("Active")) }}{{ opt('expired', _("Expired")) }}{{ opt('none', _("No plan")) }}
+      {% endcall %}
+      {% call facet('expcat', _("Expiry")) %}
+        {{ opt('expired', _("Expired")) }}{{ opt('soon', _("Expiring ≤7 days")) }}{{ opt('later', _("Valid")) }}{{ opt('unlimited', _("Unlimited")) }}{{ opt('none', _("No plan")) }}
+      {% endcall %}
+      {% if plans_in_use %}
+      {% call facet('plan', _("Plan")) %}
+        {% for p in plans_in_use %}{{ opt(p|lower, p) }}{% endfor %}
+      {% endcall %}
+      {% endif %}
+      {% if can_assign_manager %}
+      {% call facet('manager', _("Manager")) %}
+        {% for c in candidates %}{{ opt(c.real_name|lower, c.real_name) }}{% endfor %}{{ opt('', _("— none —")) }}
+      {% endcall %}
+      {% endif %}
+      {% call facet('role', _("Role")) %}
+        {{ opt('superadmin', 'superadmin') }}{% for r in roles %}{{ opt(r.value, r.value) }}{% endfor %}
+      {% endcall %}
+    </div>
+    <div class="filters-sheet__foot">
+      <button type="button" id="filtersReset" class="btn-sm h-11 border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface">{{ _("Reset") }}</button>
+      <button type="button" id="filtersDone" data-close class="btn-primary flex-1 h-11" data-tpl="{{ _('Show {n} users') }}">{{ _("Show results") }}</button>
+    </div>
+  </div>
+</dialog>
 <div id="filterChips" class="flex flex-wrap gap-2 empty:hidden mb-2" aria-live="polite"></div>
 <p id="userCount" class="users-count" data-tpl="{{ _('{shown} of {total} users') }}"></p>
 
@@ -161,11 +187,13 @@
 <table class="w-full text-sm text-left" id="usersTable">
   <thead>
     <tr class="border-b border-outline-variant text-text-muted text-xs uppercase tracking-wide">
-      <th class="py-3 pl-5 pr-3 font-semibold min-w-[15rem]">{{ _("User") }}</th>
-      <th class="py-3 px-3 font-semibold">{{ _("Status") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[7rem]">{{ _("Plan") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[11rem]">{{ _("Expiry") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[8rem]">{{ _("Manager") }}</th>
+      {#- Click a header to sort by it; again to reverse. Kept in step with the
+          Sort section of the Filters sheet, which is all the phone cards have. -#}
+      <th class="py-3 pl-5 pr-3 font-semibold min-w-[15rem]" data-sort-col="name"><button type="button" class="th-sort" data-sort="name">{{ _("User") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold" data-sort-col="state"><button type="button" class="th-sort" data-sort="state">{{ _("Status") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold min-w-[7rem]" data-sort-col="plan"><button type="button" class="th-sort" data-sort="plan">{{ _("Plan") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold min-w-[11rem]" data-sort-col="expts"><button type="button" class="th-sort" data-sort="expts">{{ _("Expiry") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold min-w-[8rem]" data-sort-col="manager"><button type="button" class="th-sort" data-sort="manager">{{ _("Manager") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
       <th class="py-3 px-3 font-semibold">{{ _("Channels") }}</th>
       <th class="py-3 pl-3 pr-5"><span class="sr-only">{{ _("Actions") }}</span></th>
     </tr>
@@ -319,13 +347,6 @@
 <script>
 (function(){
   const search = document.getElementById('userSearch');
-  const fRole  = document.getElementById('filterRole');
-  const fStat  = document.getElementById('filterStatus');
-  const fSub   = document.getElementById('filterSub');
-  const fMan   = document.getElementById('filterManager');  // admin/superadmin only
-  const fPlan  = document.getElementById('filterPlan');
-  const fExp   = document.getElementById('filterExp');
-  const sortBy = document.getElementById('sortBy');
   const tbody  = document.querySelector('#usersTable tbody');
   const count  = document.getElementById('userCount');
   const empty  = document.getElementById('noUsers');
@@ -334,10 +355,21 @@
   const pageNext = document.getElementById('pageNext');
   const pageInfo = document.getElementById('pageInfo');
   const perPage  = document.getElementById('perPage');
+  const dialog   = document.getElementById('filtersDialog');
+  const openBtn  = document.getElementById('filtersOpen');
+  const badge    = document.getElementById('filterCount');
+  const doneBtn  = document.getElementById('filtersDone');
   const kpiBtns  = Array.from(document.querySelectorAll('[data-kpi]'));
   const groupBtns = Array.from(document.querySelectorAll('.seg [data-group]'));
+  const dirBtns  = Array.from(dialog.querySelectorAll('[data-dir]'));
+  const sortRadios = Array.from(dialog.querySelectorAll('input[name="sortKey"]'));
   if (!tbody) return;
-  const selects = [fRole, fStat, fSub, fMan, fPlan, fExp].filter(Boolean);
+  // One entry per filter group in the sheet: its data-* key, title, boxes.
+  const facets = Array.from(dialog.querySelectorAll('[data-facet]')).map(fs => ({
+    key: fs.dataset.facet, title: fs.dataset.title,
+    boxes: Array.from(fs.querySelectorAll('input[type="checkbox"]')),
+  }));
+  const picked = f => f.boxes.filter(b => b.checked).map(b => b.value);
   const cardsList = document.getElementById('usersCards');
   // cards[i] is the mobile card of rows[i]; sort() reorders both together.
   let cards = cardsList ? Array.from(cardsList.children) : [];
@@ -348,54 +380,64 @@
   let page = 1;
   let matches = rows;
   // Quick filters: KPI tile + Clients/Staff toggle. They stack with the
-  // search box and the Filters panel.
+  // search box and the Filters sheet.
   let kpi = 'all', group = 'all';
+  let sortKey = 'name', sortDir = 1;
   const KPI_STATES = { active: ['active'], soon: ['soon'], attention: ['expired', 'suspended'] };
 
   function syncPressed() {
     kpiBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kpi === kpi)));
     groupBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
   }
+  // Does row data `d` pass everything except the facet `skip`? Used both to
+  // filter and to count what each option would show.
+  function passes(d, q, skip) {
+    const kpiStates = KPI_STATES[kpi];
+    if (q && !d.name.includes(q) && !d.email.includes(q)) return false;
+    if (kpiStates && !kpiStates.includes(d.state)) return false;
+    if (group !== 'all' && d.group !== group) return false;
+    return facets.every(f => {
+      if (f === skip) return true;
+      const vals = picked(f);
+      return !vals.length || vals.includes(d[f.key] || '');
+    });
+  }
   function renderChips() {
     chips.replaceChildren();
-    selects.forEach(sel => {
-      if (!sel.value) return;
+    facets.forEach(f => f.boxes.filter(b => b.checked).forEach(box => {
       const chip = document.createElement('span');
       chip.className = 'filter-chip';
-      chip.textContent = sel.getAttribute('aria-label') + ': ' + sel.options[sel.selectedIndex].text;
+      chip.textContent = f.title + ': ' + box.nextElementSibling.firstChild.textContent.trim();
       const x = document.createElement('button');
       x.type = 'button';
       x.setAttribute('aria-label', {{ _("Remove filter")|tojson }} + ' ' + chip.textContent);
       x.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
-      x.addEventListener('click', () => { sel.value = ''; apply(); });
+      x.addEventListener('click', () => { box.checked = false; apply(); });
       chip.appendChild(x);
       chips.appendChild(chip);
+    }));
+  }
+  function renderCounts(q) {
+    facets.forEach(f => {
+      const base = rows.filter(tr => passes(tr.dataset, q, f));
+      f.boxes.forEach(box => {
+        const n = base.filter(tr => (tr.dataset[f.key] || '') === box.value).length;
+        box.nextElementSibling.querySelector('[data-n]').textContent = n;
+        box.disabled = !n && !box.checked;
+      });
     });
   }
   function apply() {
     const q = search.value.trim().toLowerCase();
-    const r = fRole.value, st = fStat.value, sb = fSub.value, pl = fPlan.value, ex = fExp.value;
-    const mn = fMan ? fMan.value : '';
-    const filterCount = document.getElementById('filterCount');
-    const activeCount = [r, st, sb, mn, pl, ex].filter(Boolean).length;
-    filterCount.textContent = activeCount || '';
-    filterCount.classList.toggle('hidden', activeCount === 0);
-    const kpiStates = KPI_STATES[kpi];
-    matches = rows.filter(tr => {
-      const d = tr.dataset;
-      const manOk = !mn || (mn === '__none__' ? !d.manager : d.manager === mn);
-      return (!q || d.name.includes(q) || d.email.includes(q))
-          && (!kpiStates || kpiStates.includes(d.state))
-          && (group === 'all' || d.group === group)
-          && (!r || d.role === r)
-          && (!st || d.status === st)
-          && (!sb || d.sub === sb)
-          && manOk
-          && (!pl || d.plan === pl)
-          && (!ex || d.expcat === ex);
-    });
+    const active = facets.reduce((n, f) => n + picked(f).length, 0);
+    badge.textContent = active || '';
+    badge.classList.toggle('hidden', active === 0);
+    openBtn.classList.toggle('filters-btn--on', active > 0);
+    matches = rows.filter(tr => passes(tr.dataset, q));
+    doneBtn.textContent = doneBtn.dataset.tpl.replace('{n}', matches.length);
     page = 1;
     renderChips();
+    if (dialog.open) renderCounts(q);
     paginate();
   }
   function paginate() {
@@ -415,11 +457,26 @@
     pagePrev.disabled = page <= 1;
     pageNext.disabled = page >= totalPages;
   }
+  // Status order: what needs a look first (expired, suspended, expiring),
+  // then the healthy ones, then accounts with nothing to renew.
+  const STATE_RANK = { expired: 0, suspended: 1, soon: 2, active: 3, none: 4, staff: 5, off: 6 };
+  const ROLE_RANK = { superadmin: 0, admin: 1, moderator: 2, user: 3 };
+  const sortVal = (el, key) => key === 'state' ? String(STATE_RANK[el.dataset.state] ?? 9)
+    : key === 'role' ? String(ROLE_RANK[el.dataset.role] ?? 9) : (el.dataset[key] || '');
+  const SORT_KEY = 'accessflow.users.sort';
+  // Natural, accent- and case-insensitive order ("utente 2" before "utente 10").
+  const collator = new Intl.Collator(document.documentElement.lang || undefined,
+    { numeric: true, sensitivity: 'base' });
+  // Every column is a total order and descending is its exact mirror. An
+  // empty value (no plan, no expiry, no manager) counts as the highest, like
+  // SQL's NULLS LAST: last going up, first going down - never stuck anywhere.
+  const cmpVal = (x, y) => (!x || !y) ? (!x) - (!y) : collator.compare(x, y);
   function sort() {
-    const v = sortBy.value, key = v.replace('-desc', ''), dir = v.endsWith('-desc') ? -1 : 1;
+    const key = sortKey, dir = sortDir;
     const order = rows.map((tr, i) => [tr, cards[i]]).sort(([a], [b]) =>
-      (a.dataset[key] || '').localeCompare(b.dataset[key] || '') * dir
-    );
+      cmpVal(sortVal(a, key), sortVal(b, key)) * dir
+      // Ties always read A→Z by name, so a group stays easy to scan.
+      || collator.compare(a.dataset.name, b.dataset.name));
     // Reorder the arrays, not just the DOM: apply()/paginate() slice `rows`,
     // so page 1 was the first 20 by name, merely re-sorted among themselves.
     rows = order.map(([tr]) => tr);
@@ -428,7 +485,101 @@
       tbody.appendChild(tr);
       if (card && cardsList) cardsList.appendChild(card);
     });
+    syncSortUi();
+    try { localStorage.setItem(SORT_KEY, key + (dir < 0 ? '-desc' : '')); } catch (e) {}
   }
+  const sortBtns = Array.from(document.querySelectorAll('#usersTable [data-sort]'));
+  function syncSortUi() {
+    sortBtns.forEach(b => {
+      const on = b.dataset.sort === sortKey;
+      const th = b.closest('th');
+      if (on) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      b.querySelector('.th-sort__icon').textContent =
+        on ? (sortDir > 0 ? 'arrow_upward' : 'arrow_downward') : 'unfold_more';
+    });
+    sortRadios.forEach(r => { r.checked = r.value === sortKey; });
+    dirBtns.forEach(b => b.setAttribute('aria-pressed',
+      String((b.dataset.dir === 'desc') === (sortDir < 0))));
+  }
+  sortBtns.forEach(b => b.addEventListener('click', () => {
+    if (sortKey === b.dataset.sort) sortDir = -sortDir;
+    else { sortKey = b.dataset.sort; sortDir = 1; }
+    sort(); apply();
+  }));
+  sortRadios.forEach(r => r.addEventListener('change', () => { sortKey = r.value; sort(); apply(); }));
+  dirBtns.forEach(b => b.addEventListener('click', () => {
+    sortDir = b.dataset.dir === 'desc' ? -1 : 1; sort(); apply();
+  }));
+
+  // Filters sheet.
+  openBtn.addEventListener('click', () => {
+    renderCounts(search.value.trim().toLowerCase());
+    dialog.showModal();
+  });
+  dialog.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dialog.close()));
+  // A click on the backdrop lands on the <dialog> itself (the content fills
+  // an inner box), so it closes like Esc does.
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('change', (e) => { if (e.target.type === 'checkbox') apply(); });
+  // Phone: drag the bottom sheet down to close it. The drag starts anywhere
+  // on the sheet, except in a list that is scrolled: there the finger scrolls
+  // back up first. Past a quarter of the height, or on a quick flick, the
+  // sheet closes; otherwise it springs back.
+  const isSheet = window.matchMedia('(max-width: 767px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sheetBody = dialog.querySelector('.filters-sheet__body');
+  let drag = null, settling = 0;
+  function endSettle() {
+    clearTimeout(settling); settling = 0;
+    dialog.style.transition = dialog.style.transform = '';
+  }
+  function settle(close) {
+    const finish = () => { if (close) dialog.close(); endSettle(); };
+    if (calm.matches) return finish();
+    dialog.style.transition = 'transform .2s ease-out';
+    dialog.style.transform = close ? 'translateY(100%)' : 'translateY(0)';
+    settling = setTimeout(finish, 200);
+  }
+  dialog.addEventListener('touchstart', (e) => {
+    drag = null;
+    if (settling || !isSheet.matches || e.touches.length !== 1 || e.target === dialog) return;
+    if (sheetBody.contains(e.target) && sheetBody.scrollTop > 0) return;
+    const t = e.touches[0];
+    drag = { x: t.clientX, y: t.clientY, dy: 0, on: false, trail: [] };
+  }, { passive: true });
+  dialog.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const t = e.touches[0], dy = t.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dy) < 6 && Math.abs(t.clientX - drag.x) < 6) return;
+      // Upwards or sideways is not a close: leave it to the browser.
+      if (dy <= Math.abs(t.clientX - drag.x) || !e.cancelable) { drag = null; return; }
+      drag.on = true;
+      dialog.style.transition = 'none';
+    }
+    e.preventDefault();
+    drag.dy = Math.max(0, dy);
+    // Last ~100 ms of movement: a flick is judged by how the finger leaves.
+    drag.trail = drag.trail.filter(m => e.timeStamp - m.at < 100);
+    drag.trail.push({ at: e.timeStamp, dy: drag.dy });
+    dialog.style.transform = 'translateY(' + drag.dy + 'px)';
+  }, { passive: false });
+  dialog.addEventListener('touchend', (e) => {
+    if (drag && drag.on) {
+      const from = drag.trail.find(m => e.timeStamp - m.at < 100);
+      const speed = from ? (drag.dy - from.dy) / Math.max(1, e.timeStamp - from.at) : 0;  // px/ms
+      settle(drag.dy > dialog.offsetHeight / 4 || (drag.dy > 40 && speed > 0.5));
+    }
+    drag = null;
+  });
+  dialog.addEventListener('touchcancel', () => { if (drag && drag.on) settle(false); drag = null; });
+  dialog.addEventListener('close', endSettle);
+  document.getElementById('filtersReset').addEventListener('click', () => {
+    facets.forEach(f => f.boxes.forEach(b => { b.checked = false; }));
+    apply();
+  });
+
   // Click anywhere on a row -> detail page, same as the mobile card. The
   // "⋯" menu holds the keyboard-reachable Open link.
   tbody.addEventListener('click', (e) => {
@@ -437,10 +588,10 @@
     const tr = e.target.closest('tr[data-href]');
     if (tr) window.location.href = tr.dataset.href;
   });
-  // One open popup at a time (row menus, Filters); a click outside closes them.
-  const popups = () => document.querySelectorAll('details.row-menu[open], details.filters-details[open]');
+  // One open row menu at a time; a click outside closes it.
+  const popups = () => document.querySelectorAll('details.row-menu[open]');
   document.addEventListener('toggle', (e) => {
-    if (!e.target.open || !e.target.matches('details.row-menu, details.filters-details')) return;
+    if (!e.target.open || !e.target.matches('details.row-menu')) return;
     popups().forEach(d => { if (d !== e.target) d.open = false; });
   }, true);
   document.addEventListener('click', (e) => {
@@ -465,8 +616,14 @@
     page = 1;
     paginate();
   });
-  [search, ...selects].forEach(el => el.addEventListener('input', apply));
-  sortBy.addEventListener('change', () => { sort(); apply(); });
+  search.addEventListener('input', apply);
+  // Last sort picked on this device ("plan" / "plan-desc"), if still offered.
+  try {
+    const saved = localStorage.getItem(SORT_KEY) || '';
+    const k = saved.replace(/-desc$/, '');
+    if (sortRadios.some(r => r.value === k)) { sortKey = k; sortDir = saved.endsWith('-desc') ? -1 : 1; }
+  } catch (e) {}
+  sort();
   syncPressed();
   apply();
 })();
