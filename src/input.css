@@ -637,6 +637,18 @@
   .users-toolbar { @apply flex gap-[.6rem] flex-wrap items-center mt-1 mb-2; }
   .users-count { @apply text-on-surface-variant text-[.85rem] mt-[.1rem] mb-3; }
 
+  /* Sortable table headers: the arrow shows the active column and direction;
+     the others show a faint up/down hint on hover. */
+  .th-sort {
+    @apply inline-flex items-center gap-1 uppercase tracking-wide font-semibold text-xs
+           text-inherit rounded hover:text-on-surface
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .th-sort__icon { font-size: 16px; @apply opacity-0 transition-opacity; }
+  .th-sort:hover .th-sort__icon, .th-sort:focus-visible .th-sort__icon { @apply opacity-60; }
+  th[aria-sort] .th-sort { @apply text-on-surface; }
+  th[aria-sort] .th-sort__icon { @apply opacity-100 text-primary; }
+
   /* KPI tiles: also quick-filter toggles (aria-pressed). */
   .kpi-card {
     @apply flex flex-col items-start gap-2 text-left rounded-2xl border border-outline-variant

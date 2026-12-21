@@ -305,6 +305,22 @@ def test_users_toolbar_has_mobile_filters_disclosure(client, db_session, login_a
     assert 'id="sortBy"' in resp.text
 
 
+def test_users_table_headers_are_sortable(client, db_session, login_as):
+    admin = _mk(db_session, Role.admin, "AdminSort")
+    login_as(client, admin.id)
+    resp = client.get("/users")
+    assert resp.status_code == 200
+    # Clickable headers for the sortable columns (Channels/Actions are not).
+    for key in ("name", "state", "plan", "expts", "manager"):
+        assert f'class="th-sort" data-sort="{key}"' in resp.text
+    assert 'data-sort="channels"' not in resp.text
+    # Each header has an option in the Sort select, both directions, so the
+    # phone cards (select only) can reach every order the headers can.
+    for key in ("name", "state", "plan", "expts", "manager"):
+        assert f'<option value="{key}">' in resp.text
+        assert f'<option value="{key}-desc">' in resp.text
+
+
 def test_cannot_demote_manager_with_assigned_users(client, db_session, login_as):
     # Same guard as delete: demoted, their users would point at a plain user
     # (digests go on, reports drop them) and demote-then-delete skipped it.

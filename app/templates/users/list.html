@@ -145,9 +145,15 @@
       <select id="sortBy" aria-label="{{ _('Sort') }}">
         <option value="name">{{ _("Name A→Z") }}</option>
         <option value="name-desc">{{ _("Name Z→A") }}</option>
-        <option value="role">{{ _("Role") }}</option>
-        <option value="manager">{{ _("Manager") }}</option>
+        <option value="state">{{ _("Status (needs attention first)") }}</option>
+        <option value="state-desc">{{ _("Status (needs attention last)") }}</option>
+        <option value="plan">{{ _("Plan A→Z") }}</option>
+        <option value="plan-desc">{{ _("Plan Z→A") }}</option>
         <option value="expts">{{ _("Expiry (soonest)") }}</option>
+        <option value="expts-desc">{{ _("Expiry (latest)") }}</option>
+        <option value="manager">{{ _("Manager A→Z") }}</option>
+        <option value="manager-desc">{{ _("Manager Z→A") }}</option>
+        <option value="role">{{ _("Role") }}</option>
       </select>
     </div>
   </details>
@@ -161,11 +167,13 @@
 <table class="w-full text-sm text-left" id="usersTable">
   <thead>
     <tr class="border-b border-outline-variant text-text-muted text-xs uppercase tracking-wide">
-      <th class="py-3 pl-5 pr-3 font-semibold min-w-[15rem]">{{ _("User") }}</th>
-      <th class="py-3 px-3 font-semibold">{{ _("Status") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[7rem]">{{ _("Plan") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[11rem]">{{ _("Expiry") }}</th>
-      <th class="py-3 px-3 font-semibold min-w-[8rem]">{{ _("Manager") }}</th>
+      {#- Click a header to sort by it; again to reverse. Kept in step with the
+          Sort select in Filters, which is all the phone cards have. -#}
+      <th class="py-3 pl-5 pr-3 font-semibold min-w-[15rem]" data-sort-col="name"><button type="button" class="th-sort" data-sort="name">{{ _("User") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold" data-sort-col="state"><button type="button" class="th-sort" data-sort="state">{{ _("Status") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold min-w-[7rem]" data-sort-col="plan"><button type="button" class="th-sort" data-sort="plan">{{ _("Plan") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold min-w-[11rem]" data-sort-col="expts"><button type="button" class="th-sort" data-sort="expts">{{ _("Expiry") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
+      <th class="py-3 px-3 font-semibold min-w-[8rem]" data-sort-col="manager"><button type="button" class="th-sort" data-sort="manager">{{ _("Manager") }}<span class="material-symbols-outlined th-sort__icon" aria-hidden="true">unfold_more</span></button></th>
       <th class="py-3 px-3 font-semibold">{{ _("Channels") }}</th>
       <th class="py-3 pl-3 pr-5"><span class="sr-only">{{ _("Actions") }}</span></th>
     </tr>
@@ -415,11 +423,20 @@
     pagePrev.disabled = page <= 1;
     pageNext.disabled = page >= totalPages;
   }
+  // Status order: what needs a look first (expired, suspended, expiring),
+  // then the healthy ones, then accounts with nothing to renew.
+  const STATE_RANK = { expired: 0, suspended: 1, soon: 2, active: 3, none: 4, staff: 5, off: 6 };
+  const sortVal = (el, key) => key === 'state'
+    ? String(STATE_RANK[el.dataset.state] ?? 9) : (el.dataset[key] || '');
+  const SORT_KEY = 'accessflow.users.sort';
   function sort() {
     const v = sortBy.value, key = v.replace('-desc', ''), dir = v.endsWith('-desc') ? -1 : 1;
-    const order = rows.map((tr, i) => [tr, cards[i]]).sort(([a], [b]) =>
-      (a.dataset[key] || '').localeCompare(b.dataset[key] || '') * dir
-    );
+    const order = rows.map((tr, i) => [tr, cards[i]]).sort(([a], [b]) => {
+      const x = sortVal(a, key), y = sortVal(b, key);
+      // No plan / expiry / manager stays at the bottom in both directions.
+      if (!x !== !y) return x ? -1 : 1;
+      return x.localeCompare(y) * dir || a.dataset.name.localeCompare(b.dataset.name);
+    });
     // Reorder the arrays, not just the DOM: apply()/paginate() slice `rows`,
     // so page 1 was the first 20 by name, merely re-sorted among themselves.
     rows = order.map(([tr]) => tr);
@@ -428,7 +445,26 @@
       tbody.appendChild(tr);
       if (card && cardsList) cardsList.appendChild(card);
     });
+    syncHeaders(key, dir);
+    try { localStorage.setItem(SORT_KEY, v); } catch (e) {}
   }
+  const sortBtns = Array.from(document.querySelectorAll('#usersTable [data-sort]'));
+  function syncHeaders(key, dir) {
+    sortBtns.forEach(b => {
+      const on = b.dataset.sort === key;
+      const th = b.closest('th');
+      if (on) th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+      b.querySelector('.th-sort__icon').textContent =
+        on ? (dir > 0 ? 'arrow_upward' : 'arrow_downward') : 'unfold_more';
+    });
+  }
+  sortBtns.forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.sort;
+    sortBy.value = sortBy.value === k ? k + '-desc' : k;
+    sort(); apply();
+  }));
+
   // Click anywhere on a row -> detail page, same as the mobile card. The
   // "⋯" menu holds the keyboard-reachable Open link.
   tbody.addEventListener('click', (e) => {
@@ -467,6 +503,12 @@
   });
   [search, ...selects].forEach(el => el.addEventListener('input', apply));
   sortBy.addEventListener('change', () => { sort(); apply(); });
+  // Last sort picked on this device, if it is still one of the options.
+  try {
+    const saved = localStorage.getItem(SORT_KEY);
+    if (saved && Array.from(sortBy.options).some(o => o.value === saved)) sortBy.value = saved;
+  } catch (e) {}
+  sort();
   syncPressed();
   apply();
 })();
