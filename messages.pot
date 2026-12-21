@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 00:05+0100\n"
+"POT-Creation-Date: 2026-12-22 00:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,19 +19,19 @@ msgstr ""
 
 #: app/i18n.py:80 app/templates/plans.html:84 app/templates/plans.html:131
 #: app/templates/subscriptions/detail.html:313 app/templates/users/_ui.html:35
-#: app/templates/users/list.html:40 app/templates/users/list.html:116
-#: app/templates/users/list.html:122
+#: app/templates/users/list.html:40 app/templates/users/list.html:153
+#: app/templates/users/list.html:156
 msgid "Active"
 msgstr ""
 
 #: app/i18n.py:81 app/templates/subscriptions/detail.html:312
-#: app/templates/users/_ui.html:37 app/templates/users/list.html:117
+#: app/templates/users/_ui.html:37 app/templates/users/list.html:153
 msgid "Suspended"
 msgstr ""
 
 #: app/i18n.py:82 app/templates/invites/list.html:165
 #: app/templates/subscriptions/detail.html:93 app/templates/users/_ui.html:38
-#: app/templates/users/list.html:123 app/templates/users/list.html:139
+#: app/templates/users/list.html:156 app/templates/users/list.html:159
 msgid "Expired"
 msgstr ""
 
@@ -318,7 +318,7 @@ msgstr ""
 #: app/templates/reports.html:162 app/templates/reports.html:188
 #: app/templates/reports.html:200 app/templates/requests.html:26
 #: app/templates/requests.html:36 app/templates/requests.html:69
-#: app/templates/requests.html:80 app/templates/users/list.html:172
+#: app/templates/requests.html:80 app/templates/users/list.html:192
 msgid "User"
 msgstr ""
 
@@ -332,7 +332,8 @@ msgstr ""
 #: app/templates/subscriptions/detail.html:174
 #: app/templates/subscriptions/detail.html:268
 #: app/templates/subscriptions/detail.html:281
-#: app/templates/users/list.html:133 app/templates/users/list.html:174
+#: app/templates/users/list.html:126 app/templates/users/list.html:162
+#: app/templates/users/list.html:194
 msgid "Plan"
 msgstr ""
 
@@ -351,7 +352,8 @@ msgstr ""
 #: app/templates/reports.html:121 app/templates/reports.html:153
 #: app/templates/reports.html:167 app/templates/subscriptions/detail.html:110
 #: app/templates/subscriptions/detail.html:381
-#: app/templates/users/list.html:127 app/templates/users/list.html:176
+#: app/templates/users/list.html:127 app/templates/users/list.html:167
+#: app/templates/users/list.html:196
 msgid "Manager"
 msgstr ""
 
@@ -850,6 +852,7 @@ msgid "Could not load the preview."
 msgstr ""
 
 #: app/templates/audit.html:93 app/templates/audit_preview.html:8
+#: app/templates/users/list.html:117
 msgid "Close"
 msgstr ""
 
@@ -1079,7 +1082,7 @@ msgstr ""
 msgid "Limit to role"
 msgstr ""
 
-#: app/templates/broadcast.html:27 app/templates/users/list.html:110
+#: app/templates/broadcast.html:27
 msgid "All roles"
 msgstr ""
 
@@ -1235,7 +1238,7 @@ msgstr ""
 #: app/templates/reports.html:193 app/templates/reports.html:205
 #: app/templates/subscriptions/detail.html:270
 #: app/templates/subscriptions/detail.html:283
-#: app/templates/users/list.html:173
+#: app/templates/users/list.html:126 app/templates/users/list.html:193
 msgid "Status"
 msgstr ""
 
@@ -1350,7 +1353,7 @@ msgid "New plan"
 msgstr ""
 
 #: app/templates/plans.html:24 app/templates/plans.html:82
-#: app/templates/plans.html:92
+#: app/templates/plans.html:92 app/templates/users/list.html:126
 msgid "Name"
 msgstr ""
 
@@ -1412,7 +1415,7 @@ msgid "Delete this plan?"
 msgstr ""
 
 #: app/templates/plans.html:148 app/templates/requests.html:95
-#: app/templates/users/list.html:251
+#: app/templates/users/list.html:271
 msgid "Delete"
 msgstr ""
 
@@ -1475,7 +1478,7 @@ msgstr ""
 msgid "Open Telegram and start the notification bot (press Start)."
 msgstr ""
 
-#: app/templates/profile.html:53 app/templates/users/list.html:246
+#: app/templates/profile.html:53 app/templates/users/list.html:266
 msgid "Open"
 msgstr ""
 
@@ -1715,11 +1718,11 @@ msgstr ""
 msgid "Month"
 msgstr ""
 
-#: app/templates/reports.html:22 app/templates/users/list.html:128
+#: app/templates/reports.html:22
 msgid "All managers"
 msgstr ""
 
-#: app/templates/reports.html:30
+#: app/templates/reports.html:30 app/templates/users/list.html:176
 msgid "Reset"
 msgstr ""
 
@@ -1810,7 +1813,8 @@ msgstr ""
 
 #: app/templates/reports.html:191 app/templates/reports.html:203
 #: app/templates/requests.html:28 app/templates/requests.html:38
-#: app/templates/users/list.html:137 app/templates/users/list.html:175
+#: app/templates/users/list.html:127 app/templates/users/list.html:158
+#: app/templates/users/list.html:195
 msgid "Expiry"
 msgstr ""
 
@@ -2533,20 +2537,20 @@ msgstr ""
 #: app/templates/invites/list.html:123 app/templates/invites/list.html:157
 #: app/templates/invites/list.html:163
 #: app/templates/subscriptions/detail.html:398
-#: app/templates/users/list.html:224
+#: app/templates/users/list.html:244
 msgid "Email"
 msgstr ""
 
 #: app/templates/invites/list.html:47 app/templates/invites/list.html:116
 #: app/templates/invites/list.html:124
 #: app/templates/subscriptions/detail.html:370
-#: app/templates/users/list.html:109 app/templates/users/list.html:156
+#: app/templates/users/list.html:127 app/templates/users/list.html:171
 msgid "Role"
 msgstr ""
 
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67
 #: app/templates/subscriptions/detail.html:384
-#: app/templates/users/list.html:130
+#: app/templates/users/list.html:168
 msgid "— none —"
 msgstr ""
 
@@ -2608,11 +2612,11 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:11 app/templates/users/list.html:120
+#: app/templates/subscriptions/detail.html:11 app/templates/users/list.html:155
 msgid "Subscription"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:12 app/templates/users/list.html:114
+#: app/templates/subscriptions/detail.html:12 app/templates/users/list.html:152
 msgid "Access"
 msgstr ""
 
@@ -2663,13 +2667,13 @@ msgid "Expires in"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:91 app/templates/users/_ui.html:41
-#: app/templates/users/list.html:124 app/templates/users/list.html:143
-#: app/templates/users/list.html:290
+#: app/templates/users/list.html:156 app/templates/users/list.html:159
+#: app/templates/users/list.html:310
 msgid "No plan"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:92 app/templates/users/_ui.html:73
-#: app/templates/users/list.html:142
+#: app/templates/users/list.html:159
 msgid "Unlimited"
 msgstr ""
 
@@ -2851,7 +2855,7 @@ msgid "Account"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:399
-#: app/templates/users/list.html:227
+#: app/templates/users/list.html:247
 msgid "No email"
 msgstr ""
 
@@ -2862,22 +2866,22 @@ msgstr ""
 
 #: app/templates/subscriptions/detail.html:401
 #: app/templates/subscriptions/detail.html:407 app/templates/users/_ui.html:39
-#: app/templates/users/list.html:118
+#: app/templates/users/list.html:153
 msgid "Off"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:405
-#: app/templates/users/list.html:231
+#: app/templates/users/list.html:251
 msgid "Telegram linked"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:405
-#: app/templates/users/list.html:234
+#: app/templates/users/list.html:254
 msgid "Telegram not linked"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:414
-#: app/templates/users/list.html:249
+#: app/templates/users/list.html:269
 msgid "Delete this user?"
 msgstr ""
 
@@ -3010,7 +3014,7 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: app/templates/users/list.html:98 app/templates/users/list.html:307
+#: app/templates/users/list.html:98 app/templates/users/list.html:327
 msgid "All"
 msgstr ""
 
@@ -3018,116 +3022,81 @@ msgstr ""
 msgid "Clients"
 msgstr ""
 
-#: app/templates/users/list.html:105
+#: app/templates/users/list.html:104 app/templates/users/list.html:116
 msgid "Filters"
 msgstr ""
 
-#: app/templates/users/list.html:115
-msgid "Access: all"
+#: app/templates/users/list.html:123
+msgid "Sort by"
 msgstr ""
 
-#: app/templates/users/list.html:121
-msgid "Subscription: all"
+#: app/templates/users/list.html:132
+msgid "Order"
 msgstr ""
 
-#: app/templates/users/list.html:134
-msgid "All plans"
+#: app/templates/users/list.html:133
+msgid "Ascending"
 msgstr ""
 
-#: app/templates/users/list.html:138
-msgid "Any expiry"
+#: app/templates/users/list.html:135
+msgid "Descending"
 msgstr ""
 
-#: app/templates/users/list.html:140
+#: app/templates/users/list.html:159
 msgid "Expiring ≤7 days"
 msgstr ""
 
-#: app/templates/users/list.html:141
+#: app/templates/users/list.html:159
 msgid "Valid"
 msgstr ""
 
-#: app/templates/users/list.html:145
-msgid "Sort"
+#: app/templates/users/list.html:177
+#, python-brace-format
+msgid "Show {n} users"
 msgstr ""
 
-#: app/templates/users/list.html:146
-msgid "Name A→Z"
+#: app/templates/users/list.html:177
+msgid "Show results"
 msgstr ""
 
-#: app/templates/users/list.html:147
-msgid "Name Z→A"
-msgstr ""
-
-#: app/templates/users/list.html:148
-msgid "Status (needs attention first)"
-msgstr ""
-
-#: app/templates/users/list.html:149
-msgid "Status (needs attention last)"
-msgstr ""
-
-#: app/templates/users/list.html:150
-msgid "Plan A→Z"
-msgstr ""
-
-#: app/templates/users/list.html:151
-msgid "Plan Z→A"
-msgstr ""
-
-#: app/templates/users/list.html:152
-msgid "Expiry (soonest)"
-msgstr ""
-
-#: app/templates/users/list.html:153
-msgid "Expiry (latest)"
-msgstr ""
-
-#: app/templates/users/list.html:154
-msgid "Manager A→Z"
-msgstr ""
-
-#: app/templates/users/list.html:155
-msgid "Manager Z→A"
-msgstr ""
-
-#: app/templates/users/list.html:162
+#: app/templates/users/list.html:182
 #, python-brace-format
 msgid "{shown} of {total} users"
 msgstr ""
 
-#: app/templates/users/list.html:177
+#: app/templates/users/list.html:197
 msgid "Channels"
 msgstr ""
 
-#: app/templates/users/list.html:178 app/templates/users/list.html:241
+#: app/templates/users/list.html:198 app/templates/users/list.html:261
 msgid "Actions"
 msgstr ""
 
-#: app/templates/users/list.html:220 app/templates/users/list.html:284
+#: app/templates/users/list.html:240 app/templates/users/list.html:304
 msgid "Email off"
 msgstr ""
 
-#: app/templates/users/list.html:221
+#: app/templates/users/list.html:241
 msgid "This user turned off email notifications: expiry warnings are not emailed."
 msgstr ""
 
-#: app/templates/users/list.html:300 app/templates/users/list.html:301
+#: app/templates/users/list.html:320 app/templates/users/list.html:321
 msgid "Rows per page"
 msgstr ""
 
-#: app/templates/users/list.html:312
+#: app/templates/users/list.html:332
 msgid "Previous page"
 msgstr ""
 
-#: app/templates/users/list.html:318
+#: app/templates/users/list.html:338
 msgid "Next page"
 msgstr ""
 
-#: app/templates/users/list.html:324
+#: app/templates/users/list.html:344
 msgid "No users match your filters."
 msgstr ""
 
-#: app/templates/users/list.html:376
+#: app/templates/users/list.html:413
 msgid "Remove filter"
 msgstr ""
 

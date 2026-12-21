@@ -666,24 +666,89 @@
   .seg > button[aria-pressed="true"] { @apply bg-surface-container-highest text-on-surface font-semibold; }
   .seg__n { @apply ml-0.5 text-text-muted font-normal; }
 
-  /* Filters: a disclosure on every width. Phone: the panel opens inline,
-     full width. Desktop: a dropdown under the button. */
-  .filters-details { @apply relative; }
-  .filters-details[open] { flex-basis: 100%; }
-  .filters-details > summary { @apply list-none; }
-  .filters-details > summary::-webkit-details-marker { display: none; }
-  .filters-panel {
-    @apply mt-2 grid grid-cols-1 gap-gap-sm rounded-xl border border-outline-variant
-           bg-surface-container p-3;
+  /* Filters button + sheet. The sheet is a modal <dialog>: a drawer from
+     the right on desktop, a bottom sheet on the phone. */
+  .filters-btn {
+    @apply btn-sm h-10 inline-flex items-center gap-2 border border-outline-variant text-on-surface-variant
+           hover:bg-surface-container hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
-  .filters-panel select {
-    @apply w-full rounded-lg bg-surface-container-low border border-outline-variant text-on-surface
-           px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
+  .filters-btn--on { @apply border-primary text-on-surface; }
+  .filters-sheet {
+    @apply fixed m-0 p-0 border-0 bg-surface-container text-on-surface shadow-2xl;
+    inset: 0 0 0 auto;
+    width: min(26rem, 100vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overscroll-behavior: contain;
   }
-  @media (min-width: 768px) {
-    .filters-details[open] { flex-basis: auto; }
-    .filters-panel { @apply absolute right-0 top-full z-30 w-[34rem] grid-cols-2 shadow-xl; }
+  .filters-sheet[open] { animation: sheet-in-right .22s ease-out; }
+  .filters-sheet::backdrop { background: rgb(0 0 0 / .5); }
+  .filters-sheet__inner { @apply flex flex-col h-full; }
+  .filters-sheet__head {
+    @apply flex items-center justify-between gap-2 px-5 py-3 border-b border-outline-variant;
   }
+  .filters-sheet__head h3 { @apply text-lg font-semibold; }
+  .filters-sheet__body {
+    @apply flex-1 overflow-y-auto px-5 pb-5;
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filters-sheet__foot {
+    @apply flex gap-3 px-5 py-3 border-t border-outline-variant;
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+  }
+  @media (max-width: 767px) {
+    .filters-sheet {
+      inset: auto 0 0 0;
+      width: 100%;
+      height: auto;
+      max-height: 85dvh;
+      @apply rounded-t-2xl;
+    }
+    .filters-sheet[open] { animation-name: sheet-in-up; }
+    .filters-sheet__inner { height: auto; max-height: 85dvh; }
+    .filters-sheet__inner::before {
+      content: ""; @apply block w-10 h-1 rounded-full bg-outline/50 mx-auto mt-2;
+    }
+    .filters-btn__label { @apply sr-only; }
+  }
+  @keyframes sheet-in-right { from { transform: translateX(100%); } }
+  @keyframes sheet-in-up { from { transform: translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) { .filters-sheet[open] { animation: none; } }
+  html:has(.filters-sheet[open]) { overflow: hidden; }
+
+  .icon-btn {
+    @apply w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant
+           hover:bg-surface-container-high hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .filter-group { @apply border-0 p-0 m-0 mt-5; }
+  .filter-group legend { @apply text-sm font-semibold text-on-surface-variant mb-2 p-0; }
+  /* Sort: the field chips, then the two direction arrows on the right. */
+  .sort-row { @apply flex items-start gap-3; }
+  .sort-row > .filter-opts { @apply flex-1; }
+  .sort-row > .sort-dir { @apply flex-none; }
+  .filter-opts { @apply flex flex-wrap gap-2; }
+  .filter-opt { @apply relative; }
+  .filter-opt input { @apply absolute inset-0 opacity-0 cursor-pointer; }
+  .filter-opt span {
+    @apply inline-flex items-center gap-1.5 min-h-[2.25rem] px-3 rounded-full border border-outline-variant
+           bg-surface-container-low text-sm text-on-surface cursor-pointer transition-colors;
+  }
+  .filter-opt em { @apply not-italic text-xs text-text-muted; }
+  .filter-opt em:empty { display: none; }
+  .filter-opt input:checked + span { @apply border-primary bg-primary/20; }
+  .filter-opt input:focus-visible + span { @apply ring-2 ring-primary; }
+  .filter-opt input:disabled + span { @apply opacity-40 cursor-default; }
+  /* Sort direction: two arrows, exactly one pressed. */
+  .sort-dir { @apply flex p-0.5 gap-0.5 rounded-lg bg-surface-container-low border border-outline-variant; }
+  .sort-dir > button {
+    @apply w-10 h-9 rounded-md flex items-center justify-center text-on-surface-variant transition-colors
+           hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .sort-dir > button[aria-pressed="true"] { @apply bg-primary text-on-primary; }
+  .sort-dir .material-symbols-outlined { font-size: 20px; }
   .filter-count {
     @apply inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full
            bg-primary text-on-primary text-xs font-bold;

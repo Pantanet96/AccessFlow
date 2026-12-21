@@ -5,6 +5,13 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Users list: click a column header (User, Status, Plan, Expiry, Manager) to sort; click again to reverse. Every column reverses completely: users with no plan, expiry or manager come last going up and first going down. The last order is remembered on the device.
+- Users list: the Filters button opens a side panel (a bottom sheet on the phone) with every filter and the sort order. Each group accepts several values at once, shows how many users each option would match and updates the list as you tick. Active filters stay as removable chips under the search box, which is always visible.
+
 ## [1.8.3] - 2026-12-07
 
 ### Added

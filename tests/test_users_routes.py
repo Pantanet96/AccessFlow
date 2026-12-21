@@ -293,16 +293,33 @@ def test_users_mobile_cards_present_with_status_badges(client, db_session, login
     assert "badge--suspended" in cards_section  # Suspended
 
 
-def test_users_toolbar_has_mobile_filters_disclosure(client, db_session, login_as):
+def test_users_filters_open_in_a_sheet(client, db_session, login_as):
     admin = _mk(db_session, Role.admin, "AdminFilters")
     login_as(client, admin.id)
     resp = client.get("/users")
     assert resp.status_code == 200
-    assert 'class="filters-details' in resp.text
-    assert 'id="filterCount"' in resp.text
-    # i controlli restano tutti presenti, solo raggruppati
-    assert 'id="filterRole"' in resp.text
-    assert 'id="sortBy"' in resp.text
+    html = resp.text
+    # Filters button opens a modal <dialog> (drawer / bottom sheet).
+    assert 'id="filtersOpen"' in html and 'aria-controls="filtersDialog"' in html
+    assert '<dialog id="filtersDialog" class="filters-sheet"' in html
+    assert 'id="filterCount"' in html
+    # One multi-select group per filter; admins also get Manager.
+    for facet in ("status", "sub", "expcat", "role", "manager"):
+        assert f'data-facet="{facet}"' in html
+    # Search stays outside the sheet, always visible.
+    assert html.index('id="userSearch"') < html.index('id="filtersDialog"')
+    # Sort direction: two arrow buttons, ascending pressed by default.
+    assert 'data-dir="asc" aria-pressed="true"' in html
+    assert 'data-dir="desc" aria-pressed="false"' in html
+
+
+def test_users_filters_sheet_hides_manager_for_moderators(client, db_session, login_as):
+    mod = _mk(db_session, Role.moderator, "ModFilters")
+    login_as(client, mod.id)
+    resp = client.get("/users")
+    assert resp.status_code == 200
+    assert 'data-facet="status"' in resp.text
+    assert 'data-facet="manager"' not in resp.text
 
 
 def test_users_table_headers_are_sortable(client, db_session, login_as):
@@ -314,11 +331,10 @@ def test_users_table_headers_are_sortable(client, db_session, login_as):
     for key in ("name", "state", "plan", "expts", "manager"):
         assert f'class="th-sort" data-sort="{key}"' in resp.text
     assert 'data-sort="channels"' not in resp.text
-    # Each header has an option in the Sort select, both directions, so the
-    # phone cards (select only) can reach every order the headers can.
-    for key in ("name", "state", "plan", "expts", "manager"):
-        assert f'<option value="{key}">' in resp.text
-        assert f'<option value="{key}-desc">' in resp.text
+    # Each header has a Sort option in the sheet, so the phone cards (no
+    # table headers) can reach every order the headers can.
+    for key in ("name", "state", "plan", "expts", "manager", "role"):
+        assert f'name="sortKey" value="{key}"' in resp.text
 
 
 def test_cannot_demote_manager_with_assigned_users(client, db_session, login_as):
