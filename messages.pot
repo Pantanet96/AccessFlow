@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 06:55+0100\n"
+"POT-Creation-Date: 2026-12-22 07:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,73 +81,73 @@ msgstr ""
 #: app/templates/base.html:245 app/templates/base.html:251
 #: app/templates/base.html:258 app/templates/settings.html:14
 #: app/templates/subscriptions/detail.html:17 app/templates/users/list.html:3
-#: app/templates/users/list.html:9 app/templating.py:101
+#: app/templates/users/list.html:9 app/templating.py:103
 msgid "Users"
 msgstr ""
 
 #: app/templates/base.html:245 app/templates/base.html:251
 #: app/templates/base.html:258 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:45
-#: app/templating.py:102
+#: app/templating.py:104
 msgid "Collect"
 msgstr ""
 
 #: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/invites/list.html:2 app/templating.py:105
+#: app/templates/invites/list.html:2 app/templating.py:107
 msgid "Invites"
 msgstr ""
 
 #: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/broadcast.html:2 app/templating.py:106
+#: app/templates/broadcast.html:3 app/templating.py:108
 msgid "Broadcast"
 msgstr ""
 
 #: app/templates/base.html:253 app/templates/base.html:260
 #: app/templates/reports.html:2 app/templates/reports.html:7
-#: app/templating.py:107
+#: app/templating.py:109
 msgid "Reports"
 msgstr ""
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
 #: app/templates/base.html:253 app/templates/base.html:260
-#: app/templating.py:108
+#: app/templating.py:110
 msgid "Audit log"
 msgstr ""
 
 #: app/templates/base.html:261 app/templates/plans.html:2
-#: app/templates/plans.html:6 app/templating.py:111
+#: app/templates/plans.html:6 app/templating.py:113
 msgid "Plans"
 msgstr ""
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:246 app/templating.py:113
+#: app/templates/base.html:246 app/templating.py:115
 msgid "Sent notifications"
 msgstr ""
 
-#: app/templates/base.html:240 app/templating.py:115
+#: app/templates/base.html:240 app/templating.py:117
 msgid "My subscription"
 msgstr ""
 
 #: app/templates/base.html:177 app/templates/base.html:241
 #: app/templates/base.html:247 app/templates/base.html:254
-#: app/templates/base.html:262 app/templating.py:116
+#: app/templates/base.html:262 app/templating.py:118
 msgid "Profile"
 msgstr ""
 
 #: app/templates/base.html:262 app/templates/settings.html:2
-#: app/templates/settings.html:8 app/templating.py:118
+#: app/templates/settings.html:8 app/templating.py:120
 msgid "Settings"
 msgstr ""
 
-#: app/templating.py:135
+#: app/templating.py:137
 msgid "Management"
 msgstr ""
 
-#: app/templates/audit.html:14 app/templating.py:136
+#: app/templates/audit.html:14 app/templating.py:138
 msgid "Activity"
 msgstr ""
 
-#: app/templates/settings.html:15 app/templating.py:137
+#: app/templates/settings.html:15 app/templating.py:139
 msgid "System"
 msgstr ""
 
@@ -178,6 +178,23 @@ msgstr ""
 msgid "This Plex account is not invited."
 msgstr ""
 
+#: app/routers/broadcast.py:100
+msgid "Write a message first."
+msgstr ""
+
+#: app/routers/broadcast.py:102
+#, python-format
+msgid "The message is too long: %(n)d characters at most."
+msgstr ""
+
+#: app/routers/broadcast.py:108
+msgid "Nobody matches these filters."
+msgstr ""
+
+#: app/routers/broadcast.py:121
+msgid "The recipients changed in the meantime: check them and confirm again."
+msgstr ""
+
 #: app/routers/invites.py:117
 #, python-format
 msgid "Plex invite failed: %s"
@@ -192,7 +209,7 @@ msgstr ""
 msgid "Invited on Plex, but no email was sent — check the SMTP settings."
 msgstr ""
 
-#: app/routers/invites.py:177 app/routers/users.py:129 app/routers/users.py:160
+#: app/routers/invites.py:177 app/routers/users.py:94 app/routers/users.py:125
 msgid "Plex is not connected."
 msgstr ""
 
@@ -200,7 +217,7 @@ msgstr ""
 msgid "No pending invite has been accepted yet."
 msgstr ""
 
-#: app/routers/invites.py:186 app/routers/users.py:137
+#: app/routers/invites.py:186 app/routers/users.py:102
 #, python-format
 msgid "Activated %(a)d pending invite(s)."
 msgstr ""
@@ -335,11 +352,12 @@ msgid "User"
 msgstr ""
 
 #: app/routers/reports.py:103 app/templates/audit.html:60
-#: app/templates/invites/list.html:64 app/templates/reports.html:151
-#: app/templates/reports.html:165 app/templates/reports.html:189
-#: app/templates/reports.html:201 app/templates/requests.html:27
-#: app/templates/requests.html:37 app/templates/requests.html:70
-#: app/templates/requests.html:81 app/templates/subscriptions/detail.html:98
+#: app/templates/broadcast.html:97 app/templates/invites/list.html:64
+#: app/templates/reports.html:151 app/templates/reports.html:165
+#: app/templates/reports.html:189 app/templates/reports.html:201
+#: app/templates/requests.html:27 app/templates/requests.html:37
+#: app/templates/requests.html:70 app/templates/requests.html:81
+#: app/templates/subscriptions/detail.html:98
 #: app/templates/subscriptions/detail.html:132
 #: app/templates/subscriptions/detail.html:174
 #: app/templates/subscriptions/detail.html:268
@@ -359,10 +377,11 @@ msgstr ""
 msgid "Collected by"
 msgstr ""
 
-#: app/routers/reports.py:104 app/templates/invites/list.html:54
-#: app/templates/reports.html:21 app/templates/reports.html:110
-#: app/templates/reports.html:121 app/templates/reports.html:153
-#: app/templates/reports.html:167 app/templates/subscriptions/detail.html:110
+#: app/routers/reports.py:104 app/templates/broadcast.html:102
+#: app/templates/invites/list.html:54 app/templates/reports.html:21
+#: app/templates/reports.html:110 app/templates/reports.html:121
+#: app/templates/reports.html:153 app/templates/reports.html:167
+#: app/templates/subscriptions/detail.html:110
 #: app/templates/subscriptions/detail.html:381
 #: app/templates/users/list.html:127 app/templates/users/list.html:167
 #: app/templates/users/list.html:196
@@ -487,23 +506,23 @@ msgstr ""
 msgid "Overseerr test failed: %s"
 msgstr ""
 
-#: app/routers/users.py:132
+#: app/routers/users.py:97
 #, python-format
 msgid "Imported %(c)d user(s), skipped %(s)d existing."
 msgstr ""
 
-#: app/routers/users.py:168
+#: app/routers/users.py:133
 #, python-format
 msgid ""
 "Libraries synced: %(u)d updated, %(s)d unchanged, %(p)d stale refs "
 "removed."
 msgstr ""
 
-#: app/routers/users.py:256
+#: app/routers/users.py:221
 msgid "Cannot demote a manager with assigned users. Reassign them first."
 msgstr ""
 
-#: app/routers/users.py:292
+#: app/routers/users.py:257
 msgid "Cannot delete a manager with assigned users. Reassign them first."
 msgstr ""
 
@@ -1164,33 +1183,120 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
-#: app/templates/broadcast.html:6
+#: app/templates/broadcast.html:16
+msgid "Confirm the broadcast"
+msgstr ""
+
+#: app/templates/broadcast.html:16
 msgid "Broadcast a message"
 msgstr ""
 
-#: app/templates/broadcast.html:12
+#: app/templates/broadcast.html:23
 #, python-format
-msgid "Sent to %(n)d recipient(s)."
+msgid "Published for %(n)d recipient(s): %(sent)d message(s) sent."
 msgstr ""
 
-#: app/templates/broadcast.html:19
-msgid "Message"
-msgstr ""
-
-#: app/templates/broadcast.html:24
-msgid "Limit to role"
+#: app/templates/broadcast.html:26
+#, python-format
+msgid "%(n)d message(s) not delivered."
 msgstr ""
 
 #: app/templates/broadcast.html:27
-msgid "All roles"
+msgid "See which"
 msgstr ""
 
-#: app/templates/broadcast.html:31
-msgid "Sent via Telegram and email to all active users with a linked channel."
+#: app/templates/broadcast.html:33
+msgid "This message was already sent: it did not go out a second time."
 msgstr ""
 
-#: app/templates/broadcast.html:35
-msgid "Send broadcast"
+#: app/templates/broadcast.html:42
+msgid "Recipients"
+msgstr ""
+
+#: app/templates/broadcast.html:44
+msgid "By email"
+msgstr ""
+
+#: app/templates/broadcast.html:44
+msgid "email is not configured, nothing will be sent"
+msgstr ""
+
+#: app/templates/broadcast.html:45
+msgid "By Telegram"
+msgstr ""
+
+#: app/templates/broadcast.html:45
+msgid "the bot is not configured, nothing will be sent"
+msgstr ""
+
+#: app/templates/broadcast.html:46
+msgid "Only as a notice in the app"
+msgstr ""
+
+#: app/templates/broadcast.html:49
+msgid "Show the names"
+msgstr ""
+
+#: app/templates/broadcast.html:53
+msgid "App only"
+msgstr ""
+
+#: app/templates/broadcast.html:58 app/templates/broadcast.html:85
+msgid "Message"
+msgstr ""
+
+#: app/templates/broadcast.html:60
+msgid ""
+"Everyone listed also sees it as a notice at the top of the app until they"
+" close it."
+msgstr ""
+
+#: app/templates/broadcast.html:69
+#, python-format
+msgid "Send to %(n)d recipient(s)"
+msgstr ""
+
+#: app/templates/broadcast.html:71
+msgid "Back to editing"
+msgstr ""
+
+#: app/templates/broadcast.html:78
+msgid "Sending…"
+msgstr ""
+
+#: app/templates/broadcast.html:90
+msgid "Choose the recipients"
+msgstr ""
+
+#: app/templates/broadcast.html:91
+msgid "everyone, if you select nothing"
+msgstr ""
+
+#: app/templates/broadcast.html:93 app/templates/index.html:135
+#: app/templates/index.html:142 app/templates/reports.html:193
+#: app/templates/reports.html:205 app/templates/subscriptions/detail.html:270
+#: app/templates/subscriptions/detail.html:283
+#: app/templates/users/list.html:126 app/templates/users/list.html:193
+msgid "Status"
+msgstr ""
+
+#: app/templates/broadcast.html:104
+msgid "No manager"
+msgstr ""
+
+#: app/templates/broadcast.html:107 app/templates/invites/list.html:47
+#: app/templates/invites/list.html:116 app/templates/invites/list.html:124
+#: app/templates/subscriptions/detail.html:370
+#: app/templates/users/list.html:127 app/templates/users/list.html:171
+msgid "Role"
+msgstr ""
+
+#: app/templates/broadcast.html:112
+msgid "Nothing is sent yet: the next page shows who will receive it."
+msgstr ""
+
+#: app/templates/broadcast.html:115
+msgid "Preview"
 msgstr ""
 
 #: app/templates/index.html:6
@@ -1331,14 +1437,6 @@ msgstr ""
 #: app/templates/subscriptions/detail.html:267
 #: app/templates/subscriptions/detail.html:280
 msgid "Created"
-msgstr ""
-
-#: app/templates/index.html:135 app/templates/index.html:142
-#: app/templates/reports.html:193 app/templates/reports.html:205
-#: app/templates/subscriptions/detail.html:270
-#: app/templates/subscriptions/detail.html:283
-#: app/templates/users/list.html:126 app/templates/users/list.html:193
-msgid "Status"
 msgstr ""
 
 #: app/templates/index.html:135 app/templates/index.html:144
@@ -2706,13 +2804,6 @@ msgstr ""
 #: app/templates/subscriptions/detail.html:398
 #: app/templates/users/list.html:244
 msgid "Email"
-msgstr ""
-
-#: app/templates/invites/list.html:47 app/templates/invites/list.html:116
-#: app/templates/invites/list.html:124
-#: app/templates/subscriptions/detail.html:370
-#: app/templates/users/list.html:127 app/templates/users/list.html:171
-msgid "Role"
 msgstr ""
 
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67

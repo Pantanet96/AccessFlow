@@ -187,6 +187,11 @@ class Broadcast(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     message: str
     only_role: Role | None = Field(default=None)
+    # Set when the audience was narrowed by more than one role: ",3,17,", the
+    # users picked at send time. The banner is for them only. Null = only_role.
+    recipient_ids: str | None = None
+    # One per confirmation page: sending the same page twice sends once.
+    token: str | None = Field(default=None, unique=True, index=True)
     created_at: NaiveDatetime = Field(default_factory=utcnow)
 
 

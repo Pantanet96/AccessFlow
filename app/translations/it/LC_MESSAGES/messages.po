@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 06:55+0100\n"
+"POT-Creation-Date: 2026-12-22 07:11+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -78,73 +78,73 @@ msgstr "Questa password è troppo comune."
 #: app/templates/base.html:245 app/templates/base.html:251
 #: app/templates/base.html:258 app/templates/settings.html:14
 #: app/templates/subscriptions/detail.html:17 app/templates/users/list.html:3
-#: app/templates/users/list.html:9 app/templating.py:101
+#: app/templates/users/list.html:9 app/templating.py:103
 msgid "Users"
 msgstr "Utenti"
 
 #: app/templates/base.html:245 app/templates/base.html:251
 #: app/templates/base.html:258 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:45
-#: app/templating.py:102
+#: app/templating.py:104
 msgid "Collect"
 msgstr "Incassa"
 
 #: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/invites/list.html:2 app/templating.py:105
+#: app/templates/invites/list.html:2 app/templating.py:107
 msgid "Invites"
 msgstr "Inviti"
 
 #: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/broadcast.html:2 app/templating.py:106
+#: app/templates/broadcast.html:3 app/templating.py:108
 msgid "Broadcast"
 msgstr "Comunicazione"
 
 #: app/templates/base.html:253 app/templates/base.html:260
 #: app/templates/reports.html:2 app/templates/reports.html:7
-#: app/templating.py:107
+#: app/templating.py:109
 msgid "Reports"
 msgstr "Report"
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
 #: app/templates/base.html:253 app/templates/base.html:260
-#: app/templating.py:108
+#: app/templating.py:110
 msgid "Audit log"
 msgstr "Registro attività"
 
 #: app/templates/base.html:261 app/templates/plans.html:2
-#: app/templates/plans.html:6 app/templating.py:111
+#: app/templates/plans.html:6 app/templating.py:113
 msgid "Plans"
 msgstr "Piani"
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:246 app/templating.py:113
+#: app/templates/base.html:246 app/templating.py:115
 msgid "Sent notifications"
 msgstr "Notifiche inviate"
 
-#: app/templates/base.html:240 app/templating.py:115
+#: app/templates/base.html:240 app/templating.py:117
 msgid "My subscription"
 msgstr "Il mio abbonamento"
 
 #: app/templates/base.html:177 app/templates/base.html:241
 #: app/templates/base.html:247 app/templates/base.html:254
-#: app/templates/base.html:262 app/templating.py:116
+#: app/templates/base.html:262 app/templating.py:118
 msgid "Profile"
 msgstr "Profilo"
 
 #: app/templates/base.html:262 app/templates/settings.html:2
-#: app/templates/settings.html:8 app/templating.py:118
+#: app/templates/settings.html:8 app/templating.py:120
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: app/templating.py:135
+#: app/templating.py:137
 msgid "Management"
 msgstr "Gestione"
 
-#: app/templates/audit.html:14 app/templating.py:136
+#: app/templates/audit.html:14 app/templating.py:138
 msgid "Activity"
 msgstr "Attività"
 
-#: app/templates/settings.html:15 app/templating.py:137
+#: app/templates/settings.html:15 app/templating.py:139
 msgid "System"
 msgstr "Sistema"
 
@@ -175,6 +175,25 @@ msgstr "Accesso con Plex non completato. Riprova."
 msgid "This Plex account is not invited."
 msgstr "Questo account Plex non è stato invitato."
 
+#: app/routers/broadcast.py:100
+msgid "Write a message first."
+msgstr "Scrivi prima un messaggio."
+
+#: app/routers/broadcast.py:102
+#, python-format
+msgid "The message is too long: %(n)d characters at most."
+msgstr "Il messaggio è troppo lungo: al massimo %(n)d caratteri."
+
+#: app/routers/broadcast.py:108
+msgid "Nobody matches these filters."
+msgstr "Nessuno corrisponde a questi filtri."
+
+#: app/routers/broadcast.py:121
+msgid "The recipients changed in the meantime: check them and confirm again."
+msgstr ""
+"Nel frattempo i destinatari sono cambiati: controllali e conferma di "
+"nuovo."
+
 #: app/routers/invites.py:117
 #, python-format
 msgid "Plex invite failed: %s"
@@ -191,7 +210,7 @@ msgstr ""
 "Invitato su Plex, ma nessuna mail è stata inviata — controlla le "
 "impostazioni SMTP."
 
-#: app/routers/invites.py:177 app/routers/users.py:129 app/routers/users.py:160
+#: app/routers/invites.py:177 app/routers/users.py:94 app/routers/users.py:125
 msgid "Plex is not connected."
 msgstr "Plex non è collegato."
 
@@ -199,7 +218,7 @@ msgstr "Plex non è collegato."
 msgid "No pending invite has been accepted yet."
 msgstr "Nessun invito in sospeso è stato ancora accettato."
 
-#: app/routers/invites.py:186 app/routers/users.py:137
+#: app/routers/invites.py:186 app/routers/users.py:102
 #, python-format
 msgid "Activated %(a)d pending invite(s)."
 msgstr "Attivato %(a)d invito/i in sospeso."
@@ -336,11 +355,12 @@ msgid "User"
 msgstr "Utente"
 
 #: app/routers/reports.py:103 app/templates/audit.html:60
-#: app/templates/invites/list.html:64 app/templates/reports.html:151
-#: app/templates/reports.html:165 app/templates/reports.html:189
-#: app/templates/reports.html:201 app/templates/requests.html:27
-#: app/templates/requests.html:37 app/templates/requests.html:70
-#: app/templates/requests.html:81 app/templates/subscriptions/detail.html:98
+#: app/templates/broadcast.html:97 app/templates/invites/list.html:64
+#: app/templates/reports.html:151 app/templates/reports.html:165
+#: app/templates/reports.html:189 app/templates/reports.html:201
+#: app/templates/requests.html:27 app/templates/requests.html:37
+#: app/templates/requests.html:70 app/templates/requests.html:81
+#: app/templates/subscriptions/detail.html:98
 #: app/templates/subscriptions/detail.html:132
 #: app/templates/subscriptions/detail.html:174
 #: app/templates/subscriptions/detail.html:268
@@ -360,10 +380,11 @@ msgstr "Causale"
 msgid "Collected by"
 msgstr "Riscosso da"
 
-#: app/routers/reports.py:104 app/templates/invites/list.html:54
-#: app/templates/reports.html:21 app/templates/reports.html:110
-#: app/templates/reports.html:121 app/templates/reports.html:153
-#: app/templates/reports.html:167 app/templates/subscriptions/detail.html:110
+#: app/routers/reports.py:104 app/templates/broadcast.html:102
+#: app/templates/invites/list.html:54 app/templates/reports.html:21
+#: app/templates/reports.html:110 app/templates/reports.html:121
+#: app/templates/reports.html:153 app/templates/reports.html:167
+#: app/templates/subscriptions/detail.html:110
 #: app/templates/subscriptions/detail.html:381
 #: app/templates/users/list.html:127 app/templates/users/list.html:167
 #: app/templates/users/list.html:196
@@ -490,12 +511,12 @@ msgstr "URL OK ma API key rifiutata — controlla la API key. (%s)"
 msgid "Overseerr test failed: %s"
 msgstr "Test Overseerr fallito: %s"
 
-#: app/routers/users.py:132
+#: app/routers/users.py:97
 #, python-format
 msgid "Imported %(c)d user(s), skipped %(s)d existing."
 msgstr "Importati %(c)d utente/i, saltati %(s)d esistenti."
 
-#: app/routers/users.py:168
+#: app/routers/users.py:133
 #, python-format
 msgid ""
 "Libraries synced: %(u)d updated, %(s)d unchanged, %(p)d stale refs "
@@ -504,11 +525,11 @@ msgstr ""
 "Librerie sincronizzate: %(u)d aggiornate, %(s)d invariate, %(p)d "
 "riferimenti obsoleti rimossi."
 
-#: app/routers/users.py:256
+#: app/routers/users.py:221
 msgid "Cannot demote a manager with assigned users. Reassign them first."
 msgstr "Impossibile declassare un manager con utenti assegnati. Riassegnali prima."
 
-#: app/routers/users.py:292
+#: app/routers/users.py:257
 msgid "Cannot delete a manager with assigned users. Reassign them first."
 msgstr ""
 "Impossibile eliminare un manager con utenti assegnati. Riassegnali "
@@ -826,7 +847,7 @@ msgstr "Scadenza degli inviti interrotta da un errore"
 
 #: app/services/job_runs.py:30
 msgid "Manager digests stopped by an error"
-msgstr "Riepiloghi ai gestori interrotti da un errore"
+msgstr "Riepiloghi ai responsabili interrotti da un errore"
 
 #: app/services/job_runs.py:31
 msgid "Trial removal reminders stopped by an error"
@@ -1206,36 +1227,123 @@ msgstr "Avanti"
 msgid "Done"
 msgstr "Fine"
 
-#: app/templates/broadcast.html:6
+#: app/templates/broadcast.html:16
+msgid "Confirm the broadcast"
+msgstr "Conferma la comunicazione"
+
+#: app/templates/broadcast.html:16
 msgid "Broadcast a message"
 msgstr "Invia una comunicazione"
 
-#: app/templates/broadcast.html:12
+#: app/templates/broadcast.html:23
 #, python-format
-msgid "Sent to %(n)d recipient(s)."
-msgstr "Inviato a %(n)d destinatario/i."
+msgid "Published for %(n)d recipient(s): %(sent)d message(s) sent."
+msgstr "Pubblicata per %(n)d destinatari: %(sent)d messaggi inviati."
 
-#: app/templates/broadcast.html:19
+#: app/templates/broadcast.html:26
+#, python-format
+msgid "%(n)d message(s) not delivered."
+msgstr "%(n)d messaggi non consegnati."
+
+#: app/templates/broadcast.html:27
+msgid "See which"
+msgstr "Vedi quali"
+
+#: app/templates/broadcast.html:33
+msgid "This message was already sent: it did not go out a second time."
+msgstr "Questo messaggio era già stato inviato: non è partito una seconda volta."
+
+#: app/templates/broadcast.html:42
+msgid "Recipients"
+msgstr "Destinatari"
+
+#: app/templates/broadcast.html:44
+msgid "By email"
+msgstr "Via email"
+
+#: app/templates/broadcast.html:44
+msgid "email is not configured, nothing will be sent"
+msgstr "la posta non è configurata, non partirà nulla"
+
+#: app/templates/broadcast.html:45
+msgid "By Telegram"
+msgstr "Via Telegram"
+
+#: app/templates/broadcast.html:45
+msgid "the bot is not configured, nothing will be sent"
+msgstr "il bot non è configurato, non partirà nulla"
+
+#: app/templates/broadcast.html:46
+msgid "Only as a notice in the app"
+msgstr "Solo come avviso nell'app"
+
+#: app/templates/broadcast.html:49
+msgid "Show the names"
+msgstr "Mostra i nomi"
+
+#: app/templates/broadcast.html:53
+msgid "App only"
+msgstr "Solo nell'app"
+
+#: app/templates/broadcast.html:58 app/templates/broadcast.html:85
 msgid "Message"
 msgstr "Messaggio"
 
-#: app/templates/broadcast.html:24
-msgid "Limit to role"
-msgstr "Limita al ruolo"
-
-#: app/templates/broadcast.html:27
-msgid "All roles"
-msgstr "Tutti i ruoli"
-
-#: app/templates/broadcast.html:31
-msgid "Sent via Telegram and email to all active users with a linked channel."
+#: app/templates/broadcast.html:60
+msgid ""
+"Everyone listed also sees it as a notice at the top of the app until they"
+" close it."
 msgstr ""
-"Inviato via Telegram ed email a tutti gli utenti attivi con un canale "
-"collegato."
+"Tutti i destinatari lo vedono anche come avviso in cima all'app, finché "
+"non lo chiudono."
 
-#: app/templates/broadcast.html:35
-msgid "Send broadcast"
-msgstr "Invia"
+#: app/templates/broadcast.html:69
+#, python-format
+msgid "Send to %(n)d recipient(s)"
+msgstr "Invia a %(n)d destinatari"
+
+#: app/templates/broadcast.html:71
+msgid "Back to editing"
+msgstr "Torna a modificare"
+
+#: app/templates/broadcast.html:78
+msgid "Sending…"
+msgstr "Invio in corso…"
+
+#: app/templates/broadcast.html:90
+msgid "Choose the recipients"
+msgstr "Scegli i destinatari"
+
+#: app/templates/broadcast.html:91
+msgid "everyone, if you select nothing"
+msgstr "tutti, se non selezioni nulla"
+
+#: app/templates/broadcast.html:93 app/templates/index.html:135
+#: app/templates/index.html:142 app/templates/reports.html:193
+#: app/templates/reports.html:205 app/templates/subscriptions/detail.html:270
+#: app/templates/subscriptions/detail.html:283
+#: app/templates/users/list.html:126 app/templates/users/list.html:193
+msgid "Status"
+msgstr "Stato"
+
+#: app/templates/broadcast.html:104
+msgid "No manager"
+msgstr "Nessun responsabile"
+
+#: app/templates/broadcast.html:107 app/templates/invites/list.html:47
+#: app/templates/invites/list.html:116 app/templates/invites/list.html:124
+#: app/templates/subscriptions/detail.html:370
+#: app/templates/users/list.html:127 app/templates/users/list.html:171
+msgid "Role"
+msgstr "Ruolo"
+
+#: app/templates/broadcast.html:112
+msgid "Nothing is sent yet: the next page shows who will receive it."
+msgstr "Non parte ancora nulla: la pagina successiva mostra chi lo riceverà."
+
+#: app/templates/broadcast.html:115
+msgid "Preview"
+msgstr "Anteprima"
 
 #: app/templates/index.html:6
 msgid "Manage users, subscriptions and invites for your Plex server."
@@ -1380,14 +1488,6 @@ msgstr "Storico pagamenti"
 #: app/templates/subscriptions/detail.html:280
 msgid "Created"
 msgstr "Creato"
-
-#: app/templates/index.html:135 app/templates/index.html:142
-#: app/templates/reports.html:193 app/templates/reports.html:205
-#: app/templates/subscriptions/detail.html:270
-#: app/templates/subscriptions/detail.html:283
-#: app/templates/users/list.html:126 app/templates/users/list.html:193
-msgid "Status"
-msgstr "Stato"
 
 #: app/templates/index.html:135 app/templates/index.html:144
 #: app/templates/subscriptions/detail.html:273
@@ -2720,7 +2820,7 @@ msgstr "Manager — prova scaduta da rimuovere dal server"
 
 #: app/templates/settings_templates.html:36
 msgid "Manager — renewal requested"
-msgstr "Gestore — richiesta di rinnovo"
+msgstr "Responsabile — richiesta di rinnovo"
 
 #: app/templates/settings_templates.html:37
 msgid "User — payment recorded"
@@ -2847,13 +2947,6 @@ msgstr ""
 #: app/templates/users/list.html:244
 msgid "Email"
 msgstr "Email"
-
-#: app/templates/invites/list.html:47 app/templates/invites/list.html:116
-#: app/templates/invites/list.html:124
-#: app/templates/subscriptions/detail.html:370
-#: app/templates/users/list.html:127 app/templates/users/list.html:171
-msgid "Role"
-msgstr "Ruolo"
 
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67
 #: app/templates/subscriptions/detail.html:384
@@ -3510,4 +3603,19 @@ msgstr "Rimuovi filtro"
 
 #~ msgid "Job"
 #~ msgstr "Processo"
+
+#~ msgid "Limit to role"
+#~ msgstr "Limita al ruolo"
+
+#~ msgid "All roles"
+#~ msgstr "Tutti i ruoli"
+
+#~ msgid "Sent via Telegram and email to all active users with a linked channel."
+#~ msgstr ""
+#~ "Inviato via Telegram ed email a "
+#~ "tutti gli utenti attivi con un "
+#~ "canale collegato."
+
+#~ msgid "Send broadcast"
+#~ msgstr "Invia"
 

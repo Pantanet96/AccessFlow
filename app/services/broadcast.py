@@ -1,6 +1,7 @@
 """Manual broadcast (Telegram + email) to active users with a linked channel."""
 import logging
 import secrets
+from dataclasses import dataclass, field
 
 from sqlmodel import Session, select
 
@@ -13,6 +14,8 @@ from app.models import (
     Role,
 )
 from app.services import mail_service, telegram_service, unsubscribe
+from app.services import users as users_svc
+from app.services.user_status import user_state
 
 log = logging.getLogger("pum.broadcast")
 
@@ -38,27 +41,86 @@ def _log_result(session, user_id, channel, nonce, *, broadcast_id=None,
     return error is None
 
 
-def broadcast(session: Session, message: str, *, only_role: Role | None = None) -> int:
+MAX_LENGTH = 4000  # Telegram refuses a message past 4096 characters
+
+
+@dataclass
+class Audience:
+    """Filters of a broadcast. Values of one filter are alternatives, the
+    filters add up; an empty one means "any". Manager 0 = no manager."""
+    roles: list[Role] = field(default_factory=list)
+    states: list[str] = field(default_factory=list)
+    plans: list[int] = field(default_factory=list)
+    managers: list[int] = field(default_factory=list)
+
+    @property
+    def single_role(self) -> Role | None:
+        """The role, when that is the only filter."""
+        if len(self.roles) == 1 and not (self.states or self.plans or self.managers):
+            return self.roles[0]
+        return None
+
+    @property
+    def is_everyone(self) -> bool:
+        return not (self.roles or self.states or self.plans or self.managers)
+
+
+def recipients(session: Session, audience: Audience) -> list[AppUser]:
+    """Active users matching the filters, by name."""
+    users = session.exec(
+        select(AppUser).where(AppUser.is_active.is_(True)).order_by(AppUser.real_name)
+    ).all()
+    info, _plans = users_svc.subscription_info(session, [u.id for u in users])
+
+    def matches(u: AppUser) -> bool:
+        sub = info.get(u.id)
+        return (
+            (not audience.roles or u.role in audience.roles)
+            and (not audience.states or user_state(u, sub) in audience.states)
+            and (not audience.plans or (sub and sub["plan_id"]) in audience.plans)
+            and (not audience.managers or (u.manager_id or 0) in audience.managers)
+        )
+
+    return [u for u in users if matches(u)]
+
+
+def channels(user: AppUser) -> list[NotificationChannel]:
+    """Channels a broadcast reaches this user on, besides the in-app banner."""
+    out = []
+    if user.notify_via_telegram and user.telegram_id:
+        out.append(NotificationChannel.telegram)
+    if user.notify_via_email and user.effective_notify_email:
+        out.append(NotificationChannel.email)
+    return out
+
+
+def broadcast(session: Session, message: str, *, only_role: Role | None = None,
+              audience: Audience | None = None, token: str | None = None) -> int:
+    """Returns the messages sent. Raises IntegrityError if token was already used."""
+    audience = audience or Audience(roles=[only_role] if only_role else [])
+    users = recipients(session, audience)
     # Persisted independently of the push sends below: it backs the in-app
     # banner (base.html), which every matching user sees until dismissed,
     # regardless of whether their Telegram/email push succeeded.
-    record = Broadcast(message=message, only_role=only_role)
+    narrowed = not audience.is_everyone and audience.single_role is None
+    record = Broadcast(
+        message=message, only_role=audience.single_role, token=token,
+        recipient_ids="," + "".join(f"{u.id}," for u in users) if narrowed else None,
+    )
     session.add(record)
-    session.flush()  # id needed on every log row below (content preview)
-    bid = record.id
-
-    stmt = select(AppUser).where(AppUser.is_active.is_(True))
-    if only_role is not None:
-        stmt = stmt.where(AppUser.role == only_role)
-    recipients = session.exec(stmt).all()
+    # Committed before sending: a second submit of the same page must fail here,
+    # and SQLite must not stay write-locked while the messages go out.
+    session.commit()
+    bid = record.id  # on every log row below (content preview)
 
     nonce = secrets.token_hex(6)
     sent = 0
     # The broadcast is the biggest burst the app sends: one TLS handshake per
     # recipient is exactly the pattern a provider throttles. See bulk_session().
     with mail_service.bulk_session():
-        for user in recipients:
-            if user.notify_via_telegram and user.telegram_id:
+        for user in users:
+            reach = channels(user)
+            if NotificationChannel.telegram in reach:
                 if telegram_service.send_message(user.telegram_id, message):
                     sent += _log_result(session, user.id, NotificationChannel.telegram, nonce,
                                        broadcast_id=bid)
@@ -69,7 +131,7 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None) 
                         session, user.id, NotificationChannel.telegram, nonce, broadcast_id=bid,
                         error="Telegram: invio rifiutato (bot bloccato, rete o token)",
                     )
-            if user.notify_via_email and user.effective_notify_email:
+            if NotificationChannel.email in reach:
                 subject = _EMAIL_SUBJECT.get(user.locale, _EMAIL_SUBJECT["it"])
                 try:
                     unsub = unsubscribe.url_for(user)
@@ -95,5 +157,5 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None) 
                     if ok:
                         sent += _log_result(session, user.id, NotificationChannel.email, nonce,
                                        broadcast_id=bid)
-    session.commit()
+            session.commit()
     return sent

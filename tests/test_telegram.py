@@ -166,6 +166,7 @@ def test_broadcast_route_permission(client, db_session, login_as, monkeypatch):
         "/broadcast", data={"message": "news"}, follow_redirects=False
     )
     assert resp.status_code == 200
+    assert db_session.exec(select(Broadcast)).all() == []  # only a preview
 
 
 def test_restart_bot_swaps_and_survives_bad_token(monkeypatch):

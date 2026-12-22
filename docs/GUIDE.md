@@ -92,7 +92,9 @@ needed from the Plans page — there are no predefined ones.
 
 **5. Telegram**
    - Users link their own Telegram account to the portal to receive reminders.
-   - Admin can send manual broadcasts.
+   - Admins can send broadcasts (email, Telegram and a notice in the app) to everyone or to
+     the users picked by status, plan, manager and role. A confirmation page shows the
+     recipients before anything is sent.
 
 **6. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:
@@ -233,6 +235,16 @@ docker compose run --rm --no-deps -T -u 0 app sh -c '
   cat > app.db && chown 10001:10001 app.db' < app-YYYYMMDD-HHMMSS-ffffff.db
 docker compose up -d
 ```
+
+### Going back to an older version
+
+When the changelog of a version mentions a migration, the older versions no longer start on
+the updated database (`Can't locate revision` in the log). So **make a backup before updating**.
+To go back, restore that backup with the steps above and start the older version, setting its
+tag (e.g. `pantanet96/accessflow:1.8.7`) instead of `latest`. What was recorded after the backup
+is lost. Without a migration in between, changing the tag is enough.
+
+### After a restore
 
 Once everything looks right, delete `before-restore`. Changes made on Plex after the backup are
 not undone: check the users' access, then run the jobs from Settings → Jobs.

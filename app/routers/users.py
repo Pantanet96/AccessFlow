@@ -6,11 +6,11 @@ from sqlmodel import Session, select
 from app.auth.deps import require_capability, require_role, require_user
 from app.db import get_session
 from app.i18n import gettext as _
-from app.models import AppUser, Plan, Role, Subscription, SubscriptionStatus, local_date, utcnow
+from app.models import AppUser, Role
 from app.permissions import Capability
 from app.config import get_settings
 from app.services import access_service, audit, plex_import, plex_service, users as users_svc
-from app.services.user_status import expiry_meta, kpi_counts, user_state
+from app.services.user_status import kpi_counts, user_state
 from app.security import safe_next_url
 from app.services.plex_service import PlexNotConnected
 from app.templating import templates
@@ -25,7 +25,7 @@ def _next_redirect(next_url: str, default: str = "/users") -> RedirectResponse:
 def _render_list(request, viewer, session, error=None, message=None,
                  stale=None, status_code=200):
     user_rows = users_svc.list_users_for(session, viewer)
-    sub_info, plans_in_use = _subscription_info(session, [u.id for u in user_rows])
+    sub_info, plans_in_use = users_svc.subscription_info(session, [u.id for u in user_rows])
     candidates = (
         users_svc.manager_candidates(session)
         if viewer.role in (Role.superadmin, Role.admin)
@@ -68,41 +68,6 @@ def _render_list(request, viewer, session, error=None, message=None,
         },
         status_code=status_code,
     )
-
-
-def _subscription_info(session, user_ids):
-    """Map user_id -> {plan, expiry, cat} for the list's Plan/Expiry columns.
-    cat is one of: unlimited, expired, soon (<=7d), later. Prefers the active
-    sub over an expired one if both somehow exist."""
-    if not user_ids:
-        return {}, []
-    subs = session.exec(
-        select(Subscription)
-        .where(Subscription.user_id.in_(user_ids))
-        .where(Subscription.status.in_(
-            (SubscriptionStatus.active, SubscriptionStatus.expired)))
-    ).all()
-    plan_ids = {s.plan_id for s in subs}
-    plan_map = {
-        p.id: p for p in
-        session.exec(select(Plan).where(Plan.id.in_(plan_ids))).all()
-    } if plan_ids else {}
-    today = local_date(utcnow())
-    info, plans_in_use = {}, set()
-    for s in subs:
-        is_active = s.status == SubscriptionStatus.active
-        prev = info.get(s.user_id)
-        if prev and prev["_active"] and not is_active:
-            continue
-        meta = expiry_meta(s.start_at, s.expiry_at, today)
-        plan = plan_map.get(s.plan_id)
-        name = plan.name if plan else "—"
-        info[s.user_id] = {
-            "plan": name, "expiry": s.expiry_at, "_active": is_active, **meta,
-        }
-        if plan:
-            plans_in_use.add(name)
-    return info, sorted(plans_in_use)
 
 
 @router.get("/users", response_class=HTMLResponse)

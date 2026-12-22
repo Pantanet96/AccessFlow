@@ -81,6 +81,8 @@ def _active_broadcast(current_user):
             select(Broadcast)
             .where(Broadcast.id > (current_user.dismissed_broadcast_id or 0))
             .where(or_(Broadcast.only_role.is_(None), Broadcast.only_role == current_user.role))
+            .where(or_(Broadcast.recipient_ids.is_(None),
+                       Broadcast.recipient_ids.contains(f",{current_user.id},")))
             .order_by(Broadcast.id.desc())
         )
         return session.exec(stmt).first()

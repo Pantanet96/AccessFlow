@@ -1,39 +1,120 @@
 {% extends "base.html" %}
+{% import "users/_ui.html" as ui with context %}
 {% block title %}{{ _("Broadcast") }}{% endblock %}
+{% macro filters_hidden() %}
+{% for r in audience.roles %}<input type="hidden" name="role" value="{{ r.value }}">{% endfor %}
+{% for s in audience.states %}<input type="hidden" name="state" value="{{ s }}">{% endfor %}
+{% for p in audience.plans %}<input type="hidden" name="plan" value="{{ p }}">{% endfor %}
+{% for m in audience.managers %}<input type="hidden" name="manager" value="{{ m }}">{% endfor %}
+{% endmacro %}
+{% macro opt(name, value, label, on) %}
+<label class="filter-opt"><input type="checkbox" name="{{ name }}" value="{{ value }}" {% if on %}checked{% endif %}><span>{{ label }}</span></label>
+{% endmacro %}
 {% block content %}
 <div class="flex items-center gap-gap-sm mb-gap-lg">
   <span class="material-symbols-outlined text-primary-container" aria-hidden="true">campaign</span>
-  <h1 class="text-2xl font-bold text-on-surface">{{ _("Broadcast a message") }}</h1>
+  <h1 class="text-2xl font-bold text-on-surface">{{ _("Confirm the broadcast") if confirm else _("Broadcast a message") }}</h1>
 </div>
 
-{% if sent is not none %}
-<p class="flex items-center gap-2 rounded-lg py-3 px-4 mb-gap-md bg-status-active/10 border-l-4 border-status-active text-status-active font-medium">
-  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-  {{ _("Sent to %(n)d recipient(s).") % {'n': sent} }}
+{% if result %}
+<div class="max-w-2xl rounded-lg py-3 px-4 mb-gap-md bg-status-active/10 border-l-4 border-status-active text-on-surface" role="status">
+  <p class="flex items-center gap-2 font-medium">
+    <span class="material-symbols-outlined text-status-active" aria-hidden="true">check_circle</span>
+    {{ _("Published for %(n)d recipient(s): %(sent)d message(s) sent.") % {'n': result.recipients, 'sent': result.sent} }}
+  </p>
+  {% if result.failed %}
+  <p class="mt-1">{{ _("%(n)d message(s) not delivered.") % {'n': result.failed} }}
+    <a class="text-primary" href="/audit?tab=notifications&type=broadcast&status=failed">{{ _("See which") }}</a></p>
+  {% endif %}
+</div>
+{% endif %}
+{% if already_sent %}
+<p class="max-w-2xl rounded-lg py-3 px-4 mb-gap-md bg-primary-container/10 border-l-4 border-primary-container text-on-surface" role="status">
+  {{ _("This message was already sent: it did not go out a second time.") }}
 </p>
+{% endif %}
+{% if error %}
+<p class="max-w-2xl rounded-lg border border-status-expired/30 bg-status-expired/10 px-4 py-3 mb-gap-md text-on-surface font-medium" role="alert">{{ error }}</p>
 {% endif %}
 
 <div class="max-w-2xl rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow">
+{% if confirm %}
+  <p class="text-lg font-semibold text-on-surface">{{ _("Recipients") }}: {{ confirm.users|length }}</p>
+  <ul class="m-0 mt-2 list-none p-0 text-sm text-on-surface-variant">
+    <li>{{ _("By email") }}: {{ confirm.email }}{% if confirm.email and confirm.email_off %} — {{ _("email is not configured, nothing will be sent") }}{% endif %}</li>
+    <li>{{ _("By Telegram") }}: {{ confirm.telegram }}{% if confirm.telegram and confirm.telegram_off %} — {{ _("the bot is not configured, nothing will be sent") }}{% endif %}</li>
+    {% if confirm.banner_only %}<li>{{ _("Only as a notice in the app") }}: {{ confirm.banner_only }}</li>{% endif %}
+  </ul>
+  <details class="mt-3">
+    <summary class="cursor-pointer text-primary">{{ _("Show the names") }}</summary>
+    <ul class="m-0 mt-2 max-h-64 list-none divide-y divide-outline-variant overflow-y-auto p-0 text-sm">
+      {% for u in confirm.users %}
+      <li class="flex justify-between gap-3 py-1.5"><span class="text-on-surface">{{ u.real_name }}</span>
+        <span class="text-on-surface-variant">{{ confirm.reach[u.id] | map('capitalize') | join(", ") or _("App only") }}</span></li>
+      {% endfor %}
+    </ul>
+  </details>
+
+  <p class="mt-gap-md mb-2 text-sm font-medium text-on-surface-variant">{{ _("Message") }}</p>
+  <div class="rounded-lg border-l-4 border-primary-container bg-primary-container/10 px-4 py-3 text-on-surface whitespace-pre-wrap break-words">{{ message }}</div>
+  <p class="mt-2 text-xs text-on-surface-variant">{{ _("Everyone listed also sees it as a notice at the top of the app until they close it.") }}</p>
+
+  <form method="post" action="/broadcast" class="mt-gap-md flex flex-wrap gap-gap-sm" id="confirmForm">
+    <input type="hidden" name="message" value="{{ message }}">
+    <input type="hidden" name="token" value="{{ confirm.token }}">
+    <input type="hidden" name="seen" value="{{ confirm.seen }}">
+    {{ filters_hidden() }}
+    <button type="submit" name="step" value="send" id="sendBtn" class="btn-primary inline-flex items-center gap-2">
+      <span class="material-symbols-outlined" aria-hidden="true">send</span>
+      <span>{{ _("Send to %(n)d recipient(s)") % {'n': confirm.users|length} }}</span>
+    </button>
+    <button type="submit" name="step" value="edit" class="rounded-lg border border-outline-variant text-on-surface px-4 py-2 font-medium hover:bg-surface-container-high transition-colors">{{ _("Back to editing") }}</button>
+  </form>
+  <script>
+  // Disabled after the submit has started, or its name/value would be left out.
+  document.getElementById('confirmForm').addEventListener('submit', function (e) {
+    if (e.submitter && e.submitter.value === 'send') setTimeout(function () {
+      var b = document.getElementById('sendBtn');
+      b.disabled = true; b.lastElementChild.textContent = {{ _("Sending…")|tojson }};
+    });
+  });
+  </script>
+{% else %}
   <form method="post" action="/broadcast" class="space-y-gap-md">
     <label class="block text-sm font-medium text-on-surface">
       {{ _("Message") }}
-      <textarea name="message" rows="5" required
-                class="mt-2 block w-full rounded-lg bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-on-surface-variant px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"></textarea>
+      <textarea name="message" rows="5" required maxlength="{{ max_length }}"
+                class="mt-2 block w-full rounded-lg bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-on-surface-variant px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">{{ message }}</textarea>
     </label>
-    <label class="block text-sm font-medium text-on-surface">
-      {{ _("Limit to role") }}
-      <select name="only_role"
-              class="mt-2 block w-full rounded-lg bg-surface-container-high border border-outline-variant text-on-surface px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-        <option value="">{{ _("All roles") }}</option>
-        {% for r in roles %}<option value="{{ r.value }}">{{ r.value }}</option>{% endfor %}
-      </select>
-    </label>
-    <small class="block text-xs text-on-surface-variant">{{ _("Sent via Telegram and email to all active users with a linked channel.") }}</small>
-    <button type="submit"
-            class="inline-flex items-center gap-2 bg-primary-container text-on-primary font-bold py-2.5 px-5 rounded-lg border border-primary-container hover:bg-primary hover:border-primary transition-colors">
-      <span class="material-symbols-outlined" aria-hidden="true">send</span>
-      {{ _("Send broadcast") }}
+    <details {% if not audience.is_everyone %}open{% endif %}>
+      <summary class="cursor-pointer text-sm font-medium text-on-surface">{{ _("Choose the recipients") }}
+        <span class="font-normal text-on-surface-variant">— {{ _("everyone, if you select nothing") }}</span></summary>
+      <div class="mt-3 space-y-gap-md">
+        <fieldset class="filter-group"><legend>{{ _("Status") }}</legend><div class="filter-opts">
+          {% for s in states %}{{ opt("state", s, ui.state_label(s), s in audience.states) }}{% endfor %}
+        </div></fieldset>
+        {% if plans %}
+        <fieldset class="filter-group"><legend>{{ _("Plan") }}</legend><div class="filter-opts">
+          {% for p in plans %}{{ opt("plan", p.id, p.name, p.id in audience.plans) }}{% endfor %}
+        </div></fieldset>
+        {% endif %}
+        {% if managers %}
+        <fieldset class="filter-group"><legend>{{ _("Manager") }}</legend><div class="filter-opts">
+          {% for m in managers %}{{ opt("manager", m.id, m.real_name, m.id in audience.managers) }}{% endfor %}
+          {{ opt("manager", 0, _("No manager"), 0 in audience.managers) }}
+        </div></fieldset>
+        {% endif %}
+        <fieldset class="filter-group"><legend>{{ _("Role") }}</legend><div class="filter-opts">
+          {% for r in roles %}{{ opt("role", r.value, _(r.value|capitalize), r in audience.roles) }}{% endfor %}
+        </div></fieldset>
+      </div>
+    </details>
+    <small class="block text-xs text-on-surface-variant">{{ _("Nothing is sent yet: the next page shows who will receive it.") }}</small>
+    <button type="submit" name="step" value="preview" class="btn-primary inline-flex items-center gap-2">
+      <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+      {{ _("Preview") }}
     </button>
   </form>
+{% endif %}
 </div>
 {% endblock %}
