@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `5b7c9d1e3f60`), and 1.8.9 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
+
+### Added
+
+- Push notifications as a third channel next to email and Telegram, for everybody, with no other app or account to set up. Each person turns them on in Profile → Notifications on this device, on every device they want. They cover expiry reminders, confirmed payments, broadcasts, renewal requests, the collection digest and expired trials. They never show amounts or notes. See [the guide](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#push-notifications) for what they need: an https address, and on iPhone the installed app.
+- Superadmins with push on are told when a background job fails, at most once a day per job.
+
+### Changed
+
+- New dependency `http_ece` (encryption of push messages) and new table `push_device`.
+
 ## [1.8.9] - 2026-12-22
 
 ### Added

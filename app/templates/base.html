@@ -20,7 +20,7 @@
   <meta name="apple-mobile-web-app-title" content="AccessFlow">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script src="{{ url_for('static', path='pwa.js') }}?v=1" defer></script>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=45">
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=46">
   {% if current_user %}
   {#- Before the first paint, so a collapsed sidebar never flashes open. No
      choice made on this device yet: collapsed below 1280px. shell.js does
@@ -34,6 +34,7 @@
     })();
   </script>
   <script src="{{ url_for('static', path='shell.js') }}?v=2" defer></script>
+  <script src="{{ url_for('static', path='push.js') }}?v=1" data-user="{{ current_user.id }}" data-gen="{{ current_user.session_gen }}" defer></script>
   {% endif %}
 </head>
 <body class="bg-background text-on-surface font-sans min-h-screen">

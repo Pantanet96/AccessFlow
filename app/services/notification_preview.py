@@ -27,7 +27,7 @@ from app.models import (
     local_date,
 )
 from app.services import broadcast as broadcast_service
-from app.services import notifications
+from app.services import notifications, push_texts
 from app.services.notification_templates import render_email, render_telegram
 
 _PLACEHOLDER = "#"
@@ -39,11 +39,12 @@ _EXPIRY_KEY_RE = re.compile(r"^(?:exp|ovd):\d+:[^:]+:(?:[0-9a-f]+:)?(\d{4}-\d{2}
 @dataclass
 class Preview:
     available: bool
-    channel: str            # "email" | "telegram"
+    channel: str            # "email" | "telegram" | "push"
     subject: str = ""
     html: str = ""          # full email HTML (goes into an iframe srcdoc)
     text: str = ""          # plain-text email body when there is no HTML
     telegram_html: str = ""  # Telegram text, already converted to safe HTML
+    title: str = ""         # push title (its body is in text)
 
 
 def build_preview(session: Session, log: NotificationLog) -> Preview:
@@ -66,9 +67,16 @@ def _kind(type_value: str) -> str:
     return type_value
 
 
+def _push(type_: str, locale: str, ctx: dict) -> Preview:
+    p = push_texts.payload(type_, locale, ctx)
+    return Preview(True, "push", title=p["title"], text=p["body"])
+
+
 def _render(session: Session, log: NotificationLog, type_: str, locale: str,
             ctx: dict) -> Preview:
     channel = log.channel.value
+    if channel == "push":
+        return _push(type_, locale, ctx)
     if channel == "telegram":
         return Preview(True, channel,
                        telegram_html=telegram_to_html(render_telegram(session, type_, locale, ctx)))
@@ -194,12 +202,24 @@ def _broadcast(session: Session, log: NotificationLog) -> Preview | None:
         # Broadcasts go to Telegram as plain text (no parse_mode).
         return Preview(True, channel, telegram_html=_html.escape(b.message, quote=False))
     user = session.get(AppUser, log.user_id) if log.user_id else None
+    if channel == "push":
+        return _push("broadcast", user.locale if user else "", {"message": b.message})
     subjects = broadcast_service._EMAIL_SUBJECT
     subject = subjects.get(user.locale if user else "", subjects["it"])
     return Preview(True, channel, subject=subject, text=b.message)
 
 
+def _job_problem(session: Session, log: NotificationLog) -> Preview | None:
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    type_, _sep, rest = log.dedup_key.partition(":")
+    if user is None or not type_.startswith("job_"):
+        return None  # "fail:" rows don't say which job
+    return _push(type_, user.locale,
+                 notifications._job_problem_ctx(rest.split(":")[0], user.locale))
+
+
 _BUILDERS = {
+    "job_problem": _job_problem,
     "expiry_reminder": _expiry,
     "overdue_reminder": _expiry,
     "welcome": _welcome,

@@ -23,6 +23,8 @@
 <div class="np-body" data-preview-state="ok">
   {% if p.channel == 'telegram' %}
   <div class="tg-chat"><div class="tg-bubble">{{ p.telegram_html | safe }}</div></div>
+  {% elif p.channel == 'push' %}
+  <div class="tg-chat"><div class="tg-bubble"><strong>{{ p.title }}</strong><br>{{ p.text }}</div></div>
   {% else %}
   <p class="np-subject"><span>{{ _("Subject") }}:</span> {{ p.subject }}</p>
   {% if p.html %}

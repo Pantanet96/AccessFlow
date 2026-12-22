@@ -43,6 +43,7 @@
   <ul class="m-0 mt-2 list-none p-0 text-sm text-on-surface-variant">
     <li>{{ _("By email") }}: {{ confirm.email }}{% if confirm.email and confirm.email_off %} — {{ _("email is not configured, nothing will be sent") }}{% endif %}</li>
     <li>{{ _("By Telegram") }}: {{ confirm.telegram }}{% if confirm.telegram and confirm.telegram_off %} — {{ _("the bot is not configured, nothing will be sent") }}{% endif %}</li>
+    {% if confirm.push %}<li>{{ _("By push") }}: {{ confirm.push }}</li>{% endif %}
     {% if confirm.banner_only %}<li>{{ _("Only as a notice in the app") }}: {{ confirm.banner_only }}</li>{% endif %}
   </ul>
   <details class="mt-3">

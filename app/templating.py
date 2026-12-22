@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
 
-from app import __version__
+from app import __version__, i18n
 from app.i18n import gettext as _, install_jinja_i18n
 from app.models import to_local
 
@@ -58,6 +58,12 @@ def _money(amount) -> str:  # value already in major units (e.g. amount_eur)
 # the same one the reminder mails already use.
 def _date(value) -> str:
     return to_local(value).strftime("%Y-%m-%d") if value else "∞"
+
+
+def _day(value) -> str:
+    """Date as written in the viewer's language (_date is also used for form
+    fields, which need ISO)."""
+    return i18n.format_day(to_local(value).date(), i18n.get_current_locale())
 
 
 def _datetime(value) -> str:
@@ -188,6 +194,7 @@ templates.env.filters["euros"] = _euros
 templates.env.filters["money"] = _money
 templates.env.filters["date"] = _date
 templates.env.filters["datetime"] = _datetime
+templates.env.filters["day"] = _day
 # Currency code (e.g. "USD", "" when none) for labels/chart/CSV headers.
 templates.env.globals["currency_code"] = lambda: _currency()["code"]
 # Selected color theme ("rame"/"inchiostro"/"muschio"), written onto

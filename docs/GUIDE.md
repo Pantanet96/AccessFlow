@@ -108,7 +108,26 @@ needed from the Plans page — there are no predefined ones.
      device.
    - The site must be reached over **HTTPS** (your reverse proxy), otherwise the
      browsers don't offer the install.
-   - It's the same site, always online: no offline mode, no push notifications.
+   - It's the same site, always online: no offline mode.
+
+### Push notifications
+
+A third channel next to email and Telegram. Everyone turns it on in **Profile →
+Notifications on this device**, separately on each phone or computer; **Send a
+test** checks that it works.
+
+- **https is required**, as seen by the browser. A reverse proxy (nginx, Nginx
+  Proxy Manager) that serves https and talks http to the container is fine;
+  opening the app by its local `http://` address is not.
+- **iPhone / iPad** (iOS 16.4 or later): only from the installed app. Safari →
+  Share → **Add to Home Screen**, open AccessFlow from there, then turn them on.
+- The container must be able to reach the internet: messages go, encrypted,
+  through the browser vendor's push service (Google, Apple, Mozilla, Microsoft).
+- Signing out turns them off on that device. Changing the password or turning on
+  two-step verification pauses every device until its owner signs in there again.
+- If the site's address changes, everyone has to turn them on again.
+- In the sent notifications, "Sent" means the push service took the message, not
+  that it was read.
 
 Other automations: audit log of every action (filter it by person, action and dates), soft-delete with orphan protection,
 automatic backup of the SQLite database, downloadable from Settings → System (see

@@ -10,7 +10,8 @@ from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
 from app.config import get_settings
 from app.services import (
-    access_service, audit, notifications, plex_import, plex_service, users as users_svc,
+    access_service, audit, notifications, plex_import, plex_service, push,
+    users as users_svc,
 )
 from app.services.broadcast import channels
 from app.services.user_status import kpi_counts, user_state
@@ -25,9 +26,9 @@ def _next_redirect(next_url: str, default: str = "/users") -> RedirectResponse:
     return RedirectResponse(safe_next_url(next_url, default), status_code=303)
 
 
-def _remindable(user: AppUser, info: dict | None) -> bool:
+def _remindable(user: AppUser, info: dict | None, push_ids: set[int]) -> bool:
     """A reminder needs an expiry date and a channel to arrive on."""
-    return bool(info and info["expiry"] and channels(user))
+    return bool(info and info["expiry"] and channels(user, push_ids))
 
 
 def _render_list(request, viewer, session, error=None, message=None,
@@ -47,6 +48,7 @@ def _render_list(request, viewer, session, error=None, message=None,
     # Warn-only: libraries added/removed on Plex vs what the app shares.
     lib_drift = access_service.library_drift(session) if is_admin else {}
     states = {u.id: user_state(u, sub_info.get(u.id)) for u in user_rows}
+    push_ids = push.reachable(session)
     kpis = kpi_counts([states[u.id] for u in user_rows], [u.role for u in user_rows])
     return templates.TemplateResponse(
         request,
@@ -70,7 +72,8 @@ def _render_list(request, viewer, session, error=None, message=None,
             # Bulk actions: who can be ticked, and who a reminder would reach.
             "selectable": {u.id for u in user_rows
                            if u.is_active and users_svc.can_manage_user(viewer, u)},
-            "remindable": {u.id for u in user_rows if _remindable(u, sub_info.get(u.id))},
+            "remindable": {u.id for u in user_rows 
+                           if _remindable(u, sub_info.get(u.id), push_ids)},
             # Managers of the users this viewer sees (a moderator: just them).
             "manager_count": len({u.manager_id for u in user_rows if u.manager_id}),
             "plans_in_use": plans_in_use,
@@ -118,7 +121,8 @@ def bulk_action(
     ]
     if action == "remind" and has_capability(actor, Capability.renew_subscription):
         info, _plans = users_svc.subscription_info(session, [u.id for u in targets])
-        targets = [u for u in targets if _remindable(u, info.get(u.id))]
+        push_ids = push.reachable(session)
+        targets = [u for u in targets if _remindable(u, info.get(u.id), push_ids)]
         # After the response: dozens of messages would hold the page for minutes.
         background.add_task(
             notifications.send_bulk_reminders, [u.id for u in targets], actor.id)

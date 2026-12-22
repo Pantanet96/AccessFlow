@@ -123,13 +123,14 @@ _locks = {job_id: threading.Lock() for job_id in JOB_IDS}
 
 def _run_exclusive(job_id: str) -> bool:
     """Run the job unless it is already running. False if skipped."""
-    from app.services import job_runs
+    from app.services import job_runs, notifications
 
     lock = _locks[job_id]
     if not lock.acquire(blocking=False):
         return False
     try:
-        job_runs.run(job_id, job_by_id(job_id)["fn"])
+        status = job_runs.run(job_id, job_by_id(job_id)["fn"])
+        notifications.notify_job_problem(job_id, status)
     finally:
         lock.release()
     return True

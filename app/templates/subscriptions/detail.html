@@ -406,6 +406,12 @@
       {% if target.telegram_id and target.notify_via_telegram %}<span class="badge badge--active">{{ _("On") }}</span>
       {% else %}<span class="badge badge--cancelled">{{ _("Off") }}</span>{% endif %}
     </div>
+    <div class="channel-row">
+      <span class="min-w-0"><strong class="block text-sm text-on-surface">Push</strong>
+        <small class="block text-on-surface-variant">{{ _("Browser or installed app") }}</small></span>
+      {% if push_on %}<span class="badge badge--active">{{ _("On") }}</span>
+      {% else %}<span class="badge badge--cancelled">{{ _("Off") }}</span>{% endif %}
+    </div>
   </div>
   {% endif %}
 

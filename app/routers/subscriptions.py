@@ -13,7 +13,7 @@ from app.models import (
     utcnow,
 )
 from app.permissions import Capability, has_capability
-from app.services import audit, notifications
+from app.services import audit, notifications, push
 from app.services.user_status import expiry_meta, user_state
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -146,6 +146,7 @@ def subscription_detail(
             "can_change_paid": can_change_paid,
             "can_change_any": can_change_any,
             "can_manage": can_manage,
+            "push_on": can_manage and target.id in push.reachable(session),
             "is_admin": is_admin,
             "can_rename": can_rename,
             "can_manage_roles": can_manage_roles,

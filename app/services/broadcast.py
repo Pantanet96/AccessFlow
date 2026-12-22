@@ -1,4 +1,4 @@
-"""Manual broadcast (Telegram + email) to active users with a linked channel."""
+"""Manual broadcast (Telegram, email, push) to active users with a linked channel."""
 import logging
 import secrets
 from dataclasses import dataclass, field
@@ -13,7 +13,7 @@ from app.models import (
     NotificationType,
     Role,
 )
-from app.services import mail_service, telegram_service, unsubscribe
+from app.services import mail_service, push, push_texts, telegram_service, unsubscribe
 from app.services import users as users_svc
 from app.services.user_status import user_state
 
@@ -84,13 +84,16 @@ def recipients(session: Session, audience: Audience) -> list[AppUser]:
     return [u for u in users if matches(u)]
 
 
-def channels(user: AppUser) -> list[NotificationChannel]:
-    """Channels a broadcast reaches this user on, besides the in-app banner."""
+def channels(user: AppUser, push_ids: set[int]) -> list[NotificationChannel]:
+    """Channels a broadcast reaches this user on, besides the in-app banner.
+    push_ids: push.reachable(), read once for the whole list."""
     out = []
     if user.notify_via_telegram and user.telegram_id:
         out.append(NotificationChannel.telegram)
     if user.notify_via_email and user.effective_notify_email:
         out.append(NotificationChannel.email)
+    if user.id in push_ids:
+        out.append(NotificationChannel.push)
     return out
 
 
@@ -115,11 +118,12 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
 
     nonce = secrets.token_hex(6)
     sent = 0
+    push_ids = push.reachable(session)
     # The broadcast is the biggest burst the app sends: one TLS handshake per
     # recipient is exactly the pattern a provider throttles. See bulk_session().
     with mail_service.bulk_session():
         for user in users:
-            reach = channels(user)
+            reach = channels(user, push_ids)
             if NotificationChannel.telegram in reach:
                 if telegram_service.send_message(user.telegram_id, message):
                     sent += _log_result(session, user.id, NotificationChannel.telegram, nonce,
@@ -157,5 +161,19 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
                     if ok:
                         sent += _log_result(session, user.id, NotificationChannel.email, nonce,
                                        broadcast_id=bid)
+            if NotificationChannel.push in reach:
+                try:
+                    ok = push.send_to_user(session, user.id, push_texts.payload(
+                        "broadcast", user.locale, {"message": message}))
+                except Exception as exc:  # noqa: BLE001 - same as above
+                    log.warning("broadcast push failed (user=%s): %s", user.id, exc)
+                    _log_result(
+                        session, user.id, NotificationChannel.push, nonce, broadcast_id=bid,
+                        error=f"{type(exc).__name__}: {exc}"[:250],
+                    )
+                else:
+                    if ok:
+                        sent += _log_result(session, user.id, NotificationChannel.push, nonce,
+                                            broadcast_id=bid)
             session.commit()
     return sent

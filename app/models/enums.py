@@ -39,11 +39,13 @@ class NotificationType(str, enum.Enum):
     invite = "invite"                  # invite email (no AppUser yet)
     broadcast = "broadcast"
     welcome = "welcome"
+    job_problem = "job_problem"        # superadmin: a background job went wrong (push only)
 
 
 class NotificationChannel(str, enum.Enum):
     email = "email"
     telegram = "telegram"
+    push = "push"  # browser notification, per device (PushDevice)
 
 
 class InviteStatus(str, enum.Enum):

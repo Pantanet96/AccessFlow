@@ -221,6 +221,28 @@ class AppSetting(SQLModel, table=True):
     value: str  # Fernet-encrypted
 
 
+class PushDevice(SQLModel, table=True):
+    """A browser that agreed to receive push notifications for a user."""
+    __tablename__ = "push_device"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="app_user.id", index=True)
+    # Address the push service gave this browser. Whoever has it (and the VAPID
+    # key) can send here: never show it or write it to a log.
+    endpoint: str = Field(unique=True, index=True)
+    p256dh: str  # browser's public key, base64url
+    auth: str    # shared secret, base64url
+    key_id: str  # fingerprint of the VAPID key it subscribed with
+    label: str = ""  # "Chrome · Android"
+    # Password/MFA change: nothing is sent until the owner opens the app there
+    # again. Removing it from the profile deletes it.
+    paused: bool = Field(default=False)
+    # The push service dropped this endpoint for good. Same wait, but the browser
+    # has to subscribe anew.
+    gone: bool = Field(default=False)
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
 class AuditLog(SQLModel, table=True):
     __tablename__ = "audit_log"
 
