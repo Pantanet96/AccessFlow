@@ -45,6 +45,8 @@ def _tg_status_msgs(status: str) -> tuple[str | None, str | None]:
         return None, _("Saved, but the Telegram confirmation could not be sent.")
     if status == "taken":
         return None, _("This Telegram ID is already linked to another account.")
+    if status == "invalid":
+        return None, _("Not saved: a Telegram ID is made of digits only.")
     return None, None  # no_config / unknown -> nothing to report
 
 
@@ -69,7 +71,7 @@ def _overseerr_sync_ctx(user: AppUser) -> dict:
 @router.get("/telegram/link")
 def telegram_link(request: Request, user: AppUser = Depends(require_user)):
     # Telegram setup now lives in a section of /profile; keep the old URL working.
-    return RedirectResponse("/profile", status_code=303)
+    return RedirectResponse("/profile#telegram", status_code=303)
 
 
 @router.post("/telegram/sync-overseerr", response_class=HTMLResponse)
@@ -136,6 +138,7 @@ def profile_form(
     tg: str | None = None,
     mfa_message: str | None = None,
     mfa_error: str | None = None,
+    saved: bool = False,
 ):
     # `tg` is a deliver()-status code carried across the post/redirect of a
     # profile save; map it to the localized confirmation message/warning.
@@ -147,7 +150,10 @@ def profile_form(
     username = runtime_config.telegram_config()["username"]
     ctx = {
         "current_user": user,
-        "saved": False,
+        "saved": saved,
+        # Which tab has something to say; "" = the one in the URL, or the last.
+        "tab": ("sicurezza" if pwd_message or pwd_error or mfa_message or mfa_error
+                else "notifiche" if tg_message or tg_error else ""),
         "bot_username": username,
         "token": token,
         "deep_link": f"https://t.me/{username}?start={token}" if username else None,
@@ -315,7 +321,7 @@ def profile_mfa_disable(
 @router.post("/profile", response_class=HTMLResponse)
 def profile_save(
     request: Request,
-    real_name: str = Form(...),
+    real_name: str = Form(""),
     notify_email: str = Form(""),
     telegram_id: str = Form(""),
     locale: str = Form("it"),
@@ -323,14 +329,29 @@ def profile_save(
     notify_via_telegram: str = Form("off"),
     digest_enabled: str = Form("off"),
     digest_weekday: str = Form("0"),
+    section: str = Form(""),
+    telegram_was: str = Form(""),
     user: AppUser = Depends(require_user),
     session: Session = Depends(get_session),
 ):
+    # Each tab saves its own fields: the others stay as they are.
+    if section == "account":
+        notify_email, telegram_id = user.notify_email or "", user.telegram_id or ""
+        notify_via_email = "on" if user.notify_via_email else "off"
+        notify_via_telegram = "on" if user.notify_via_telegram else "off"
+        digest_enabled = "on" if user.digest_enabled else "off"
+        digest_weekday = str(user.digest_weekday)
+    elif section == "notifiche":
+        real_name, locale = user.real_name, user.locale
+        if telegram_id.strip() == telegram_was.strip():
+            # Not touched here: the bot may have linked it since the page opened.
+            telegram_id = user.telegram_id or ""
     # A Telegram chat id is always an integer; reject anything else so an
     # authenticated user can't make the bot ping arbitrary strings (Fix #9).
     tid = (telegram_id or "").strip()
     taken = bool(tid) and users_svc.telegram_id_taken(session, tid, user.id)
-    if taken or (tid and not tid.lstrip("-").isdigit()):
+    invalid = bool(tid) and not tid.lstrip("-").isdigit()
+    if taken or invalid:
         telegram_id = user.telegram_id or ""
     else:
         telegram_id = tid
@@ -376,10 +397,12 @@ def profile_save(
     # If the Telegram ID was set/changed manually, confirm it's reachable now
     # (a bot can't message a user who never pressed Start). Carry the result
     # across the redirect so the page can warn if the ID is unusable.
-    tg = "taken" if taken else None
+    tg = "taken" if taken else "invalid" if invalid else None
     if "telegram_id" in changed and (telegram_id or "").strip():
         status = _send_tg_confirm(telegram_id.strip())
         if status != "no_config":
             tg = status
-    url = f"/profile?tg={tg}" if tg else "/profile"
+    url = f"/profile?tg={tg}" if tg else "/profile?saved=1"
+    if section in ("account", "notifiche"):
+        url += f"#{section}"
     return RedirectResponse(url, status_code=303)

@@ -21,7 +21,7 @@
     {% elif state == 'done' %}
     <h2 class="text-2xl font-bold text-on-surface mt-3 mb-2">{{ _("Email notifications are off") }}</h2>
     <p class="text-on-surface-variant mb-6">{{ _("You can turn them back on at any time from your profile.") }}</p>
-    <a href="/profile" class="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary no-underline transition-colors">
+    <a href="/profile#notifiche" class="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary no-underline transition-colors">
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
       {{ _("Open your profile") }}
     </a>
@@ -29,7 +29,7 @@
     {% else %}
     <h2 class="text-2xl font-bold text-on-surface mt-3 mb-2">{{ _("This link is no longer valid") }}</h2>
     <p class="text-on-surface-variant mb-6">{{ _("It may be from an old message, or your notification address has changed since. You can manage notifications from your profile.") }}</p>
-    <a href="/profile" class="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary no-underline transition-colors">
+    <a href="/profile#notifiche" class="inline-flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary no-underline transition-colors">
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
       {{ _("Open your profile") }}
     </a>

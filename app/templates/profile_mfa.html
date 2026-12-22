@@ -19,7 +19,7 @@
     <ul class="grid grid-cols-2 gap-2 font-mono text-sm list-none p-0 mb-6">
       {% for c in codes %}<li class="rounded bg-surface-container-high px-3 py-2 text-on-surface">{{ c }}</li>{% endfor %}
     </ul>
-    <a href="/profile" class="btn-brand no-underline">{{ _("Done") }}</a>
+    <a href="/profile#sicurezza" class="btn-brand no-underline">{{ _("Done") }}</a>
     {% else %}
     <ol class="text-sm text-on-surface space-y-2 mb-5 pl-5 list-decimal">
       <li>{{ _("Scan this QR code with your authenticator app.") }}</li>
@@ -49,7 +49,7 @@
       </div>
       <div class="flex items-center gap-3 pt-2">
         <button type="submit" class="btn-brand">{{ _("Turn on") }}</button>
-        <a href="/profile" class="text-sm text-on-surface-variant no-underline hover:text-on-surface">{{ _("Cancel") }}</a>
+        <a href="/profile#sicurezza" class="text-sm text-on-surface-variant no-underline hover:text-on-surface">{{ _("Cancel") }}</a>
       </div>
     </form>
     {% endif %}

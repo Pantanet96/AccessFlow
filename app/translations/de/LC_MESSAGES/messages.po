@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:51+0100\n"
+"POT-Creation-Date: 2026-12-22 18:58+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -182,7 +182,7 @@ msgstr "Server"
 msgid "Requests (Seerr)"
 msgstr "Anfragen (Seerr)"
 
-#: app/templating.py:184
+#: app/templates/profile.html:15 app/templating.py:184
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
@@ -194,7 +194,7 @@ msgstr "Vorlagen"
 msgid "Reminders and digest"
 msgstr "Erinnerungen und Übersicht"
 
-#: app/templating.py:190
+#: app/templates/profile.html:16 app/templating.py:190
 msgid "Security"
 msgstr "Sicherheit"
 
@@ -254,8 +254,8 @@ msgstr "Zu viele Fehlversuche. Versuche es in etwa %(minutes)d Minute(n) erneut.
 msgid "Invalid username or password"
 msgstr "Benutzername oder Passwort falsch"
 
-#: app/routers/auth.py:182 app/routers/auth.py:213 app/routers/profile.py:192
-#: app/routers/profile.py:228 app/routers/restore.py:83
+#: app/routers/auth.py:182 app/routers/auth.py:213 app/routers/profile.py:198
+#: app/routers/profile.py:234 app/routers/restore.py:83
 #, python-format
 msgid "Too many attempts. Try again in about %(minutes)d minute(s)."
 msgstr "Zu viele Versuche. Versuche es in etwa %(minutes)d Minute(n) erneut."
@@ -386,63 +386,67 @@ msgstr "Gespeichert, aber die Telegram-Bestätigung konnte nicht gesendet werden
 msgid "This Telegram ID is already linked to another account."
 msgstr "Diese Telegram-ID ist bereits mit einem anderen Konto verknüpft."
 
-#: app/routers/profile.py:84
+#: app/routers/profile.py:49
+msgid "Not saved: a Telegram ID is made of digits only."
+msgstr "Nicht gespeichert: Eine Telegram-ID besteht nur aus Ziffern."
+
+#: app/routers/profile.py:86
 msgid "Overseerr integration is not enabled."
 msgstr "Die Overseerr-Integration ist nicht aktiviert."
 
-#: app/routers/profile.py:87
+#: app/routers/profile.py:89
 msgid "Set your Telegram ID first."
 msgstr "Trage zuerst deine Telegram-ID ein."
 
-#: app/routers/profile.py:96
+#: app/routers/profile.py:98
 msgid "Overseerr now uses your AccessFlow Telegram ID."
 msgstr "Overseerr verwendet jetzt deine Telegram-ID aus AccessFlow."
 
-#: app/routers/profile.py:97
+#: app/routers/profile.py:99
 msgid "Your Overseerr account was not found."
 msgstr "Dein Overseerr-Konto wurde nicht gefunden."
 
-#: app/routers/profile.py:100 app/routers/profile.py:121
+#: app/routers/profile.py:102 app/routers/profile.py:123
 #, python-format
 msgid "Sync failed: %s"
 msgstr "Synchronisierung fehlgeschlagen: %s"
 
-#: app/routers/profile.py:112
+#: app/routers/profile.py:114
 msgid "Imported the Telegram ID from Overseerr."
 msgstr "Telegram-ID aus Overseerr übernommen."
 
-#: app/routers/profile.py:119
+#: app/routers/profile.py:121
 msgid "No Telegram ID found on Overseerr."
 msgstr "Keine Telegram-ID auf Overseerr gefunden."
 
-#: app/routers/profile.py:195 app/routers/restore.py:87
+#: app/routers/profile.py:201 app/routers/restore.py:87
 msgid "This account has no password (Plex login only)."
 msgstr "Dieses Konto hat kein Passwort (nur Anmeldung mit Plex)."
 
-#: app/routers/profile.py:198 app/routers/profile.py:270
+#: app/routers/profile.py:204 app/routers/profile.py:276
 #: app/routers/restore.py:90
 msgid "Current password is incorrect."
 msgstr "Das aktuelle Passwort ist falsch."
 
-#: app/routers/profile.py:202
+#: app/routers/profile.py:208
 msgid "The new passwords do not match."
 msgstr "Die neuen Passwörter stimmen nicht überein."
 
-#: app/routers/profile.py:214
+#: app/routers/profile.py:220
 msgid "Password changed."
 msgstr "Passwort geändert."
 
-#: app/routers/profile.py:276
+#: app/routers/profile.py:282
 msgid "Invalid code. Check the time on your phone and try again."
 msgstr ""
 "Ungültiger Code. Prüfe die Uhrzeit auf deinem Handy und versuche es "
 "erneut."
 
-#: app/routers/profile.py:307
+#: app/routers/profile.py:313
 msgid "Wrong password or code."
 msgstr "Passwort oder Code falsch."
 
-#: app/routers/profile.py:312
+#: app/routers/profile.py:318
 msgid "Two-step verification turned off."
 msgstr "Bestätigung in zwei Schritten ausgeschaltet."
 
@@ -1414,16 +1418,17 @@ msgstr "Menü einklappen"
 msgid "Expand menu"
 msgstr "Menü ausklappen"
 
-#: app/templates/base.html:136 app/templates/subscriptions/detail.html:155
+#: app/templates/base.html:136 app/templates/profile.html:25
+#: app/templates/subscriptions/detail.html:155
 msgid "Sections"
 msgstr "Bereiche"
 
-#: app/templates/base.html:166 app/templates/profile.html:111
-#: app/templates/settings_templates.html:26
+#: app/templates/base.html:166 app/templates/settings_templates.html:26
 msgid "Language"
 msgstr "Sprache"
 
-#: app/templates/base.html:177 app/templates/settings/plex.html:4
+#: app/templates/base.html:177 app/templates/profile.html:15
+#: app/templates/settings/plex.html:4
 #: app/templates/subscriptions/detail.html:491
 #: app/templates/subscriptions/detail.html:494
 msgid "Account"
@@ -1782,7 +1787,7 @@ msgstr "Hallo, %(name)s"
 msgid "Your subscription overview"
 msgstr "Dein Abo im Überblick"
 
-#: app/templates/index.html:22 app/templates/profile.html:213
+#: app/templates/index.html:22 app/templates/profile.html:60
 msgid "Install the app"
 msgstr "App installieren"
 
@@ -1796,11 +1801,11 @@ msgstr ""
 "Lege sie auf deinen Startbildschirm: Sie öffnet sich im Vollbild wie jede"
 " andere App."
 
-#: app/templates/index.html:28 app/templates/profile.html:219
+#: app/templates/index.html:28 app/templates/profile.html:65
 msgid "Install"
 msgstr "Installieren"
 
-#: app/templates/index.html:30 app/templates/profile.html:222
+#: app/templates/index.html:30 app/templates/profile.html:68
 msgid "In Safari, tap Share and then “Add to Home Screen”."
 msgstr "Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“."
 
@@ -2099,8 +2104,9 @@ msgid "Cancel"
 msgstr "Abbrechen"
 
 #: app/templates/libraries.html:76 app/templates/plans.html:141
-#: app/templates/profile.html:122 app/templates/settings/jobs.html:52
-#: app/templates/settings/jobs.html:60 app/templates/settings_templates.html:61
+#: app/templates/profile.html:55 app/templates/profile.html:146
+#: app/templates/settings/jobs.html:52 app/templates/settings/jobs.html:60
+#: app/templates/settings_templates.html:61
 #: app/templates/subscriptions/detail.html:501
 #: app/templates/users/list.html:399 app/templates/users/list.html:439
 msgid "Save"
@@ -2143,7 +2149,7 @@ msgid "Password"
 msgstr "Passwort"
 
 #: app/templates/login_mfa.html:2 app/templates/login_mfa.html:9
-#: app/templates/profile.html:329 app/templates/profile_mfa.html:3
+#: app/templates/profile.html:253 app/templates/profile_mfa.html:3
 #: app/templates/profile_mfa.html:9
 msgid "Two-step verification"
 msgstr "Bestätigung in zwei Schritten"
@@ -2237,202 +2243,46 @@ msgstr "in Verwendung"
 msgid "More fields"
 msgstr "Weitere Felder"
 
-#: app/templates/profile.html:2 app/templates/profile.html:9
+#: app/templates/profile.html:2 app/templates/profile.html:20
 msgid "My profile"
 msgstr "Mein Profil"
 
-#: app/templates/profile.html:11
+#: app/templates/profile.html:22
 msgid "Replay the tutorial"
 msgstr "Einführung erneut ansehen"
 
+#: app/templates/profile.html:31
+msgid "Saved."
+msgstr "Gespeichert."
+
+#: app/templates/profile.html:36
+msgid "Your details"
+msgstr "Deine Daten"
+
 #: app/templates/invites/list.html:40 app/templates/invites/list.html:116
 #: app/templates/invites/list.html:123 app/templates/invites/list.html:157
-#: app/templates/invites/list.html:163 app/templates/profile.html:19
+#: app/templates/invites/list.html:163 app/templates/profile.html:37
 #: app/templates/subscriptions/detail.html:497
 msgid "Real name"
 msgstr "Echter Name"
 
-#: app/templates/profile.html:24
-msgid "Plex email"
-msgstr "Plex-E-Mail"
-
-#: app/templates/profile.html:27
-msgid "Pulled from your Plex account."
-msgstr "Aus deinem Plex-Konto übernommen."
-
-#: app/templates/profile.html:30
-msgid "Notification email"
-msgstr "E-Mail für Benachrichtigungen"
-
-#: app/templates/profile.html:34
-msgid "If empty, your Plex email is used."
-msgstr "Wenn leer, wird deine Plex-E-Mail verwendet."
-
 #: app/templates/profile.html:39
-msgid "Telegram ID"
-msgstr "Telegram-ID"
+msgid "Language of the messages"
+msgstr "Sprache der Nachrichten"
 
-#: app/templates/profile.html:44
-msgid "How do I find my Telegram ID?"
-msgstr "Wie finde ich meine Telegram-ID?"
-
-#: app/templates/profile.html:47
-msgid "Open Telegram and start the bot"
-msgstr "Öffne Telegram und starte den Bot"
-
-#: app/templates/profile.html:49
-msgid "press Start"
-msgstr "tippe auf Starten"
-
-#: app/templates/profile.html:51
-msgid "Open Telegram and start the notification bot (press Start)."
-msgstr "Öffne Telegram und starte den Benachrichtigungs-Bot (tippe auf Starten)."
-
-#: app/templates/profile.html:53 app/templates/users/list.html:281
-msgid "Open"
-msgstr "Öffnen"
-
-#: app/templates/profile.html:54
-msgid "and press Start: it replies with your numeric ID."
-msgstr "und tippe auf Starten: Er antwortet mit deiner numerischen ID."
-
-#: app/templates/profile.html:55
-msgid "Copy that number here and save."
-msgstr "Kopiere diese Zahl hierher und speichere."
-
-#: app/templates/profile.html:57
-msgid "Easier: use the one-tap button in the Connect Telegram section below."
-msgstr ""
-"Einfacher: Nutze die Schaltfläche im Abschnitt „Telegram verbinden“ "
-"weiter unten."
-
-#: app/templates/profile.html:62 app/templates/subscriptions/detail.html:533
-msgid "Notification channels"
-msgstr "Benachrichtigungskanäle"
-
-#: app/templates/profile.html:65
-msgid "Receive email notifications"
-msgstr "Benachrichtigungen per E-Mail erhalten"
-
-#: app/templates/profile.html:73
-msgid "Receive Telegram notifications"
-msgstr "Benachrichtigungen per Telegram erhalten"
-
-#: app/templates/profile.html:81
-msgid "Uncheck a channel to stop receiving notifications there."
-msgstr ""
-"Entferne das Häkchen bei einem Kanal, um dort keine Benachrichtigungen "
-"mehr zu bekommen."
-
-#: app/templates/profile.html:85
-msgid "Monday"
-msgstr "Montag"
-
-#: app/templates/profile.html:85
-msgid "Tuesday"
-msgstr "Dienstag"
-
-#: app/templates/profile.html:85
-msgid "Wednesday"
-msgstr "Mittwoch"
-
-#: app/templates/profile.html:85
-msgid "Thursday"
-msgstr "Donnerstag"
-
-#: app/templates/profile.html:85
-msgid "Friday"
-msgstr "Freitag"
-
-#: app/templates/profile.html:85
-msgid "Saturday"
-msgstr "Samstag"
-
-#: app/templates/profile.html:85
-msgid "Sunday"
-msgstr "Sonntag"
-
-#: app/templates/profile.html:87
-msgid "Weekly collect digest"
-msgstr "Wöchentliche Zahlungsübersicht"
-
-#: app/templates/profile.html:89
-msgid "Receive the weekly digest of users to collect from"
-msgstr "Wöchentliche Übersicht der Benutzer erhalten, bei denen zu kassieren ist"
-
-#: app/templates/profile.html:97
-msgid "Send it on"
-msgstr "Senden am"
-
-#: app/templates/profile.html:105
+#: app/templates/profile.html:45
 msgid ""
-"One consolidated email/Telegram instead of a message per user. Uses the "
-"channels selected above (keep at least one on)."
+"For emails, Telegram and notifications. The pages follow the menu at the "
+"top."
 msgstr ""
-"Eine gesammelte E-Mail/Telegram-Nachricht statt einer pro Benutzer. Nutzt"
-" die oben gewählten Kanäle (lass mindestens einen eingeschaltet)."
+"Für E-Mails, Telegram und Benachrichtigungen. Die Seiten richten sich "
+"nach dem Menü oben."
 
-#: app/templates/profile.html:133
-msgid "Connect Telegram"
-msgstr "Telegram verbinden"
+#: app/templates/profile.html:48
+msgid "Plex account"
+msgstr "Plex-Konto"
 
-#: app/templates/profile.html:151
-msgid "Notifications are sent by the bot"
-msgstr "Die Benachrichtigungen sendet der Bot"
-
-#: app/templates/profile.html:156
-msgid ""
-"Tap the button below, then press Start in Telegram. Your account links "
-"automatically."
-msgstr ""
-"Tippe auf die Schaltfläche unten und dann in Telegram auf Starten. Dein "
-"Konto wird automatisch verknüpft."
-
-#: app/templates/profile.html:159
-msgid "Open Telegram"
-msgstr "Telegram öffnen"
-
-#: app/templates/profile.html:162
-msgid "Send this command to the bot:"
-msgstr "Sende diesen Befehl an den Bot:"
-
-#: app/templates/profile.html:165
-msgid "This link expires in 1 hour."
-msgstr "Dieser Link läuft in 1 Stunde ab."
-
-#: app/templates/profile.html:172
-msgid "Align with Overseerr"
-msgstr "Mit Overseerr abgleichen"
-
-#: app/templates/profile.html:175
-msgid "AccessFlow ID:"
-msgstr "AccessFlow-ID:"
-
-#: app/templates/profile.html:175 app/templates/profile.html:176
-msgid "not set"
-msgstr "nicht festgelegt"
-
-#: app/templates/profile.html:176
-msgid "Overseerr ID:"
-msgstr "Overseerr-ID:"
-
-#: app/templates/profile.html:181
-msgid "The two IDs differ. Choose which one to keep."
-msgstr "Die beiden IDs sind unterschiedlich. Wähle, welche du behalten möchtest."
-
-#: app/templates/profile.html:186
-msgid "The two IDs already match."
-msgstr "Die beiden IDs stimmen bereits überein."
-
-#: app/templates/profile.html:194
-msgid "Keep AccessFlow ID"
-msgstr "AccessFlow-ID behalten"
-
-#: app/templates/profile.html:201
-msgid "Keep Overseerr ID"
-msgstr "Overseerr-ID behalten"
-
-#: app/templates/profile.html:215
+#: app/templates/profile.html:61
 msgid ""
 "Put AccessFlow on your home screen or desktop: it gets its own icon and "
 "opens full screen, without the browser bars."
@@ -2440,7 +2290,7 @@ msgstr ""
 "Lege AccessFlow auf deinen Startbildschirm oder Desktop: Es bekommt ein "
 "eigenes Symbol und öffnet sich im Vollbild, ohne die Browserleisten."
 
-#: app/templates/profile.html:223
+#: app/templates/profile.html:69
 msgid ""
 "Open your browser menu and choose “Install app” or “Add to Home screen”. "
 "If it isn't there, try Chrome, Edge or Safari."
@@ -2449,15 +2299,163 @@ msgstr ""
 "Startbildschirm hinzufügen“. Wenn es dort fehlt, versuche es mit Chrome, "
 "Edge oder Safari."
 
-#: app/templates/profile.html:226
+#: app/templates/profile.html:72
 msgid "You're using the installed app."
 msgstr "Du verwendest die installierte App."
 
-#: app/templates/profile.html:234
+#: app/templates/invites/list.html:35 app/templates/invites/list.html:116
+#: app/templates/invites/list.html:123 app/templates/invites/list.html:157
+#: app/templates/invites/list.html:163 app/templates/profile.html:81
+#: app/templates/subscriptions/detail.html:535
+#: app/templates/users/list.html:259
+msgid "Email"
+msgstr "E-Mail"
+
+#: app/templates/profile.html:82
+msgid "Receive email notifications"
+msgstr "Benachrichtigungen per E-Mail erhalten"
+
+#: app/templates/profile.html:83
+msgid "Notification email"
+msgstr "E-Mail für Benachrichtigungen"
+
+#: app/templates/profile.html:86
+msgid "If empty, your Plex email is used."
+msgstr "Wenn leer, wird deine Plex-E-Mail verwendet."
+
+#: app/templates/profile.html:89
+msgid "Telegram"
+msgstr "Telegram"
+
+#: app/templates/profile.html:91
+msgid "Receive Telegram notifications"
+msgstr "Benachrichtigungen per Telegram erhalten"
+
+#: app/templates/profile.html:95 app/templates/settings/plex.html:5
+msgid "Connected"
+msgstr "Verbunden"
+
+#: app/templates/profile.html:99
+msgid ""
+"Tap the button below, then press Start in Telegram. Your account links "
+"automatically."
+msgstr ""
+"Tippe auf die Schaltfläche unten und dann in Telegram auf Starten. Dein "
+"Konto wird automatisch verknüpft."
+
+#: app/templates/profile.html:101
+msgid "Connect Telegram"
+msgstr "Telegram verbinden"
+
+#: app/templates/profile.html:103
+msgid "Send this command to the bot:"
+msgstr "Sende diesen Befehl an den Bot:"
+
+#: app/templates/profile.html:106
+msgid "Notifications are sent by the bot"
+msgstr "Die Benachrichtigungen sendet der Bot"
+
+#: app/templates/profile.html:106
+msgid "This link expires in 1 hour."
+msgstr "Dieser Link läuft in 1 Stunde ab."
+
+#: app/templates/profile.html:110
+msgid "Change the Telegram account"
+msgstr "Telegram-Konto wechseln"
+
+#: app/templates/profile.html:110
+msgid "Or type your Telegram ID"
+msgstr "Oder gib deine Telegram-ID ein"
+
+#: app/templates/profile.html:113
+msgid "Telegram ID"
+msgstr "Telegram-ID"
+
+#: app/templates/profile.html:116
+msgid "Empty it and save to disconnect Telegram."
+msgstr "Leere das Feld und speichere, um Telegram zu trennen."
+
+#: app/templates/profile.html:117
+msgid "How do I find my Telegram ID?"
+msgstr "Wie finde ich meine Telegram-ID?"
+
+#: app/templates/profile.html:120
+msgid "Open Telegram and start the bot"
+msgstr "Öffne Telegram und starte den Bot"
+
+#: app/templates/profile.html:122
+msgid "press Start"
+msgstr "tippe auf Starten"
+
+#: app/templates/profile.html:124
+msgid "Open Telegram and start the notification bot (press Start)."
+msgstr "Öffne Telegram und starte den Benachrichtigungs-Bot (tippe auf Starten)."
+
+#: app/templates/profile.html:126 app/templates/users/list.html:281
+msgid "Open"
+msgstr "Öffnen"
+
+#: app/templates/profile.html:127
+msgid "and press Start: it replies with your numeric ID."
+msgstr "und tippe auf Starten: Er antwortet mit deiner numerischen ID."
+
+#: app/templates/profile.html:128
+msgid "Copy that number here and save."
+msgstr "Kopiere diese Zahl hierher und speichere."
+
+#: app/templates/profile.html:135
+msgid "Monday"
+msgstr "Montag"
+
+#: app/templates/profile.html:135
+msgid "Tuesday"
+msgstr "Dienstag"
+
+#: app/templates/profile.html:135
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+#: app/templates/profile.html:135
+msgid "Thursday"
+msgstr "Donnerstag"
+
+#: app/templates/profile.html:135
+msgid "Friday"
+msgstr "Freitag"
+
+#: app/templates/profile.html:135
+msgid "Saturday"
+msgstr "Samstag"
+
+#: app/templates/profile.html:135
+msgid "Sunday"
+msgstr "Sonntag"
+
+#: app/templates/profile.html:137
+msgid "Weekly collect digest"
+msgstr "Wöchentliche Zahlungsübersicht"
+
+#: app/templates/profile.html:138
+msgid "Receive the weekly digest of users to collect from"
+msgstr "Wöchentliche Übersicht der Benutzer erhalten, bei denen zu kassieren ist"
+
+#: app/templates/profile.html:139
+msgid "Send it on"
+msgstr "Senden am"
+
+#: app/templates/profile.html:143
+msgid ""
+"One consolidated email/Telegram instead of a message per user. Uses the "
+"channels selected above (keep at least one on)."
+msgstr ""
+"Eine gesammelte E-Mail/Telegram-Nachricht statt einer pro Benutzer. Nutzt"
+" die oben gewählten Kanäle (lass mindestens einen eingeschaltet)."
+
+#: app/templates/profile.html:152
 msgid "Notifications on this device"
 msgstr "Benachrichtigungen auf diesem Gerät"
 
-#: app/templates/profile.html:236
+#: app/templates/profile.html:153
 msgid ""
 "Get AccessFlow's messages as notifications, even with the app closed. "
 "They add to email and Telegram, and you turn them on separately on each "
@@ -2467,24 +2465,24 @@ msgstr ""
 "geschlossener App. Sie kommen zusätzlich zu E-Mail und Telegram und "
 "werden auf jedem Gerät einzeln eingeschaltet."
 
-#: app/templates/profile.html:240 app/templates/profile.html:366
+#: app/templates/profile.html:157 app/templates/profile.html:272
 #: app/templates/profile_mfa.html:51
 msgid "Turn on"
 msgstr "Einschalten"
 
-#: app/templates/profile.html:246
+#: app/templates/profile.html:163
 msgid "On for this device."
 msgstr "Auf diesem Gerät eingeschaltet."
 
-#: app/templates/profile.html:249
+#: app/templates/profile.html:166
 msgid "Send a test"
 msgstr "Test senden"
 
-#: app/templates/profile.html:250 app/templates/profile.html:359
+#: app/templates/profile.html:167 app/templates/profile.html:265
 msgid "Turn off"
 msgstr "Ausschalten"
 
-#: app/templates/profile.html:253
+#: app/templates/profile.html:170
 msgid ""
 "On iPhone and iPad they work only from the installed app (iOS 16.4 or "
 "later): in Safari tap Share, then “Add to Home Screen”. Open AccessFlow "
@@ -2494,7 +2492,7 @@ msgstr ""
 "16.4 oder neuer): Tippe in Safari auf Teilen und dann auf „Zum Home-"
 "Bildschirm“. Öffne AccessFlow von dort und komm auf diese Seite zurück."
 
-#: app/templates/profile.html:254
+#: app/templates/profile.html:171
 msgid ""
 "Browsers allow notifications only on secure addresses: open AccessFlow "
 "from its https address."
@@ -2502,7 +2500,7 @@ msgstr ""
 "Browser erlauben Benachrichtigungen nur auf sicheren Adressen: Öffne "
 "AccessFlow über die https-Adresse."
 
-#: app/templates/profile.html:255
+#: app/templates/profile.html:172
 msgid ""
 "Notifications are blocked for this site: allow them in the browser or "
 "phone settings, then reload the page."
@@ -2510,21 +2508,21 @@ msgstr ""
 "Benachrichtigungen sind für diese Seite blockiert: Erlaube sie in den "
 "Einstellungen des Browsers oder Handys und lade die Seite neu."
 
-#: app/templates/profile.html:256
+#: app/templates/profile.html:173
 msgid "This browser doesn't support notifications: update it or try another one."
 msgstr ""
 "Dieser Browser unterstützt keine Benachrichtigungen: Aktualisiere ihn "
 "oder versuche einen anderen."
 
-#: app/templates/profile.html:257
+#: app/templates/profile.html:174
 msgid "Turning on, it can take a few seconds…"
 msgstr "Wird eingeschaltet, das kann ein paar Sekunden dauern…"
 
-#: app/templates/profile.html:258
+#: app/templates/profile.html:175
 msgid "Test sent: it should appear in a few seconds."
 msgstr "Test gesendet: Er sollte in wenigen Sekunden erscheinen."
 
-#: app/templates/profile.html:259
+#: app/templates/profile.html:176
 msgid ""
 "It didn't work. Try again; if it keeps failing, the server may be unable "
 "to reach the push service."
@@ -2532,48 +2530,80 @@ msgstr ""
 "Das hat nicht geklappt. Versuche es erneut; wenn es weiterhin nicht geht,"
 " kann der Server den Push-Dienst möglicherweise nicht erreichen."
 
-#: app/templates/profile.html:262
+#: app/templates/profile.html:179
 msgid "Your devices"
 msgstr "Deine Geräte"
 
-#: app/templates/profile.html:268
+#: app/templates/profile.html:185
 msgid "this device"
 msgstr "dieses Gerät"
 
-#: app/templates/profile.html:269
+#: app/templates/profile.html:186
 msgid "Paused: open AccessFlow there to resume"
 msgstr "Pausiert: Öffne AccessFlow auf dem Gerät, um fortzufahren"
 
-#: app/templates/profile.html:269
+#: app/templates/profile.html:186
 msgid "Since"
 msgstr "Seit"
 
-#: app/templates/profile.html:272 app/templates/users/list.html:392
+#: app/templates/profile.html:189 app/templates/users/list.html:392
 msgid "Remove"
 msgstr "Entfernen"
 
-#: app/templates/profile.html:284 app/templates/profile.html:320
+#: app/templates/profile.html:198
+msgid "Align with Overseerr"
+msgstr "Mit Overseerr abgleichen"
+
+#: app/templates/profile.html:200
+msgid "AccessFlow ID:"
+msgstr "AccessFlow-ID:"
+
+#: app/templates/profile.html:200 app/templates/profile.html:201
+msgid "not set"
+msgstr "nicht festgelegt"
+
+#: app/templates/profile.html:201
+msgid "Overseerr ID:"
+msgstr "Overseerr-ID:"
+
+#: app/templates/profile.html:206
+msgid "The two IDs differ. Choose which one to keep."
+msgstr "Die beiden IDs sind unterschiedlich. Wähle, welche du behalten möchtest."
+
+#: app/templates/profile.html:211
+msgid "The two IDs already match."
+msgstr "Die beiden IDs stimmen bereits überein."
+
+#: app/templates/profile.html:219
+msgid "Keep AccessFlow ID"
+msgstr "AccessFlow-ID behalten"
+
+#: app/templates/profile.html:226
+msgid "Keep Overseerr ID"
+msgstr "Overseerr-ID behalten"
+
+#: app/templates/profile.html:238 app/templates/profile.html:248
 msgid "Change password"
 msgstr "Passwort ändern"
 
-#: app/templates/profile.html:302 app/templates/profile.html:348
+#: app/templates/profile.html:241 app/templates/profile.html:259
 #: app/templates/profile_mfa.html:46
 msgid "Current password"
 msgstr "Aktuelles Passwort"
 
-#: app/templates/profile.html:307
+#: app/templates/profile.html:243
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: app/templates/profile.html:310
+#: app/templates/profile.html:245
 msgid "At least 12 characters, not a common password, without the username."
 msgstr "Mindestens 12 Zeichen, kein verbreitetes Passwort, ohne den Benutzernamen."
 
-#: app/templates/profile.html:313
+#: app/templates/profile.html:246
 msgid "Confirm new password"
 msgstr "Neues Passwort bestätigen"
 
-#: app/templates/profile.html:344
+#: app/templates/profile.html:256
 msgid ""
 "Active: after your password, sign-in asks for a code from your "
 "authenticator app."
@@ -2581,16 +2611,16 @@ msgstr ""
 "Eingeschaltet: Nach dem Passwort fragt die Anmeldung nach einem Code aus "
 "deiner Authenticator-App."
 
-#: app/templates/profile.html:345
+#: app/templates/profile.html:257
 #, python-format
 msgid "Recovery codes left: %(n)d"
 msgstr "Verbleibende Wiederherstellungscodes: %(n)d"
 
-#: app/templates/profile.html:353
+#: app/templates/profile.html:261
 msgid "Code or recovery code"
 msgstr "Code oder Wiederherstellungscode"
 
-#: app/templates/profile.html:363
+#: app/templates/profile.html:269
 msgid ""
 "Protect your account with a code from an authenticator app (Google "
 "Authenticator, Aegis, 1Password...) in addition to your password."
@@ -3156,14 +3186,6 @@ msgstr ""
 " Eingeladene bekommen nur den Freigabehinweis von Plex. Richte es unter "
 "Einstellungen → Benachrichtigungen ein."
 
-#: app/templates/invites/list.html:35 app/templates/invites/list.html:116
-#: app/templates/invites/list.html:123 app/templates/invites/list.html:157
-#: app/templates/invites/list.html:163
-#: app/templates/subscriptions/detail.html:535
-#: app/templates/users/list.html:259
-msgid "Email"
-msgstr "E-Mail"
-
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67
 #: app/templates/subscriptions/detail.html:521
 #: app/templates/users/list.html:174 app/templates/users/list.html:179
@@ -3594,10 +3616,6 @@ msgstr "jetzt fällig"
 #: app/templates/settings/jobs.html:96 app/templates/settings/jobs.html:97
 msgid "in"
 msgstr "in"
-
-#: app/templates/settings/plex.html:5
-msgid "Connected"
-msgstr "Verbunden"
 
 #: app/templates/settings/plex.html:7
 msgid "not selected"
@@ -4220,6 +4238,10 @@ msgid ""
 msgstr ""
 "Nachrichten bleiben so lange wie in den Einstellungen festgelegt, alles "
 "andere von Anfang an."
+
+#: app/templates/subscriptions/detail.html:533
+msgid "Notification channels"
+msgstr "Benachrichtigungskanäle"
 
 #: app/templates/subscriptions/detail.html:536
 #: app/templates/users/list.html:262
