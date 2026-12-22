@@ -6,12 +6,35 @@ from pathlib import Path
 from app.config import get_settings
 
 
+def _backups_dir() -> Path:
+    return Path(get_settings().database_path).parent / "backups"
+
+
+def list_backups() -> list[dict]:
+    """[{name, size, at}], newest first. at is naive UTC like every date here."""
+    out = []
+    for path in _backups_dir().glob("app-*.db"):
+        try:
+            stat = path.stat()
+        except OSError:
+            continue  # removed by the retention in the meantime
+        at = datetime.fromtimestamp(stat.st_mtime, timezone.utc).replace(tzinfo=None)
+        out.append({"name": path.name, "size": stat.st_size, "at": at})
+    return sorted(out, key=lambda b: b["at"], reverse=True)
+
+
+def backup_path(name: str) -> Path | None:
+    """File of a listed backup. The name comes from a URL, so it is only ever
+    compared with the listing, never joined to a path."""
+    return next((p for p in _backups_dir().glob("app-*.db") if p.name == name), None)
+
+
 def backup_database() -> Path | None:
     settings = get_settings()
     src = Path(settings.database_path)
     if not src.exists():
         return None
-    backups_dir = src.parent / "backups"
+    backups_dir = _backups_dir()
     backups_dir.mkdir(parents=True, exist_ok=True)
     # UTC + microseconds: local time can jump backwards (DST / tz change) and
     # produce out-of-order names, and a whole-second stamp collides if two run in

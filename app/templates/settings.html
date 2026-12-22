@@ -360,6 +360,41 @@
     </form>
   </article>
 
+  <article class="settings-card" id="backups">
+    <div class="flex items-center gap-2 mb-4">
+      <span class="material-symbols-outlined text-primary-container" aria-hidden="true">database</span>
+      <h3 class="text-lg font-semibold text-on-surface m-0">{{ _("Database backups") }}</h3>
+    </div>
+    <p class="text-sm text-on-surface-variant mb-2">{{ _("Backups are kept next to the database, so a broken disk takes both: download one now and then and store it elsewhere. The last %(n)d are kept.") % {'n': backup_keep} }}</p>
+    <p class="text-sm text-on-surface-variant mb-4">{{ _("A backup holds all your users' data: keep it private. To restore it you also need the APP_SECRET_KEY in use when it was made, which is not in the file.") }}
+      <a class="text-primary" href="https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#restoring-a-backup" target="_blank" rel="noopener">{{ _("How to restore a backup") }}</a></p>
+    {% for job in jobs if job.id == 'db_backup' and job.last_run and job.last_run.problems %}
+    <div class="rounded-lg border border-status-expired/30 bg-status-expired/10 px-4 py-3 mb-4 text-on-surface">
+      <strong>{{ _("The last backup failed") }}</strong> <small class="text-on-surface-variant">{{ job.last_run.at | datetime }}</small>
+      {% with problems = job.last_run.problems %}{% include "_job_problems.html" %}{% endwith %}
+    </div>
+    {% endfor %}
+    <form method="post" action="/settings/backups">
+      <button type="submit" class="btn-primary">{{ _("Back up now") }}</button>
+    </form>
+    {% if backups %}
+    <ul class="m-0 mt-4 list-none divide-y divide-outline-variant p-0">
+      {% for b in backups %}
+      <li class="flex items-center justify-between gap-3 py-2">
+        <span class="text-on-surface">{{ b.at | datetime }} <small class="text-on-surface-variant">{{ b.size | filesizeformat }}</small></span>
+        <a href="/settings/backups/{{ b.name }}" download class="btn-sm inline-flex items-center gap-1 no-underline"
+           aria-label="{{ _('Download the backup of %(when)s') % {'when': b.at | datetime} }}">
+          <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">download</span>
+          {{ _("Download") }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-4 text-on-surface-variant">{{ _("No backups yet.") }}</p>
+    {% endif %}
+  </article>
+
   <article class="glass-panel rounded-xl border border-status-expired/40 p-6">
     <div class="flex items-center gap-2 mb-4">
       <span class="material-symbols-outlined text-status-expired" aria-hidden="true">key</span>

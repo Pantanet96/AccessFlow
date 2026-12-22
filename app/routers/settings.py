@@ -1,6 +1,6 @@
 """SuperAdmin settings: connect Plex (OAuth + server pick), SMTP, Telegram."""
-from fastapi import APIRouter, Depends, Form, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from sqlmodel import Session
 
 import anyio
@@ -17,6 +17,7 @@ from app.i18n import gettext as _
 from app.models import AppUser, Role
 from app.services import (
     audit,
+    backup,
     mail_service,
     notification_templates,
     overseerr_service,
@@ -57,6 +58,8 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "sections": sections,
         "default_sections": runtime_config.plex_default_sections(),
         "jobs": _jobs_status(session),
+        "backups": backup.list_backups() if group == "sistema" else [],
+        "backup_keep": max(1, get_settings().backup_keep),
         "reminder_days_before": ",".join(str(d) for d in sched["before"]),
         "reminder_days_after": ",".join(str(-d) for d in sched["after"]),
         "digest_lookahead_days": runtime_config.digest_lookahead(),
@@ -474,6 +477,37 @@ def run_job_now(
     sched_module.run_job_now(job_id)
     audit.record(session, viewer.id, "run_job_now", detail={"job": job_id})
     return RedirectResponse("/settings?group=jobs", status_code=303)
+
+
+# ---- Backups (Settings > System) ----
+
+@router.post("/settings/backups")
+def backup_now(
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    from app import scheduler as sched_module
+
+    sched_module.run_job_now("db_backup")  # a failure shows on the card
+    audit.record(session, viewer.id, "run_job_now", detail={"job": "db_backup"})
+    return RedirectResponse("/settings?group=sistema#backups", status_code=303)
+
+
+@router.get("/settings/backups/{name}")
+def download_backup(
+    name: str,
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    path = backup.backup_path(name)
+    if path is None:
+        raise HTTPException(status_code=404)
+    # The whole database leaves the server: always leave a trace of who took it.
+    audit.record(session, viewer.id, "download_backup", detail={"file": name})
+    return FileResponse(
+        path, filename=name, media_type="application/octet-stream",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.post("/settings/digest")
