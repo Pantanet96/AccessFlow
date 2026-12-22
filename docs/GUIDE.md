@@ -236,6 +236,16 @@ docker compose run --rm --no-deps -T -u 0 app sh -c '
 docker compose up -d
 ```
 
+### Going back to an older version
+
+When the changelog of a version mentions a migration, the older versions no longer start on
+the updated database (`Can't locate revision` in the log). So **make a backup before updating**.
+To go back, restore that backup with the steps above and start the older version, setting its
+tag (e.g. `pantanet96/accessflow:1.8.7`) instead of `latest`. What was recorded after the backup
+is lost. Without a migration in between, changing the tag is enough.
+
+### After a restore
+
 Once everything looks right, delete `before-restore`. Changes made on Plex after the backup are
 not undone: check the users' access, then run the jobs from Settings → Jobs.
 

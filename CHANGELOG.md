@@ -5,7 +5,9 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.8] - 2026-12-22
+
+> **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `b0c1d2e3f4a5`), and 1.8.7 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
 
 ### Added
 
@@ -17,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A double click or a page reload no longer sends the same broadcast twice.
 - Broadcasts are limited to 4000 characters: Telegram refuses longer messages.
-- Migration `b0c1d2e3f4a5` (two columns on `broadcast`), applied at startup.
+- The database gets two new columns on `broadcast` (migration `b0c1d2e3f4a5`), added at startup.
 
 ## [1.8.7] - 2026-12-22
 
