@@ -130,6 +130,9 @@ def _detail_summary(action: str, detail: dict | None) -> str:
         return detail.get("role", "")
     if action in ("create_invite", "delete_invite", "resend_invite"):
         return detail.get("email", "")
+    if action == "set_libraries":
+        return ", ".join([f"+ {t}" for t in detail.get("given", [])]
+                         + [f"− {t}" for t in detail.get("taken", [])])
     if action in ("add_label", "remove_label"):
         return detail.get("label", "")
     if action in ("create_plan", "edit_plan"):

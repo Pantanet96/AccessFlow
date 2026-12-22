@@ -1,0 +1,9 @@
+{#- People without a plan, one per line, with the buttons in a column.
+    Needs `people`, `can_add_friends` and `next` (see _no_plan.html). -#}
+<ul class="no-plan">
+  {% for u in people %}
+  <li><span class="min-w-0"><a href="/users/{{ u.id }}/subscription" class="font-medium text-primary no-underline hover:underline break-words">{{ u.real_name }}</a>
+      {% if u.plex_username %}<span class="account-handle block break-all" translate="no">@{{ u.plex_username }}</span>{% endif %}</span>
+    {% include "users/_no_plan.html" %}</li>
+  {% endfor %}
+</ul>

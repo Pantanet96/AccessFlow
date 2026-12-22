@@ -106,6 +106,11 @@ needed from the Plans page — there are no predefined ones.
    - **Friends and family?** next to a user without a plan gives them the Family & Friends
      plan after a confirmation (admins only). It never replaces an existing plan.
      **Assign plan** next to it opens the plan form on their page.
+   - **Libraries** (admins only) is a table of who sees what on Plex. Tick or untick, for
+     one person or for everybody listed, then **Save**: Plex is updated in the background.
+     The highlighted boxes differ from the plan, and one click on the row goes back to it.
+     At least one library must stay; to take them all away, suspend the access. The table
+     shows what AccessFlow shares: a change made directly on Plex is not listed here.
 
 **7. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:

@@ -96,6 +96,16 @@ def set_libraries(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
+    if not libraries:
+        # An empty list means "all of them" everywhere else (Plex included):
+        # saving it would widen the access instead of taking it away.
+        return RedirectResponse(
+            f"/users/{target.id}/subscription?no_library=1#accesso",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
+    before = set(access_service.libraries_for(session, target))
     access_service.apply_libraries(session, target, libraries)
-    audit.record(session, viewer.id, "set_libraries", "app_user", user_id)
+    audit.record(session, viewer.id, "set_libraries", "app_user", user_id,
+                 {"given": sorted(set(libraries) - before),
+                  "taken": sorted(before - set(libraries))})
     return _redirect(user_id)

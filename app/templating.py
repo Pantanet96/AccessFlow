@@ -117,6 +117,7 @@ def nav_items(u) -> list[tuple[str, str, str]]:
         items.append(("/requests", "inventory_2", _("Collect")))
         if u.role in (Role.superadmin, Role.admin):
             items += [
+                ("/libraries", "video_library", _("Libraries")),
                 ("/invites", "mail", _("Invites")),
                 ("/broadcast", "campaign", _("Broadcast")),
                 ("/reports", "bar_chart", _("Reports")),
@@ -147,7 +148,7 @@ def nav_overflow(u) -> list[tuple[str, str, str]]:
 
 
 _NAV_GROUPS = (
-    (lambda: _("Management"), ("/users", "/requests", "/invites", "/plans")),
+    (lambda: _("Management"), ("/users", "/requests", "/libraries", "/invites", "/plans")),
     (lambda: _("Activity"), ("/broadcast", "/reports", "/audit")),
     (lambda: _("System"), ("/settings",)),
 )

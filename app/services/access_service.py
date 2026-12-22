@@ -46,6 +46,12 @@ def libraries_for(session: Session, user: AppUser) -> list[str]:
     user_libs = _parse(user.shared_libraries)
     if user_libs is not None:
         return user_libs
+    return plan_libraries(session, user)
+
+
+def plan_libraries(session: Session, user: AppUser) -> list[str]:
+    """What the user would have without their own list: current plan's
+    libraries -> global default. Empty = never chosen, i.e. all of them."""
     sub = get_current_subscription(session, user.id)
     if sub is not None:
         plan = session.get(Plan, sub.plan_id)
@@ -210,12 +216,25 @@ def remove_from_overseerr(user: AppUser) -> None:
     _ov_delete(user)
 
 
-def apply_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
-    user.shared_libraries = json.dumps(titles)
+def set_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
+    """Store the user's own list. The same libraries as the plan means no list
+    of their own: they keep following the plan when it changes."""
+    plan = plan_libraries(session, user)
+    same = bool(plan) and set(plan) == set(titles)
+    user.shared_libraries = None if same else json.dumps(titles)
     session.add(user)
     session.commit()
+
+
+def share_libraries(user: AppUser, titles: list[str]) -> None:
+    """Best-effort: the daily sync retries what Plex did not take."""
     if user.is_active and not user.access_suspended and user.plex_email:
         _safe(plex_service.share, user.plex_email, titles)
+
+
+def apply_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
+    set_libraries(session, user, titles)
+    share_libraries(user, titles)
 
 
 def library_drift(session: Session) -> dict:

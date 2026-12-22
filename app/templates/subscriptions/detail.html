@@ -54,6 +54,13 @@
 </p>
 {% endif %}
 
+{% if no_library %}
+<p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
+  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+  {{ _("At least one library must stay. To take them all away, suspend the access.") }}
+</p>
+{% endif %}
+
 {#- Header: who, in what state, and the actions used most. -#}
 <section class="flex flex-wrap items-center gap-gap-md rounded-2xl border border-outline-variant bg-surface-container-low p-5 mb-gap-md">
   {{ avatar(target, state, 'lg') }}

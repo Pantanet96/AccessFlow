@@ -161,6 +161,7 @@ def subscription_detail(
             "can_remind": can_remind,
             "reminder_sent": reminder_sent,
             "suspend_failed": suspend_failed,
+            "no_library": bool(request.query_params.get("no_library")),
             "can_change_paid": can_change_paid,
             "can_change_any": can_change_any,
             "can_manage": can_manage,

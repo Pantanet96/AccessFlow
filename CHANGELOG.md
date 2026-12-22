@@ -16,11 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Labels on users ("colleagues", "gym"): from the user page or on several users at once, as a filter in the users list and as an audience for broadcasts. The people themselves never see them.
 - "Friends and family?" next to users without a plan, on the home page, in the users list, on their page and as a bulk action. It asks first, then gives them the free plan with no expiry. Admins only. "Assign plan" beside it opens the plan form.
 - A pencil next to the name on the user page goes to the field that changes it.
+- Libraries page, for admins: a table of people and Plex libraries. Give or take a library for one person or for everybody listed, see who differs from their plan and go back to the plan with one click.
+- The Plex username next to the name in the lists of users without a plan.
 
 ### Changed
 
 - Moderators see the history of their own users. Until now "Recent activity" was for admins only.
 - Suspensions made by the daily check appear in the activity log.
+- The activity log says which libraries were given and which were taken away.
+
+### Fixed
+
+- Saving a user's libraries with none ticked gave them all of them, because Plex reads an empty list as "everything". It is now refused: to take them all away, suspend the access.
 
 ## [1.8.15] - 2026-12-22
 

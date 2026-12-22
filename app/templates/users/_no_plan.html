@@ -1,7 +1,7 @@
 {#- What to do with somebody without a plan: "Friends and family?" (asks
     first) and the way to the plan form. Needs `u`, `can_add_friends` and
     `next`, where the first one goes back to. -#}
-<span class="inline-flex flex-wrap items-center gap-2">
+<span class="no-plan__actions">
 {% if can_add_friends %}
 <form method="post" action="/users/{{ u.id }}/friends" class="m-0 inline-flex"
       onsubmit='return confirm({{ (_("Put %(name)s in Friends and family? They get free access with no expiry.") % {"name": u.real_name})|tojson }});'>

@@ -20,6 +20,7 @@ from app.routers import auth as auth_router
 from app.routers import brand as brand_router
 from app.routers import broadcast as broadcast_router
 from app.routers import invites as invites_router
+from app.routers import libraries as libraries_router
 from app.routers import people as people_router
 from app.routers import plans as plans_router
 from app.routers import audit as audit_router
@@ -243,6 +244,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router.router)
     app.include_router(users_router.router)
     app.include_router(people_router.router)
+    app.include_router(libraries_router.router)
     app.include_router(access_router.router)
     app.include_router(invites_router.router)
     app.include_router(subscriptions_router.router)
