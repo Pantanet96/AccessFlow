@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.11] - 2026-12-22
+
 ### Added
 
 - Restore a backup from the app, without stopping the container: Settings → System → Database backups, from the list or from a file you downloaded. Superadmin only, with the password. The file is checked and updated on a copy first; then the current database is saved, the site stops for a few seconds and the backup takes its place. If anything goes wrong, the previous database comes back.
