@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The daily library sync no longer tries to invite the owner of the Plex server, which Plex refused with an error in the log every day. The same goes for reactivating the owner's access or changing their libraries (#17).
 - "Run now" on a job that fails no longer shows an error page.
 - Phone: the Settings tabs no longer run off the screen; they wrap onto a second line.
 

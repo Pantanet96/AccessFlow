@@ -290,7 +290,7 @@ def resync_libraries(session: Session, *, only_user_id: int | None = None) -> di
         stmt = stmt.where(AppUser.id == only_user_id)
     updated = skipped = 0
     for u in session.exec(stmt).all():
-        if u.access_suspended or not u.plex_email:
+        if u.access_suspended or not u.plex_email or plex_service.is_owner(u.plex_email):
             skipped += 1
             continue
         desired = [t for t in libraries_for(session, u) if t in live]
