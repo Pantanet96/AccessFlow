@@ -44,6 +44,81 @@ _TEXTS = {
         "job_partial": ("Background job with problems", "{job}: finished with problems."),
         "broadcast": ("Announcement", "{message}"),
     },
+    "fr": {
+        "test": ("Notification de test", "Les notifications fonctionnent sur cet appareil."),
+        "soon": ("Bientôt expiré", "Votre abonnement expire dans {days} jours ({expiry})."),
+        "tomorrow": ("Bientôt expiré", "Votre abonnement expire demain."),
+        "today": ("Abonnement à renouveler", "Votre abonnement expire aujourd'hui."),
+        "overdue": ("Abonnement expiré", "Votre abonnement a expiré le {expiry}."),
+        "suspended": ("Accès suspendu", "Votre abonnement a expiré le {expiry} : renouvelez-le "
+                                        "pour retrouver l'accès."),
+        "user_renewal_paid": ("Renouvellement confirmé",
+                              "Votre abonnement expire maintenant le {expiry}."),
+        "manager_renewal_request": ("Demande de renouvellement",
+                                    "{user_name} a demandé un renouvellement."),
+        "manager_digest": ("Récapitulatif des encaissements",
+                           "Utilisateurs à encaisser : {count}."),
+        "manager_trial_removal": ("Essai expiré", "L'essai de {user_name} a expiré : "
+                                                  "toujours sur le serveur Plex."),
+        "job_failed": ("Échec d'une tâche automatique", "{job} : échec."),
+        "job_partial": ("Problème dans une tâche automatique",
+                        "{job} : terminé avec des problèmes."),
+        "broadcast": ("Annonce", "{message}"),
+    },
+    "de": {
+        "test": ("Testbenachrichtigung", "Benachrichtigungen funktionieren auf diesem Gerät."),
+        "soon": ("Läuft bald ab", "Dein Abo läuft in {days} Tagen ab ({expiry})."),
+        "tomorrow": ("Läuft bald ab", "Dein Abo läuft morgen ab."),
+        "today": ("Abo läuft ab", "Dein Abo läuft heute ab."),
+        "overdue": ("Abo abgelaufen", "Dein Abo ist am {expiry} abgelaufen."),
+        "suspended": ("Zugang gesperrt", "Dein Abo ist am {expiry} abgelaufen: Verlängere es, "
+                                         "um wieder Zugang zu haben."),
+        "user_renewal_paid": ("Verlängerung bestätigt", "Dein Abo läuft jetzt am {expiry} ab."),
+        "manager_renewal_request": ("Verlängerungsanfrage",
+                                    "{user_name} möchte das Abo verlängern."),
+        "manager_digest": ("Zahlungsübersicht", "Benutzer, bei denen zu kassieren ist: {count}."),
+        "manager_trial_removal": ("Test abgelaufen", "Der Test von {user_name} ist abgelaufen: "
+                                                     "noch auf dem Plex-Server."),
+        "job_failed": ("Automatische Aufgabe fehlgeschlagen", "{job}: fehlgeschlagen."),
+        "job_partial": ("Automatische Aufgabe mit Problemen", "{job}: mit Problemen beendet."),
+        "broadcast": ("Mitteilung", "{message}"),
+    },
+    "es": {
+        "test": ("Notificación de prueba", "Las notificaciones funcionan en este dispositivo."),
+        "soon": ("Vence pronto", "Tu suscripción vence en {days} días ({expiry})."),
+        "tomorrow": ("Vence pronto", "Tu suscripción vence mañana."),
+        "today": ("Suscripción a punto de vencer", "Tu suscripción vence hoy."),
+        "overdue": ("Suscripción caducada", "Tu suscripción caducó el {expiry}."),
+        "suspended": ("Acceso suspendido", "Tu suscripción caducó el {expiry}: renueva "
+                                           "para recuperar el acceso."),
+        "user_renewal_paid": ("Renovación confirmada", "Tu suscripción vence ahora el {expiry}."),
+        "manager_renewal_request": ("Solicitud de renovación",
+                                    "{user_name} ha solicitado una renovación."),
+        "manager_digest": ("Resumen de cobros", "Usuarios por cobrar: {count}."),
+        "manager_trial_removal": ("Prueba caducada", "La prueba de {user_name} ha caducado: "
+                                                     "sigue en el servidor de Plex."),
+        "job_failed": ("Tarea automática fallida", "{job}: ha fallado."),
+        "job_partial": ("Tarea automática con problemas", "{job}: terminada con problemas."),
+        "broadcast": ("Aviso", "{message}"),
+    },
+    "pt": {
+        "test": ("Notificação de teste", "As notificações funcionam neste dispositivo."),
+        "soon": ("Prestes a expirar", "A sua subscrição expira dentro de {days} dias ({expiry})."),
+        "tomorrow": ("Prestes a expirar", "A sua subscrição expira amanhã."),
+        "today": ("Subscrição a expirar", "A sua subscrição expira hoje."),
+        "overdue": ("Subscrição expirada", "A sua subscrição expirou em {expiry}."),
+        "suspended": ("Acesso suspenso", "A sua subscrição expirou em {expiry}: renove "
+                                         "para recuperar o acesso."),
+        "user_renewal_paid": ("Renovação confirmada", "A sua subscrição expira agora em {expiry}."),
+        "manager_renewal_request": ("Pedido de renovação", "{user_name} pediu uma renovação."),
+        "manager_digest": ("Resumo de cobranças", "Utilizadores a cobrar: {count}."),
+        "manager_trial_removal": ("Período experimental expirado",
+                                  "O período experimental de {user_name} expirou: "
+                                  "continua no servidor Plex."),
+        "job_failed": ("Tarefa automática falhada", "{job}: falhou."),
+        "job_partial": ("Tarefa automática com problemas", "{job}: concluída com problemas."),
+        "broadcast": ("Comunicado", "{message}"),
+    },
 }
 
 _URLS = {

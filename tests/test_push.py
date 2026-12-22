@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 from sqlmodel import select
 
+from app.i18n import LOCALES
 from app.models import (
     AppUser, AuditLog, NotificationChannel, NotificationLog, Plan, PushDevice, Role,
     Subscription, SubscriptionStatus, local_date, utcnow,
@@ -323,10 +324,10 @@ _CTX = {
 }
 
 
-@pytest.mark.parametrize("locale", ["it", "en"])
+@pytest.mark.parametrize("locale", LOCALES)
 def test_no_amounts_or_notes_on_the_lock_screen(locale):
     types = set(push_texts._TEXTS[locale]) - {"soon", "tomorrow", "today", "overdue", "suspended"}
-    assert set(push_texts._TEXTS["it"]) == set(push_texts._TEXTS["en"])
+    assert set(push_texts._TEXTS[locale]) == set(push_texts._TEXTS["en"])
     for type_ in types | {"user_expiry", "user_overdue"}:
         p = push_texts.payload(type_, locale, _CTX)
         assert p["title"] and p["body"] and p["url"].startswith("/")

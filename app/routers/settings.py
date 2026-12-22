@@ -13,6 +13,7 @@ from app.auth.deps import require_role
 from app.auth.session import delete_cookie, get_cookie, read_value, set_cookie, sign_value
 from app.config import get_settings, is_weak_secret
 from app.db import get_session
+from app.i18n import LOCALES, get_current_locale
 from app.i18n import gettext as _
 from app.models import AppUser, Role
 from app.services import (
@@ -548,10 +549,11 @@ def save_notification_retention(
 
 # ---- Notification templates (per-channel, per-locale; admin-overridable) ----
 
-def _templates_ctx(session: Session, viewer: AppUser, **extra) -> dict:
+def _templates_ctx(session: Session, viewer: AppUser, locale: str, **extra) -> dict:
     ctx = {
         "current_user": viewer,
-        "entries": notification_templates.editor_entries(session),
+        "entries": notification_templates.editor_entries(session, locale),
+        "tpl_locale": locale,
         "common_vars": notification_templates.COMMON_VARS,
         "blocks": notification_templates.BLOCKS,
         "message": None,
@@ -564,11 +566,13 @@ def _templates_ctx(session: Session, viewer: AppUser, **extra) -> dict:
 @router.get("/settings/templates", response_class=HTMLResponse)
 def templates_page(
     request: Request,
+    lang: str = "",
     viewer: AppUser = Depends(_admin),
     session: Session = Depends(get_session),
 ):
     return templates.TemplateResponse(
-        request, "settings_templates.html", _templates_ctx(session, viewer)
+        request, "settings_templates.html",
+        _templates_ctx(session, viewer, lang if lang in LOCALES else get_current_locale()),
     )
 
 
@@ -585,14 +589,14 @@ def save_template(
     if (
         tpl_type not in notification_templates.TYPES
         or part not in notification_templates.PARTS
-        or locale not in notification_templates.LOCALES
+        or locale not in LOCALES
     ):
         return RedirectResponse("/settings/templates", status_code=303)
     err = notification_templates.validate(text, tpl_type, part)
     if err:
         return templates.TemplateResponse(
             request, "settings_templates.html",
-            _templates_ctx(session, viewer, error=_("Template error: %s") % err),
+            _templates_ctx(session, viewer, locale, error=_("Template error: %s") % err),
         )
     # Empty text deletes the override -> reverts to the built-in default.
     settings_store.set_value(session, f"ntpl:{tpl_type}:{part}:{locale}", text.strip())
@@ -602,7 +606,7 @@ def save_template(
     )
     return templates.TemplateResponse(
         request, "settings_templates.html",
-        _templates_ctx(session, viewer, message=_("Template saved.")),
+        _templates_ctx(session, viewer, locale, message=_("Template saved.")),
     )
 
 
@@ -619,7 +623,8 @@ def reset_template(
         session, viewer.id, "settings_template",
         detail={"type": tpl_type, "part": part, "locale": locale, "reset": True},
     )
-    return RedirectResponse("/settings/templates", status_code=303)
+    return RedirectResponse(
+        f"/settings/templates?lang={locale if locale in LOCALES else ''}", status_code=303)
 
 
 # ---- Public base URL ----

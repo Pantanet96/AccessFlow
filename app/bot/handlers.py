@@ -3,9 +3,20 @@ from sqlmodel import Session, select
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from app.config import get_settings
 from app.db import engine
+from app.i18n import LOCALES, N_, translate
 from app.models import AppUser
 from app.services.telegram_link import link_telegram
+
+
+def _reply_locale(update: Update, user: AppUser | None) -> str:
+    """The account's language, or the one Telegram reports for a stranger."""
+    if user is not None:
+        return user.locale
+    sender = update.effective_user
+    code = (sender.language_code or "")[:2] if sender else ""
+    return code if code in LOCALES else get_settings().default_locale
 
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -22,7 +33,8 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     with Session(engine) as session:
         user = link_telegram(session, args[0], chat_id) if args else None
         if user is not None:
-            await message.reply_text(f"✅ Connected as {user.real_name}.")
+            await message.reply_text(
+                translate(N_("✅ Connected as %s."), user.locale) % user.real_name)
             return
         # No token, or it's invalid/expired. If this chat is already linked
         # (e.g. a second /start), say so instead of a scary error.
@@ -30,11 +42,14 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             select(AppUser).where(AppUser.telegram_id == str(chat_id))
         ).first()
 
+    locale = _reply_locale(update, already)
     if already is not None:
-        await message.reply_text(f"✅ Already connected as {already.real_name}.")
-    elif args:
-        await message.reply_text("❌ Invalid or expired link. Open the portal and try again.")
-    else:
         await message.reply_text(
-            "Open the portal and use 'Connect Telegram' to link your account."
-        )
+            translate(N_("✅ Already connected as %s."), locale) % already.real_name)
+    elif args:
+        await message.reply_text(translate(
+            N_("❌ Invalid or expired link. Open AccessFlow and try again."), locale))
+    else:
+        await message.reply_text(translate(
+            N_("Open AccessFlow and use “Connect Telegram” in your profile to link your account."),
+            locale))

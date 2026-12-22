@@ -19,7 +19,14 @@ from app.services.user_status import user_state
 
 log = logging.getLogger("pum.broadcast")
 
-_EMAIL_SUBJECT = {"it": "Comunicazione", "en": "Announcement"}
+_EMAIL_SUBJECT = {
+    "it": "Comunicazione",
+    "en": "Announcement",
+    "fr": "Annonce",
+    "de": "Mitteilung",
+    "es": "Aviso",
+    "pt": "Comunicado",
+}
 
 
 def _log_result(session, user_id, channel, nonce, *, broadcast_id=None,
@@ -133,7 +140,7 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
                     # Generic reason only: the Telegram error URL embeds the bot token.
                     _log_result(
                         session, user.id, NotificationChannel.telegram, nonce, broadcast_id=bid,
-                        error="Telegram: invio rifiutato (bot bloccato, rete o token)",
+                        error=telegram_service.TELEGRAM_REFUSED,
                     )
             if NotificationChannel.email in reach:
                 subject = _EMAIL_SUBJECT.get(user.locale, _EMAIL_SUBJECT["it"])

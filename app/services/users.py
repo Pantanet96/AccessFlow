@@ -3,6 +3,7 @@ import re
 
 from sqlmodel import Session, select
 
+from app.i18n import LOCALES
 from app.models import (
     AppUser,
     Plan,
@@ -17,7 +18,6 @@ from app.models import (
 from app.services import push
 from app.services.user_status import expiry_meta
 
-_VALID_LOCALES = ("it", "en")
 # A single, well-formed address: no spaces/commas, so it can't smuggle extra
 # recipients into the To header (send_message parses it) or store junk that
 # throws at send time. Deliberately simple, not a full RFC 5322 validator.
@@ -155,7 +155,7 @@ def update_profile(
     # Telegram chat ids are integers only; drop anything else (Fix #9).
     _tid = (telegram_id or "").strip()
     user.telegram_id = _tid if _tid.lstrip("-").isdigit() else None
-    if locale in _VALID_LOCALES:
+    if locale in LOCALES:
         user.locale = locale
     if notify_via_email is not None:
         user.notify_via_email = notify_via_email

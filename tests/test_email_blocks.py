@@ -162,6 +162,10 @@ def test_rows_escapes_its_values(db_session):
 @pytest.mark.parametrize("locale, expected", [
     ("it", "22 luglio 2026"),
     ("en", "22 July 2026"),
+    ("fr", "22 juillet 2026"),
+    ("de", "22. Juli 2026"),
+    ("es", "22 de julio de 2026"),
+    ("pt", "22 de julho de 2026"),
 ])
 def test_longdate(locale, expected):
     assert nt._env.from_string("{{ d|longdate }}").render(

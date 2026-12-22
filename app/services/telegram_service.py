@@ -7,9 +7,13 @@ import logging
 import httpx
 
 from app import runtime_config
+from app.i18n import N_
 
 _API = "https://api.telegram.org"
 log = logging.getLogger("pum.telegram")
+
+# Stored with the failure and translated when shown.
+TELEGRAM_REFUSED = N_("Telegram refused the message (bot blocked, network or token)")
 
 
 def send_message(chat_id: str | int, text: str, parse_mode: str | None = None) -> bool:

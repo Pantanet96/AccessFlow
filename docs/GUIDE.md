@@ -326,7 +326,14 @@ document.
 
 ## i18n
 
+AccessFlow is available in Italian, English, French, German, Spanish and
+European Portuguese. Pages use the language chosen in the top bar, or the
+browser's. Emails, Telegram and push messages use the language set in each
+person's profile; invite emails use `DEFAULT_LOCALE`.
+
 Source strings are in English. Translations live in `app/translations/<locale>/LC_MESSAGES/messages.po`.
+The built-in message texts are in `app/services/notification_templates.py`
+(Italian, English), `notification_texts.py` (the others) and `push_texts.py`.
 After changing templates/strings:
 
 ```bash

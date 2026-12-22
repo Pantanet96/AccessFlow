@@ -111,8 +111,9 @@
           <label for="locale" class="form-label mb-1">{{ _("Language") }}</label>
           <select id="locale" name="locale"
                   class="w-full rounded-lg border border-outline-variant bg-surface-container-high px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors">
-            <option value="it" {% if current_user.locale == 'it' %}selected{% endif %}>Italiano</option>
-            <option value="en" {% if current_user.locale == 'en' %}selected{% endif %}>English</option>
+            {% for loc, name in languages.items() %}
+            <option value="{{ loc }}" {% if current_user.locale == loc %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
           </select>
         </div>
         <div>
