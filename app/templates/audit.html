@@ -119,6 +119,31 @@
 {% else %}
 <p class="text-on-surface-variant text-sm mb-gap-md">{{ _("Recent actions performed in the system (newest first).") }}</p>
 
+{# Selects apply at once; dates wait for the button, since typing one fires
+   "change" at every half-written year. #}
+<form method="get" action="/audit" class="filter-bar items-center">
+  <input type="hidden" name="tab" value="activity">
+  <select name="person" class="lang-select max-w-full" onchange="this.form.submit()" aria-label="{{ _('Person') }}">
+    <option value="">{{ _("All people") }}</option>
+    <option value="system" {% if f.person == 'system' %}selected{% endif %}>{{ _("system") | capitalize }}</option>
+    {% for uid, uname in people %}
+    <option value="{{ uid }}" {% if f.person == uid | string %}selected{% endif %}>{{ uname }}</option>
+    {% endfor %}
+  </select>
+  <select name="action" class="lang-select max-w-full" onchange="this.form.submit()" aria-label="{{ _('Action') }}">
+    <option value="">{{ _("All actions") }}</option>
+    {% for key, label in actions %}
+    <option value="{{ key }}" {% if f.action == key %}selected{% endif %}>{{ label[:1] | upper }}{{ label[1:] }}</option>
+    {% endfor %}
+  </select>
+  <label class="flex items-center gap-2 text-sm text-on-surface-variant">{{ _("From") }}
+    <input type="date" name="date_from" value="{{ f.date_from }}" class="lang-select"></label>
+  <label class="flex items-center gap-2 text-sm text-on-surface-variant">{{ _("To") }}
+    <input type="date" name="date_to" value="{{ f.date_to }}" class="lang-select"></label>
+  <button type="submit" class="btn-sm !mt-0 border border-outline-variant rounded-lg">{{ _("Apply") }}</button>
+  {% if filtered %}<a href="/audit?tab=activity" class="btn-sm !mt-0 border border-outline-variant rounded-lg">{{ _("Reset") }}</a>{% endif %}
+</form>
+
 <div class="bg-surface-container-low border border-outline-variant rounded-2xl px-gap-md md:px-gap-lg">
   <ul class="audit-feed">
     {% for e in entries %}
@@ -149,10 +174,16 @@
     {% if not entries %}
     <li class="flex flex-col items-center gap-2 py-10 text-center">
       <span class="material-symbols-outlined text-4xl opacity-40" aria-hidden="true">inbox</span>
-      <span class="af-main">{{ _("No activity recorded yet.") }}</span>
+      <span class="af-main">{% if filtered or newest_url %}{{ _("No activity matches these filters.") }}{% else %}{{ _("No activity recorded yet.") }}{% endif %}</span>
     </li>
     {% endif %}
   </ul>
 </div>
+{% if newest_url or older_url %}
+<nav class="flex justify-between gap-gap-sm mt-gap-md" aria-label="{{ _('Pages') }}">
+  {% if newest_url %}<a href="{{ newest_url }}" class="btn-sm !mt-0 border border-outline-variant rounded-lg">{{ _("Back to the newest") }}</a>{% endif %}
+  {% if older_url %}<a href="{{ older_url }}" class="btn-sm !mt-0 border border-outline-variant rounded-lg ml-auto">{{ _("Older") }}</a>{% endif %}
+</nav>
+{% endif %}
 {% endif %}
 {% endblock %}

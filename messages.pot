@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 09:14+0100\n"
+"POT-Creation-Date: 2026-12-22 09:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -539,292 +539,308 @@ msgstr ""
 msgid "Cannot delete a manager with assigned users. Reassign them first."
 msgstr ""
 
-#: app/services/audit.py:22
+#: app/services/audit.py:23
 msgid "signed in"
 msgstr ""
 
-#: app/services/audit.py:23
+#: app/services/audit.py:24
 msgid "login locked out (too many failed attempts)"
 msgstr ""
 
-#: app/services/audit.py:24
+#: app/services/audit.py:25
 msgid "manually sent an expiry reminder"
 msgstr ""
 
-#: app/services/audit.py:25
+#: app/services/audit.py:26
 msgid "updated their profile"
 msgstr ""
 
-#: app/services/audit.py:26
+#: app/services/audit.py:27
 msgid "turned off email notifications from an email link"
 msgstr ""
 
-#: app/services/audit.py:27
+#: app/services/audit.py:28
 msgid "changed their password"
 msgstr ""
 
-#: app/services/audit.py:28
+#: app/services/audit.py:29
 msgid "turned on two-step verification"
 msgstr ""
 
-#: app/services/audit.py:29
+#: app/services/audit.py:30
 msgid "turned off two-step verification"
 msgstr ""
 
-#: app/services/audit.py:30
+#: app/services/audit.py:31
 msgid "synced Telegram ID with Overseerr"
 msgstr ""
 
-#: app/services/audit.py:31
+#: app/services/audit.py:32
 msgid "assigned a plan"
 msgstr ""
 
-#: app/services/audit.py:32
+#: app/services/audit.py:33
 msgid "changed the plan"
 msgstr ""
 
-#: app/services/audit.py:33
+#: app/services/audit.py:34
 msgid "created a renewal"
 msgstr ""
 
-#: app/services/audit.py:34
+#: app/services/audit.py:35
 msgid "extended the trial"
 msgstr ""
 
-#: app/services/audit.py:35
+#: app/services/audit.py:36
 msgid "confirmed a payment / renewal"
 msgstr ""
 
-#: app/services/audit.py:36
+#: app/services/audit.py:37
 msgid "requested a renewal"
 msgstr ""
 
-#: app/services/audit.py:37
+#: app/services/audit.py:38
 msgid "deleted a renewal request"
 msgstr ""
 
-#: app/services/audit.py:38
+#: app/services/audit.py:39
 msgid "suspended access"
 msgstr ""
 
-#: app/services/audit.py:39
+#: app/services/audit.py:40
 msgid "reactivated access"
 msgstr ""
 
-#: app/services/audit.py:40
+#: app/services/audit.py:41
 msgid "removed from Plex"
 msgstr ""
 
-#: app/services/audit.py:41
+#: app/services/audit.py:42
 msgid "changed shared libraries"
 msgstr ""
 
-#: app/services/audit.py:42
+#: app/services/audit.py:43
 msgid "changed grace days"
 msgstr ""
 
-#: app/services/audit.py:43
+#: app/services/audit.py:44
 msgid "assigned a manager"
 msgstr ""
 
-#: app/services/audit.py:44
+#: app/services/audit.py:45
 msgid "changed the role"
 msgstr ""
 
-#: app/services/audit.py:45
+#: app/services/audit.py:46
 msgid "deleted a user"
 msgstr ""
 
-#: app/services/audit.py:46
+#: app/services/audit.py:47
 msgid "created an invite"
 msgstr ""
 
-#: app/services/audit.py:47
+#: app/services/audit.py:48
 msgid "withdrew an invite"
 msgstr ""
 
-#: app/services/audit.py:48
+#: app/services/audit.py:49
 msgid "resent an invite email"
 msgstr ""
 
-#: app/services/audit.py:49
+#: app/services/audit.py:50
 msgid "extended an invite"
 msgstr ""
 
-#: app/services/audit.py:50
+#: app/services/audit.py:51
 msgid "invite expired"
 msgstr ""
 
-#: app/services/audit.py:51
+#: app/services/audit.py:52
 msgid "imported users from Plex"
 msgstr ""
 
-#: app/services/audit.py:52
+#: app/services/audit.py:53
 msgid "created a plan"
 msgstr ""
 
-#: app/services/audit.py:53
+#: app/services/audit.py:54
 msgid "edited a plan"
 msgstr ""
 
-#: app/services/audit.py:54
+#: app/services/audit.py:55
 msgid "deleted a plan"
 msgstr ""
 
-#: app/services/audit.py:55
+#: app/services/audit.py:56
 msgid "sent a broadcast"
 msgstr ""
 
-#: app/services/audit.py:56
+#: app/services/audit.py:57
 msgid "updated SMTP settings"
 msgstr ""
 
-#: app/services/audit.py:57
+#: app/services/audit.py:58
 msgid "updated Telegram settings"
 msgstr ""
 
-#: app/services/audit.py:58
+#: app/services/audit.py:59
 msgid "updated Overseerr settings"
 msgstr ""
 
-#: app/services/audit.py:59
+#: app/services/audit.py:60
 msgid "updated the public address"
 msgstr ""
 
-#: app/services/audit.py:60
+#: app/services/audit.py:61
 msgid "updated the reminder schedule"
 msgstr ""
 
-#: app/services/audit.py:61
+#: app/services/audit.py:62
 msgid "updated the manager digest window"
 msgstr ""
 
-#: app/services/audit.py:62
+#: app/services/audit.py:63
 msgid "changed a background job's run interval"
 msgstr ""
 
-#: app/services/audit.py:63
+#: app/services/audit.py:64
 msgid "ran a background job manually"
 msgstr ""
 
-#: app/services/audit.py:64
+#: app/services/audit.py:65
 msgid "downloaded a database backup"
 msgstr ""
 
-#: app/services/audit.py:65
+#: app/services/audit.py:66
 msgid "updated the notification retention window"
 msgstr ""
 
-#: app/services/audit.py:66
+#: app/services/audit.py:67
 msgid "changed the color theme"
 msgstr ""
 
-#: app/services/audit.py:67
+#: app/services/audit.py:68
 msgid "edited a notification template"
 msgstr ""
 
-#: app/services/audit.py:68
+#: app/services/audit.py:69
 msgid "rotated the encryption key"
 msgstr ""
 
-#: app/services/audit.py:69
+#: app/services/audit.py:70
 msgid "renamed a user"
 msgstr ""
 
-#: app/services/audit.py:70
+#: app/services/audit.py:71
 msgid "connected Plex"
 msgstr ""
 
-#: app/services/audit.py:71
+#: app/services/audit.py:72
 msgid "selected the Plex server"
 msgstr ""
 
-#: app/services/audit.py:72
+#: app/services/audit.py:73
 msgid "disconnected Plex"
 msgstr ""
 
-#: app/services/audit.py:73
+#: app/services/audit.py:74
 msgid "set the default libraries"
 msgstr ""
 
-#: app/services/audit.py:105
+#: app/services/audit.py:75
+msgid "re-applied the shared libraries on Plex"
+msgstr ""
+
+#: app/services/audit.py:76
+msgid "changed the expiry date"
+msgstr ""
+
+#: app/services/audit.py:77
+msgid "changed the currency"
+msgstr ""
+
+#: app/services/audit.py:78
+msgid "changed the visibility of the local sign-in"
+msgstr ""
+
+#: app/services/audit.py:110
 #, python-format
 msgid "sent %(n)s message(s)"
 msgstr ""
 
-#: app/services/audit.py:113
+#: app/services/audit.py:118
 #, python-format
 msgid "+%(n)s days"
 msgstr ""
 
-#: app/services/audit.py:126
+#: app/services/audit.py:131
 #, python-format
 msgid "%(job)s: daily at %(h)s:00"
 msgstr ""
 
-#: app/services/audit.py:129
+#: app/services/audit.py:134
 #, python-format
 msgid "%(job)s: every %(h)sh"
 msgstr ""
 
-#: app/services/audit.py:135
+#: app/services/audit.py:140
 #, python-format
 msgid "created %(c)s, skipped %(s)s"
 msgstr ""
 
-#: app/services/audit.py:139
+#: app/services/audit.py:144
 #, python-format
 msgid "activated %(a)s"
 msgstr ""
 
-#: app/services/audit.py:208
+#: app/services/audit.py:260 app/templates/audit.html:128
 msgid "system"
 msgstr ""
 
-#: app/services/audit.py:233 app/services/audit.py:243
-#: app/services/audit.py:244 app/services/audit.py:245
-#: app/services/audit.py:246
+#: app/services/audit.py:285 app/services/audit.py:295
+#: app/services/audit.py:296 app/services/audit.py:297
+#: app/services/audit.py:298
 msgid "expiry reminder"
 msgstr ""
 
-#: app/services/audit.py:234 app/services/audit.py:247
-#: app/services/audit.py:248
+#: app/services/audit.py:286 app/services/audit.py:299
+#: app/services/audit.py:300
 msgid "overdue notice"
 msgstr ""
 
-#: app/services/audit.py:235
+#: app/services/audit.py:287
 msgid "welcome"
 msgstr ""
 
-#: app/services/audit.py:236
+#: app/services/audit.py:288
 msgid "manager digest"
 msgstr ""
 
-#: app/services/audit.py:237
+#: app/services/audit.py:289
 msgid "manager collect"
 msgstr ""
 
-#: app/services/audit.py:238
+#: app/services/audit.py:290
 msgid "lapsed trial: remove from server"
 msgstr ""
 
-#: app/services/audit.py:239
+#: app/services/audit.py:291
 msgid "renewal request"
 msgstr ""
 
-#: app/services/audit.py:240
+#: app/services/audit.py:292
 msgid "payment confirmation"
 msgstr ""
 
-#: app/services/audit.py:241
+#: app/services/audit.py:293
 msgid "broadcast"
 msgstr ""
 
-#: app/services/audit.py:242
+#: app/services/audit.py:294
 msgid "invite"
 msgstr ""
 
-#: app/services/audit.py:305
+#: app/services/audit.py:357
 msgid "invite no longer pending"
 msgstr ""
 
@@ -934,7 +950,7 @@ msgstr ""
 msgid "Channel"
 msgstr ""
 
-#: app/templates/audit.html:61 app/templates/audit.html:135
+#: app/templates/audit.html:61 app/templates/audit.html:160
 msgid "When"
 msgstr ""
 
@@ -971,24 +987,69 @@ msgstr ""
 msgid "Recent actions performed in the system (newest first)."
 msgstr ""
 
-#: app/templates/audit.html:134
+#: app/templates/audit.html:126
+msgid "Person"
+msgstr ""
+
+#: app/templates/audit.html:127
+msgid "All people"
+msgstr ""
+
+#: app/templates/audit.html:133 app/templates/audit.html:159
 msgid "Action"
 msgstr ""
 
-#: app/templates/audit.html:136
-msgid "Target"
+#: app/templates/audit.html:134
+msgid "All actions"
 msgstr ""
 
-#: app/templates/audit.html:138
-msgid "Details"
+#: app/templates/audit.html:139
+msgid "From"
+msgstr ""
+
+#: app/templates/audit.html:141
+msgid "To"
 msgstr ""
 
 #: app/templates/audit.html:143
+msgid "Apply"
+msgstr ""
+
+#: app/templates/audit.html:144 app/templates/reports.html:30
+#: app/templates/users/list.html:182
+msgid "Reset"
+msgstr ""
+
+#: app/templates/audit.html:161
+msgid "Target"
+msgstr ""
+
+#: app/templates/audit.html:163
+msgid "Details"
+msgstr ""
+
+#: app/templates/audit.html:168
 msgid "No extra details recorded."
 msgstr ""
 
-#: app/templates/audit.html:152
+#: app/templates/audit.html:177
+msgid "No activity matches these filters."
+msgstr ""
+
+#: app/templates/audit.html:177
 msgid "No activity recorded yet."
+msgstr ""
+
+#: app/templates/audit.html:183
+msgid "Pages"
+msgstr ""
+
+#: app/templates/audit.html:184
+msgid "Back to the newest"
+msgstr ""
+
+#: app/templates/audit.html:185
+msgid "Older"
 msgstr ""
 
 #: app/templates/audit_preview.html:16
@@ -1936,10 +1997,6 @@ msgstr ""
 
 #: app/templates/reports.html:22
 msgid "All managers"
-msgstr ""
-
-#: app/templates/reports.html:30 app/templates/users/list.html:182
-msgid "Reset"
 msgstr ""
 
 #: app/templates/reports.html:34
