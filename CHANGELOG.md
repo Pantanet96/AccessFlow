@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.14] - 2026-12-22
+
 ### Added
 
 - Neon theme: black, white, cyan and magenta, square corners. Settings → Appearance.
