@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:25+0100\n"
+"POT-Creation-Date: 2026-12-22 17:51+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -280,20 +280,25 @@ msgstr ""
 "Dieses Bild lässt sich nicht verwenden. Versuche ein anderes in PNG, JPG "
 "oder WebP."
 
-#: app/routers/broadcast.py:105
+#: app/routers/broadcast.py:115
 msgid "Write a message first."
 msgstr "Schreibe zuerst eine Nachricht."
 
-#: app/routers/broadcast.py:107
+#: app/routers/broadcast.py:117
 #, python-format
 msgid "The message is too long: %(n)d characters at most."
 msgstr "Die Nachricht ist zu lang: höchstens %(n)d Zeichen."
 
-#: app/routers/broadcast.py:113
+#: app/routers/broadcast.py:120
+#, python-format
+msgid "The subject is too long: %(n)d characters at most."
+msgstr "Der Betreff ist zu lang: höchstens %(n)d Zeichen."
+
+#: app/routers/broadcast.py:126
 msgid "Nobody matches these filters."
 msgstr "Niemand passt zu diesen Filtern."
 
-#: app/routers/broadcast.py:126
+#: app/routers/broadcast.py:140
 msgid "The recipients changed in the meantime: check them and confirm again."
 msgstr ""
 "Die Empfänger haben sich inzwischen geändert: Prüfe sie und bestätige "
@@ -466,7 +471,7 @@ msgid "User"
 msgstr "Benutzer"
 
 #: app/routers/reports.py:103 app/templates/audit.html:60
-#: app/templates/broadcast.html:99 app/templates/invites/list.html:64
+#: app/templates/broadcast.html:116 app/templates/invites/list.html:64
 #: app/templates/libraries.html:27 app/templates/reports.html:151
 #: app/templates/reports.html:165 app/templates/reports.html:189
 #: app/templates/reports.html:201 app/templates/requests.html:27
@@ -491,7 +496,7 @@ msgstr "Verwendungszweck"
 msgid "Collected by"
 msgstr "Kassiert von"
 
-#: app/routers/reports.py:104 app/templates/broadcast.html:109
+#: app/routers/reports.py:104 app/templates/broadcast.html:126
 #: app/templates/invites/list.html:54 app/templates/reports.html:21
 #: app/templates/reports.html:110 app/templates/reports.html:121
 #: app/templates/reports.html:153 app/templates/reports.html:167
@@ -1053,7 +1058,7 @@ msgstr "Zahlung erhalten"
 msgid "Renewal waiting for payment"
 msgstr "Verlängerung wartet auf Zahlung"
 
-#: app/services/history.py:84 app/templates/broadcast.html:111
+#: app/services/history.py:84 app/templates/broadcast.html:128
 msgid "No manager"
 msgstr "Kein Manager"
 
@@ -1380,11 +1385,12 @@ msgstr ""
 "Vorschau mit der aktuellen Vorlage neu erstellt: Sie kann vom Gesendeten "
 "abweichen."
 
-#: app/templates/audit_preview.html:29
+#: app/templates/audit_preview.html:29 app/templates/broadcast.html:62
+#: app/templates/broadcast.html:97
 msgid "Subject"
 msgstr "Betreff"
 
-#: app/templates/audit_preview.html:34
+#: app/templates/audit_preview.html:34 app/templates/broadcast.html:65
 msgid "Email preview"
 msgstr "E-Mail-Vorschau"
 
@@ -1664,11 +1670,27 @@ msgstr "Namen anzeigen"
 msgid "App only"
 msgstr "Nur in der App"
 
-#: app/templates/broadcast.html:60 app/templates/broadcast.html:87
-msgid "Message"
-msgstr "Nachricht"
+#: app/templates/broadcast.html:61
+msgid "The email"
+msgstr "Die E-Mail"
 
-#: app/templates/broadcast.html:62
+#: app/templates/broadcast.html:66
+msgid ""
+"Shown in your language: the footer, and the subject if you left it empty,"
+" follow the language of each person."
+msgstr ""
+"In deiner Sprache angezeigt: Die Fußzeile und, falls leer gelassen, der "
+"Betreff folgen der Sprache jeder Person."
+
+#: app/templates/broadcast.html:69
+msgid "In the app and on Telegram"
+msgstr "In der App und auf Telegram"
+
+#: app/templates/broadcast.html:69
+msgid "In the app"
+msgstr "In der App"
+
+#: app/templates/broadcast.html:71
 msgid ""
 "Everyone listed also sees it as a notice at the top of the app until they"
 " close it."
@@ -1676,28 +1698,44 @@ msgstr ""
 "Alle Aufgeführten sehen sie auch als Hinweis oben in der App, bis sie ihn"
 " schließen."
 
-#: app/templates/broadcast.html:71
+#: app/templates/broadcast.html:81
 #, python-format
 msgid "Send to %(n)d recipient(s)"
 msgstr "An %(n)d Empfänger senden"
 
-#: app/templates/broadcast.html:73
+#: app/templates/broadcast.html:83
 msgid "Back to editing"
 msgstr "Zurück zur Bearbeitung"
 
-#: app/templates/broadcast.html:80
+#: app/templates/broadcast.html:90
 msgid "Sending…"
 msgstr "Wird gesendet…"
 
-#: app/templates/broadcast.html:92
+#: app/templates/broadcast.html:97
+msgid "optional"
+msgstr "optional"
+
+#: app/templates/broadcast.html:102
+msgid ""
+"Subject of the email and title of the push notification. The app and "
+"Telegram show only the message."
+msgstr ""
+"Betreff der E-Mail und Titel der Push-Benachrichtigung. Die App und "
+"Telegram zeigen nur die Nachricht."
+
+#: app/templates/broadcast.html:104
+msgid "Message"
+msgstr "Nachricht"
+
+#: app/templates/broadcast.html:109
 msgid "Choose the recipients"
 msgstr "Empfänger auswählen"
 
-#: app/templates/broadcast.html:93
+#: app/templates/broadcast.html:110
 msgid "everyone, if you select nothing"
 msgstr "alle, wenn du nichts auswählst"
 
-#: app/templates/broadcast.html:95 app/templates/index.html:135
+#: app/templates/broadcast.html:112 app/templates/index.html:135
 #: app/templates/index.html:142 app/templates/reports.html:193
 #: app/templates/reports.html:205 app/templates/subscriptions/detail.html:321
 #: app/templates/subscriptions/detail.html:334
@@ -1705,24 +1743,24 @@ msgstr "alle, wenn du nichts auswählst"
 msgid "Status"
 msgstr "Status"
 
-#: app/templates/broadcast.html:104 app/templates/users/list.html:173
+#: app/templates/broadcast.html:121 app/templates/users/list.html:173
 msgid "Labels"
 msgstr "Labels"
 
-#: app/templates/broadcast.html:114 app/templates/invites/list.html:47
+#: app/templates/broadcast.html:131 app/templates/invites/list.html:47
 #: app/templates/invites/list.html:116 app/templates/invites/list.html:124
 #: app/templates/subscriptions/detail.html:507
 #: app/templates/users/list.html:133 app/templates/users/list.html:182
 msgid "Role"
 msgstr "Rolle"
 
-#: app/templates/broadcast.html:119
+#: app/templates/broadcast.html:136
 msgid "Nothing is sent yet: the next page shows who will receive it."
 msgstr ""
 "Es wird noch nichts gesendet: Die nächste Seite zeigt, wer die Nachricht "
 "bekommt."
 
-#: app/templates/broadcast.html:122
+#: app/templates/broadcast.html:139
 msgid "Preview"
 msgstr "Vorschau"
 

@@ -230,9 +230,8 @@ def _broadcast(session: Session, log: NotificationLog) -> Preview | None:
         return Preview(True, channel, telegram_html=_html.escape(b.message, quote=False))
     user = session.get(AppUser, log.user_id) if log.user_id else None
     if channel == "push":
-        return _push("broadcast", user.locale if user else "", {"message": b.message})
-    subjects = broadcast_service._EMAIL_SUBJECT
-    subject = subjects.get(user.locale if user else "", subjects["it"])
+        return _push("broadcast", user.locale if user else "", {"message": b.message, "subject": b.subject})
+    subject = broadcast_service.subject_for(b.subject, user.locale if user else "")
     html, _text = render_message(b.message, user.locale if user else "it",
                                  unsubscribe_url=_PLACEHOLDER)
     return Preview(True, channel, subject=subject, html=html)

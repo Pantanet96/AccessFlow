@@ -168,5 +168,6 @@ def payload(type_: str, locale: str, ctx: dict) -> dict:
         values["message"] = text
     variant = _variant(type_, ctx)
     title, body = _TEXTS[locale][variant]
+    title = ctx.get("subject") or title  # broadcasts only: written by hand, not a format
     return {"title": title, "body": body.format(**values),
             "url": _URLS.get(variant, "/").format(**values)}

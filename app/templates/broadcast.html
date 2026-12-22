@@ -57,12 +57,22 @@
     </ul>
   </details>
 
-  <p class="mt-gap-md mb-2 text-sm font-medium text-on-surface-variant">{{ _("Message") }}</p>
+  {% if confirm.email %}
+  <p class="mt-gap-md mb-2 text-sm font-medium text-on-surface-variant">{{ _("The email") }}</p>
+  <p class="np-subject m-0 mb-2"><span>{{ _("Subject") }}:</span> {{ subject or default_subject }}</p>
+  {#- sandbox="": no scripts, and the email's own CSS stays inside. -#}
+  <iframe class="np-frame np-frame--page" sandbox="" referrerpolicy="no-referrer"
+          title="{{ _('Email preview') }}" srcdoc="{{ confirm.email_html }}"></iframe>
+  <p class="mt-2 text-xs text-on-surface-variant">{{ _("Shown in your language: the footer, and the subject if you left it empty, follow the language of each person.") }}</p>
+  {% endif %}
+
+  <p class="mt-gap-md mb-2 text-sm font-medium text-on-surface-variant">{{ _("In the app and on Telegram") if confirm.telegram else _("In the app") }}</p>
   <div class="rounded-lg border-l-4 border-primary-container bg-primary-container/10 px-4 py-3 text-on-surface whitespace-pre-wrap break-words">{{ message }}</div>
   <p class="mt-2 text-xs text-on-surface-variant">{{ _("Everyone listed also sees it as a notice at the top of the app until they close it.") }}</p>
 
   <form method="post" action="/broadcast" class="mt-gap-md flex flex-wrap gap-gap-sm" id="confirmForm">
     <input type="hidden" name="message" value="{{ message }}">
+    <input type="hidden" name="subject" value="{{ subject }}">
     <input type="hidden" name="token" value="{{ confirm.token }}">
     <input type="hidden" name="seen" value="{{ confirm.seen }}">
     {{ filters_hidden() }}
@@ -83,6 +93,13 @@
   </script>
 {% else %}
   <form method="post" action="/broadcast" class="space-y-gap-md">
+    <label class="block text-sm font-medium text-on-surface">
+      {{ _("Subject") }} <span class="font-normal text-on-surface-variant">— {{ _("optional") }}</span>
+      <input type="text" name="subject" value="{{ subject }}" maxlength="{{ max_subject }}" autocomplete="off"
+             placeholder="{{ default_subject }}" aria-describedby="subjectHint"
+             class="mt-2 block w-full rounded-lg bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-on-surface-variant px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+    </label>
+    <small id="subjectHint" class="block !mt-1 text-xs text-on-surface-variant">{{ _("Subject of the email and title of the push notification. The app and Telegram show only the message.") }}</small>
     <label class="block text-sm font-medium text-on-surface">
       {{ _("Message") }}
       <textarea name="message" rows="5" required maxlength="{{ max_length }}"

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-22
+
+> **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `8e0f2a416c93`), and 1.9.0 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
+
+### Added
+
+- Broadcasts: a subject of your own, used for the email and as the title of the push notification. Left empty, it stays "Announcement" in each person's language.
+- Broadcasts: the confirmation page shows the email as it will arrive.
+
 ## [1.9.0] - 2026-12-22
 
 > **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migrations `6c8d0e2f4a71` and `7d9e1f305b82`), and 1.8.15 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
