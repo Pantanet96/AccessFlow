@@ -621,6 +621,27 @@ def notify_expiry_manual(session: Session, sub: Subscription) -> int:
 
 # ---- Retention: prune old notification_log rows (admin-configured) ----
 
+def send_bulk_reminders(user_ids: list[int], actor_id: int) -> None:
+    """Background task of the users list: the manual reminder for each user,
+    on one mail connection, with the same audit entry as the single button."""
+    from app.db import engine
+    from app.services import audit
+    from app.services.subscriptions import get_current_subscription
+
+    with Session(engine) as session, mail_service.bulk_session():
+        for user_id in user_ids:
+            try:
+                sub = get_current_subscription(session, user_id)
+                if sub is None:
+                    continue
+                sent = notify_expiry_manual(session, sub)
+                audit.record(session, actor_id, "send_reminder", "subscription", sub.id,
+                             {"sent": sent})
+            except Exception:  # noqa: BLE001 - the others still get theirs
+                session.rollback()
+                log.exception("bulk reminder failed (user=%s)", user_id)
+
+
 def prune_old_notifications(session: Session, today: datetime | None = None) -> int:
     """Delete notification_log rows older than the configured retention window.
     0 = keep forever (unset defaults to 30 days). Returns the number of rows deleted.

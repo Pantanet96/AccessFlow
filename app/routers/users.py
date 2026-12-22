@@ -1,5 +1,5 @@
 """User administration routes (list, manager, role, soft-delete)."""
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlmodel import Session, select
 
@@ -7,9 +7,12 @@ from app.auth.deps import require_capability, require_role, require_user
 from app.db import get_session
 from app.i18n import gettext as _
 from app.models import AppUser, Role
-from app.permissions import Capability
+from app.permissions import Capability, has_capability
 from app.config import get_settings
-from app.services import access_service, audit, plex_import, plex_service, users as users_svc
+from app.services import (
+    access_service, audit, notifications, plex_import, plex_service, users as users_svc,
+)
+from app.services.broadcast import channels
 from app.services.user_status import kpi_counts, user_state
 from app.security import safe_next_url
 from app.services.plex_service import PlexNotConnected
@@ -20,6 +23,11 @@ router = APIRouter()
 
 def _next_redirect(next_url: str, default: str = "/users") -> RedirectResponse:
     return RedirectResponse(safe_next_url(next_url, default), status_code=303)
+
+
+def _remindable(user: AppUser, info: dict | None) -> bool:
+    """A reminder needs an expiry date and a channel to arrive on."""
+    return bool(info and info["expiry"] and channels(user))
 
 
 def _render_list(request, viewer, session, error=None, message=None,
@@ -59,6 +67,10 @@ def _render_list(request, viewer, session, error=None, message=None,
             "sub_info": sub_info,
             "states": states,
             "kpis": kpis,
+            # Bulk actions: who can be ticked, and who a reminder would reach.
+            "selectable": {u.id for u in user_rows
+                           if u.is_active and users_svc.can_manage_user(viewer, u)},
+            "remindable": {u.id for u in user_rows if _remindable(u, sub_info.get(u.id))},
             # Managers of the users this viewer sees (a moderator: just them).
             "manager_count": len({u.manager_id for u in user_rows if u.manager_id}),
             "plans_in_use": plans_in_use,
@@ -73,12 +85,56 @@ def _render_list(request, viewer, session, error=None, message=None,
 @router.get("/users", response_class=HTMLResponse)
 def users_list(
     request: Request,
+    done: str = "",
+    n: int = 0,
     viewer: AppUser = Depends(require_user),
     session: Session = Depends(get_session),
 ):
     if viewer.role == Role.user:
         return RedirectResponse("/profile", status_code=303)
-    return _render_list(request, viewer, session)
+    message = {
+        "remind": _("Reminders on their way (users: %(n)d). "
+                    "The outcome is in the sent notifications."),
+        "manager": _("Manager updated (users: %(n)d)."),
+    }.get(done)
+    return _render_list(request, viewer, session, message=message and message % {"n": n})
+
+
+@router.post("/users/bulk/{action}")
+def bulk_action(
+    action: str,
+    background: BackgroundTasks,
+    ids: list[int] = Form([]),
+    manager_id: str = Form(""),
+    actor: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    """One action on the users ticked in the list. Same rules as the single
+    one: whoever the actor can't manage is skipped, whatever the form says."""
+    wanted = set(ids)
+    targets = [
+        u for u in users_svc.list_users_for(session, actor)
+        if u.id in wanted and u.is_active and users_svc.can_manage_user(actor, u)
+    ]
+    if action == "remind" and has_capability(actor, Capability.renew_subscription):
+        info, _plans = users_svc.subscription_info(session, [u.id for u in targets])
+        targets = [u for u in targets if _remindable(u, info.get(u.id))]
+        # After the response: dozens of messages would hold the page for minutes.
+        background.add_task(
+            notifications.send_bulk_reminders, [u.id for u in targets], actor.id)
+    elif action == "manager" and actor.role in (Role.superadmin, Role.admin):
+        new_id = int(manager_id) if manager_id.isdigit() else None
+        valid = {c.id for c in users_svc.manager_candidates(session)}
+        if new_id not in valid and manager_id != "none":
+            return RedirectResponse("/users", status_code=303)
+        targets = [u for u in targets if u.id != new_id and u.manager_id != new_id]
+        for u in targets:
+            users_svc.assign_manager(session, u, new_id)
+            audit.record(session, actor.id, "assign_manager", "app_user", u.id,
+                         {"manager_id": new_id})
+    else:
+        return RedirectResponse("/users", status_code=303)
+    return RedirectResponse(f"/users?done={action}&n={len(targets)}", status_code=303)
 
 
 @router.post("/users/import-plex", response_class=HTMLResponse)

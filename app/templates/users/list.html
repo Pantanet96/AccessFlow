@@ -104,6 +104,12 @@
     <span class="filters-btn__label">{{ _("Filters") }}</span>
     <span id="filterCount" class="filter-count hidden"></span>
   </button>
+  {% if selectable %}
+  <button type="button" id="selectToggle" class="filters-btn" aria-pressed="false">
+    <span class="material-symbols-outlined text-base" aria-hidden="true">checklist</span>
+    <span class="filters-btn__label">{{ _("Select") }}</span>
+  </button>
+  {% endif %}
 </div>
 
 {#- Filters + sort live in a modal sheet: a drawer from the right on
@@ -204,6 +210,7 @@
     {% set st = states[u.id] %}
     <tr class="border-b border-outline-variant/60 last:border-0 hover:bg-surface-container-high/40 transition-colors cursor-pointer"
         data-href="/users/{{ u.id }}/subscription"
+        {% if u.id in selectable %}data-id="{{ u.id }}"{% endif %}{% if u.id in remindable %} data-remind{% endif %}
         data-name="{{ u.real_name|lower }}"
         data-email="{{ (u.plex_email or '')|lower }} {{ (u.effective_notify_email or '')|lower }} {{ (u.plex_username or '')|lower }}"
         data-role="{{ u.role.value }}"
@@ -217,6 +224,7 @@
         data-expts="{{ info.expiry.strftime('%Y-%m-%d') if (info and info.expiry) else ('9999' if (info and info.cat == 'unlimited') else '') }}">
       <td class="py-3 pl-5 pr-3">
         <div class="flex items-center gap-3 min-w-0">
+          {% if u.id in selectable %}<input type="checkbox" class="row-pick" aria-label="{{ _('Select') }}: {{ u.real_name }}">{% endif %}
           {{ avatar(u, st) }}
           <span class="flex flex-col gap-0.5 min-w-0">
             <span class="flex items-center gap-2 min-w-0">
@@ -283,7 +291,8 @@
   {% for u in users %}
   {% set info = sub_info.get(u.id) %}
   {% set st = states[u.id] %}
-  <li data-name="{{ u.real_name|lower }}"
+  <li {% if u.id in selectable %}data-id="{{ u.id }}"{% endif %}
+      data-name="{{ u.real_name|lower }}"
       data-email="{{ (u.plex_email or '')|lower }} {{ (u.effective_notify_email or '')|lower }} {{ (u.plex_username or '')|lower }}"
       data-role="{{ u.role.value }}"
       data-group="{{ 'clients' if u.role.value == 'user' else 'staff' }}"
@@ -294,6 +303,7 @@
       data-plan="{{ (info.plan if info else '')|lower }}"
       data-expcat="{{ info.cat if info else 'none' }}"
       data-expts="{{ info.expiry.strftime('%Y-%m-%d') if (info and info.expiry) else ('9999' if (info and info.cat == 'unlimited') else '') }}">
+    {% if u.id in selectable %}<input type="checkbox" class="row-pick" aria-label="{{ _('Select') }}: {{ u.real_name }}">{% endif %}
     <a href="/users/{{ u.id }}/subscription" class="flex items-start gap-3 rounded-xl border border-outline-variant bg-surface-container-low p-3 no-underline text-inherit hover:bg-surface-container-high transition-colors">
       {{ avatar(u, st, 'sm') }}
       <span class="flex-1 min-w-0 flex flex-col gap-0.5">
@@ -343,6 +353,50 @@
   <span class="material-symbols-outlined text-lg" aria-hidden="true">search_off</span>
   {{ _("No users match your filters.") }}
 </p>
+
+{% if selectable %}
+<div id="bulkBar" class="bulk-bar" role="region" aria-label="{{ _('Selected users') }}" hidden>
+  <strong id="bulkCount" class="mr-auto text-on-surface" aria-live="polite" data-tpl="{{ _('{n} selected') }}"></strong>
+  <button type="button" id="bulkAll" class="bulk-bar__link" data-all="{{ _('Select all {n}') }}" data-none="{{ _('Deselect all') }}"></button>
+  <span class="bulk-bar__actions">
+    <button type="button" class="filters-btn" data-bulk="bulkRemind">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>{{ _("Reminder") }}</button>
+    {% if can_assign_manager %}
+    <button type="button" class="filters-btn" data-bulk="bulkManager">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">supervisor_account</span>{{ _("Manager") }}</button>
+    {% endif %}
+  </span>
+</div>
+
+<dialog id="bulkRemind" class="bulk-dialog" aria-labelledby="bulkRemindTitle">
+  <form method="post" action="/users/bulk/remind">
+    <h3 id="bulkRemindTitle">{{ _("Send reminder") }}</h3>
+    <p data-tpl="{{ _('Users who will get a message about their own expiry date: {n}.') }}" data-n="yes"></p>
+    <p class="text-on-surface-variant" data-tpl="{{ _('Skipped, with no expiry date or no linked channel: {n}.') }}" data-n="no"></p>
+    <div class="bulk-dialog__foot">
+      <button type="button" data-close class="btn-sm h-11 border border-outline-variant text-on-surface-variant">{{ _("Cancel") }}</button>
+      <button type="submit" class="btn-primary h-11">{{ _("Send") }}</button>
+    </div>
+  </form>
+</dialog>
+{% if can_assign_manager %}
+<dialog id="bulkManager" class="bulk-dialog" aria-labelledby="bulkManagerTitle">
+  <form method="post" action="/users/bulk/manager">
+    <h3 id="bulkManagerTitle">{{ _("Change manager") }}</h3>
+    <p data-tpl="{{ _('Users selected: {n}. New manager:') }}" data-n="all"></p>
+    <select name="manager_id" required class="form-input" aria-label="{{ _('Manager') }}">
+      <option value="">{{ _("Choose…") }}</option>
+      {% for c in candidates %}<option value="{{ c.id }}">{{ c.real_name }}</option>{% endfor %}
+      <option value="none">{{ _("— none —") }}</option>
+    </select>
+    <div class="bulk-dialog__foot">
+      <button type="button" data-close class="btn-sm h-11 border border-outline-variant text-on-surface-variant">{{ _("Cancel") }}</button>
+      <button type="submit" class="btn-primary h-11">{{ _("Save") }}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endif %}
 
 <script>
 (function(){
@@ -439,6 +493,7 @@
     renderChips();
     if (dialog.open) renderCounts(q);
     paginate();
+    keepVisible();
   }
   function paginate() {
     const totalPages = PER_PAGE === Infinity ? 1 : Math.max(1, Math.ceil(matches.length / PER_PAGE));
@@ -457,6 +512,95 @@
     pagePrev.disabled = page <= 1;
     pageNext.disabled = page >= totalPages;
   }
+  // Bulk selection. A mode of its own, so a click keeps opening the user
+  // otherwise. `sel` holds user ids across pages, but only of users the
+  // current filters show: nobody is acted on without being in the list.
+  const selBtn = document.getElementById('selectToggle');
+  const bar = document.getElementById('bulkBar');
+  const sel = new Set();
+  let selecting = false;
+  const listOf = el => el && el.closest('#usersTable tbody tr, #usersCards > li');
+  const selMatches = () => matches.filter(tr => tr.dataset.id);
+  function keepVisible() {
+    if (!bar) return;
+    const ids = new Set(selMatches().map(tr => tr.dataset.id));
+    sel.forEach(id => { if (!ids.has(id)) sel.delete(id); });
+    renderSel();
+  }
+  function renderSel() {
+    rows.concat(cards).forEach(el => {
+      const on = sel.has(el.dataset.id), box = el.querySelector('.row-pick');
+      if (box) box.checked = on;
+      el.classList.toggle('is-picked', on);
+    });
+    const all = document.getElementById('bulkAll'), n = selMatches().length;
+    document.getElementById('bulkCount').textContent =
+      document.getElementById('bulkCount').dataset.tpl.replace('{n}', sel.size);
+    all.textContent = n && sel.size === n ? all.dataset.none : all.dataset.all.replace('{n}', n);
+    all.disabled = !n;
+    bar.querySelectorAll('[data-bulk]').forEach(b => { b.disabled = !sel.size; });
+  }
+  function setSelecting(on) {
+    selecting = on;
+    if (!on) sel.clear();
+    document.documentElement.classList.toggle('is-selecting', on);
+    selBtn.setAttribute('aria-pressed', String(on));
+    selBtn.classList.toggle('filters-btn--on', on);
+    bar.hidden = !on;
+    renderSel();
+  }
+  if (bar) {
+    selBtn.addEventListener('click', () => setSelecting(!selecting));
+    // Capture: runs before the row's "open the user" click and the card link.
+    [tbody, cardsList].forEach(list => list.addEventListener('click', (e) => {
+      if (!selecting || e.target.closest('details')) return;
+      const el = listOf(e.target);
+      if (!el) return;
+      e.stopPropagation();
+      if (!e.target.matches('.row-pick')) e.preventDefault();
+      const id = el.dataset.id;
+      if (!id) return;
+      if (!sel.delete(id)) sel.add(id);
+      // After the browser has settled the checkbox's own state.
+      setTimeout(renderSel);
+    }, true));
+    document.getElementById('bulkAll').addEventListener('click', () => {
+      const ids = selMatches().map(tr => tr.dataset.id);
+      if (sel.size === ids.length) sel.clear(); else ids.forEach(id => sel.add(id));
+      renderSel();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && selecting && !document.querySelector('dialog[open]')) setSelecting(false);
+    });
+    bar.querySelectorAll('[data-bulk]').forEach(b => b.addEventListener('click', () => {
+      const dlg = document.getElementById(b.dataset.bulk), form = dlg.querySelector('form');
+      const yes = rows.filter(tr => sel.has(tr.dataset.id) && 'remind' in tr.dataset).length;
+      const n = { all: sel.size, yes: yes, no: sel.size - yes };
+      dlg.querySelectorAll('[data-tpl]').forEach(p => {
+        p.textContent = p.dataset.tpl.replace('{n}', n[p.dataset.n]);
+        p.hidden = p.dataset.n === 'no' && !n.no;
+      });
+      form.querySelectorAll('input[name="ids"]').forEach(i => i.remove());
+      sel.forEach(id => {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = 'ids'; i.value = id;
+        form.appendChild(i);
+      });
+      form.querySelector('[type="submit"]').disabled = dlg.id === 'bulkRemind' && !yes;
+      dlg.showModal();
+    }));
+    document.querySelectorAll('.bulk-dialog').forEach(dlg => {
+      dlg.querySelector('[data-close]').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      // A double click must not send everything twice.
+      dlg.querySelector('form').addEventListener('submit', (e) => {
+        e.target.querySelector('[type="submit"]').disabled = true;
+      });
+    });
+    // Back button: the page may come back from memory with the button off.
+    window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  }
+
   // Status order: what needs a look first (expired, suspended, expiring),
   // then the healthy ones, then accounts with nothing to renew.
   const STATE_RANK = { expired: 0, suspended: 1, soon: 2, active: 3, none: 4, staff: 5, off: 6 };
