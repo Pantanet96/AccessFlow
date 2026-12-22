@@ -1,7 +1,7 @@
 """Subscription detail + plan change + two-step renewal routes."""
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlmodel import Session, select
 
@@ -309,6 +309,7 @@ def renewal_requests(
 @router.post("/subscriptions/{sub_id}/request-renewal")
 def request_renewal(
     sub_id: int,
+    background: BackgroundTasks,
     causale: str = Form(""),
     periods: int = Form(1),
     viewer: AppUser = Depends(require_user),
@@ -331,6 +332,7 @@ def request_renewal(
         session.add(renewal)
         session.commit()
     audit.record(session, viewer.id, "request_renewal", "subscription", sub_id)
+    background.add_task(notifications.send_renewal_notice, renewal.id, paid=False)
     return RedirectResponse("/", status_code=303)
 
 
@@ -492,6 +494,7 @@ def send_reminder_now(
 @router.post("/renewals/{renewal_id}/pay")
 def pay_renewal(
     renewal_id: int,
+    background: BackgroundTasks,
     causale: str = Form(...),
     viewer: AppUser = Depends(require_user),
     session: Session = Depends(get_session),
@@ -514,6 +517,7 @@ def pay_renewal(
     audit.record(
         session, viewer.id, "pay_renewal", "renewal", renewal_id, {"causale": causale}
     )
+    background.add_task(notifications.send_renewal_notice, renewal_id, paid=True)
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
     )

@@ -20,7 +20,9 @@ from app.models import (
     Broadcast,
     Invite,
     NotificationLog,
+    NotificationType,
     Plan,
+    Renewal,
     Subscription,
     local_date,
 )
@@ -143,6 +145,27 @@ def _trial_removal(session: Session, log: NotificationLog) -> Preview | None:
                    notifications._trial_removal_ctx(rcpt, row))
 
 
+def _renewal(session: Session, log: NotificationLog) -> Preview | None:
+    """The request (or payment) the message was about: the latest one of that
+    subscription up to the send. None if the request was cancelled since."""
+    rcpt = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    user = session.get(AppUser, sub.user_id) if sub else None
+    if rcpt is None or user is None:
+        return None
+    paid = log.type == NotificationType.renewal_paid
+    when = Renewal.paid_at if paid else Renewal.created_at
+    renewal = session.exec(
+        select(Renewal).where(Renewal.subscription_id == sub.id)
+        .where(when <= log.sent_at).order_by(when.desc())
+    ).first()
+    plan = session.get(Plan, renewal.plan_id) if renewal else None
+    if plan is None:
+        return None
+    return _render(session, log, "user_renewal_paid" if paid else "manager_renewal_request",
+                   rcpt.locale, notifications._renewal_ctx(rcpt, user, plan, sub, renewal))
+
+
 def _invite(session: Session, log: NotificationLog) -> Preview | None:
     inv = session.get(Invite, log.invite_id) if log.invite_id else None
     if inv is None:
@@ -182,6 +205,8 @@ _BUILDERS = {
     "welcome": _welcome,
     "manager_digest": _digest,
     "trial_removal": _trial_removal,
+    "renewal_request": _renewal,
+    "renewal_paid": _renewal,
     "invite": _invite,
     "broadcast": _broadcast,
 }

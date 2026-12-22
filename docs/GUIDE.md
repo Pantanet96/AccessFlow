@@ -60,6 +60,10 @@ needed from the Plans page — there are no predefined ones.
       method** (e.g. "PayPal", "cash"). Only then is the expiration extended and the
       revenue counted.
    - Multiple periods can be renewed at once.
+   - When a **user** asks for the renewal, their manager is told right away by
+     email/Telegram (the admins, if there is no active manager; at most once a day per
+     subscription). When it's marked as paid, the user gets a confirmation with the new
+     expiry date.
 
 **2b. Trial expired**
    - From the user page, **Renew trial** offers two options:

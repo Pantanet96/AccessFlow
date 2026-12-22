@@ -20,6 +20,7 @@ from app.models import (
     NotificationLog,
     NotificationType,
     Plan,
+    Renewal,
     Role,
     Subscription,
     SubscriptionStatus,
@@ -461,6 +462,90 @@ def notify_invite(session: Session, invite, *, resend: bool = False) -> bool:
             invite.email, subject, text, html=html or None
         ),
     )
+
+
+
+# ---- Renewals: tell the manager about a request, the user about the payment ----
+
+def _renewal_ctx(recipient: AppUser, user: AppUser, plan: Plan, sub: Subscription,
+                 renewal: Renewal) -> dict:
+    """Context for manager_renewal_request and user_renewal_paid (send + preview)."""
+    return {
+        "name": recipient.real_name,
+        "user_name": user.real_name,
+        "plan_name": plan.name,
+        "expiry_date": local_date(sub.expiry_at).isoformat() if sub.expiry_at else "—",
+        "periods": renewal.periods or 1,
+        "amount_eur": f"{renewal.amount_cents / 100:.2f}",
+        "note": renewal.causale or "",
+    }
+
+
+def _renewal_request_recipients(session: Session, user: AppUser) -> list[AppUser]:
+    """The user's manager; without an active one, every admin (or nobody would
+    know). Never the user themselves: staff can have a subscription too."""
+    mgr = session.get(AppUser, user.manager_id) if user.manager_id else None
+    if mgr is not None and mgr.is_active and mgr.role != Role.user and mgr.id != user.id:
+        return [mgr]
+    return [
+        u for u in session.exec(
+            select(AppUser)
+            .where(AppUser.is_active.is_(True))
+            .where(AppUser.role.in_((Role.admin, Role.superadmin)))
+        ).all() if u.id != user.id
+    ]
+
+
+def _notify_renewal(session, renewal, recipients, ntype, type_, key) -> int:
+    sub = session.get(Subscription, renewal.subscription_id)
+    plan = session.get(Plan, renewal.plan_id)
+    user = session.get(AppUser, sub.user_id) if sub else None
+    if user is None or plan is None:
+        return 0
+    sent = 0
+    with mail_service.bulk_session():
+        for rcpt in recipients(user):
+            ctx = _renewal_ctx(rcpt, user, plan, sub, renewal)
+            for channel, send in (("email", _send_email), ("telegram", _send_telegram)):
+                sent += send(
+                    session, recipient=rcpt, sub_id=sub.id, ntype=ntype, type_=type_,
+                    dedup_key=f"{key(sub)}:{rcpt.id}:{channel}", ctx=ctx,
+                )
+    return sent
+
+
+def notify_renewal_request(session: Session, renewal: Renewal) -> int:
+    """One alert a day per subscription period: cancelling and asking again must
+    not flood the manager (the app always shows the current request)."""
+    return _notify_renewal(
+        session, renewal, lambda user: _renewal_request_recipients(session, user),
+        NotificationType.renewal_request, "manager_renewal_request",
+        lambda sub: f"renreq:{sub.id}:{sub.expiry_at and local_date(sub.expiry_at)}"
+                    f":{local_date(utcnow())}",
+    )
+
+
+def notify_renewal_paid(session: Session, renewal: Renewal) -> int:
+    return _notify_renewal(
+        session, renewal, lambda user: [user] if user.is_active else [],
+        NotificationType.renewal_paid, "user_renewal_paid",
+        lambda sub: f"renpaid:{renewal.id}",
+    )
+
+
+def send_renewal_notice(renewal_id: int, *, paid: bool) -> None:
+    """Background task of the renewal routes: own session, because the request's
+    is closed by then, and a slow mail server must not hold the page."""
+    from app.db import engine
+
+    try:
+        with Session(engine) as session:
+            renewal = session.get(Renewal, renewal_id)
+            if renewal is None:
+                return  # cancelled in the meantime
+            (notify_renewal_paid if paid else notify_renewal_request)(session, renewal)
+    except Exception:  # noqa: BLE001 - the renewal itself is already saved
+        log.exception("renewal notice failed (renewal=%s, paid=%s)", renewal_id, paid)
 
 
 # ---- Welcome / onboarding (one-time, on activation) ----

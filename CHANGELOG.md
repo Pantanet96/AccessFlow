@@ -5,6 +5,14 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- When a user asks to renew, their manager gets an email/Telegram message right away with plan, amount and payment note. If the user has no active manager, the admins get it. At most one alert a day per subscription, even if the user cancels and asks again.
+- When a payment is marked as paid, the user gets a confirmation with the new expiry date.
+- Both messages follow each person's notification channels, can be edited in Settings → Notification templates and appear in the sent notifications.
+
 ## [1.8.5] - 2026-12-22
 
 ### Added

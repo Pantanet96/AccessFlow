@@ -33,6 +33,9 @@ TYPES: dict[str, list[str]] = {
     "manager_overdue": ["name", "user_name", "plan_name", "expiry_date", "amount_eur"],
     "manager_digest": ["name", "items", "count", "window_days", "total_eur"],
     "manager_trial_removal": ["name", "user_name", "plan_name", "expiry_date", "days"],
+    "manager_renewal_request": ["name", "user_name", "plan_name", "expiry_date", "periods",
+                                "amount_eur", "note"],
+    "user_renewal_paid": ["name", "plan_name", "expiry_date", "periods", "amount_eur"],
     "welcome": ["name", "plan_name", "expiry_date", "public_url", "telegram_link"],
     "invite": ["name", "email", "login_url", "libraries", "plan_name", "inviter_name",
                "expires_date"],
@@ -80,6 +83,8 @@ SAMPLE_CTX = {
     "expiry_date": "2026-07-22",
     "days": 3,
     "amount_eur": "5.00",
+    "periods": 2,
+    "note": "PayPal 15/07",
     "grace_left": 2,
     "suspended": False,
     "public_url": "https://seerr.example.com",
@@ -450,6 +455,62 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "🧹 *{{ user_name|tg }}* — trial expired {{ expiry_date|tg }} "
         "\\({{ days }}d ago\\), not renewed\\. Still on the Plex server: "
         "they should be removed if they don't renew\\.",
+    ),
+    # ---- manager_renewal_request (a user asked to renew) ----
+    ("manager_renewal_request", "email_subject"): _d(
+        "{{ user_name }} ha chiesto il rinnovo",
+        "{{ user_name }} asked to renew",
+    ),
+    ("manager_renewal_request", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        "<p><strong>{{ user_name|e }}</strong> ha chiesto di rinnovare l'abbonamento.</p>"
+        '{{ facts("Piano", plan_name, "Periodi", periods, "Importo", amount_eur|money,'
+        ' "Nota", note or "—", "Scadenza attuale", expiry_date|longdate) }}'
+        "<p>Quando hai ricevuto il pagamento, segnalo come pagato: solo allora la "
+        "scadenza viene prolungata.</p>"
+        '{{ button(site_url ~ "/requests", "Apri le richieste") }}',
+        "<p>Hello {{ name|e }},</p>"
+        "<p><strong>{{ user_name|e }}</strong> asked to renew their subscription.</p>"
+        '{{ facts("Plan", plan_name, "Periods", periods, "Amount", amount_eur|money,'
+        ' "Note", note or "—", "Current expiry", expiry_date|longdate) }}'
+        "<p>Once you have received the payment, mark it as paid: only then is the "
+        "expiry extended.</p>"
+        '{{ button(site_url ~ "/requests", "Open the requests") }}',
+    ),
+    ("manager_renewal_request", "telegram"): _d(
+        "🔔 *{{ user_name|tg }}* ha chiesto il rinnovo di {{ plan_name|tg }}"
+        "{% if periods > 1 %} per {{ periods }} periodi{% endif %}: "
+        "*{{ amount_eur|tgmoney }}*\\."
+        "{% if note %}\nNota: {{ note|tg }}{% endif %}"
+        "\nDopo il pagamento, segnalo come pagato\\.",
+        "🔔 *{{ user_name|tg }}* asked to renew {{ plan_name|tg }}"
+        "{% if periods > 1 %} for {{ periods }} periods{% endif %}: "
+        "*{{ amount_eur|tgmoney }}*\\."
+        "{% if note %}\nNote: {{ note|tg }}{% endif %}"
+        "\nOnce paid, mark it as paid\\.",
+    ),
+    # ---- user_renewal_paid (payment recorded) ----
+    ("user_renewal_paid", "email_subject"): _d(
+        "Pagamento registrato: {{ plan_name }} attivo fino al {{ expiry_date|longdate }}",
+        "Payment recorded: {{ plan_name }} active until {{ expiry_date|longdate }}",
+    ),
+    ("user_renewal_paid", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        "<p>il tuo pagamento è stato registrato e l'abbonamento è rinnovato. Grazie!</p>"
+        '{{ facts("Piano", plan_name, "Importo", amount_eur|money,'
+        ' "Nuova scadenza", expiry_date|longdate) }}'
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        "<p>your payment has been recorded and your subscription is renewed. Thank you!</p>"
+        '{{ facts("Plan", plan_name, "Amount", amount_eur|money,'
+        ' "New expiry", expiry_date|longdate) }}'
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_renewal_paid", "telegram"): _d(
+        "✅ Pagamento registrato, {{ name|tg }}\\! *{{ plan_name|tg }}* è attivo fino al "
+        "*{{ expiry_date|longdate|tg }}*\\.",
+        "✅ Payment recorded, {{ name|tg }}\\! *{{ plan_name|tg }}* is active until "
+        "*{{ expiry_date|longdate|tg }}*\\.",
     ),
     # ---- welcome ----
     ("welcome", "email_subject"): _d(
