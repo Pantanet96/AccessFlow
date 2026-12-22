@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.12] - 2026-12-22
+
+### Added
+
+- AccessFlow in French, German, Spanish and European Portuguese, next to Italian and English: the pages, the built-in emails and Telegram messages, push notifications and the bot's replies. Pages follow the browser's language or the menu at the top; messages follow the language each person sets in their profile. The translations have not been reviewed by native speakers yet: corrections are welcome.
+
+### Changed
+
+- Settings → Notification templates shows one language at a time.
+- The Telegram bot answers in the user's language instead of always in English.
+
+### Fixed
+
+- Telegram welcome and renewal request messages: the lines after the first one were stuck together. A template you have customized keeps your text; to get the fix there, write `+%}` instead of `%}` where a new line follows.
+
 ## [1.8.11] - 2026-12-22
 
 ### Added
