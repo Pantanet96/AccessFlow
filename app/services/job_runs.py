@@ -26,6 +26,8 @@ KINDS = {
     "expiry_scan": N_("Expiry reminders stopped by an error"),
     "reconcile": N_("Automatic suspension stopped by an error"),
     "resync_libraries": N_("Library sync stopped by an error"),
+    "temp_libraries": N_("End of temporary libraries stopped by an error"),
+    "library_end_reminders": N_("Notices about temporary libraries stopped by an error"),
     "expire_invites": N_("Invite expiry stopped by an error"),
     "manager_digests": N_("Manager digests stopped by an error"),
     "trial_removal_reminders": N_("Trial removal reminders stopped by an error"),

@@ -8,8 +8,10 @@ Nothing "live" leaks into a preview: the unsubscribe link and the welcome's
 Telegram link (it carries an account-binding token) are replaced by "#".
 """
 import html as _html
+import json
 import re
 from dataclasses import dataclass
+from datetime import date
 
 from sqlmodel import Session, select
 
@@ -17,6 +19,7 @@ from app import runtime_config
 from app.config import get_settings
 from app.models import (
     AppUser,
+    AuditLog,
     Broadcast,
     Invite,
     NotificationLog,
@@ -99,8 +102,6 @@ def _expiry(session: Session, log: NotificationLog) -> Preview | None:
         exp = local_date(sub.expiry_at).isoformat()  # "fail:" rows carry no date
     else:
         return None
-    from datetime import date
-
     days = (date.fromisoformat(exp) - local_date(log.sent_at)).days
     type_ = "user_overdue" if days <= 0 else "user_expiry"
     return _render(session, log, type_, user.locale,
@@ -151,6 +152,32 @@ def _trial_removal(session: Session, log: NotificationLog) -> Preview | None:
     }
     return _render(session, log, "manager_trial_removal", rcpt.locale,
                    notifications._trial_removal_ctx(rcpt, row))
+
+
+def _library(session: Session, log: NotificationLog) -> Preview | None:
+    """The libraries come from the activity log: once ended, they are gone from
+    their table."""
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    parts = log.dedup_key.split(":")
+    if user is None or parts[0] not in ("libend", "libgiven"):
+        return None  # "fail:" rows don't say which day
+    given_now = parts[0] == "libgiven"
+    until, titles = parts[2], []
+    for raw in session.exec(
+        select(AuditLog.detail).where(AuditLog.action == "temp_libraries")
+        .where(AuditLog.target_id == str(user.id)).where(AuditLog.created_at <= log.sent_at)
+        .order_by(AuditLog.id)
+    ).all():
+        given = json.loads(raw)
+        # The last date given for each library is the one that counted.
+        titles = [t for t in titles if t not in given["titles"]]
+        if given["until"] == until:
+            titles = given["titles"] if given_now else titles + given["titles"]
+    if not titles:
+        return None
+    days = (date.fromisoformat(until) - local_date(log.sent_at)).days
+    return _render(session, log, "user_library_given" if given_now else "user_library_end",
+                   user.locale, notifications._library_ctx(user, titles, until, days))
 
 
 def _renewal(session: Session, log: NotificationLog) -> Preview | None:
@@ -227,6 +254,8 @@ _BUILDERS = {
     "welcome": _welcome,
     "manager_digest": _digest,
     "trial_removal": _trial_removal,
+    "library_given": _library,
+    "library_end": _library,
     "renewal_request": _renewal,
     "renewal_paid": _renewal,
     "invite": _invite,

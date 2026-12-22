@@ -14,11 +14,14 @@ from app.config import get_settings
 from app.db import get_session
 from app.i18n import detect_locale, set_current_locale
 from app.models import AppUser
+from app.permissions import Capability, has_capability
 from app.routers import access as access_router
 from app.routers import auth as auth_router
 from app.routers import brand as brand_router
 from app.routers import broadcast as broadcast_router
 from app.routers import invites as invites_router
+from app.routers import libraries as libraries_router
+from app.routers import people as people_router
 from app.routers import plans as plans_router
 from app.routers import audit as audit_router
 from app.routers import profile as profile_router
@@ -240,6 +243,8 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router.router)
     app.include_router(users_router.router)
+    app.include_router(people_router.router)
+    app.include_router(libraries_router.router)
     app.include_router(access_router.router)
     app.include_router(invites_router.router)
     app.include_router(subscriptions_router.router)
@@ -446,6 +451,10 @@ def create_app() -> FastAPI:
             from app.services.worklist import build_worklist
 
             ctx["worklist"] = build_worklist(session, current_user)
+            ctx["can_add_friends"] = (
+                has_capability(current_user, Capability.change_plan_any)
+                and sub_svc.friends_plan(session) is not None
+            )
         if current_user.role.value == "superadmin":  # the only role with Settings
             from app.scheduler import job_alerts
 

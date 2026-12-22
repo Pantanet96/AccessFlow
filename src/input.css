@@ -602,9 +602,9 @@
   .audit-item[open] > summary::before { transform: rotate(90deg); }
   .af-main { @apply flex-1 min-w-0 text-[.92rem] leading-snug; }
   .af-target { @apply text-primary font-semibold; }
-  .af-detail { @apply text-[.85em] opacity-[.65]; }
+  .af-detail { overflow-wrap: anywhere; @apply text-[.85em] opacity-[.65]; }
   .af-when { @apply flex-none text-[.78rem] opacity-[.55] whitespace-nowrap text-on-surface-variant; }
-  .af-body {
+  .af-body { overflow-wrap: anywhere;
     @apply text-[.85rem] border-l-2 border-outline-variant;
     margin: 0 0 .6rem 1.1rem;
     padding-left: .6rem;
@@ -779,6 +779,7 @@
            hover:text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
   .seg > button[aria-pressed="true"] { @apply bg-surface-container-highest text-on-surface font-semibold; }
+  @media (max-width: 639px) { .seg--tight > button { @apply px-2; } }
   .seg__n { @apply ml-0.5 text-text-muted font-normal; }
 
   /* Filters button + sheet. The sheet is a modal <dialog>: a drawer from
@@ -890,6 +891,128 @@
            text-[11px] font-semibold;
   }
 
+  /* Labels on users, and the field that adds one. */
+  .label-chip {
+    @apply inline-flex items-center gap-1 h-7 pl-2.5 pr-1 rounded-full border border-outline-variant
+           bg-surface-container-high text-xs font-medium text-on-surface;
+  }
+  .label-chip--sm { @apply h-5 px-2 text-[11px] text-on-surface-variant; }
+  .label-chip button, .label-add button {
+    @apply w-6 h-6 rounded-full flex items-center justify-center text-on-surface-variant
+           hover:bg-surface-container-highest hover:text-on-surface;
+  }
+  .label-chip .material-symbols-outlined, .label-add .material-symbols-outlined { font-size: 16px; }
+  .label-add {
+    @apply inline-flex items-center h-7 pr-1 rounded-full border border-dashed border-outline-variant
+           focus-within:border-primary;
+  }
+  .label-add input {
+    @apply w-40 h-full pl-3 pr-1 bg-transparent border-0 text-xs text-on-surface
+           placeholder:text-on-surface-variant focus:outline-none focus:ring-0;
+  }
+  /* A question next to a name: nothing happens before it is confirmed. */
+  /* People without a plan: names in one column, buttons in the next, so they
+     line up whatever the length of the name. On the phone the buttons go
+     under the name, side by side and as wide as the line. */
+  .no-plan { @apply list-none m-0 p-0; }
+  .no-plan li { @apply py-2.5; }
+  .no-plan li + li { @apply border-t border-outline-variant/60; }
+  .no-plan__actions { @apply inline-flex flex-wrap items-center gap-2; }
+  @media (max-width: 639px) {
+    .no-plan .no-plan__actions { @apply flex flex-nowrap mt-2; }
+    .no-plan .no-plan__actions > * { @apply flex-1; }
+    .no-plan .ask-chip { @apply w-full h-10 px-2 justify-center; }
+  }
+  @media (min-width: 640px) {
+    .no-plan li { @apply grid items-center gap-x-6; grid-template-columns: minmax(0, 22rem) auto; justify-content: start; }
+  }
+  .edit-name {
+    @apply w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant no-underline
+           hover:bg-surface-container-high hover:text-on-surface focus:outline-none
+           focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .edit-name .material-symbols-outlined { font-size: 18px; }
+  .ask-chip {
+    @apply inline-flex items-center h-7 px-3 rounded-full border border-primary/60 text-xs font-semibold text-primary
+           whitespace-nowrap hover:bg-primary/10 transition-colors focus:outline-none
+           focus-visible:ring-2 focus-visible:ring-primary;
+  }
+
+  /* People × libraries: a table with the names fixed on the left; on the
+     phone each person is a card and the libraries are chips. */
+  .lib-toolbar { @apply flex flex-wrap items-center gap-2 mb-3; }
+  .lib-toolbar input, .lib-toolbar select {
+    @apply h-10 px-3 rounded-lg bg-surface-container border border-outline-variant text-sm text-on-surface
+           placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary;
+  }
+  .lib-toolbar input { @apply flex-[1_1_14rem]; }
+  .lib-toolbar select { @apply pr-8 max-w-full; }
+  .lib-toolbar .filters-btn:disabled { @apply opacity-40 pointer-events-none; }
+  .lib-table { @apply w-full text-sm text-left; }
+  .lib-table tr[hidden] { display: none; }
+  .lib-table tbody th { @apply font-normal; }
+  .lib-cell { @apply cursor-pointer; }
+  .lib-cell input {
+    @apply w-5 h-5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+    accent-color: rgb(var(--color-primary)); }
+  .lib-reset { @apply mt-1.5; }
+  .lib-temp { @apply block text-xs text-primary whitespace-nowrap; }
+  .temp-list { @apply m-0 p-0 list-none; }
+  .temp-list li { @apply flex items-center justify-between gap-3 py-2 border-t border-outline-variant/60 text-sm; }
+  .lib-reset[hidden] { display: none; }
+  @media (min-width: 768px) {
+    .lib-wrap { @apply rounded-2xl border border-outline-variant bg-surface-container-low overflow-auto; max-height: calc(100vh - 9rem); }
+    .lib-table thead th {
+      @apply sticky top-0 z-10 bg-surface-container px-3 py-3 text-center text-xs font-semibold text-on-surface-variant
+             whitespace-nowrap border-b border-outline-variant;
+    }
+    .lib-table thead th:first-child { @apply left-0 z-20 text-left pl-5; }
+    .lib-table tbody th {
+      @apply sticky left-0 z-[5] bg-surface-container-low py-2.5 pl-5 pr-4 min-w-[15rem] max-w-[20rem]
+             border-r border-outline-variant;
+    }
+    .lib-table tbody tr + tr > * { @apply border-t border-outline-variant/60; }
+    .lib-table td { @apply p-0 text-center; }
+    .lib-cell { @apply flex items-center justify-center min-h-[3.5rem] px-3; }
+    .lib-cell span { @apply hidden; }
+    .lib-temp { @apply px-2 pb-2 -mt-2; }
+    .lib-table td.is-diff { @apply bg-status-suspended/15; }
+    .lib-table td.is-changed { @apply bg-primary/20; }
+    .lib-table tr.is-empty td { @apply bg-status-expired/20; }
+  }
+  @media (max-width: 767px) {
+    .lib-table, .lib-table tbody { @apply block; }
+    .lib-table thead { @apply sr-only; }
+    .lib-table tbody tr:not([hidden]) {
+      @apply flex flex-wrap gap-2 mb-3 rounded-xl border border-outline-variant bg-surface-container-low p-3;
+    }
+    .lib-table tbody th { @apply w-full; }
+    .lib-table td { @apply p-0; }
+    .lib-cell {
+      @apply inline-flex items-center gap-2 min-h-[2.5rem] rounded-full border border-outline-variant
+             bg-surface-container px-3 text-on-surface;
+    }
+    .lib-table td.is-diff .lib-cell { @apply border-status-suspended; }
+    .lib-table td.is-changed .lib-cell { @apply border-primary bg-primary/20; }
+    .lib-table tr.is-empty { @apply border-status-expired; }
+    .lib-toolbar > .filters-btn { @apply flex-1 justify-center; }
+    .lib-toolbar--all > span { @apply w-full; }
+    .lib-toolbar > select { @apply w-full; }
+  }
+
+  /* One line of a user's history. */
+  .event { @apply flex gap-3 py-2.5 border-t border-outline-variant/60 text-sm; }
+  .event:first-child { @apply border-0; }
+  .event[hidden] { display: none; }
+  .event__icon {
+    @apply flex-none w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center
+           text-on-surface-variant;
+    font-size: 18px;
+  }
+  .event__icon--failed { @apply bg-status-expired/20 text-danger; }
+  #notes .icon-btn .material-symbols-outlined { font-size: 18px; }
+  .event__link { @apply mt-0.5 text-xs font-medium text-primary hover:underline; }
+
   /* Notification channels column. */
   .chan {
     @apply w-7 h-7 rounded-lg bg-surface-container-high flex items-center justify-center
@@ -916,8 +1039,10 @@
            bg-surface-container-highest px-4 py-3 shadow-2xl;
   }
   .bulk-bar[hidden] { display: none; }
+  .bulk-bar .btn-primary:disabled { @apply opacity-40 pointer-events-none; }
   .bulk-bar__link { @apply h-10 px-2 text-sm font-medium text-primary hover:underline disabled:opacity-40; }
   .bulk-bar__actions { @apply flex flex-wrap gap-2; }
+  .bulk-bar .filters-btn { @apply text-on-surface border-outline; }
   .bulk-bar .filters-btn:disabled { @apply opacity-40 pointer-events-none; }
   .bulk-dialog {
     @apply m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-outline-variant
@@ -980,7 +1105,7 @@
   .panel-card__title { @apply text-base font-semibold text-on-surface m-0; }
 
   .field { @apply flex flex-col gap-1.5 text-sm font-medium text-on-surface-variant; }
-  .field input:not([type="checkbox"]), .field select {
+  .field input:not([type="checkbox"]), .field select, .field textarea {
     @apply w-full rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm font-normal
            text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
   }

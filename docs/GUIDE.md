@@ -93,10 +93,31 @@ needed from the Plans page — there are no predefined ones.
 **5. Telegram**
    - Users link their own Telegram account to the portal to receive reminders.
    - Admins can send broadcasts (email, Telegram and a notice in the app) to everyone or to
-     the users picked by status, plan, manager and role. A confirmation page shows the
+     the users picked by status, plan, label, manager and role. A confirmation page shows the
      recipients before anything is sent.
 
-**6. Use it as an app**
+**6. Keep track of a person**
+   - The **History** tab of the user page lists payments, access changes and messages in
+     date order. Messages go back as far as the notification retention (Settings).
+   - **Notes** and **labels** are for whoever manages the user (the admins and their own
+     manager); the user never sees them. A moderator deletes only the notes they wrote.
+   - A label exists as long as somebody has it. To tag several people, use **Select** in
+     the users list; the same labels work there as a filter and in the broadcasts.
+   - **Friends and family?** next to a user without a plan gives them the Family & Friends
+     plan after a confirmation (admins only). It never replaces an existing plan.
+     **Assign plan** next to it opens the plan form on their page.
+   - **Libraries** (admins only) is a table of who sees what on Plex. Tick or untick, for
+     one person or for everybody listed, then **Save**: Plex is updated in the background.
+     The highlighted boxes differ from the plan, and one click on the row goes back to it.
+     At least one library must stay; to take them all away, suspend the access. The table
+     shows what AccessFlow shares: a change made directly on Plex is not listed here.
+   - **Temporary access** (user page, **Access** tab, admins only) gives extra libraries up
+     to a day, included. A box in the form sends the person a message right away. They also
+     get a notice 3 days before the end (at the next daily check, if fewer are left). The
+     daily check takes the libraries away the day after, and tries again if Plex does not
+     answer. Ticking a library in the normal list makes it permanent.
+
+**7. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:
      it gets its own icon and opens full screen, without the browser bars.
    - Android / Chrome: menu → **Install app** (or **Add to Home screen**). iPhone /

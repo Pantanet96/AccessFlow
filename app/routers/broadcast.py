@@ -13,7 +13,7 @@ from app.db import get_session
 from app.security import safe_next_url
 from app.i18n import gettext as _
 from app.models import AppUser, Broadcast, NotificationLog, Plan, Role
-from app.services import audit, push
+from app.services import audit, labels, push
 from app.services import broadcast as broadcast_svc
 from app.services import users as users_svc
 from app.templating import templates
@@ -35,6 +35,7 @@ def _page(request, viewer, session, *, message="", audience=None, **extra):
         "states": _STATES,
         "plans": plans,
         "managers": users_svc.manager_candidates(session),
+        "labels": labels.available(session, viewer),
         "max_length": broadcast_svc.MAX_LENGTH,
         **extra,
     })
@@ -83,6 +84,7 @@ def broadcast_send(
     state: list[str] = Form([]),
     plan: list[int] = Form([]),
     manager: list[int] = Form([]),
+    label: list[int] = Form([]),
     step: str = Form("preview"),
     token: str = Form(""),
     seen: str = Form(""),
@@ -95,6 +97,7 @@ def broadcast_send(
     message = message.replace("\r\n", "\n").strip()
     audience = broadcast_svc.Audience(
         roles=role, states=[s for s in state if s in _STATES], plans=plan, managers=manager,
+        labels=label,
     )
     if step == "edit":
         return _page(request, viewer, session, message=message, audience=audience)
@@ -140,6 +143,7 @@ def broadcast_send(
             "recipients": recipients, "sent": sent, "failed": failed,
             "roles": [r.value for r in audience.roles], "states": audience.states,
             "plans": audience.plans, "managers": audience.managers,
+            "labels": audience.labels,
         },
     )
     return _page(

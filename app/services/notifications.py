@@ -6,7 +6,7 @@ the template type, renders per channel, and handles dedup + the daily scan.
 """
 import logging
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
@@ -437,6 +437,51 @@ def run_trial_removal_reminders(session: Session, today: datetime | None = None)
                         dedup_key=f"trialrm:{sub.id}:{exp}:{rcpt.id}:{channel}",
                         ctx=ctx,
                     )
+    return sent
+
+
+# ---- Temporary libraries: given (optional), about to end ----
+
+def _library_ctx(user: AppUser, titles: list[str], until: str, days: int) -> dict:
+    """Context for user_library_given / user_library_end (send + content preview)."""
+    return {"name": user.real_name, "libraries": titles, "expiry_date": until, "days": days}
+
+
+def send_library_given(user_id: int, titles: list[str], until: date) -> None:
+    """Background task: whoever gave the libraries chose to tell the user."""
+    from app.db import engine
+
+    try:
+        with Session(engine) as session, mail_service.bulk_session():
+            user = session.get(AppUser, user_id)
+            ctx = _library_ctx(user, titles, until.isoformat(),
+                               (until - local_date(utcnow())).days)
+            stamp = uuid.uuid4().hex  # their choice every time: never deduped
+            for channel, send in _CHANNELS:
+                send(session, recipient=user, sub_id=None,
+                     ntype=NotificationType.library_given, type_="user_library_given",
+                     dedup_key=f"libgiven:{user.id}:{until}:{stamp}:{channel}", ctx=ctx)
+    except Exception:  # noqa: BLE001 - the libraries are already given
+        log.exception("library notice failed (user=%s)", user_id)
+
+
+def run_library_end_reminders(session: Session, today: datetime | None = None) -> int:
+    """Once per person and end day. A later date is a new message, and so is
+    another library ending the same day (its row has a higher id)."""
+    from app.services import temp_access
+
+    day, sent = local_date(today or utcnow()), 0
+    with mail_service.bulk_session():
+        for user, until, rows in temp_access.ending(session, day):
+            ctx = _library_ctx(user, [r.title for r in rows], until.isoformat(),
+                               (until - day).days)
+            for channel, send in _CHANNELS:
+                sent += send(
+                    session, recipient=user, sub_id=None,
+                    ntype=NotificationType.library_end, type_="user_library_end",
+                    dedup_key=f"libend:{user.id}:{until}:{max(r.id for r in rows)}:{channel}",
+                    ctx=ctx,
+                )
     return sent
 
 

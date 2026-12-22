@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-22
+
+> **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migrations `6c8d0e2f4a71` and `7d9e1f305b82`), and 1.8.15 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
+
+### Added
+
+- User page, History tab: payments, access changes and messages in date order, with a filter for each, and on top the customer's start date, total paid, last payment and last message. It covers what happened before the update too; messages go back as far as the notification retention.
+- Notes on a user, seen only by whoever manages them.
+- Labels on users ("colleagues", "gym"): from the user page or on several users at once, as a filter in the users list and as an audience for broadcasts. The people themselves never see them.
+- "Friends and family?" next to users without a plan, on the home page, in the users list, on their page and as a bulk action. It asks first, then gives them the free plan with no expiry. Admins only. "Assign plan" beside it opens the plan form.
+- A pencil next to the name on the user page goes to the field that changes it.
+- Libraries page, for admins: a table of people and Plex libraries. Give or take a library for one person or for everybody listed, see who differs from their plan and go back to the plan with one click.
+- Temporary access to a library: on the user page, Access tab, give one or more extra libraries up to a day. They are taken away on their own, the normal libraries are never touched, and the person is told 3 days before and, if you tick the box, when you give them (email, Telegram, push; the text can be changed in Settings).
+- The Plex username next to the name in the lists of users without a plan.
+
+### Changed
+
+- Moderators see the history of their own users. Until now "Recent activity" was for admins only.
+- Suspensions made by the daily check appear in the activity log.
+- The activity log says which libraries were given and which were taken away.
+
+### Fixed
+
+- On the user page, someone who has all the libraries because nobody ever chose them was shown with none.
+- Saving a user's libraries with none ticked gave them all of them, because Plex reads an empty list as "everything". It is now refused: to take them all away, suspend the access.
+
 ## [1.8.15] - 2026-12-22
 
 ### Added

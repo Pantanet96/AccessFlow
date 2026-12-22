@@ -1,5 +1,19 @@
 {% extends "base.html" %}
 {% from "users/_ui.html" import avatar, state_pill, expiry_bar with context %}
+{% macro event(e) %}
+<li class="event" data-kind="{{ e.kind }}">
+  <span class="material-symbols-outlined event__icon{{ ' event__icon--failed' if e.failed }}" aria-hidden="true">{{ e.icon }}</span>
+  <span class="flex-1 min-w-0">
+    <span class="text-on-surface">{% if e.actor %}<strong>{{ e.actor }}</strong> {% endif %}{{ e.title }}</span>
+    {% if e.detail %}<small class="block text-on-surface-variant break-words">{{ e.detail }}</small>{% endif %}
+    {% if e.preview %}<button type="button" class="event__link" data-preview="{{ e.preview }}">{{ _("View content") }}</button>{% endif %}
+  </span>
+  <span class="flex-none text-right">
+    {% if e.amount is not none %}<strong class="block text-on-surface whitespace-nowrap">{{ e.amount | euros }}</strong>{% endif %}
+    <time class="text-text-muted whitespace-nowrap" title="{{ e.when | datetime }}">{{ e.when | date }}</time>
+  </span>
+</li>
+{% endmacro %}
 {% block title %}{{ target.real_name }}{% endblock %}
 {% block content %}
 {#- The expiry override needs can_manage too: the route refuses an admin on
@@ -9,7 +23,7 @@
 {%- set show_sub_tab = can_change_paid or can_change_any or can_renew or can_renew_trial or can_override_expiry or renewals -%}
 {%- set tabs = [('panoramica', _("Overview"))] -%}
 {%- if show_sub_tab %}{% set tabs = tabs + [('abbonamento', _("Subscription"))] %}{% endif -%}
-{%- if can_manage %}{% set tabs = tabs + [('accesso', _("Access"))] %}{% endif -%}
+{%- if can_manage %}{% set tabs = tabs + [('accesso', _("Access")), ('cronologia', _("History"))] %}{% endif -%}
 {%- set show_account = can_rename or can_manage_roles or can_assign_manager or can_delete or can_manage -%}
 
 {% if current_user.role.value != 'user' %}
@@ -40,12 +54,20 @@
 </p>
 {% endif %}
 
+{% if no_library %}
+<p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
+  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+  {{ _("At least one library must stay. To take them all away, suspend the access.") }}
+</p>
+{% endif %}
+
 {#- Header: who, in what state, and the actions used most. -#}
 <section class="flex flex-wrap items-center gap-gap-md rounded-2xl border border-outline-variant bg-surface-container-low p-5 mb-gap-md">
   {{ avatar(target, state, 'lg') }}
   <div class="flex-[1_1_16rem] min-w-0 flex flex-col gap-2">
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="normal-case text-2xl font-bold tracking-tight text-on-surface break-words min-w-0">{{ target.real_name }}</h2>
+      {% if can_rename %}<a href="#acct-name" id="editName" class="edit-name" aria-label="{{ _('Edit name') }}" title="{{ _('Edit name') }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>{% endif %}
       {{ state_pill(state) }}
       <span class="role-chip">{{ target.role.value }}</span>
     </div>
@@ -54,6 +76,20 @@
       {% if target.plex_email %}<span class="break-all">{{ target.plex_email }}</span>{% endif %}
       <span>{{ _("Member since %(d)s") % {'d': target.created_at | date} }}</span>
     </div>
+    {% if can_manage %}
+    <div class="flex flex-wrap items-center gap-2" id="userLabels">
+      {% for l in labels %}
+      <form method="post" action="/users/{{ target.id }}/labels/{{ l.id }}/remove" class="label-chip m-0">{{ l.name }}
+        <button type="submit" aria-label="{{ _('Remove label') }}: {{ l.name }}" title="{{ _('Remove label') }}"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </form>
+      {% endfor %}
+      <form method="post" action="/users/{{ target.id }}/labels" class="label-add m-0">
+        <input type="text" name="name" required maxlength="30" list="knownLabels" autocomplete="off" placeholder="{{ _('Add a label') }}" aria-label="{{ _('Add a label') }}">
+        <button type="submit" aria-label="{{ _('Add') }}" title="{{ _('Add') }}"><span class="material-symbols-outlined" aria-hidden="true">add</span></button>
+        <datalist id="knownLabels">{% for l in known_labels %}<option value="{{ l.name }}"></option>{% endfor %}</datalist>
+      </form>
+    </div>
+    {% endif %}
   </div>
   {% if can_remind or can_manage or can_renew or can_renew_trial %}
   <div class="flex flex-wrap gap-gap-sm w-full sm:w-auto">
@@ -135,32 +171,47 @@
     <p class="text-sm text-on-surface-variant m-0">{{ sub.start_at | date }} → {{ sub.expiry_at | date if sub.expiry_at else '∞' }}</p>
     {{ expiry_bar(info) }}
     {% else %}
-    <p class="text-on-surface-variant text-center py-6 border border-dashed border-outline-variant rounded-xl m-0">{{ _("No active subscription.") }}</p>
+    <div class="flex flex-col items-center gap-3 text-on-surface-variant text-center py-6 border border-dashed border-outline-variant rounded-xl">{{ _("No active subscription.") }}
+      {% if can_change_paid or can_change_any %}{% with u = target, next = request.url.path %}{% include "users/_no_plan.html" %}{% endwith %}{% endif %}</div>
     {% endif %}
   </div>
 
-  {% if show_activity %}
-  <section id="recentActivity" class="panel-card" aria-labelledby="recentActivityTitle">
-    <div class="flex items-center justify-between gap-3">
-      <h3 id="recentActivityTitle" class="panel-card__title">{{ _("Recent activity") }}</h3>
-      {% if is_admin %}<a href="/audit" class="text-sm text-primary no-underline hover:underline">{{ _("See all") }}</a>{% endif %}
+  {% if can_manage %}
+  <section id="notes" class="panel-card" aria-labelledby="notesTitle">
+    <div>
+      <h3 id="notesTitle" class="panel-card__title">{{ _("Notes") }}</h3>
+      <small class="text-on-surface-variant">{{ _("Only the people who manage this user can see them.") }}</small>
     </div>
-    {% if activity %}
+    <form method="post" action="/users/{{ target.id }}/notes" class="field">
+      <textarea name="text" rows="2" required maxlength="2000" aria-label="{{ _('New note') }}" placeholder="{{ _('Write a note…') }}"></textarea>
+      <div><button type="submit" class="btn-outline">{{ _("Add note") }}</button></div>
+    </form>
+    {% if notes %}
     <ul class="flex flex-col m-0 p-0 list-none">
-      {% for e in activity %}
-      <li class="flex gap-3 py-2.5 border-t border-outline-variant/60 first:border-0 text-sm">
-        <span class="mt-1.5 w-2 h-2 rounded-full flex-none bg-outline" aria-hidden="true"></span>
+      {% for n in notes %}
+      <li class="flex gap-3 py-2.5 border-t border-outline-variant/60 text-sm">
         <span class="flex-1 min-w-0">
-          <span class="text-on-surface"><strong>{{ e.actor }}</strong> {{ e.action }}</span>
-          {% if e.detail %}<small class="block text-on-surface-variant break-words">{{ e.detail }}</small>{% endif %}
+          <span class="block text-on-surface whitespace-pre-wrap break-words">{{ n.text }}</span>
+          <small class="text-text-muted">{% if n.author %}{{ n.author }} · {% endif %}{{ n.when | date }}</small>
         </span>
-        <time class="text-text-muted whitespace-nowrap">{{ e.when | date }}</time>
+        {% if n.can_delete %}
+        <form method="post" action="/users/{{ target.id }}/notes/{{ n.id }}/delete" class="m-0 flex-none"
+              onsubmit='return confirm({{ _("Delete this note?")|tojson }});'>
+          <button type="submit" class="icon-btn" aria-label="{{ _('Delete note') }}" title="{{ _('Delete note') }}"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
+        </form>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
-    {% else %}
-    <p class="text-sm text-on-surface-variant m-0">{{ _("No activity yet.") }}</p>
     {% endif %}
+  </section>
+
+  <section id="recentActivity" class="panel-card" aria-labelledby="recentActivityTitle">
+    <div class="flex items-center justify-between gap-3">
+      <h3 id="recentActivityTitle" class="panel-card__title">{{ _("Recent activity") }}</h3>
+      <a href="#panel-cronologia" data-tab-link="cronologia" class="text-sm text-primary no-underline hover:underline">{{ _("See all") }}</a>
+    </div>
+    <ul class="flex flex-col m-0 p-0 list-none">{% for e in history[:5] %}{{ event(e) }}{% endfor %}</ul>
   </section>
   {% endif %}
 </section>
@@ -168,7 +219,7 @@
 {% if show_sub_tab %}
 <section id="panel-abbonamento" role="tabpanel" aria-labelledby="tab-abbonamento" class="flex flex-col gap-gap-md">
   {% if can_change_paid or can_change_any %}
-  <div class="panel-card">
+  <div class="panel-card" id="plan">
     <h3 class="panel-card__title">{{ _("Change / assign plan") }}</h3>
     <form method="post" action="/users/{{ target.id }}/subscription/plan" class="flex flex-col gap-gap-md">
       <label class="field">{{ _("Plan") }}
@@ -345,7 +396,93 @@
       <div><button type="submit" class="btn-outline">{{ _("Save libraries") }}</button></div>
     </form>
   </div>
+
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Temporary access") }}</h3>
+    <p class="m-0 text-sm text-on-surface-variant">{{ _("Extra libraries up to a date, on top of the ones above. They are taken away on their own, and the person is told 3 days before.") }}</p>
+    {% if temp_refused %}
+    <p class="m-0 text-sm text-status-expired" role="alert">{{ _("Not given: choose at least one library they don't have yet and a day from today on.") }}</p>
+    {% endif %}
+    {% if temp_libraries %}
+    <ul class="temp-list">
+      {% for t in temp_libraries %}
+      <li>
+        <span class="min-w-0 break-words"><strong class="font-semibold text-on-surface">{{ t.title }}</strong>
+          <span class="block text-xs text-text-muted">{{ _("until %(date)s included") % {'date': t.until.isoformat() | localize} }}</span></span>
+        <form method="post" action="/users/{{ target.id }}/temp-libraries/{{ t.id }}/end" class="m-0">
+          <button type="submit" class="ask-chip" aria-label="{{ _('End now') }}: {{ t.title }}">{{ _("End now") }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% set missing = sections | rejectattr('title', 'in', user_libraries) | list %}
+    {% if missing %}
+    <form method="post" action="/users/{{ target.id }}/temp-libraries" class="flex flex-col gap-gap-md">
+      <fieldset class="m-0 p-0 border-0">
+        <legend class="sr-only">{{ _("Libraries to give until a date") }}</legend>
+        <div class="flex flex-wrap gap-gap-sm">
+          {% for s in missing %}
+          <label class="lib-chip">
+            <input type="checkbox" name="libraries" value="{{ s.title }}" autocomplete="off" class="accent-primary-container"> {{ s.title }}
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="field-row">
+        <label class="field">{{ _("Last day") }}
+          <input type="date" name="until" required min="{{ today }}">
+        </label>
+        <button type="submit" class="btn-outline">{{ _("Give until that day") }}</button>
+      </div>
+      {% if not target.access_suspended %}
+      <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+        <input type="checkbox" name="notify" value="1" checked autocomplete="off" class="accent-primary-container">
+        {{ _("Tell them now, with the last day") }}
+      </label>
+      {% endif %}
+      {% if temp_libraries %}<p class="field-row__hint m-0">{{ _("To move the end of one already given, tick it again with the new day.") }}</p>{% endif %}
+    </form>
+    {% else %}
+    <p class="m-0 text-sm text-on-surface-variant">{{ _("They already have every library.") }}</p>
+    {% endif %}
+  </div>
   {% endif %}
+</section>
+
+<section id="panel-cronologia" role="tabpanel" aria-labelledby="tab-cronologia" class="flex flex-col gap-gap-md">
+  <div class="grid grid-cols-2 xl:grid-cols-4 gap-gap-sm">
+    <div class="stat-card">
+      <span class="stat-card__label">{{ _("Customer since") }}</span>
+      <span class="stat-card__value">{{ summary.since | date }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card__label">{{ _("Total paid") }}</span>
+      <span class="stat-card__value">{{ summary.paid_cents | euros }}</span>
+      <span class="stat-card__hint">{{ _("Payments: %(n)d") % {'n': summary.paid_count} }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-card__label">{{ _("Last payment") }}</span>
+      <span class="stat-card__value">{{ summary.last_payment.when | date if summary.last_payment else '—' }}</span>
+      {% if summary.last_payment %}<span class="stat-card__hint">{{ summary.last_payment.amount | euros }}</span>{% endif %}
+    </div>
+    <div class="stat-card">
+      <span class="stat-card__label">{{ _("Last message") }}</span>
+      <span class="stat-card__value">{{ summary.last_message.when | date if summary.last_message else '—' }}</span>
+      {% if summary.last_message %}<span class="stat-card__hint">{{ summary.last_message.title }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="panel-card">
+    <div class="seg seg--tight self-start max-w-full overflow-x-auto" role="group" aria-label="{{ _('Show') }}" id="historyFilter">
+      {% for key, label in [('all', _("All")), ('payments', _("Payments")), ('access', _("Access")), ('messages', _("Messages"))] %}
+      <button type="button" data-kind="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <ul id="historyList" class="flex flex-col m-0 p-0 list-none">{% for e in history %}{{ event(e) }}{% endfor %}</ul>
+    <p id="historyEmpty" class="text-sm text-on-surface-variant m-0" hidden>{{ _("Nothing here yet.") }}</p>
+    <button type="button" id="historyMore" class="btn-outline self-center" hidden>{{ _("Show more") }}</button>
+    <small class="text-text-muted">{{ _("Messages are kept for as long as set in Settings, the rest from the beginning.") }}</small>
+  </div>
 </section>
 {% endif %}
 </div>
@@ -427,6 +564,29 @@
 {% endif %}
 </div>
 
+{% if can_manage %}
+{% include "_notif_preview.html" %}
+<script>
+(function () {
+  // History: filter by kind, 30 rows at a time. Without JS it is all there.
+  var rows = Array.from(document.querySelectorAll('#historyList > li'));
+  var buttons = Array.from(document.querySelectorAll('#historyFilter button'));
+  var more = document.getElementById('historyMore');
+  var kind = 'all', limit = 30;
+  function render() {
+    var hits = rows.filter(function (li) { return kind === 'all' || li.dataset.kind === kind; });
+    rows.forEach(function (li) { li.hidden = true; });
+    hits.slice(0, limit).forEach(function (li) { li.hidden = false; });
+    more.hidden = hits.length <= limit;
+    document.getElementById('historyEmpty').hidden = hits.length > 0;
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === kind)); });
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', function () { kind = b.dataset.kind; limit = 30; render(); }); });
+  more.addEventListener('click', function () { limit += 30; render(); });
+  render();
+})();
+</script>
+{% endif %}
 <script>
 (function(){
   // Tabs: one panel at a time. Active tab from the URL hash, else from this
@@ -475,6 +635,24 @@
   let start = location.hash.slice(1).replace(/^panel-/, '');
   if (!ids.includes(start)) { try { start = sessionStorage.getItem(KEY); } catch (e) { start = null; } }
   show(ids.includes(start) ? start : ids[0], false);
+  const editName = document.getElementById('editName');
+  if (editName) editName.addEventListener('click', e => {
+    const field = document.getElementById('acct-name');
+    e.preventDefault();
+    field.scrollIntoView({ block: 'center' });
+    field.focus({ preventScroll: true });
+    field.select();
+  });
+  // "#plan" (or any id inside a panel): open its tab and go there.
+  function goToHash() {
+    const el = document.getElementById(location.hash.slice(1));
+    const panel = el && el.closest('[role="tabpanel"]');
+    if (!panel || panel === el) return;
+    show(panel.id.replace(/^panel-/, ''), true);
+    el.scrollIntoView({ block: 'center' });
+  }
+  window.addEventListener('hashchange', goToHash);
+  goToHash();
 })();
 </script>
 {% endblock %}

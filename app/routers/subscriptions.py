@@ -9,11 +9,11 @@ from app import runtime_config
 from app.auth.deps import require_capability, require_user
 from app.db import get_session
 from app.models import (
-    AppUser, Plan, Renewal, RenewalStatus, Role, Subscription, SubscriptionStatus, local_date,
-    utcnow,
+    AppUser, Plan, Renewal, RenewalStatus, Role, Subscription, SubscriptionStatus, UserNote,
+    local_date, utcnow,
 )
 from app.permissions import Capability, has_capability
-from app.services import audit, notifications, push
+from app.services import audit, history, labels, notifications, push
 from app.services.user_status import expiry_meta, user_state
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -99,12 +99,15 @@ def subscription_detail(
     )
     roles = [r for r in Role if r != Role.superadmin]
     sections = []
-    user_libraries = []
+    user_libraries, temp_libraries = [], []
     if is_admin:
         from app.services import access_service, plex_service
 
         sections = plex_service.list_sections_safe()
-        user_libraries = access_service.libraries_for(session, target)
+        # An empty list means all of them: show it as it is on Plex.
+        user_libraries = (access_service.own_libraries(session, target)
+                          or [s["title"] for s in sections])
+        temp_libraries = access_service.temporary(session, target.id)
     meta = (
         expiry_meta(sub.start_at, sub.expiry_at, local_date(utcnow())) if sub else None
     )
@@ -114,6 +117,19 @@ def subscription_detail(
         if sub else None
     )
     manager = session.get(AppUser, target.manager_id) if target.manager_id else None
+    entries, summary = history.build(session, target) if can_manage else ([], None)
+    notes = []
+    if can_manage:
+        notes = [
+            {"id": n.id, "text": n.text, "when": n.created_at, "author": name,
+             "can_delete": is_admin or n.author_id == viewer.id}
+            for n, name in session.exec(
+                select(UserNote, AppUser.real_name)
+                .join(AppUser, AppUser.id == UserNote.author_id, isouter=True)
+                .where(UserNote.user_id == target.id)
+                .order_by(UserNote.id.desc())
+            ).all()
+        ]
     return templates.TemplateResponse(
         request,
         "subscriptions/detail.html",
@@ -123,12 +139,19 @@ def subscription_detail(
             "state": user_state(target, info),
             "info": info,
             "manager_name": manager.real_name if manager else None,
-            # Admin-only, like the audit log itself (routers/audit.py).
-            "activity": (
-                audit.list_for_user(session, target.id) if (can_manage and is_admin) else []
+            # For whoever manages the user, never for the user themself.
+            "history": entries,
+            "summary": summary,
+            "notes": notes,
+            "labels": labels.by_user(session, [target.id]).get(target.id, []) if can_manage else [],
+            "known_labels": labels.available(session, viewer) if can_manage else [],
+            "can_add_friends": (
+                can_change_any and sub is None and target.is_active
+                and target.role == Role.user and sub_svc.friends_plan(session) is not None
             ),
-            "show_activity": can_manage and is_admin,
-            "lib_count": (len(user_libraries), len(sections)) if sections else None,
+            "lib_count": (
+                sum(s["title"] in {*user_libraries, *(t.title for t in temp_libraries)}
+                    for s in sections), len(sections)) if sections else None,
             "sub": sub,
             "plan": plan,
             "renewals": renewals,
@@ -143,6 +166,9 @@ def subscription_detail(
             "can_remind": can_remind,
             "reminder_sent": reminder_sent,
             "suspend_failed": suspend_failed,
+            "temp_refused": bool(request.query_params.get("temp_refused")),
+            "today": local_date(utcnow()).isoformat(),
+            "no_library": bool(request.query_params.get("no_library")),
             "can_change_paid": can_change_paid,
             "can_change_any": can_change_any,
             "can_manage": can_manage,
@@ -156,6 +182,7 @@ def subscription_detail(
             "roles": roles,
             "sections": sections,
             "user_libraries": user_libraries,
+            "temp_libraries": temp_libraries,
             "plan_by_id": {p.id: p for p in sub_svc.list_plans(session, only_active=False)},
         },
     )

@@ -14,9 +14,11 @@ from datetime import datetime, timedelta
 from sqlmodel import Session, select
 
 from app import runtime_config
-from app.models import AppUser, Plan, utcnow
-from app.services import job_runs, overseerr_service, plex_service, settings_store
-from app.services.subscriptions import get_current_subscription
+from app.models import AppUser, Plan, TempLibrary, local_date, utcnow
+from app.services import audit, job_runs, overseerr_service, plex_service, settings_store
+from app.services.subscriptions import (
+    create_subscription, friends_plan, get_current_subscription,
+)
 
 log = logging.getLogger("pum.access")
 
@@ -37,13 +39,37 @@ def _parse(raw: str | None) -> list[str] | None:
 
 
 def libraries_for(session: Session, user: AppUser) -> list[str]:
-    """Precedence: user override -> current plan's libraries -> global default.
+    """What Plex must share: the normal libraries plus the temporary ones.
+    Empty = all of them, and then there is nothing to add."""
+    own = own_libraries(session, user)
+    if not own:
+        return own
+    return own + [t.title for t in temporary(session, user.id) if t.title not in own]
+
+
+def temporary(session: Session, user_id: int) -> list[TempLibrary]:
+    """The user's temporary libraries still running, first to end first."""
+    return list(session.exec(
+        select(TempLibrary).where(TempLibrary.user_id == user_id)
+        .where(TempLibrary.until >= local_date(utcnow()))
+        .order_by(TempLibrary.until, TempLibrary.title)
+    ).all())
+
+
+def own_libraries(session: Session, user: AppUser) -> list[str]:
+    """The normal ones: user override -> current plan's libraries -> global default.
 
     Current, not active: in the grace period the sub is already `expired`, and
     an active-only lookup fell through to the (often wider) global default."""
     user_libs = _parse(user.shared_libraries)
     if user_libs is not None:
         return user_libs
+    return plan_libraries(session, user)
+
+
+def plan_libraries(session: Session, user: AppUser) -> list[str]:
+    """What the user would have without their own list: current plan's
+    libraries -> global default. Empty = never chosen, i.e. all of them."""
     sub = get_current_subscription(session, user.id)
     if sub is not None:
         plan = session.get(Plan, sub.plan_id)
@@ -161,6 +187,23 @@ def sync_overseerr_permissions(session: Session, user: AppUser) -> None:
     _ov_enable(session, user)
 
 
+def add_to_friends(session: Session, user: AppUser, actor_id: int | None) -> bool:
+    """Put a user without a subscription on the Family & Friends plan: free
+    access with no expiry. False if they have one already (a late click must
+    not replace a paid plan) or the plan was removed."""
+    plan = friends_plan(session)
+    if plan is None or get_current_subscription(session, user.id) is not None:
+        return False
+    create_subscription(session, user, plan)
+    audit.record(session, actor_id, "create_subscription", "app_user", user.id,
+                 {"plan": plan.slug})
+    if user.access_suspended:
+        reactivate(session, user)
+    else:
+        sync_overseerr_permissions(session, user)
+    return True
+
+
 def remove_from_plex(session: Session, user: AppUser) -> None:
     # Also suspend: resync_libraries / reconcile_all skip suspended users only,
     # so an active flag would re-invite the user on the next daily run.
@@ -191,12 +234,29 @@ def remove_from_overseerr(user: AppUser) -> None:
     _ov_delete(user)
 
 
-def apply_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
-    user.shared_libraries = json.dumps(titles)
+def set_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
+    """Store the user's own list. The same libraries as the plan means no list
+    of their own: they keep following the plan when it changes. A temporary
+    library given for good is no longer temporary."""
+    plan = plan_libraries(session, user)
+    same = bool(plan) and set(plan) == set(titles)
+    user.shared_libraries = None if same else json.dumps(titles)
     session.add(user)
+    for t in temporary(session, user.id):
+        if t.title in titles:
+            session.delete(t)
     session.commit()
+
+
+def share_libraries(session: Session, user: AppUser) -> None:
+    """Best-effort: the daily sync retries what Plex did not take."""
     if user.is_active and not user.access_suspended and user.plex_email:
-        _safe(plex_service.share, user.plex_email, titles)
+        _safe(plex_service.share, user.plex_email, libraries_for(session, user))
+
+
+def apply_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
+    set_libraries(session, user, titles)
+    share_libraries(session, user)
 
 
 def library_drift(session: Session) -> dict:
@@ -219,6 +279,7 @@ def library_drift(session: Session) -> dict:
         referenced |= set(_parse(plan.libraries) or [])
     for u in session.exec(select(AppUser).where(AppUser.is_active.is_(True))).all():
         referenced |= set(_parse(u.shared_libraries) or [])
+    referenced |= set(session.exec(select(TempLibrary.title)).all())
     # Only flag "new" libraries when SOME explicit config exists; with nothing
     # configured everything is the implicit "all", so there's nothing to add.
     new_on_plex = sorted(live - referenced) if referenced else []
@@ -261,6 +322,10 @@ def prune_stale_refs(session: Session, live: set[str]) -> int:
             u.shared_libraries = json.dumps(res[0])
             session.add(u)
             removed += res[1]
+    for t in session.exec(select(TempLibrary)).all():
+        if t.title not in live:
+            session.delete(t)
+            removed += 1
     if removed:
         session.commit()
     return removed
@@ -339,6 +404,7 @@ def reconcile_all(session: Session, now: datetime | None = None) -> int:
         if now > sub.expiry_at + timedelta(days=user.grace_days):
             if suspend(session, user):
                 suspended += 1
+                audit.record(session, None, "suspend_access", "app_user", user.id)
             else:
                 job_runs.report("suspend_failed", user.real_name)
     return suspended

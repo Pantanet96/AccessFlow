@@ -439,11 +439,11 @@ def test_detail_has_tabs_and_panels_without_hidden(client, db_session, login_as)
 
     page = client.get(f"/users/{target.id}/subscription").text
     assert 'role="tablist"' in page
-    for tab in ("panoramica", "abbonamento", "accesso"):
+    for tab in ("panoramica", "abbonamento", "accesso", "cronologia"):
         assert f'id="tab-{tab}"' in page
     # Without JS every panel must stay readable: the server never hides one.
     panels = re.findall(r'<section[^>]*role="tabpanel"[^>]*>', page)
-    assert len(panels) == 3
+    assert len(panels) == 4
     assert not any(re.search(r"\shidden[\s>=]", p) for p in panels)
 
 
@@ -478,9 +478,7 @@ def test_detail_admin_self_view_has_no_expiry_override(client, db_session, login
     assert f'action="/users/{admin.id}/subscription/expiry"' not in page
 
 
-def test_detail_activity_is_admin_only(client, db_session, login_as):
-    # The audit stream is admin-only (routers/audit.py): moderators manage the
-    # user but don't read who did what.
+def test_detail_history_is_shown_to_the_users_own_manager(client, db_session, login_as):
     from app.services import audit
 
     mod = _mk(db_session, Role.moderator, "ActMod")
@@ -488,7 +486,10 @@ def test_detail_activity_is_admin_only(client, db_session, login_as):
     audit.record(db_session, mod.id, "suspend_access", "app_user", target.id)
     login_as(client, mod.id)
     page = client.get(f"/users/{target.id}/subscription").text
-    assert 'id="recentActivity"' not in page
+    assert 'id="recentActivity"' in page and 'id="panel-cronologia"' in page
+    login_as(client, target.id)
+    page = client.get(f"/users/{target.id}/subscription").text
+    assert 'id="recentActivity"' not in page and 'id="panel-cronologia"' not in page
 
 
 def test_detail_tab_links_point_at_panels(client, db_session, login_as):

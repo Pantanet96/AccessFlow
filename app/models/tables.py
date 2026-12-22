@@ -3,6 +3,7 @@ from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
 from pydantic import NaiveDatetime
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 from app.models.enums import (
@@ -241,6 +242,44 @@ class PushDevice(SQLModel, table=True):
     # has to subscribe anew.
     gone: bool = Field(default=False)
     created_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
+class UserNote(SQLModel, table=True):
+    """Free text about a user, for whoever manages them. The user never sees it."""
+    __tablename__ = "user_note"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="app_user.id", index=True)
+    author_id: int | None = Field(default=None, foreign_key="app_user.id")
+    text: str
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
+class Label(SQLModel, table=True):
+    """A word to group users by ("gym"). Gone with the last user who has it."""
+    __tablename__ = "label"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(unique=True, index=True)
+
+
+class UserLabel(SQLModel, table=True):
+    __tablename__ = "user_label"
+
+    user_id: int = Field(foreign_key="app_user.id", primary_key=True)
+    label_id: int = Field(foreign_key="label.id", primary_key=True, index=True)
+
+
+class TempLibrary(SQLModel, table=True):
+    """A library on top of the normal ones, up to a day (included, local time).
+    The normal list is never touched, so the end needs nothing put back."""
+    __tablename__ = "temp_library"
+    __table_args__ = (UniqueConstraint("user_id", "title"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="app_user.id", index=True)
+    title: str
+    until: date
 
 
 class AuditLog(SQLModel, table=True):

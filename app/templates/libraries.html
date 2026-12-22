@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "users/_ui.html" import state_pill with context %}
+{% block title %}{{ _("Libraries") }}{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-1 mb-gap-md">
+  <h2 class="text-2xl font-bold text-on-surface tracking-tight">{{ _("Libraries") }}</h2>
+  <p class="text-sm text-on-surface-variant m-0">{{ _("Who sees what on Plex. Tick to give a library, untick to take it away, then save.") }}</p>
+</div>
+
+{% if saved is not none and saved > 0 %}
+<p class="text-status-active text-sm font-medium mb-3" role="status">{{ _("Libraries updated (users: %(n)d). Plex gets them in a moment; if it does not answer, the daily check tries again.") % {'n': saved} }}</p>
+{% endif %}
+{% if refused %}
+<div class="notice notice--warn" role="alert"><span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
+  <span>{{ _("Left as they were (users: %(n)d).") % {'n': refused} }} {{ _("At least one library must stay. To take them all away, suspend the access.") }}</span></div>
+{% endif %}
+
+{% if not sections %}
+<div class="notice notice--warn"><span class="material-symbols-outlined text-lg" aria-hidden="true">cloud_off</span>
+  <span>{{ _("Plex is not connected or does not answer: the libraries can't be read. Try again shortly.") }}</span></div>
+{% elif not rows %}
+<p class="text-on-surface-variant">{{ _("Nobody to show yet.") }}</p>
+{% else %}
+<div class="lib-toolbar">
+  <input type="search" id="libSearch" autocomplete="off" spellcheck="false" placeholder="{{ _('Search name or username…') }}" aria-label="{{ _('Search') }}">
+  {% if plans %}
+  <select id="libPlan" aria-label="{{ _('Plan') }}">
+    <option value="">{{ _("All plans") }}</option>
+    {% for p in plans %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+    <option value="-">{{ _("No plan") }}</option>
+  </select>
+  {% endif %}
+  <button type="button" id="libDiff" class="filters-btn" aria-pressed="false">
+    <span class="material-symbols-outlined text-base" aria-hidden="true">difference</span>{{ _("Only who differs from the plan") }}</button>
+</div>
+<div class="lib-toolbar lib-toolbar--all">
+  <span id="libShown" class="text-sm text-on-surface-variant" data-tpl="{{ _('For the {n} people listed:') }}"></span>
+  <select id="libAllKey" aria-label="{{ _('Library') }}">{% for s in sections %}<option value="{{ s.key }}">{{ s.title }}</option>{% endfor %}</select>
+  <button type="button" class="filters-btn" data-all="1">{{ _("Give to all") }}</button>
+  <button type="button" class="filters-btn" data-all="0">{{ _("Take from all") }}</button>
+</div>
+
+<div class="lib-wrap">
+<table class="lib-table" id="libTable">
+  <thead><tr><th scope="col">{{ _("User") }}</th>{% for s in sections %}<th scope="col">{{ s.title }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr data-user="{{ r.user.id }}" data-name="{{ r.user.real_name|lower }} {{ (r.user.plex_username or '')|lower }}" data-plan="{{ r.plan or '-' }}">
+      <th scope="row">
+        <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <a href="/users/{{ r.user.id }}/subscription" class="text-on-surface font-semibold no-underline hover:underline break-words">{{ r.user.real_name }}</a>
+          {% if r.state in ('suspended', 'expired') %}{{ state_pill(r.state) }}{% endif %}
+        </span>
+        {% if r.user.plex_username %}<span class="account-handle block break-all">@{{ r.user.plex_username }}</span>{% endif %}
+        <span class="block text-xs text-text-muted font-normal">{{ r.plan or _("No plan") }}{% if r.unset %} · {{ _("all, never chosen") }}{% endif %}</span>
+        <button type="button" class="ask-chip lib-reset" hidden{% if r.plan %} title="{{ _('Give exactly the libraries of the plan') }}"{% endif %}>{{ _("Differs: back to the plan") if r.plan else _("Back to the default libraries") }}</button>
+      </th>
+      {% for s in sections %}
+      <td><label class="lib-cell"><input type="checkbox" autocomplete="off" data-key="{{ s.key }}"{% if s.title in r.plan_set %} data-in-plan{% endif %}{% if s.title in r.have %} checked{% endif %}
+            aria-label="{{ r.user.real_name }}: {{ s.title }}"><span aria-hidden="true">{{ s.title }}</span></label>
+        {%- if s.title in r.temp and s.title not in r.have %}<small class="lib-temp">{{ _("until %(date)s") % {'date': r.temp[s.title] | localize} }}</small>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p id="libNone" class="users-count py-8 text-center" hidden>{{ _("No users match your filters.") }}</p>
+<p class="mt-3 text-xs text-text-muted">{{ _("A highlighted box is different from the plan. A date under a box means temporary access, given from the user page. For suspended people the change applies when access is given back.") }}</p>
+
+<form id="libForm" method="post" action="/libraries" class="bulk-bar" hidden>
+  <strong id="libCount" class="mr-auto text-on-surface" aria-live="polite" data-tpl="{{ _('Given: {g} · taken away: {t}') }}"></strong>
+  <span id="libEmpty" class="text-sm text-status-suspended" role="alert" hidden>{{ _("At least one library must stay. To take them all away, suspend the access.") }}</span>
+  <span class="bulk-bar__actions">
+    <button type="button" id="libUndo" class="filters-btn">{{ _("Cancel") }}</button>
+    <button type="submit" class="btn-primary h-10">{{ _("Save") }}</button>
+  </span>
+</form>
+<script>
+(function () {
+  var rows = Array.from(document.querySelectorAll('#libTable tbody tr')).map(function (tr) {
+    return { tr: tr, boxes: Array.from(tr.querySelectorAll('input')), reset: tr.querySelector('.lib-reset') };
+  });
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('libForm'), diffBtn = $('libDiff'), onlyDiff = false, saving = false;
+  var inPlan = function (b) { return 'inPlan' in b.dataset; };
+  var isChanged = function (b) { return b.checked !== b.defaultChecked; };
+  function paint() {
+    var given = 0, taken = 0, empty = false;
+    rows.forEach(function (r) {
+      var differs = false, any = false, touched = false;
+      r.boxes.forEach(function (b) {
+        var c = b.closest('td');
+        c.classList.toggle('is-diff', b.checked !== inPlan(b));
+        c.classList.toggle('is-changed', isChanged(b));
+        if (b.checked !== inPlan(b)) differs = true;
+        if (b.checked) any = true;
+        if (isChanged(b)) { touched = true; if (b.checked) given++; else taken++; }
+      });
+      r.reset.hidden = !differs;
+      // Empty and untouched: all their libraries are gone from Plex. Not a reason to block the others.
+      r.tr.classList.toggle('is-empty', touched && !any);
+      if (touched && !any) empty = true;
+    });
+    form.hidden = !(given + taken);
+    $('libCount').textContent = $('libCount').dataset.tpl.replace('{g}', given).replace('{t}', taken);
+    $('libEmpty').hidden = !empty;
+    form.querySelector('[type=submit]').disabled = empty;
+  }
+  function filter() {
+    var q = $('libSearch').value.trim().toLowerCase(), plan = $('libPlan') ? $('libPlan').value : '', n = 0;
+    rows.forEach(function (r) {
+      // As saved, not as being edited: a row must not vanish under the finger.
+      var differs = r.boxes.some(function (b) { return b.defaultChecked !== inPlan(b); });
+      var show = r.tr.dataset.name.includes(q) && (!plan || r.tr.dataset.plan === plan) && (!onlyDiff || differs);
+      r.tr.hidden = !show;
+      if (show) n++;
+    });
+    $('libNone').hidden = n > 0;
+    $('libShown').textContent = $('libShown').dataset.tpl.replace('{n}', n);
+    document.querySelectorAll('[data-all]').forEach(function (b) { b.disabled = !n; });
+  }
+  $('libTable').addEventListener('change', paint);
+  $('libSearch').addEventListener('input', filter);
+  if ($('libPlan')) $('libPlan').addEventListener('change', filter);
+  diffBtn.addEventListener('click', function () {
+    onlyDiff = !onlyDiff;
+    diffBtn.setAttribute('aria-pressed', String(onlyDiff));
+    diffBtn.classList.toggle('filters-btn--on', onlyDiff);
+    filter();
+  });
+  rows.forEach(function (r) {
+    r.reset.addEventListener('click', function () { r.boxes.forEach(function (b) { b.checked = inPlan(b); }); paint(); });
+  });
+  document.querySelectorAll('[data-all]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      rows.forEach(function (r) {
+        if (!r.tr.hidden) r.boxes.forEach(function (b) { if (b.dataset.key === $('libAllKey').value) b.checked = btn.dataset.all === '1'; });
+      });
+      paint();
+    });
+  });
+  $('libUndo').addEventListener('click', function () {
+    rows.forEach(function (r) { r.boxes.forEach(function (b) { b.checked = b.defaultChecked; }); });
+    paint();
+  });
+  form.addEventListener('submit', function () {
+    saving = true;
+    form.querySelectorAll('input').forEach(function (i) { i.remove(); });
+    rows.forEach(function (r) { r.boxes.filter(isChanged).forEach(function (b) {
+      var i = document.createElement('input');
+      i.type = 'hidden'; i.name = 'change';
+      i.value = r.tr.dataset.user + ':' + b.dataset.key + ':' + (b.checked ? 1 : 0);
+      form.appendChild(i);
+    }); });
+    form.querySelector('[type=submit]').disabled = true;
+  });
+  window.addEventListener('beforeunload', function (e) { if (!saving && !form.hidden) e.preventDefault(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  paint(); filter();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -93,13 +93,13 @@ def test_sidebar_groups_for_admin(client, db_session, login_as):
     resp = client.get("/users")
     assert resp.status_code == 200
     sidebar = _sidebar(resp)
-    for href in ("/users", "/requests", "/invites", "/broadcast", "/reports", "/audit"):
+    for href in ("/users", "/requests", "/libraries", "/invites", "/broadcast", "/reports", "/audit"):
         assert f'href="{href}"' in sidebar
     assert 'href="/settings"' not in sidebar and 'href="/plans"' not in sidebar
     assert sidebar.count('class="sidebar-group"') == 2
     assert sidebar.count('aria-current="page"') == 1
     # Collapsed, the name comes from the tooltip.
-    assert sidebar.count("data-tip=") == 6
+    assert sidebar.count("data-tip=") == 7
     assert 'id="sidebarToggle"' in resp.text
 
 
