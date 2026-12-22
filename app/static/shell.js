@@ -18,8 +18,8 @@
   function sync() {
     var text = collapsed() ? toggle.dataset.expand : toggle.dataset.collapse;
     toggle.setAttribute("aria-expanded", String(!collapsed()));
-    toggle.dataset.tip = text;
-    toggle.querySelector(".sidebar-text").textContent = text;
+    toggle.setAttribute("aria-label", text);
+    toggle.dataset.tip = text + (/Mac/.test(navigator.platform) ? " (⌘B)" : " (Ctrl+B)");
   }
   function set(state) {
     hideTip();
@@ -55,7 +55,7 @@
   function hideTip() { tip.hidden = true; }
   function showTip(e) {
     var el = e.target.closest("[data-tip]");
-    if (!el || !collapsed()) return hideTip();
+    if (!el || (!collapsed() && el !== toggle)) return hideTip();
     var r = el.getBoundingClientRect();
     tip.textContent = el.dataset.tip;
     tip.style.left = r.right + 14 + "px";

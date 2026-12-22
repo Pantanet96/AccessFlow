@@ -374,26 +374,34 @@
     .sidebar { display: flex; }
     .shell-content { padding-left: var(--sidebar-w); }
   }
-  .sidebar-brand { @apply flex items-center gap-gap-sm py-4 font-bold text-on-surface no-underline; padding-left: 1.375rem; }
+  /* As tall as the topbar. Open: brand, then the toggle at the right.
+     Collapsed: just the toggle, on the icons' axis. */
+  .sidebar-head { @apply flex items-center justify-between flex-none; height: 3.75rem; padding: 0 .75rem 0 1.375rem; }
+  .sidebar-brand { @apply flex items-center gap-gap-sm font-bold text-on-surface no-underline whitespace-nowrap; }
+  .sidebar-toggle {
+    @apply w-10 h-10 flex-none flex items-center justify-center rounded-lg bg-transparent border-0 cursor-pointer
+           text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary;
+  }
+  [data-sidebar="collapsed"] .sidebar-head { @apply justify-center; padding: 0; }
+  [data-sidebar="collapsed"] .sidebar-brand { display: none; }
+  @media (min-width: 768px) { :root:not([data-sidebar="collapsed"]) .topbar-brand { display: none; } }
   .sidebar-nav { @apply flex-1 px-gap-sm pb-gap-md; }
   .sidebar-group { @apply space-y-1; }
   .sidebar-group + .sidebar-group { @apply mt-4; }
   .sidebar-group__title { @apply relative h-6 px-gap-md m-0 flex items-center text-xs font-semibold text-text-muted; }
-  .sidebar-foot { @apply sticky bottom-0 mt-auto p-gap-sm bg-surface-container-low border-t border-outline-variant; }
-  .sidebar-foot .sidebar-link { @apply bg-transparent border-0 cursor-pointer text-left; font: inherit; }
   .sidebar-text { @apply whitespace-nowrap; }
   [data-sidebar="collapsed"] .sidebar-text { opacity: 0; }
   /* Collapsed, a group title is just a thin rule between the icons. */
   .sidebar-group__title::before { content: ""; @apply absolute inset-x-3 top-1/2 h-px bg-outline-variant opacity-0; }
   [data-sidebar="collapsed"] .sidebar-group + .sidebar-group .sidebar-group__title::before { opacity: 1; }
-  [data-sidebar="collapsed"] .sidebar-toggle__icon { transform: rotate(180deg); }
   /* Animated only while toggling, never on page load. */
   .sidebar-moving .sidebar { transition: width .2s ease; }
   .sidebar-moving .shell-content { transition: padding-left .2s ease; }
-  .sidebar-moving .sidebar-text, .sidebar-moving .sidebar-toggle__icon { transition: opacity .15s ease, transform .2s ease; }
+  .sidebar-moving .sidebar-text { transition: opacity .15s ease; }
   @media (prefers-reduced-motion: reduce) {
     .sidebar-moving .sidebar, .sidebar-moving .shell-content,
-    .sidebar-moving .sidebar-text, .sidebar-moving .sidebar-toggle__icon { transition: none; }
+    .sidebar-moving .sidebar-text { transition: none; }
   }
   /* Name of a rail icon, on hover or keyboard focus (placed by shell.js:
      inside the scrolling sidebar it would be cut off). */

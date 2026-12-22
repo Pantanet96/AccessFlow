@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Desktop: the side menu collapses to a narrow rail of icons with the button at its bottom or Ctrl+B (⌘B on Mac); the name of each section shows on hover. The choice is remembered on the device, and on smaller screens the menu starts collapsed.
+- Desktop: the side menu collapses to a narrow rail of icons with the button at its top or Ctrl+B (⌘B on Mac); the name of each section shows on hover. The choice is remembered on the device, and on smaller screens the menu starts collapsed.
 - Desktop: menu sections are grouped (Management, Activity, System). Profile and Sign out moved to an account menu at the top right, and the app name is no longer shown twice. The phone keeps its bottom bar.
 
 ## [1.8.3] - 2026-12-07

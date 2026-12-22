@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 00:50+0100\n"
+"POT-Creation-Date: 2026-12-22 00:56+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -79,63 +79,63 @@ msgstr ""
 msgid "This password is too common."
 msgstr ""
 
-#: app/templates/base.html:244 app/templates/base.html:250
-#: app/templates/base.html:257 app/templates/settings.html:14
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258 app/templates/settings.html:14
 #: app/templates/subscriptions/detail.html:17 app/templates/users/list.html:3
 #: app/templates/users/list.html:9 app/templating.py:101
 msgid "Users"
 msgstr ""
 
-#: app/templates/base.html:244 app/templates/base.html:250
-#: app/templates/base.html:257 app/templates/requests.html:2
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:45
 #: app/templating.py:102
 msgid "Collect"
 msgstr ""
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:252 app/templates/base.html:259
 #: app/templates/invites/list.html:2 app/templating.py:105
 msgid "Invites"
 msgstr ""
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:252 app/templates/base.html:259
 #: app/templates/broadcast.html:2 app/templating.py:106
 msgid "Broadcast"
 msgstr ""
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:253 app/templates/base.html:260
 #: app/templates/reports.html:2 app/templates/reports.html:7
 #: app/templating.py:107
 msgid "Reports"
 msgstr ""
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:253 app/templates/base.html:260
 #: app/templating.py:108
 msgid "Audit log"
 msgstr ""
 
-#: app/templates/base.html:260 app/templates/plans.html:2
+#: app/templates/base.html:261 app/templates/plans.html:2
 #: app/templates/plans.html:6 app/templating.py:111
 msgid "Plans"
 msgstr ""
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:245 app/templating.py:113
+#: app/templates/base.html:246 app/templating.py:113
 msgid "Sent notifications"
 msgstr ""
 
-#: app/templates/base.html:239 app/templating.py:115
+#: app/templates/base.html:240 app/templating.py:115
 msgid "My subscription"
 msgstr ""
 
-#: app/templates/base.html:176 app/templates/base.html:240
-#: app/templates/base.html:246 app/templates/base.html:253
-#: app/templates/base.html:261 app/templating.py:116
+#: app/templates/base.html:177 app/templates/base.html:241
+#: app/templates/base.html:247 app/templates/base.html:254
+#: app/templates/base.html:262 app/templating.py:116
 msgid "Profile"
 msgstr ""
 
-#: app/templates/base.html:261 app/templates/settings.html:2
+#: app/templates/base.html:262 app/templates/settings.html:2
 #: app/templates/settings.html:8 app/templating.py:118
 msgid "Settings"
 msgstr ""
@@ -907,8 +907,8 @@ msgstr ""
 msgid "Email preview"
 msgstr ""
 
-#: app/templates/base.html:6 app/templates/base.html:121
-#: app/templates/base.html:154 app/templates/index.html:5
+#: app/templates/base.html:6 app/templates/base.html:122
+#: app/templates/base.html:155 app/templates/index.html:5
 msgid "AccessFlow"
 msgstr ""
 
@@ -924,173 +924,173 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: app/templates/base.html:123 app/templates/subscriptions/detail.html:119
-msgid "Sections"
-msgstr ""
-
-#: app/templates/base.html:136 app/templates/base.html:138
+#: app/templates/base.html:125
 msgid "Collapse menu"
 msgstr ""
 
-#: app/templates/base.html:136
+#: app/templates/base.html:125
 msgid "Expand menu"
 msgstr ""
 
-#: app/templates/base.html:159 app/templates/profile.html:111
+#: app/templates/base.html:131 app/templates/subscriptions/detail.html:119
+msgid "Sections"
+msgstr ""
+
+#: app/templates/base.html:160 app/templates/profile.html:111
 msgid "Language"
 msgstr ""
 
-#: app/templates/base.html:168 app/templates/subscriptions/detail.html:354
+#: app/templates/base.html:169 app/templates/subscriptions/detail.html:354
 #: app/templates/subscriptions/detail.html:357
 msgid "Account"
 msgstr ""
 
-#: app/templates/base.html:191
+#: app/templates/base.html:192
 msgid ""
 "Your password does not meet the requirements (at least 12 characters, not"
 " a common password, without the username)."
 msgstr ""
 
-#: app/templates/base.html:191
+#: app/templates/base.html:192
 msgid "Change it"
 msgstr ""
 
-#: app/templates/base.html:192
+#: app/templates/base.html:193
 msgid ""
 "The file INITIAL_SUPERADMIN_PASSWORD.txt is still in the data folder: "
 "delete it from the server."
 msgstr ""
 
-#: app/templates/base.html:193
+#: app/templates/base.html:194
 msgid "Two-step verification is off. Recommended for the superadmin account."
 msgstr ""
 
-#: app/templates/base.html:193
+#: app/templates/base.html:194
 msgid "Turn it on"
 msgstr ""
 
-#: app/templates/base.html:205 app/templates/index.html:32
+#: app/templates/base.html:206 app/templates/index.html:32
 msgid "Dismiss"
 msgstr ""
 
-#: app/templates/base.html:218
+#: app/templates/base.html:219
 msgid ""
 "AccessFlow is an independent project, not affiliated with or endorsed by "
 "Plex, Inc."
 msgstr ""
 
-#: app/templates/base.html:238 app/templates/base.html:243
-#: app/templates/base.html:249 app/templates/base.html:256
+#: app/templates/base.html:239 app/templates/base.html:244
+#: app/templates/base.html:250 app/templates/base.html:257
 msgid "Welcome!"
 msgstr ""
 
-#: app/templates/base.html:238
+#: app/templates/base.html:239
 msgid ""
 "AccessFlow helps you keep track of your Plex subscription: expiry, "
 "renewals and notifications, all in one place."
 msgstr ""
 
-#: app/templates/base.html:239
+#: app/templates/base.html:240
 msgid ""
 "This is where you'll find your active plan, its expiry date and your "
 "payment status."
 msgstr ""
 
-#: app/templates/base.html:240 app/templates/base.html:246
-#: app/templates/base.html:253
+#: app/templates/base.html:241 app/templates/base.html:247
+#: app/templates/base.html:254
 msgid "Here you can manage your email, Telegram ID and expiry notifications."
 msgstr ""
 
-#: app/templates/base.html:243
+#: app/templates/base.html:244
 msgid ""
 "AccessFlow helps you manage accounts and collect outstanding payments for"
 " your Plex library."
 msgstr ""
 
-#: app/templates/base.html:244 app/templates/base.html:250
-#: app/templates/base.html:257
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258
 msgid "Users & Collect"
 msgstr ""
 
-#: app/templates/base.html:244
+#: app/templates/base.html:245
 #, python-format
 msgid ""
 "\"%(users)s\" manages accounts within your permissions; \"%(collect)s\" "
 "tracks payments still to be collected."
 msgstr ""
 
-#: app/templates/base.html:245
+#: app/templates/base.html:246
 msgid ""
 "Here you can review the renewal and expiry notifications already sent to "
 "users."
 msgstr ""
 
-#: app/templates/base.html:249 app/templates/base.html:256
+#: app/templates/base.html:250 app/templates/base.html:257
 msgid ""
 "AccessFlow centralizes user management, subscriptions and communication "
 "for your Plex library."
 msgstr ""
 
-#: app/templates/base.html:250 app/templates/base.html:257
+#: app/templates/base.html:251 app/templates/base.html:258
 #, python-format
 msgid ""
 "\"%(users)s\" manages every account; \"%(collect)s\" tracks payments "
 "still to be collected."
 msgstr ""
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:252 app/templates/base.html:259
 msgid "Invites & Broadcast"
 msgstr ""
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:252 app/templates/base.html:259
 #, python-format
 msgid ""
 "\"%(invites)s\" brings in new members; \"%(broadcast)s\" sends a message "
 "to everyone at once."
 msgstr ""
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:253 app/templates/base.html:260
 msgid "Reports & Audit log"
 msgstr ""
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:253 app/templates/base.html:260
 #, python-format
 msgid ""
 "\"%(reports)s\" gives you subscription and revenue stats; \"%(audit)s\" "
 "is the full action history."
 msgstr ""
 
-#: app/templates/base.html:260
+#: app/templates/base.html:261
 msgid ""
 "This is where you configure the subscription plans available to invite "
 "users into."
 msgstr ""
 
-#: app/templates/base.html:261
+#: app/templates/base.html:262
 msgid "Settings & Profile"
 msgstr ""
 
-#: app/templates/base.html:261
+#: app/templates/base.html:262
 #, python-format
 msgid ""
 "\"%(settings)s\" configures Plex, SMTP and Telegram; \"%(profile)s\" "
 "manages your own account."
 msgstr ""
 
-#: app/templates/base.html:282
+#: app/templates/base.html:283
 msgid "Skip"
 msgstr ""
 
-#: app/templates/base.html:285 app/templates/login_mfa.html:34
+#: app/templates/base.html:286 app/templates/login_mfa.html:34
 #: app/templates/settings_plex_select.html:35
 msgid "Back"
 msgstr ""
 
-#: app/templates/base.html:286 app/templates/base.html:287
+#: app/templates/base.html:287 app/templates/base.html:288
 msgid "Next"
 msgstr ""
 
-#: app/templates/base.html:286 app/templates/profile_mfa.html:21
+#: app/templates/base.html:287 app/templates/profile_mfa.html:21
 msgid "Done"
 msgstr ""
 
