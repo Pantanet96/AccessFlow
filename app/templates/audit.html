@@ -162,7 +162,7 @@
           {% if e.raw %}
           <div class="mt-[.3rem]"><strong>{{ _("Details") }}:</strong></div>
           {% for k, v in e.raw.items() %}
-          <div class="ml-4"><code>{{ k }}</code>: {{ v }}</div>
+          <div class="ml-4"><code>{{ k }}</code>: {{ v | localize }}</div>
           {% endfor %}
           {% else %}
           <div class="mt-[.3rem] opacity-70">{{ _("No extra details recorded.") }}</div>

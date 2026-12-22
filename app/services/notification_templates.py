@@ -12,7 +12,6 @@ static markup (*bold*, _italics_) stays literal in the template.
 import html as _htmlmod
 import logging
 import re
-from datetime import date
 from pathlib import Path
 
 from jinja2 import ChainableUndefined, Environment, pass_context
@@ -20,7 +19,7 @@ from jinja2.sandbox import SandboxedEnvironment
 from sqlmodel import Session
 
 from app.config import get_settings
-from app.i18n import LOCALES, format_day
+from app.i18n import LOCALES, localize_iso
 from app.services import email_blocks, notification_texts, settings_store
 
 PARTS = ("email_subject", "email_html", "telegram")
@@ -109,6 +108,20 @@ SAMPLE_CTX = {
 }
 
 
+@pass_context
+def _localize(ctx, value):
+    """Runs on everything a template prints: {{ expiry_date }} is ISO in the
+    context, and reaches people as their language writes it. Templates an admin
+    customized get this too."""
+    return localize_iso(value, ctx.get("_locale")) if isinstance(value, str) else value
+
+
+@pass_context
+def _tg_filter(ctx, value) -> str:
+    # Before the escaping, which would hide the date from _localize.
+    return _tg(_localize(ctx, value))
+
+
 def _tg(value) -> str:
     """Escape a dynamic value for Telegram MarkdownV2."""
     return re.sub(r"([_*\[\]()~`>#+\-=|{}.!\\])", r"\\\1", str(value))
@@ -119,7 +132,10 @@ _env = SandboxedEnvironment(  # Fix #5: admin-editable templates run in a sandbo
     autoescape=False,              # plain text + markdown; html parts escape vars with |e
     trim_blocks=True,
     lstrip_blocks=True,
+    finalize=_localize,
 )
+
+
 def _money(amount) -> str:
     """Format an amount (major units) with the configured display currency.
     EUR -> '5.00 €', USD -> '$5.00', 'none' -> '5.00'. Never converts."""
@@ -199,11 +215,14 @@ def _longdate(ctx, value) -> str:
 
 @pass_context
 def _day(ctx, value) -> str:
-    """The short date, for Telegram: 22-07-2026 in Italian."""
-    try:
-        return format_day(date.fromisoformat(str(value)), ctx.get("_locale"))
-    except ValueError:
-        return str(value)  # 'illimitato'
+    """The short date. Every printed date gets it anyway (_localize); kept for
+    templates saved from the 1.8.12 defaults, which spell it out."""
+    return localize_iso(value, ctx.get("_locale"))
+
+
+@pass_context
+def _facts(ctx, *pairs) -> str:
+    return email_blocks.facts(*(_localize(ctx, p) for p in pairs))
 
 
 @pass_context
@@ -219,7 +238,7 @@ def _rows(ctx, items) -> str:
     )
 
 
-_env.filters["tg"] = _tg
+_env.filters["tg"] = _tg_filter
 _env.filters["money"] = _money
 _env.filters["tgmoney"] = _tgmoney
 _env.filters["longdate"] = _longdate
@@ -231,7 +250,7 @@ _env.filters["day"] = _day
 _env.globals.update(
     button=email_blocks.button,
     notice=email_blocks.notice,
-    facts=email_blocks.facts,
+    facts=_facts,
     rows=_rows,
 )
 

@@ -10,6 +10,8 @@ compile .po -> .mo (pybabel), and keeping it out of the runtime image drops
 """
 import contextvars
 import gettext as _gettext
+import re
+from datetime import date
 from pathlib import Path
 
 from app.config import get_settings
@@ -31,6 +33,7 @@ _DAY_FORMATS = {
     "es": "%d/%m/%Y",
     "pt": "%d/%m/%Y",
 }
+_ISO_DAY = re.compile(r"[0-9]{4}-[0-9]{2}(-[0-9]{2})?")
 _TRANS_DIR = Path(__file__).resolve().parent / "translations"
 _current_locale: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "locale", default=None
@@ -81,6 +84,22 @@ def translate(message: str, locale: str) -> str:
 
 def format_day(day, locale: str) -> str:
     return day.strftime(_DAY_FORMATS.get(locale, "%Y-%m-%d"))
+
+
+def localize_iso(value, locale: str) -> str:
+    """"2026-07-22" (or the month "2026-07") as people write it in `locale`.
+    Anything else comes back unchanged, so it is safe on any text."""
+    text = str(value)
+    if not _ISO_DAY.fullmatch(text):
+        return text
+    month_only = len(text) == 7
+    try:
+        day = date.fromisoformat(text + "-01" if month_only else text)
+    except ValueError:
+        return text  # 2026-13-99
+    if month_only:
+        return day.strftime(_DAY_FORMATS[locale][3:]) if locale in _DAY_FORMATS else text
+    return format_day(day, locale)
 
 
 def N_(message: str) -> str:
