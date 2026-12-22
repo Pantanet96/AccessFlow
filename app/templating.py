@@ -1,7 +1,9 @@
 """Shared Jinja2Templates instance (i18n installed)."""
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode
 
 from fastapi.templating import Jinja2Templates
+from starlette.routing import Match
 
 from app import __version__, i18n
 from app.i18n import N_, gettext as _, install_jinja_i18n
@@ -215,6 +217,33 @@ def settings_nav() -> list[tuple[str, list[tuple[str, str, str, str]]]]:
 
 
 templates.env.globals["settings_nav"] = settings_nav
+
+
+def language_url(request, group: str | None = None) -> str:
+    """This page, up to a "locale=" for the language menu to complete.
+
+    A page that answers a form (Telegram test, a rejected save) has an address
+    that only takes POST, and opening it again is a 405: there it is the
+    settings section (`group`), or the nearest page above that opens."""
+    path = request.url.path
+    if request.method != "POST":
+        query = [(k, v) for k, v in request.query_params.multi_items() if k != "locale"]
+    elif group:
+        path, _sep, raw = next(
+            href for _title, items in settings_nav() for slug, href, _i, _l in items if slug == group
+        ).partition("?")
+        query = parse_qsl(raw)
+    else:
+        query = []
+        while path != "/" and not any(
+            r.matches({**request.scope, "method": "GET", "path": path})[0] is Match.FULL
+            for r in request.app.routes
+        ):
+            path = path.rsplit("/", 1)[0] or "/"
+    return f"{path}?{urlencode([*query, ('locale', '')])}"
+
+
+templates.env.globals["language_url"] = language_url
 templates.env.globals["nav_items"] = nav_items
 templates.env.globals["nav_groups"] = nav_groups
 templates.env.globals["nav_primary"] = nav_primary

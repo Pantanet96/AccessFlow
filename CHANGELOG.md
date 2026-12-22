@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings: a menu on the left with one section at a time, using the whole width of the screen. On the phone the menu is a list at the top. Old links keep working.
 - Plain background instead of the photo, on every page and in every theme.
 
+### Fixed
+
+- Changing language right after a test or a rejected save showed `Method Not Allowed`. The language menu now also keeps the open section and the filters.
+
 ## [1.8.13] - 2026-12-22
 
 ### Fixed

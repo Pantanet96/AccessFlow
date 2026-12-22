@@ -157,12 +157,16 @@
       </a>
       {% if current_user %}<span class="topbar-title" id="topbarTitle" aria-hidden="true">{{ self.title() }}</span>{% endif %}
       <span class="flex-1"></span>
+      {#- hide_language: pages showing a secret once, lost by opening another. -#}
+      {% if not hide_language %}
       <select class="lang-select" aria-label="{{ _('Language') }}"
-              onchange="if(this.value){window.location.href='?locale='+this.value;}">
+              data-url="{{ language_url(request, group) }}"
+              onchange="window.location.href=this.dataset.url+this.value">
         {% for loc, name in languages.items() %}
         <option value="{{ loc }}" {% if get_locale() == loc %}selected{% endif %}>{{ name }}</option>
         {% endfor %}
       </select>
+      {% endif %}
       {% if current_user %}
       {#- Desktop only: on the phone Profile and Sign out are in the bottom nav. -#}
       <details class="account-menu" id="accountMenu">
