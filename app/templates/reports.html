@@ -204,6 +204,7 @@
             <td class="px-4 py-3" data-label="{{ _('Days left') }}">{{ r.days_left }}</td>
             <td class="px-4 py-3" data-label="{{ _('Status') }}">
               {% if r.pending_renewal %}<span class="badge badge--suspended">{{ _("Awaiting confirmation") }}</span>
+              {% elif r.wont_renew %}<span class="badge badge--cancelled">{{ _("Won't renew") }}</span>
               {% else %}<span class="badge badge--cancelled">{{ _("Not yet renewed") }}</span>{% endif %}
             </td>
             <td class="px-4 py-3" data-label="">

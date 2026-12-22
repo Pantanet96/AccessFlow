@@ -27,8 +27,10 @@ def _next_redirect(next_url: str, default: str = "/users") -> RedirectResponse:
 
 
 def _remindable(user: AppUser, info: dict | None, push_ids: set[int]) -> bool:
-    """A reminder needs an expiry date and a channel to arrive on."""
-    return bool(info and info["expiry"] and channels(user, push_ids))
+    """A reminder needs an expiry date, a channel to arrive on and somebody who
+    may still renew."""
+    return bool(info and info["expiry"] and not info["wont_renew"]
+                and channels(user, push_ids))
 
 
 def _render_list(request, viewer, session, error=None, message=None,

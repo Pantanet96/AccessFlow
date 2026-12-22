@@ -82,6 +82,7 @@ def subscription_detail(
     can_extend_trial = is_trial_sub and has_capability(viewer, Capability.change_plan_any)
     reminder_sent = request.query_params.get("sent")
     suspend_failed = bool(request.query_params.get("suspend_failed"))
+    remove_failed = bool(request.query_params.get("remove_failed"))
     can_change_paid = can_manage and has_capability(viewer, Capability.change_plan_paid)
     can_change_any = can_manage and has_capability(viewer, Capability.change_plan_any)
     plans = sub_svc.list_plans(session) if (can_change_paid or can_change_any) else []
@@ -113,7 +114,7 @@ def subscription_detail(
     )
     info = (
         {**meta, "plan": plan.name if plan else "—", "expiry": sub.expiry_at,
-         "_active": sub.status == SubscriptionStatus.active}
+         "wont_renew": sub.wont_renew, "_active": sub.status == SubscriptionStatus.active}
         if sub else None
     )
     manager = session.get(AppUser, target.manager_id) if target.manager_id else None
@@ -166,6 +167,7 @@ def subscription_detail(
             "can_remind": can_remind,
             "reminder_sent": reminder_sent,
             "suspend_failed": suspend_failed,
+            "remove_failed": remove_failed,
             "temp_refused": bool(request.query_params.get("temp_refused")),
             "today": local_date(utcnow()).isoformat(),
             "no_library": bool(request.query_params.get("no_library")),
@@ -277,6 +279,7 @@ def set_expiry(
         sub.expiry_at = datetime.strptime(expiry_date, "%Y-%m-%d")
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date")
+    sub.wont_renew = False  # a new date is a new period
     if local_date(sub.expiry_at) >= local_date(utcnow()):
         # Moved back into the future: no longer overdue. The daily scan flips
         # it to expired again once the new date passes.
@@ -431,6 +434,28 @@ def create_renewal(
     )
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@router.post("/subscriptions/{sub_id}/wont-renew")
+def wont_renew(
+    sub_id: int,
+    value: bool = Form(True),
+    next: str = Form(""),
+    viewer: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    sub = session.get(Subscription, sub_id)
+    _load_sub_for_renew(session, viewer, sub)
+    if sub.status == SubscriptionStatus.cancelled or sub.expiry_at is None:
+        raise HTTPException(status_code=400)
+    if sub.wont_renew != value:
+        sub_svc.set_wont_renew(session, sub, value)
+        audit.record(session, viewer.id, "wont_renew" if value else "wont_renew_undo",
+                     "app_user", sub.user_id)
+    return RedirectResponse(
+        "/requests" if next == "/requests" else f"/users/{sub.user_id}/subscription",
+        status_code=status.HTTP_303_SEE_OTHER,
     )
 
 

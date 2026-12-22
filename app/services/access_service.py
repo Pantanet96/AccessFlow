@@ -204,7 +204,10 @@ def add_to_friends(session: Session, user: AppUser, actor_id: int | None) -> boo
     return True
 
 
-def remove_from_plex(session: Session, user: AppUser) -> None:
+def remove_from_plex(session: Session, user: AppUser) -> bool:
+    """False if Plex refused or did not respond: nothing changed, try again."""
+    if user.plex_email and not _safe(plex_service.remove_friend, user.plex_email):
+        return False
     # Also suspend: resync_libraries / reconcile_all skip suspended users only,
     # so an active flag would re-invite the user on the next daily run.
     # "Reactivate access" is the way back (share() re-invites).
@@ -212,9 +215,8 @@ def remove_from_plex(session: Session, user: AppUser) -> None:
     user.plex_removed_at = utcnow()
     session.add(user)
     session.commit()
-    if user.plex_email:
-        _safe(plex_service.remove_friend, user.plex_email)
     _ov_delete(user)
+    return True
 
 
 def grant_overseerr(session: Session, user: AppUser) -> None:
@@ -401,7 +403,9 @@ def reconcile_all(session: Session, now: datetime | None = None) -> int:
             _ov_enable(session, user)
         if sub.expiry_at is None:
             continue
-        if now > sub.expiry_at + timedelta(days=user.grace_days):
+        # The grace is time to pay: none for who said they won't renew.
+        grace = 0 if sub.wont_renew else user.grace_days
+        if now > sub.expiry_at + timedelta(days=grace):
             if suspend(session, user):
                 suspended += 1
                 audit.record(session, None, "suspend_access", "app_user", user.id)

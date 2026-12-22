@@ -187,15 +187,16 @@ def earnings(
         if _has_paid_renewal(session, sub.id, cur_start, next_start):
             renewed_ids.add(sub.id)
         else:
-            unpaid += 1
-            current_collectable += plan.price_cents
+            unpaid += 1  # who won't renew still counts in the renewal rate
+            if not sub.wont_renew:
+                current_collectable += plan.price_cents
     renewed = len(renewed_ids)
     due = renewed + unpaid
 
     next_projected = 0
     for sub in _subs_expiring(session, next_start, nn_start, uids):
         plan = session.get(Plan, sub.plan_id)
-        if plan is not None and plan.is_paid:
+        if plan is not None and plan.is_paid and not sub.wont_renew:
             next_projected += plan.price_cents
 
     paying = _active_paying(session, uids)
@@ -369,6 +370,7 @@ def upcoming_expiries(
                 "expiry": sub.expiry_at,
                 "days_left": (local_date(sub.expiry_at) - local_date(ref)).days,
                 "pending_renewal": pending,
+                "wont_renew": sub.wont_renew,
             }
         )
     return rows

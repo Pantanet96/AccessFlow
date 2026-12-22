@@ -30,6 +30,11 @@ TYPES: dict[str, list[str]] = {
     "user_expiry": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended"],
     "manager_collect": ["name", "user_name", "plan_name", "expiry_date", "days", "amount_eur"],
     "user_overdue": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended"],
+    # Trials have their own words, and the prices of the plans chosen for it.
+    "user_trial_expiry": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended",
+                          "offers"],
+    "user_trial_overdue": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended",
+                           "offers"],
     "manager_overdue": ["name", "user_name", "plan_name", "expiry_date", "amount_eur"],
     "manager_digest": ["name", "items", "count", "window_days", "total_eur"],
     "manager_trial_removal": ["name", "user_name", "plan_name", "expiry_date", "days"],
@@ -97,6 +102,7 @@ SAMPLE_CTX = {
         {"user_name": "Lucia Bianchi", "plan_name": "Gold",
          "expiry_date": "2026-07-25", "days_left": 6, "amount_eur": "50.00"},
     ],
+    "offers": [{"name": "Bronze (1 mese)", "amount_eur": "5.00"}],
     "count": 2,
     "window_days": 14,
     "total_eur": "55.00",
@@ -472,38 +478,97 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "{% if count > 25 %}\\+{{ count - 25 }} not shown\n{% endif %}"
         "Total: *{{ total_eur|tgmoney }}*",
     ),
-    # ---- manager_trial_removal (lapsed trial still on the Plex server) ----
+    # ---- user_trial_expiry (the trial is about to end) ----
+    ("user_trial_expiry", "email_subject"): _d(
+        "La tua prova finisce tra {{ days }} giorni",
+        "Your trial ends in {{ days }} day(s)",
+    ),
+    ("user_trial_expiry", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p><p>la tua prova finisce il <strong>"
+        "{{ expiry_date|longdate }}</strong>.</p>{% if offers %}<p>Questi sono i prezzi:"
+        "{% for o in offers %}<br>• {{ o.name|e }}: <strong>{{ o.amount_eur|money }}"
+        "</strong>{% endfor %}</p>{% endif %}<p>Se vuoi continuare, scrivi al tuo "
+        'referente.</p>{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p><p>your trial ends on <strong>{{ expiry_date|longdate }}"
+        "</strong>.</p>{% if offers %}<p>These are the prices:{% for o in offers %}<br>• "
+        "{{ o.name|e }}: <strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>"
+        "{% endif %}<p>If you want to go on, write to your manager.</p>"
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_trial_expiry", "telegram"): _d(
+        "⏳ Ciao {{ name|tg }}, la tua prova finisce il {{ expiry_date|tg }}\\."
+        "{% if offers %}\nQuesti sono i prezzi:{% for o in offers %}\n• {{ o.name|tg }}: *"
+        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif %}\nSe vuoi continuare, scrivi al "
+        "tuo referente\\.",
+        "⏳ Hi {{ name|tg }}, your trial ends on {{ expiry_date|tg }}\\.{% if offers %}\n"
+        "These are the prices:{% for o in offers %}\n• {{ o.name|tg }}: *"
+        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif %}\nIf you want to go on, write "
+        "to your manager\\.",
+    ),
+    # ---- user_trial_overdue (last day / over, with grace or suspended) ----
+    ("user_trial_overdue", "email_subject"): _d(
+        "{% if days == 0 %}La tua prova finisce oggi{% else %}La tua prova è finita"
+        "{% endif %}",
+        "{% if days == 0 %}Your trial ends today{% else %}Your trial is over{% endif %}",
+    ),
+    ("user_trial_overdue", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>{% if days == 0 %}<p>la tua prova finisce oggi.</p>"
+        "{% elif suspended %}"
+        "{{ notice(\"La tua prova è finita e l'accesso è sospeso.\", \"stop\") }}{% else %}"
+        '{{ notice("La tua prova è finita. Hai ancora " ~ grace_left ~ " giorni prima della sospensione.", "warn") }}'
+        "{% endif %}{% if offers %}<p>Questi sono i prezzi:{% for o in offers %}<br>• "
+        "{{ o.name|e }}: <strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>"
+        "{% endif %}<p>Se vuoi continuare, scrivi al tuo referente.</p>"
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>{% if days == 0 %}<p>your trial ends today.</p>"
+        "{% elif suspended %}"
+        '{{ notice("Your trial is over and access is suspended.", "stop") }}{% else %}'
+        '{{ notice("Your trial is over. You have " ~ grace_left ~ " day(s) left before access is suspended.", "warn") }}'
+        "{% endif %}{% if offers %}<p>These are the prices:{% for o in offers %}<br>• "
+        "{{ o.name|e }}: <strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>"
+        "{% endif %}<p>If you want to go on, write to your manager.</p>"
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_trial_overdue", "telegram"): _d(
+        "{% if days == 0 %}⏳ Ciao {{ name|tg }}, la tua prova finisce oggi\\."
+        "{% elif suspended %}🚫 Ciao {{ name|tg }}, la tua prova è finita e l'accesso è "
+        "sospeso\\.{% else %}⚠️ Ciao {{ name|tg }}, la tua prova è finita\\. Hai ancora "
+        "{{ grace_left }} giorni prima della sospensione\\.{% endif %}{% if offers %}\n"
+        "Questi sono i prezzi:{% for o in offers %}\n• {{ o.name|tg }}: *"
+        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif %}\nSe vuoi continuare, scrivi al "
+        "tuo referente\\.",
+        "{% if days == 0 %}⏳ Hi {{ name|tg }}, your trial ends today\\.{% elif suspended %}"
+        "🚫 Hi {{ name|tg }}, your trial is over and access is suspended\\.{% else %}⚠️ Hi "
+        "{{ name|tg }}, your trial is over\\. You have {{ grace_left }} day\\(s\\) left "
+        "before access is suspended\\.{% endif %}{% if offers %}\nThese are the prices:"
+        "{% for o in offers %}\n• {{ o.name|tg }}: *{{ o.amount_eur|tgmoney }}*{% endfor %}"
+        "{% endif %}\nIf you want to go on, write to your manager\\.",
+    ),
+    # ---- manager_trial_removal (plan or trial over, still on the Plex server) ----
     ("manager_trial_removal", "email_subject"): _d(
-        "Da rimuovere dal server: {{ user_name }} — prova scaduta da {{ days }} giorni",
-        "Remove from the server: {{ user_name }} — trial expired {{ days }} days ago",
+        "Da togliere dal server: {{ user_name }}",
+        "Remove from the server: {{ user_name }}",
     ),
     ("manager_trial_removal", "email_html"): _d(
         "<p>Ciao {{ name|e }},</p>"
-        '{{ notice("La prova di " ~ user_name ~ " è scaduta da " ~ days ~'
-        ' " giorni e non è stata rinnovata.", "warn") }}'
-        '{{ facts("Utente", user_name, "Piano", plan_name,'
-        ' "Scaduta il", expiry_date|longdate) }}'
-        "<p>Le librerie sono già nascoste, ma l'utente è ancora sul server Plex. "
-        "Se non rinnova, va tolto dal server con <strong>Rimuovi da Plex</strong> "
-        "(azione riservata agli admin).</p>"
-        '{{ button(site_url, "Apri " ~ brand) }}',
+        "{{ notice(\"L'abbonamento di \" ~ user_name ~ \" è scaduto il \" ~ (expiry_date|longdate) ~ \" e non è stato rinnovato.\", \"warn\") }}"
+        '{{ facts("Utente", user_name, "Piano", plan_name, "Scaduto il", expiry_date|longdate) }}'
+        "<p>Le librerie sono già nascoste, ma l'utente è ancora sul server Plex. Se non "
+        "rinnova, un admin può toglierlo dalla home o con <strong>Rimuovi da Plex</strong> "
+        'nella sua pagina.</p>{{ button(site_url, "Apri " ~ brand) }}',
         "<p>Hello {{ name|e }},</p>"
-        '{{ notice(user_name ~ "\'s trial expired " ~ days ~'
-        ' " days ago and was not renewed.", "warn") }}'
-        '{{ facts("User", user_name, "Plan", plan_name,'
-        ' "Expired on", expiry_date|longdate) }}'
-        "<p>The libraries are already hidden, but the user is still on the Plex "
-        "server. If they don't renew, they should be taken off with <strong>Remove "
-        "from Plex</strong> (admins only).</p>"
+        '{{ notice("The subscription of " ~ user_name ~ " expired on " ~ (expiry_date|longdate) ~ " and was not renewed.", "warn") }}'
+        '{{ facts("User", user_name, "Plan", plan_name, "Expired on", expiry_date|longdate) }}'
+        "<p>The libraries are already hidden, but the user is still on the Plex server. If "
+        "they don't renew, an admin can take them off from the home page or with "
+        "<strong>Remove from Plex</strong> on their page.</p>"
         '{{ button(site_url, "Open " ~ brand) }}',
     ),
     ("manager_trial_removal", "telegram"): _d(
-        "🧹 *{{ user_name|tg }}* — prova scaduta il {{ expiry_date|tg }} "
-        "\\({{ days }}g fa\\), non rinnovata\\. È ancora sul server Plex: "
-        "se non rinnova, va rimosso\\.",
-        "🧹 *{{ user_name|tg }}* — trial expired {{ expiry_date|tg }} "
-        "\\({{ days }}d ago\\), not renewed\\. Still on the Plex server: "
-        "they should be removed if they don't renew\\.",
+        "🧹 *{{ user_name|tg }}* — scaduto il {{ expiry_date|tg }} e non rinnovato\\. È "
+        "ancora sul server Plex: se non rinnova, va tolto\\.",
+        "🧹 *{{ user_name|tg }}* — expired on {{ expiry_date|tg }} and not renewed\\. Still "
+        "on the Plex server: they should be removed if they don't renew\\.",
     ),
     # ---- manager_renewal_request (a user asked to renew) ----
     ("manager_renewal_request", "email_subject"): _d(

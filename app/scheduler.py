@@ -37,7 +37,7 @@ def _run_expiry_scan() -> str | None:
         run_expiry_scan,
         run_library_end_reminders,
         run_manager_digests,
-        run_trial_removal_reminders,
+        run_removal_reminders,
     )
 
     from app.services.temp_access import end_lapsed
@@ -61,8 +61,8 @@ def _run_expiry_scan() -> str | None:
         ("expire_invites", expire_invites),
         # Weekly per-manager collect digest (only fires on each manager's weekday).
         ("manager_digests", run_manager_digests),
-        # Trials lapsed 15+ days ago, still on Plex: ask staff to remove (once).
-        ("trial_removal_reminders", run_trial_removal_reminders),
+        # Trial or plan over, still on Plex: ask staff to remove (once).
+        ("trial_removal_reminders", run_removal_reminders),
         # Trim notification_log to the admin-configured retention window (no-op at 0).
         ("prune_notifications", prune_old_notifications),
     )

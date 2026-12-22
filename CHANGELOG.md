@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Won't renew**, on the user page and in Collect: for someone who told you they are leaving. Access stays until the expiry date, reminders stop, and a renewal waiting for payment is cancelled. It can be undone at any time.
+- Home page: one list, **To remove from the server**, with everyone to take off Plex: who won't renew (from the day after expiry), and trials and paid plans not renewed for 15 days. Admins can tick several people and remove them together; their page and history stay in AccessFlow.
+- Plans: a paid plan can show its price in the messages sent when a trial ends (**Show its price in the end-of-trial messages**, off by default). Email and Telegram only: push notifications never contain prices.
+
+### Changed
+
+- Trials have their own messages before and after the end, instead of the ones about renewing a subscription. Both can be edited in Settings.
+- Collect no longer lists people already removed from Plex, who said they won't renew, or who are in the list to remove from the server.
+
+### Fixed
+
+- Remove from Plex: if Plex does not respond, the page says so and nothing changes. Before, the user was marked as removed while still on the server.
+- Plans page: no more sideways scrolling on phones.
+
 ## [1.9.2] - 2026-12-22
 
 ### Changed

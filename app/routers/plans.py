@@ -72,6 +72,7 @@ def create_plan(
     duration_months: str = Form(""),
     duration_days: str = Form(""),
     libraries: list[str] = Form(default=[]),
+    offer_after_trial: bool = Form(False),
     viewer: AppUser = Depends(require_role(Role.superadmin)),
     session: Session = Depends(get_session),
 ):
@@ -84,6 +85,7 @@ def create_plan(
             duration_months=_int_or_none(duration_months),
             duration_days=_int_or_none(duration_days),
             libraries=libraries or None,
+            offer_after_trial=offer_after_trial,
         )
     except plans_svc.PlanNoDuration:
         return _no_duration(request, viewer, session)
@@ -101,6 +103,7 @@ def edit_plan(
     duration_days: str = Form(""),
     active: str = Form("false"),
     libraries: list[str] = Form(default=[]),
+    offer_after_trial: bool = Form(False),
     viewer: AppUser = Depends(require_role(Role.superadmin)),
     session: Session = Depends(get_session),
 ):
@@ -117,6 +120,7 @@ def edit_plan(
             duration_days=_int_or_none(duration_days),
             active=(active == "on"),
             libraries=libraries or None,
+            offer_after_trial=offer_after_trial,
         )
     except plans_svc.PlanNoDuration:
         return _no_duration(request, viewer, session)

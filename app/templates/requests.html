@@ -41,9 +41,14 @@
           {% else %}<span class="badge badge--suspended">{{ _("%(d)dd left") % {'d': c.days_left} }}</span>{% endif %}
         </td>
         <td class="py-3 pr-4 font-medium text-on-surface" data-label="{{ _('Amount') }}">{{ c.amount_eur | money }}</td>
-        <td class="py-3" data-label="">
+        <td class="py-3" data-label=""><div class="row-actions">
+          <form method="post" action="/subscriptions/{{ c.sub_id }}/wont-renew" class="m-0"
+                onsubmit='return confirm({{ (_("%(name)s won't renew? No more reminders and nothing to collect; access stays until the expiry. You can undo it.") % {"name": c.user_name})|tojson }});'>
+            <input type="hidden" name="next" value="/requests">
+            <button type="submit" class="btn-sm inline-flex items-center justify-center border border-outline-variant text-on-surface-variant rounded whitespace-nowrap hover:bg-surface-container-high hover:text-on-surface transition-colors">{{ _("Won't renew") }}</button>
+          </form>
           <a href="/users/{{ c.user_id }}/subscription" role="button" class="btn-sm inline-flex items-center justify-center border border-primary-container text-primary-container no-underline rounded hover:bg-primary-container hover:text-on-primary transition-colors">{{ _("Collect") }}</a>
-        </td>
+        </div></td>
       </tr>
       {% endfor %}
     </tbody>

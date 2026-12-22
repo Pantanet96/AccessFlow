@@ -30,7 +30,7 @@ KINDS = {
     "library_end_reminders": N_("Notices about temporary libraries stopped by an error"),
     "expire_invites": N_("Invite expiry stopped by an error"),
     "manager_digests": N_("Manager digests stopped by an error"),
-    "trial_removal_reminders": N_("Trial removal reminders stopped by an error"),
+    "trial_removal_reminders": N_("Reminders of who to remove from the server stopped by an error"),
     "prune_notifications": N_("Notification history cleanup stopped by an error"),
     "suspend_failed": N_("Access not suspended: Plex refused or did not respond"),
     "sync_unreachable": N_("Libraries not synced: Plex did not respond"),

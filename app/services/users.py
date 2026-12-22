@@ -235,7 +235,8 @@ def subscription_info(session, user_ids):
         plan = plan_map.get(s.plan_id)
         name = plan.name if plan else "—"
         info[s.user_id] = {
-            "plan": name, "plan_id": s.plan_id, "expiry": s.expiry_at, "_active": is_active, **meta,
+            "plan": name, "plan_id": s.plan_id, "expiry": s.expiry_at, "_active": is_active,
+            "wont_renew": s.wont_renew, **meta,
         }
         if plan:
             plans_in_use.add(name)
