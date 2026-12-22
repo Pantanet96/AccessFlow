@@ -255,6 +255,17 @@ def test_assign_plan_leads_to_the_plan_form(client, db_session, login_as, team):
     assert link not in client.get(f"/users/{user.id}/subscription").text
 
 
+def test_plex_username_beside_who_has_no_plan(client, db_session, login_as, team):
+    admin, mod, user = team
+    user.plex_username = "davidep77"
+    db_session.add(user)
+    db_session.commit()
+    login_as(client, admin.id)
+    assert "@davidep77" in client.get("/").text
+    notice = client.get("/users").text.split('class="users-toolbar"')[0]
+    assert "@davidep77" in notice
+
+
 def test_moderators_cannot_give_free_access(client, db_session, login_as, team):
     admin, mod, user = team
     login_as(client, mod.id)

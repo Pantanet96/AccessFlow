@@ -276,7 +276,8 @@
     </h3>
     <ul class="m-0 list-none divide-y divide-outline-variant p-0">
       {% for u in worklist.no_sub %}
-      <li class="py-2 flex flex-wrap items-center justify-between gap-gap-sm"><a class="text-primary no-underline hover:underline" href="/users/{{ u.id }}/subscription">{{ u.real_name }}</a>
+      <li class="py-2 flex flex-wrap items-center justify-between gap-gap-sm"><span class="flex flex-col min-w-0"><a class="text-primary no-underline hover:underline break-words" href="/users/{{ u.id }}/subscription">{{ u.real_name }}</a>
+          {% if u.plex_username %}<span class="account-handle break-all">@{{ u.plex_username }}</span>{% endif %}</span>
         {% with next = "/" %}{% include "users/_no_plan.html" %}{% endwith %}</li>
       {% endfor %}
     </ul>
