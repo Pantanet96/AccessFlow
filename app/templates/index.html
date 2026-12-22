@@ -2,7 +2,7 @@
 {% block content %}
 {% if not current_user %}
 <hgroup class="max-w-2xl mb-gap-lg">
-  <h1 class="text-3xl font-bold text-on-surface mb-2">{{ _("AccessFlow") }}</h1>
+  <h1 class="text-3xl font-bold text-on-surface mb-2">{{ app_name() }}</h1>
   <p class="text-on-surface-variant">{{ _("Manage users, subscriptions and invites for your Plex server.") }}</p>
 </hgroup>
 <a href="/login" class="inline-flex items-center gap-gap-sm rounded bg-primary-container px-6 py-3 font-bold text-on-primary no-underline transition-colors hover:bg-primary">
@@ -22,7 +22,7 @@
   <aside class="mb-gap-lg flex items-start gap-gap-sm rounded-xl bg-surface-container p-gap-md text-sm" aria-label="{{ _('Install the app') }}">
     <span class="material-symbols-outlined flex-none text-primary-container" aria-hidden="true">install_mobile</span>
     <div class="min-w-0 flex-1">
-      <p class="font-semibold text-on-surface">{{ _("Use AccessFlow as an app") }}</p>
+      <p class="font-semibold text-on-surface">{{ _("Use AccessFlow as an app") | branded }}</p>
       <div data-pwa="prompt" hidden>
         <p class="text-on-surface-variant">{{ _("Add it to your home screen: it opens full screen, like any other app.") }}</p>
         <button type="button" data-pwa-install class="mt-2 btn-sm bg-primary-container text-on-primary font-semibold hover:bg-primary transition-colors">{{ _("Install") }}</button>

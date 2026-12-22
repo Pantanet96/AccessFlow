@@ -23,7 +23,7 @@ from sqlalchemy import delete, update
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from app import runtime_config
+from app import branding, runtime_config
 from app.models import AppUser, PushDevice
 from app.services import settings_store
 
@@ -233,6 +233,8 @@ def send_to_device(session: Session, device: PushDevice, payload: dict) -> bool:
     service = service_name(device.endpoint)
     if service is None:
         raise PushError("unknown push service")
+    if icon := branding.image_url("icon"):
+        payload = {**payload, "icon": icon}
     body = http_ece.encrypt(
         json.dumps(payload, ensure_ascii=False).encode(),
         private_key=ec.generate_private_key(ec.SECP256R1()),

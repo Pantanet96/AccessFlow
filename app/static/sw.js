@@ -8,7 +8,7 @@ self.addEventListener("push", function (e) {
   try { d = e.data.json(); } catch (err) { /* still show something: browsers require it */ }
   e.waitUntil(self.registration.showNotification(d.title || "AccessFlow", {
     body: d.body || "",
-    icon: "/static/icons/icon-192.png",
+    icon: d.icon || "/static/icons/icon-192.png",
     badge: "/static/icons/badge-96.png",
     data: { url: d.url || "/" }
   }));

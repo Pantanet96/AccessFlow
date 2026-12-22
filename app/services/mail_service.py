@@ -11,7 +11,7 @@ from email.headerregistry import HeaderRegistry, UnstructuredHeader
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid, parseaddr
 
-from app import runtime_config
+from app import branding, runtime_config
 
 log = logging.getLogger("pum.mail")
 
@@ -115,7 +115,8 @@ def _build(c: dict, to: str, subject: str, body: str, html: str | None,
     msg = EmailMessage(policy=_MSG_POLICY)
     addr = from_address(c)
     # formataddr(("", addr)) -> bare addr; with a name -> "Name <addr>"
-    msg["From"] = formataddr((" ".join((c.get("from_name") or "").split()), addr))
+    from_name = (c.get("from_name") or "").strip() or branding.custom_name()
+    msg["From"] = formataddr((" ".join(from_name.split()), addr))
     msg["To"] = to
     msg["Subject"] = subject
     # smtplib.send_message() adds neither Date nor Message-ID, and a relay

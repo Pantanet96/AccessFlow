@@ -822,9 +822,9 @@ def _layout_template():
 
 
 def _brand() -> str:
-    from app import runtime_config  # lazy: avoid an import cycle at module load
+    from app import branding, runtime_config  # lazy: avoid an import cycle at module load
 
-    return (runtime_config.smtp_config().get("from_name") or "").strip() or "AccessFlow"
+    return (runtime_config.smtp_config().get("from_name") or "").strip() or branding.app_name()
 
 
 def _compose(fragment: str, text: str, locale: str, *,

@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from app.branding import branded
 from app.config import get_settings
 from app.db import engine
 from app.i18n import LOCALES, N_, translate
@@ -47,9 +48,9 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await message.reply_text(
             translate(N_("✅ Already connected as %s."), locale) % already.real_name)
     elif args:
-        await message.reply_text(translate(
-            N_("❌ Invalid or expired link. Open AccessFlow and try again."), locale))
+        await message.reply_text(branded(translate(
+            N_("❌ Invalid or expired link. Open AccessFlow and try again."), locale)))
     else:
-        await message.reply_text(translate(
+        await message.reply_text(branded(translate(
             N_("Open AccessFlow and use “Connect Telegram” in your profile to link your account."),
-            locale))
+            locale)))

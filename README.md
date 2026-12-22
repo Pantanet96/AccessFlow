@@ -36,7 +36,7 @@ Invite someone from the portal, give them a plan (free, trial or timed), get a r
 - **Overseerr / Jellyseerr** — request permissions follow the plan and the Plex access
 - **Multiple managers** — several admins or moderators can each look after their own users
 - **Secure login** — optional two-step verification (TOTP), login lockout, password rules
-- **Also** — Telegram bot, reports, audit log, nightly backups, 3 themes, translatable UI
+- **Also** — Telegram bot, reports, audit log, nightly backups, 4 themes, translatable UI
 
 ## Screenshots
 
@@ -48,7 +48,7 @@ Invite someone from the portal, give them a plan (free, trial or timed), get a r
 |---|---|
 | ![Collect](docs/screenshots/Requests.png) | ![Reports](docs/screenshots/Reports.png) |
 
-Three themes (Rame, Inchiostro, Muschio), switchable from Settings.
+Four themes (Rame, Inchiostro, Muschio, Neon), switchable from Settings, along with your own name and logo.
 
 ## Quick start
 

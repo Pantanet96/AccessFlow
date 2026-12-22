@@ -184,6 +184,23 @@ Full details → [SECURITY.md](SECURITY.md).
 
 Everything via environment / `.env` — see [.env.example](../.env.example).
 
+### Your own name and logo
+
+Settings → Appearance. The name (30 characters at most) and the logo replace
+AccessFlow on the sign-in page, in the menu, in the browser tab, on the icon of
+the installed app, in push notifications, in the bot's replies and, for the
+name, in emails and in the authenticator app of whoever turns on two-step
+verification from then on. In emails the sender name set in the Email section
+comes first.
+
+PNG, JPG or WebP; not SVG, which can carry scripts. The browser resizes the
+picture to 512×512, so any size works. Both are stored in the database and are
+part of the backups. The bot's own name and photo are set in Telegram, with
+@BotFather.
+
+Phones and computers that already have the app installed may keep the old name
+and icon until it is installed again.
+
 ### Identity shown to Plex
 
 Every request the app makes to Plex carries `AccessFlow` as product, device and

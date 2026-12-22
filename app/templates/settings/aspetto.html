@@ -1,4 +1,28 @@
 {% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Name and logo"), _("What people see on the sign-in page, in the menu, in messages and on the icon of the installed app.")) %}
+<form method="post" action="/settings/brand" enctype="multipart/form-data">
+  {% call ui.row(_("Name"), _("Empty: AccessFlow. In emails the sender name set in the Email section comes first.")) %}
+  <input name="app_name" maxlength="30" value="{{ app_name_typed | default(custom_name(), true) }}" placeholder="AccessFlow" autocomplete="off" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Logo"), _("PNG, JPG or WebP. A square picture with a transparent background works best."), tag="div") %}
+  <span class="brand-view" id="brandView" data-background="{{ theme_background() }}">
+    {% if brand_url("logo") %}<img src="{{ brand_url('logo') }}" alt=""><img src="{{ brand_url('icon') }}" alt="">
+    {% else %}<img src="/static/icons/icon-192.png" alt="">{% endif %}
+  </span>
+  <span class="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+    <label class="btn-outline cursor-pointer focus-within:ring-2 focus-within:ring-primary">{{ _("Choose a picture") }}
+      <input type="file" id="brandPick" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+    {% if brand_url("logo") %}<button type="submit" form="brandRemove" class="btn-red rounded-lg px-4 py-2.5 font-medium">{{ _("Remove logo") }}</button>{% endif %}
+    <small id="brandBad" class="basis-full text-sm text-danger" role="alert" hidden>{{ _("This picture can't be used. Try another one, in PNG, JPG or WebP.") }}</small>
+  </span>
+  {#- Filled by brand.js. -#}
+  <input type="file" name="logo" hidden><input type="file" name="icon" hidden>
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save name and logo") }}</button></footer>
+</form>
+<form method="post" action="/settings/brand/remove-logo" id="brandRemove" hidden></form>
+{% endcall %}
+<script src="{{ url_for('static', path='brand.js') }}?v=1" defer></script>
 {% call ui.card(_("Color theme"), _("Choose the color palette used across the app.")) %}
 <form method="post" action="/settings/color-theme">
   <div class="set-card__body theme-opts" role="radiogroup" aria-label="{{ _('Color theme') }}">

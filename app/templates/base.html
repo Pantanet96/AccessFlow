@@ -3,24 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ _("AccessFlow") }}{% endblock %}</title>
+  <title>{% block title %}{{ app_name() }}{% endblock %}</title>
   {#- ponytail: inline SVG data URI (the AccessFlow person+swoosh mark,
      hardcoded #B5652E) instead of a favicon.ico asset — no binary in the
      repo, no extra request, and it stops the browser probing /favicon.ico.
      Swap for a real file only if a client that ignores <link rel="icon">
      shows up. -#}
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23B5652E' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='4.6' r='1.8'/%3E%3Cpath d='M2.3 13a4 4 0 0 1 7.3-2.9'/%3E%3Cpath d='M3.2 13.4c3.4 1.4 7.2.1 8.6-3.8' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E">
+  {% if brand_url("logo") %}<link rel="icon" type="image/png" href="{{ brand_url('logo') }}">
+  {% else %}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23B5652E' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='4.6' r='1.8'/%3E%3Cpath d='M2.3 13a4 4 0 0 1 7.3-2.9'/%3E%3Cpath d='M3.2 13.4c3.4 1.4 7.2.1 8.6-3.8' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E">{% endif %}
   {#- Installable as an app (home-screen icon, standalone window): manifest
      for Android/desktop, the apple-* tags for iOS "Add to Home Screen". -#}
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="{{ theme_background() }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/apple-touch-icon.png') }}">
+  <link rel="apple-touch-icon" href="{{ brand_url('icon') or url_for('static', path='icons/apple-touch-icon.png') }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="AccessFlow">
+  <meta name="apple-mobile-web-app-title" content="{{ app_name() }}">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script src="{{ url_for('static', path='pwa.js') }}?v=1" defer></script>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=50">
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=51">
   {% if current_user %}
   {#- Before the first paint, so a collapsed sidebar never flashes open. No
      choice made on this device yet: collapsed below 1280px. shell.js does
@@ -39,8 +40,10 @@
 </head>
 <body class="bg-background text-on-surface font-sans min-h-screen">
 
-{#- The AccessFlow person+swoosh mark. -#}
+{#- The instance's own logo, or the AccessFlow person+swoosh mark. -#}
 {% macro _logo(cls='') %}
+{% if brand_url("logo") %}<img src="{{ brand_url('logo') }}" alt="" width="28" height="28" class="flex-none {{ cls }}">
+{% else %}
 <svg viewBox="0 0 32 32" fill="none" class="text-primary-container flex-none {{ cls }}" aria-hidden="true" style="width:24px;height:24px">
   <circle cx="12" cy="9" r="3.6" stroke="currentColor" stroke-width="2"/>
   <path d="M4.5 26.5a8 8 0 0 1 14.8-5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -48,6 +51,7 @@
   <circle cx="22" cy="11" r="1" fill="currentColor" stroke="none"/>
   <path d="M6 27c7 3 15.5.5 18-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
 </svg>
+{% endif %}
 {% endmacro %}
 
 {#- Nav rendering. Which items a role gets lives in nav_items() and its
@@ -120,7 +124,7 @@
     <div class="sidebar-head">
       <a href="/" class="sidebar-brand">
         {{ _logo() }}
-        <span>{{ _("AccessFlow") }}</span>
+        <span class="brand-name{% if app_name() | length > 12 %} brand-name--long{% endif %}">{{ app_name() }}</span>
       </a>
       <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="sidebar" aria-expanded="true"
               aria-label="{{ _('Collapse menu') }}" data-collapse="{{ _('Collapse menu') }}" data-expand="{{ _('Expand menu') }}">
@@ -151,9 +155,9 @@
        moves here while that is collapsed. Next to it, the page title shows
        once the heading in the page has scrolled away. -#}
     <header class="glass-panel sticky top-0 z-30 flex items-center gap-gap-sm px-gap-md py-3">
-      <a href="/" class="flex items-center gap-gap-sm no-underline text-on-surface{% if current_user %} topbar-brand{% endif %}">
+      <a href="/" class="flex min-w-0 items-center gap-gap-sm no-underline text-on-surface{% if current_user %} topbar-brand{% endif %}">
         {{ _logo('' if current_user else 'md:hidden') }}
-        <strong>{{ _("AccessFlow") }}</strong>
+        <strong class="brand-name{% if app_name() | length > 12 %} brand-name--long{% endif %}">{{ app_name() }}</strong>
       </a>
       {% if current_user %}<span class="topbar-title" id="topbarTitle" aria-hidden="true">{{ self.title() }}</span>{% endif %}
       <span class="flex-1"></span>
@@ -240,25 +244,25 @@
       and (not current_user.tutorial_seen or request.query_params.get('tutorial') == '1') %}
 {% set tutorial_content = {
   'user': [
-    (_("Welcome!"), _("AccessFlow helps you keep track of your Plex subscription: expiry, renewals and notifications, all in one place.")),
+    (_("Welcome!"), _("AccessFlow helps you keep track of your Plex subscription: expiry, renewals and notifications, all in one place.") | branded),
     (_("My subscription"), _("This is where you'll find your active plan, its expiry date and your payment status.")),
     (_("Profile"), _("Here you can manage your email, Telegram ID and expiry notifications.")),
   ],
   'moderator': [
-    (_("Welcome!"), _("AccessFlow helps you manage accounts and collect outstanding payments for your Plex library.")),
+    (_("Welcome!"), _("AccessFlow helps you manage accounts and collect outstanding payments for your Plex library.") | branded),
     (_("Users & Collect"), _("\"%(users)s\" manages accounts within your permissions; \"%(collect)s\" tracks payments still to be collected.") % {"users": _("Users"), "collect": _("Collect")}),
     (_("Sent notifications"), _("Here you can review the renewal and expiry notifications already sent to users.")),
     (_("Profile"), _("Here you can manage your email, Telegram ID and expiry notifications.")),
   ],
   'admin': [
-    (_("Welcome!"), _("AccessFlow centralizes user management, subscriptions and communication for your Plex library.")),
+    (_("Welcome!"), _("AccessFlow centralizes user management, subscriptions and communication for your Plex library.") | branded),
     (_("Users & Collect"), _("\"%(users)s\" manages every account; \"%(collect)s\" tracks payments still to be collected.") % {"users": _("Users"), "collect": _("Collect")}),
     (_("Invites & Broadcast"), _("\"%(invites)s\" brings in new members; \"%(broadcast)s\" sends a message to everyone at once.") % {"invites": _("Invites"), "broadcast": _("Broadcast")}),
     (_("Reports & Audit log"), _("\"%(reports)s\" gives you subscription and revenue stats; \"%(audit)s\" is the full action history.") % {"reports": _("Reports"), "audit": _("Audit log")}),
     (_("Profile"), _("Here you can manage your email, Telegram ID and expiry notifications.")),
   ],
   'superadmin': [
-    (_("Welcome!"), _("AccessFlow centralizes user management, subscriptions and communication for your Plex library.")),
+    (_("Welcome!"), _("AccessFlow centralizes user management, subscriptions and communication for your Plex library.") | branded),
     (_("Users & Collect"), _("\"%(users)s\" manages every account; \"%(collect)s\" tracks payments still to be collected.") % {"users": _("Users"), "collect": _("Collect")}),
     (_("Invites & Broadcast"), _("\"%(invites)s\" brings in new members; \"%(broadcast)s\" sends a message to everyone at once.") % {"invites": _("Invites"), "broadcast": _("Broadcast")}),
     (_("Reports & Audit log"), _("\"%(reports)s\" gives you subscription and revenue stats; \"%(audit)s\" is the full action history.") % {"reports": _("Reports"), "audit": _("Audit log")}),
