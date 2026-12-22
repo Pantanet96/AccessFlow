@@ -64,6 +64,7 @@ _ACTION_LABELS = {
     "settings_digest": N_("updated the manager digest window"),
     "settings_job_interval": N_("changed a background job's run interval"),
     "run_job_now": N_("ran a background job manually"),
+    "restore_backup": N_("restored a database backup"),
     "download_backup": N_("downloaded a database backup"),
     "settings_notification_retention": N_("updated the notification retention window"),
     "settings_color_theme": N_("changed the color theme"),

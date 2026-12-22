@@ -106,6 +106,11 @@ def _save(job_id: str, entry: dict) -> None:
         _unsaved[job_id] = entry
 
 
+def forget_unsaved() -> None:
+    """After a restore: they belong to the database that was replaced."""
+    _unsaved.clear()
+
+
 def last_run(session: Session, job_id: str) -> dict | None:
     """{at, status, problems: [{label, count, details}]}, or None if unknown."""
     entry = _unsaved.get(job_id)

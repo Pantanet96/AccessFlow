@@ -10,6 +10,7 @@ Two scheduling styles, per job:
 Both are admin-configurable from Settings > Jobs.
 """
 import threading
+from contextlib import contextmanager
 from datetime import datetime
 
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -90,8 +91,10 @@ def _run_plex_import() -> str | None:
 
 
 def _run_backup() -> None:
+    from app.services import restore
     from app.services.backup import backup_database
 
+    restore.clean_staged()
     backup_database()
 
 
@@ -134,6 +137,22 @@ def _run_exclusive(job_id: str) -> bool:
     finally:
         lock.release()
     return True
+
+
+@contextmanager
+def jobs_paused():
+    """Keep every job from starting (a due run is skipped). Yields False, with
+    nothing held, if one is running right now."""
+    held = []
+    try:
+        for lock in _locks.values():
+            if not lock.acquire(blocking=False):
+                break
+            held.append(lock)
+        yield len(held) == len(_locks)
+    finally:
+        for lock in held:
+            lock.release()
 
 
 def job_by_id(job_id: str) -> dict | None:

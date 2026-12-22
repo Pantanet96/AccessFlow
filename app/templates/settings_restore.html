@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Restore a backup") }}{% endblock %}
+{% block content %}
+<div class="flex items-center gap-gap-sm mb-gap-md">
+  <span class="material-symbols-outlined text-primary-container" aria-hidden="true">settings_backup_restore</span>
+  <h2 class="text-2xl font-bold text-on-surface">{{ _("Restore a backup") }}</h2>
+</div>
+
+{% if error %}
+<p class="max-w-2xl rounded-lg border border-status-expired/30 bg-status-expired/10 px-4 py-3 mb-gap-md text-on-surface font-medium" role="alert">{{ error }}</p>
+{% endif %}
+
+<div class="max-w-2xl rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow">
+{% if info %}
+  <p class="flex items-center gap-1.5 text-status-active m-0">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    {{ _("The backup is intact and can be restored.") }}
+  </p>
+  <ul class="m-0 mt-3 list-none p-0 text-sm text-on-surface">
+    {% if made_at %}<li>{{ _("Made on") }}: {{ made_at | datetime }}</li>
+    {% else %}<li>{{ _("Uploaded file") }}</li>{% endif %}
+    {% if info.last_activity %}<li>{{ _("Last activity recorded") }}: {{ info.last_activity | datetime }}</li>{% endif %}
+    <li>{{ _("Active users") }}: {{ info.users }}</li>
+    {% if info.older %}<li>{{ _("Made by an older version: it is updated during the restore.") }}</li>{% endif %}
+  </ul>
+
+  {% if info.unreadable %}
+  <div class="mt-4 rounded-lg border-l-4 border-status-suspended bg-status-suspended/10 px-4 py-3 text-sm text-on-surface">
+    <strong>{{ _("It was made with a different APP_SECRET_KEY.") }}</strong>
+    {{ _("The saved settings can't be read (%(n)d of %(tot)d): after the restore, enter again the Plex connection, mail password, Telegram and Overseerr, and turn two-step verification back on. To avoid it, set the old key in the container first.") % {'n': info.unreadable, 'tot': info.secrets} }}
+  </div>
+  {% endif %}
+
+  <h3 class="mt-6 mb-2 text-base font-semibold text-on-surface">{{ _("What happens") }}</h3>
+  <ul class="m-0 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
+    <li>{{ _("Everything recorded after this backup disappears from AccessFlow: users, renewals, payments, settings.") }}</li>
+    <li>{{ _("The current database is saved first: you will find it at the top of the backup list, to go back.") }}</li>
+    <li>{{ _("The site stops for a few seconds, then everybody signs in again.") }}</li>
+    <li>{{ _("Changes already made on Plex stay as they are: check the users' access afterwards.") }}</li>
+    <li>{{ _("Reminders sent after this backup may go out a second time.") }}</li>
+  </ul>
+
+  <form method="post" action="/settings/restore/{{ name }}" id="restoreForm" class="mt-6 space-y-4">
+    <label class="form-label block">
+      {{ _("Your current password") }}
+      <input type="password" name="current_password" required autocomplete="current-password" class="form-input">
+    </label>
+    <button type="submit" id="restoreBtn" class="btn-red rounded-lg px-5 py-2.5 font-semibold">{{ _("Restore this backup") }}</button>
+    <p id="restoreWait" hidden class="m-0 text-sm text-on-surface-variant" role="status">{{ _("Restoring: don't close this page…") }}</p>
+  </form>
+  <script>
+  document.getElementById('restoreForm').addEventListener('submit', function () {
+    document.getElementById('restoreBtn').disabled = true;
+    document.getElementById('restoreWait').hidden = false;
+  });
+  </script>
+{% endif %}
+  {% if name %}
+  <form method="post" action="/settings/restore/{{ name }}/cancel" class="{{ 'mt-4' if info else 'm-0' }}">
+    <button type="submit" class="rounded-lg border border-outline-variant text-on-surface px-4 py-2 font-medium hover:bg-surface-container-high transition-colors">{{ _("Back to the backups") }}</button>
+  </form>
+  {% else %}
+  <a href="/settings?group=sistema#backups" class="text-primary">{{ _("Back to the backups") }}</a>
+  {% endif %}
+</div>
+{% endblock %}
