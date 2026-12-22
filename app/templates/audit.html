@@ -21,19 +21,19 @@
 
 <form method="get" action="/audit" class="filter-bar">
   <input type="hidden" name="tab" value="notifications">
-  <select name="user" class="lang-select" onchange="this.form.submit()" aria-label="{{ _('Recipient') }}">
+  <select name="user" class="lang-select max-w-full" onchange="this.form.submit()" aria-label="{{ _('Recipient') }}">
     <option value="">{{ _("All recipients") }}</option>
     {% for uid, uname in recipients.items() %}
     <option value="{{ uid }}" {% if f_user == uid %}selected{% endif %}>{{ uname }}</option>
     {% endfor %}
   </select>
-  <select name="type" class="lang-select" onchange="this.form.submit()" aria-label="{{ _('Type') }}">
+  <select name="type" class="lang-select max-w-full" onchange="this.form.submit()" aria-label="{{ _('Type') }}">
     <option value="">{{ _("All types") }}</option>
     {% for val, label in ntypes %}
     <option value="{{ val }}" {% if f_type == val %}selected{% endif %}>{{ label }}</option>
     {% endfor %}
   </select>
-  <select name="status" class="lang-select" onchange="this.form.submit()" aria-label="{{ _('Outcome') }}">
+  <select name="status" class="lang-select max-w-full" onchange="this.form.submit()" aria-label="{{ _('Outcome') }}">
     <option value="">{{ _("All outcomes") }}</option>
     <option value="sent" {% if f_status == 'sent' %}selected{% endif %}>{{ _("Sent") }}</option>
     <option value="failed" {% if f_status == 'failed' %}selected{% endif %}>{{ _("Failed") }}</option>
@@ -60,7 +60,7 @@
           {% if n.plan %}<div><strong>{{ _("Plan") }}:</strong> {{ n.plan }}</div>{% endif %}
           <div><strong>{{ _("When") }}:</strong> {{ n.when | datetime }}</div>
           <div><strong>{{ _("Outcome") }}:</strong> {{ _("Failed") if n.status == 'failed' else _("Sent") }}</div>
-          {% if n.error %}<div class="mt-[.3rem]"><strong>{{ _("Error") }}:</strong> {{ n.error }}</div>{% endif %}
+          {% if n.error %}<div class="mt-[.3rem]"><strong>{{ _("Error") }}:</strong> {{ _(n.error) }}</div>{% endif %}
           <div class="mt-2">
             <button type="button" class="btn-sm np-open" data-preview="{{ n.id }}">
               <span class="material-symbols-outlined" aria-hidden="true">visibility</span>

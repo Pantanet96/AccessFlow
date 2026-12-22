@@ -12,6 +12,7 @@ static markup (*bold*, _italics_) stays literal in the template.
 import html as _htmlmod
 import logging
 import re
+from datetime import date
 from pathlib import Path
 
 from jinja2 import ChainableUndefined, Environment, pass_context
@@ -19,10 +20,10 @@ from jinja2.sandbox import SandboxedEnvironment
 from sqlmodel import Session
 
 from app.config import get_settings
-from app.services import email_blocks, settings_store
+from app.i18n import LOCALES, format_day
+from app.services import email_blocks, notification_texts, settings_store
 
 PARTS = ("email_subject", "email_html", "telegram")
-LOCALES = ("it", "en")
 
 # type -> variables available to that template (shown in the editor)
 TYPES: dict[str, list[str]] = {
@@ -147,6 +148,19 @@ _MONTHS = {
            "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"),
     "en": ("January", "February", "March", "April", "May", "June",
            "July", "August", "September", "October", "November", "December"),
+    "fr": ("janvier", "février", "mars", "avril", "mai", "juin",
+           "juillet", "août", "septembre", "octobre", "novembre", "décembre"),
+    "de": ("Januar", "Februar", "März", "April", "Mai", "Juni",
+           "Juli", "August", "September", "Oktober", "November", "Dezember"),
+    "es": ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+           "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"),
+    "pt": ("janeiro", "fevereiro", "março", "abril", "maio", "junho",
+           "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"),
+}
+_LONG_DATES = {
+    "de": "{day}. {month} {year}",
+    "es": "{day} de {month} de {year}",
+    "pt": "{day} de {month} de {year}",
 }
 
 
@@ -169,7 +183,11 @@ def _fmt_date(value, locale) -> str:
     # report December.
     if not 1 <= month <= 12 or not 1 <= day <= 31:
         return raw
-    return f"{day} {_MONTHS.get(locale, _MONTHS['en'])[month - 1]} {year}"
+    name = _MONTHS.get(locale, _MONTHS["en"])[month - 1]
+    if locale == "fr" and day == 1:
+        day = "1er"
+    return _LONG_DATES.get(locale, "{day} {month} {year}").format(
+        day=day, month=name, year=year)
 
 
 @pass_context
@@ -177,6 +195,15 @@ def _longdate(ctx, value) -> str:
     """The locale rides in the render context, so a template author writes
     {{ expiry_date|longdate }} and nothing more."""
     return _fmt_date(value, ctx.get("_locale"))
+
+
+@pass_context
+def _day(ctx, value) -> str:
+    """The short date, for Telegram: 22-07-2026 in Italian."""
+    try:
+        return format_day(date.fromisoformat(str(value)), ctx.get("_locale"))
+    except ValueError:
+        return str(value)  # 'illimitato'
 
 
 @pass_context
@@ -196,6 +223,7 @@ _env.filters["tg"] = _tg
 _env.filters["money"] = _money
 _env.filters["tgmoney"] = _tgmoney
 _env.filters["longdate"] = _longdate
+_env.filters["day"] = _day
 
 # Layout blocks an admin can call from a template. Globals and not filters:
 # they take several arguments and read as what they are, `{{ button(url,
@@ -481,12 +509,12 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "🔔 *{{ user_name|tg }}* ha chiesto il rinnovo di {{ plan_name|tg }}"
         "{% if periods > 1 %} per {{ periods }} periodi{% endif %}: "
         "*{{ amount_eur|tgmoney }}*\\."
-        "{% if note %}\nNota: {{ note|tg }}{% endif %}"
+        "{% if note +%}\nNota: {{ note|tg }}{% endif +%}"
         "\nDopo il pagamento, segnalo come pagato\\.",
         "🔔 *{{ user_name|tg }}* asked to renew {{ plan_name|tg }}"
         "{% if periods > 1 %} for {{ periods }} periods{% endif %}: "
         "*{{ amount_eur|tgmoney }}*\\."
-        "{% if note %}\nNote: {{ note|tg }}{% endif %}"
+        "{% if note +%}\nNote: {{ note|tg }}{% endif +%}"
         "\nOnce paid, mark it as paid\\.",
     ),
     # ---- user_renewal_paid (payment recorded) ----
@@ -534,10 +562,10 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
     ("welcome", "telegram"): _d(
         "🎉 Ciao {{ name|tg }}\\! Il tuo *{{ plan_name|tg }}* è attivo "
         "\\(scadenza: {{ expiry_date|tg }}\\)\\."
-        "{% if public_url %}\nRichieste: {{ public_url|tg }}{% endif %}",
+        "{% if public_url +%}\nRichieste: {{ public_url|tg }}{% endif %}",
         "🎉 Hi {{ name|tg }}\\! Your *{{ plan_name|tg }}* is active "
         "\\(expires: {{ expiry_date|tg }}\\)\\."
-        "{% if public_url %}\nRequests: {{ public_url|tg }}{% endif %}",
+        "{% if public_url +%}\nRequests: {{ public_url|tg }}{% endif %}",
     ),
     # ---- invite (email only: the invitee has no account on either side yet) ----
     ("invite", "email_subject"): _d(
@@ -591,6 +619,11 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         '{{ button(login_url, "Sign in with Plex") }}',
     ),
 }
+
+
+for _locale, _texts in notification_texts.TEXTS.items():
+    for _key, _text in _texts.items():
+        DEFAULTS[_key][_locale] = _text
 
 
 # ---------------------------------------------------------------- rendering
@@ -717,6 +750,31 @@ _LAYOUT_STRINGS = {
         "site_label": "Open %(brand)s",
         "more_rows": "+ %d not shown",
         "unsubscribe": "Stop these emails",
+    },
+    "fr": {
+        "footer_note": "Vous recevez ce message car votre accès est géré avec %(brand)s.",
+        "site_label": "Ouvrir %(brand)s",
+        "more_rows": "+ %d non affichés",
+        "unsubscribe": "Ne plus recevoir ces e-mails",
+    },
+    "de": {
+        "footer_note": "Du bekommst diese Nachricht, weil dein Zugang mit %(brand)s "
+                       "verwaltet wird.",
+        "site_label": "%(brand)s öffnen",
+        "more_rows": "+ %d nicht angezeigt",
+        "unsubscribe": "Diese E-Mails nicht mehr erhalten",
+    },
+    "es": {
+        "footer_note": "Recibes este mensaje porque tu acceso se gestiona con %(brand)s.",
+        "site_label": "Abrir %(brand)s",
+        "more_rows": "+ %d no mostradas",
+        "unsubscribe": "No recibir más estos correos",
+    },
+    "pt": {
+        "footer_note": "Recebeu esta mensagem porque o seu acesso é gerido com o %(brand)s.",
+        "site_label": "Abrir %(brand)s",
+        "more_rows": "+ %d não mostradas",
+        "unsubscribe": "Deixar de receber estes e-mails",
     },
 }
 
@@ -859,19 +917,17 @@ def validate(src: str, type_: str | None = None,
 
 
 # ---------------------------------------------------------------- editor data
-def editor_entries(session: Session) -> list[dict]:
-    """One block per type, each with its parts x locales (override or default)."""
+def editor_entries(session: Session, locale: str) -> list[dict]:
+    """One block per type, each with its parts in one language (override or default)."""
     out = []
     for type_, variables in TYPES.items():
         rows = []
         for part in parts_for(type_):
-            for loc in LOCALES:
-                override = settings_store.get_value(session, _override_key(type_, part, loc))
-                rows.append({
-                    "part": part,
-                    "locale": loc,
-                    "text": override if override is not None else _default_source(type_, part, loc),
-                    "overridden": override is not None,
-                })
+            override = settings_store.get_value(session, _override_key(type_, part, locale))
+            rows.append({
+                "part": part,
+                "text": override if override is not None else _default_source(type_, part, locale),
+                "overridden": override is not None,
+            })
         out.append({"type": type_, "variables": variables, "rows": rows})
     return out

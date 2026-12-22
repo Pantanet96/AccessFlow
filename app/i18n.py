@@ -14,7 +14,23 @@ from pathlib import Path
 
 from app.config import get_settings
 
-LOCALES = ("it", "en")
+# In the order the language menus list them, each named in its own language.
+LANGUAGES = {
+    "it": "Italiano",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch",
+    "es": "Español",
+    "pt": "Português",
+}
+LOCALES = tuple(LANGUAGES)
+_DAY_FORMATS = {
+    "it": "%d-%m-%Y",
+    "fr": "%d/%m/%Y",
+    "de": "%d.%m.%Y",
+    "es": "%d/%m/%Y",
+    "pt": "%d/%m/%Y",
+}
 _TRANS_DIR = Path(__file__).resolve().parent / "translations"
 _current_locale: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "locale", default=None
@@ -64,7 +80,7 @@ def translate(message: str, locale: str) -> str:
 
 
 def format_day(day, locale: str) -> str:
-    return day.strftime("%d-%m-%Y" if locale == "it" else "%Y-%m-%d")
+    return day.strftime(_DAY_FORMATS.get(locale, "%Y-%m-%d"))
 
 
 def N_(message: str) -> str:
@@ -98,4 +114,4 @@ STATUS_LABELS = (
 def install_jinja_i18n(templates) -> None:
     templates.env.globals["_"] = gettext
     templates.env.globals["get_locale"] = get_current_locale
-    templates.env.globals["locales"] = LOCALES
+    templates.env.globals["languages"] = LANGUAGES

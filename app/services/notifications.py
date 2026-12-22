@@ -14,6 +14,7 @@ from sqlmodel import Session, select
 
 from app import runtime_config
 from app.config import get_settings
+from app.i18n import N_, translate
 from app.models import (
     AppUser,
     NotificationChannel,
@@ -117,7 +118,7 @@ def _send_deduped(
         # fault) -> no failure row.
         if channel == NotificationChannel.telegram:
             _log_failure(session, recipient_id, sub_id, ntype, channel,
-                         "Telegram: invio rifiutato (bot bloccato, rete o token)",
+                         telegram_service.TELEGRAM_REFUSED,
                          invite_id=invite_id)
         return False  # retry next run
     session.add(
@@ -590,7 +591,7 @@ def _welcome_ctx(session: Session, user: AppUser, plan: Plan, expiry: datetime |
     if expiry is not None:
         exp_str = local_date(expiry).isoformat()
     else:
-        exp_str = "illimitato" if user.locale == "it" else "unlimited"
+        exp_str = translate(N_("Unlimited"), user.locale).lower()
     public_url = runtime_config.overseerr_config()["public_url"]
     username = runtime_config.telegram_config()["username"]
     tg_link = (

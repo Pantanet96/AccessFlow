@@ -212,7 +212,7 @@ def test_invite_type_is_email_only_in_the_editor(db_session):
     """No Telegram part: the invitee has no bot link until after first sign-in."""
     assert nt.parts_for("invite") == ("email_subject", "email_html")
     entry = next(
-        e for e in nt.editor_entries(db_session) if e["type"] == "invite"
+        e for e in nt.editor_entries(db_session, "it") if e["type"] == "invite"
     )
     assert {r["part"] for r in entry["rows"]} == {"email_subject", "email_html"}
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 12:14+0100\n"
+"POT-Creation-Date: 2026-12-22 12:42+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -14,33 +14,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/i18n.py:89 app/templates/plans.html:84 app/templates/plans.html:131
+#: app/i18n.py:105 app/templates/plans.html:84 app/templates/plans.html:131
 #: app/templates/subscriptions/detail.html:313 app/templates/users/_ui.html:35
 #: app/templates/users/list.html:40 app/templates/users/list.html:159
 #: app/templates/users/list.html:162
 msgid "Active"
 msgstr "Attivo"
 
-#: app/i18n.py:90 app/templates/subscriptions/detail.html:312
+#: app/i18n.py:106 app/templates/subscriptions/detail.html:312
 #: app/templates/users/_ui.html:37 app/templates/users/list.html:159
 msgid "Suspended"
 msgstr "Sospeso"
 
-#: app/i18n.py:91 app/templates/invites/list.html:165
+#: app/i18n.py:107 app/templates/invites/list.html:165
 #: app/templates/subscriptions/detail.html:93 app/templates/users/_ui.html:38
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 msgid "Expired"
 msgstr "Scaduto"
 
-#: app/i18n.py:92
+#: app/i18n.py:108
 msgid "Cancelled"
 msgstr "Annullato"
 
-#: app/i18n.py:93
+#: app/i18n.py:109
 msgid "Pending"
 msgstr "In attesa"
 
-#: app/i18n.py:94 app/templates/index.html:135 app/templates/index.html:143
+#: app/i18n.py:110 app/templates/index.html:135 app/templates/index.html:143
 #: app/templates/plans.html:32 app/templates/plans.html:99
 #: app/templates/subscriptions/detail.html:272
 #: app/templates/subscriptions/detail.html:285
@@ -79,63 +79,63 @@ msgstr "La password non deve contenere lo username."
 msgid "This password is too common."
 msgstr "Questa password è troppo comune."
 
-#: app/templates/base.html:246 app/templates/base.html:252
-#: app/templates/base.html:259 app/templates/settings.html:14
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258 app/templates/settings.html:14
 #: app/templates/subscriptions/detail.html:17 app/templates/users/list.html:3
 #: app/templates/users/list.html:9 app/templating.py:109
 msgid "Users"
 msgstr "Utenti"
 
-#: app/templates/base.html:246 app/templates/base.html:252
-#: app/templates/base.html:259 app/templates/requests.html:2
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:45
 #: app/templating.py:110
 msgid "Collect"
 msgstr "Incassa"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:252 app/templates/base.html:259
 #: app/templates/invites/list.html:2 app/templating.py:113
 msgid "Invites"
 msgstr "Inviti"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:252 app/templates/base.html:259
 #: app/templates/broadcast.html:3 app/templating.py:114
 msgid "Broadcast"
 msgstr "Comunicazione"
 
-#: app/templates/base.html:254 app/templates/base.html:261
+#: app/templates/base.html:253 app/templates/base.html:260
 #: app/templates/reports.html:2 app/templates/reports.html:7
 #: app/templating.py:115
 msgid "Reports"
 msgstr "Report"
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
-#: app/templates/base.html:254 app/templates/base.html:261
+#: app/templates/base.html:253 app/templates/base.html:260
 #: app/templating.py:116
 msgid "Audit log"
 msgstr "Registro attività"
 
-#: app/templates/base.html:262 app/templates/plans.html:2
+#: app/templates/base.html:261 app/templates/plans.html:2
 #: app/templates/plans.html:6 app/templating.py:119
 msgid "Plans"
 msgstr "Piani"
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:247 app/templating.py:121
+#: app/templates/base.html:246 app/templating.py:121
 msgid "Sent notifications"
 msgstr "Notifiche inviate"
 
-#: app/templates/base.html:241 app/templating.py:123
+#: app/templates/base.html:240 app/templating.py:123
 msgid "My subscription"
 msgstr "Il mio abbonamento"
 
-#: app/templates/base.html:178 app/templates/base.html:242
-#: app/templates/base.html:248 app/templates/base.html:255
-#: app/templates/base.html:263 app/templating.py:124
+#: app/templates/base.html:177 app/templates/base.html:241
+#: app/templates/base.html:247 app/templates/base.html:254
+#: app/templates/base.html:262 app/templating.py:124
 msgid "Profile"
 msgstr "Profilo"
 
-#: app/templates/base.html:263 app/templates/settings.html:2
+#: app/templates/base.html:262 app/templates/settings.html:2
 #: app/templates/settings.html:8 app/templating.py:126
 msgid "Settings"
 msgstr "Impostazioni"
@@ -151,6 +151,28 @@ msgstr "Attività"
 #: app/templates/settings.html:15 app/templating.py:145
 msgid "System"
 msgstr "Sistema"
+
+#: app/bot/handlers.py:37
+#, python-format
+msgid "✅ Connected as %s."
+msgstr "✅ Collegato come %s."
+
+#: app/bot/handlers.py:48
+#, python-format
+msgid "✅ Already connected as %s."
+msgstr "✅ Già collegato come %s."
+
+#: app/bot/handlers.py:51
+msgid "❌ Invalid or expired link. Open AccessFlow and try again."
+msgstr "❌ Link non valido o scaduto. Apri AccessFlow e riprova."
+
+#: app/bot/handlers.py:54
+msgid ""
+"Open AccessFlow and use “Connect Telegram” in your profile to link your "
+"account."
+msgstr ""
+"Apri AccessFlow e usa “Collega Telegram” nel tuo profilo per collegare "
+"l'account."
 
 #: app/routers/auth.py:64
 #, python-format
@@ -406,81 +428,81 @@ msgstr "Superadmin"
 msgid "uploaded file"
 msgstr "file caricato"
 
-#: app/routers/settings.py:141
+#: app/routers/settings.py:142
 msgid "SMTP port must be a number between 1 and 65535."
 msgstr "La porta SMTP deve essere un numero tra 1 e 65535."
 
-#: app/routers/settings.py:147
+#: app/routers/settings.py:148
 msgid "Line breaks are not allowed in the SMTP fields."
 msgstr "Gli a capo non sono ammessi nei campi SMTP."
 
-#: app/routers/settings.py:151
+#: app/routers/settings.py:152
 msgid "Reply-To must be an email address."
 msgstr "Il Reply-To deve essere un indirizzo email."
 
-#: app/routers/settings.py:196
+#: app/routers/settings.py:197
 msgid "AccessFlow — test email"
 msgstr "AccessFlow — email di prova"
 
-#: app/routers/settings.py:196
+#: app/routers/settings.py:197
 msgid "SMTP is configured correctly."
 msgstr "SMTP configurato correttamente."
 
-#: app/routers/settings.py:199
+#: app/routers/settings.py:200
 #, python-format
 msgid "Test email sent to %s"
 msgstr "Email di prova inviata a %s"
 
-#: app/routers/settings.py:201
+#: app/routers/settings.py:202
 msgid "SMTP not configured (no host)."
 msgstr "SMTP non configurato (host mancante)."
 
-#: app/routers/settings.py:204
+#: app/routers/settings.py:205
 #, python-format
 msgid "Send failed: %s"
 msgstr "Invio fallito: %s"
 
-#: app/routers/settings.py:240
+#: app/routers/settings.py:241
 #, python-format
 msgid "Bot OK: @%s"
 msgstr "Bot OK: @%s"
 
-#: app/routers/settings.py:245
+#: app/routers/settings.py:246
 msgid "AccessFlow — test message."
 msgstr "AccessFlow — messaggio di prova."
 
-#: app/routers/settings.py:247
+#: app/routers/settings.py:248
 msgid "(test message sent to your Telegram)"
 msgstr "(messaggio di prova inviato al tuo Telegram)"
 
-#: app/routers/settings.py:248
+#: app/routers/settings.py:249
 msgid "(test message to your Telegram could not be sent)"
 msgstr "(impossibile inviare il messaggio di prova sul tuo Telegram)"
 
-#: app/routers/settings.py:251
+#: app/routers/settings.py:252
 #, python-format
 msgid "Bot test failed: %s"
 msgstr "Prova bot fallita: %s"
 
-#: app/routers/settings.py:286
+#: app/routers/settings.py:287
 msgid "Plex sign-in was not completed."
 msgstr "Accesso con Plex non completato."
 
-#: app/routers/settings.py:595
+#: app/routers/settings.py:599
 #, python-format
 msgid "Template error: %s"
 msgstr "Errore nel modello: %s"
 
-#: app/routers/settings.py:605
+#: app/routers/settings.py:609
 msgid "Template saved."
 msgstr "Modello salvato."
 
-#: app/routers/settings.py:662
+#: app/routers/settings.py:667
 #, python-format
 msgid "That doesn't look like a valid URL: %s"
 msgstr "Non sembra un URL valido: %s"
 
-#: app/routers/settings.py:679
+#: app/routers/settings.py:684
 msgid ""
 "Open AccessFlow over https before saving an https address, or you will be"
 " signed out and unable to sign back in."
@@ -488,35 +510,35 @@ msgstr ""
 "Apri AccessFlow in https prima di salvare un indirizzo https, altrimenti "
 "verrai disconnesso e non potrai rientrare."
 
-#: app/routers/settings.py:739
+#: app/routers/settings.py:744
 msgid "New secret must be at least 32 characters."
 msgstr "Il nuovo segreto deve avere almeno 32 caratteri."
 
-#: app/routers/settings.py:748
+#: app/routers/settings.py:753
 msgid "New secret is identical to the current one."
 msgstr "Il nuovo segreto è identico a quello attuale."
 
-#: app/routers/settings.py:759
+#: app/routers/settings.py:764
 #, python-format
 msgid "Key rotation failed: %s"
 msgstr "Rotazione chiave fallita: %s"
 
-#: app/routers/settings.py:780
+#: app/routers/settings.py:785
 #, python-format
 msgid "Connection OK and API key valid — Overseerr version %s"
 msgstr "Connessione OK e API key valida — Overseerr versione %s"
 
-#: app/routers/settings.py:786
+#: app/routers/settings.py:791
 #, python-format
 msgid "URL unreachable — check the Base URL. (%s)"
 msgstr "URL irraggiungibile — controlla il Base URL. (%s)"
 
-#: app/routers/settings.py:791
+#: app/routers/settings.py:796
 #, python-format
 msgid "URL OK but the API key was rejected — check the API key. (%s)"
 msgstr "URL OK ma API key rifiutata — controlla la API key. (%s)"
 
-#: app/routers/settings.py:795
+#: app/routers/settings.py:800
 #, python-format
 msgid "Overseerr test failed: %s"
 msgstr "Test Overseerr fallito: %s"
@@ -939,6 +961,11 @@ msgstr "Overseerr non ha risposto"
 msgid "Plex is not connected"
 msgstr "Plex non è collegato"
 
+#: app/services/notifications.py:594 app/templates/subscriptions/detail.html:92
+#: app/templates/users/_ui.html:73 app/templates/users/list.html:165
+msgid "Unlimited"
+msgstr "Illimitato"
+
 #: app/services/restore.py:31
 msgid "This file is not a database."
 msgstr "Questo file non è un database."
@@ -988,6 +1015,10 @@ msgid ""
 msgstr ""
 "Il ripristino non è riuscito e il database di prima è ancora al suo "
 "posto. I dettagli sono nel log del container."
+
+#: app/services/telegram_service.py:16
+msgid "Telegram refused the message (bot blocked, network or token)"
+msgstr "Telegram ha rifiutato il messaggio (bot bloccato, rete o token)"
 
 #: app/templates/audit.html:20
 msgid "Notifications the system sent (newest first). Failed sends are flagged."
@@ -1190,16 +1221,17 @@ msgstr "Espandi menu"
 msgid "Sections"
 msgstr "Sezioni"
 
-#: app/templates/base.html:161 app/templates/profile.html:111
+#: app/templates/base.html:160 app/templates/profile.html:111
+#: app/templates/settings_templates.html:46
 msgid "Language"
 msgstr "Lingua"
 
-#: app/templates/base.html:170 app/templates/subscriptions/detail.html:354
+#: app/templates/base.html:169 app/templates/subscriptions/detail.html:354
 #: app/templates/subscriptions/detail.html:357
 msgid "Account"
 msgstr "Account"
 
-#: app/templates/base.html:193
+#: app/templates/base.html:192
 msgid ""
 "Your password does not meet the requirements (at least 12 characters, not"
 " a common password, without the username)."
@@ -1207,11 +1239,11 @@ msgstr ""
 "La tua password non rispetta i requisiti (almeno 12 caratteri, non "
 "comune, senza lo username)."
 
-#: app/templates/base.html:193
+#: app/templates/base.html:192
 msgid "Change it"
 msgstr "Cambiala"
 
-#: app/templates/base.html:194
+#: app/templates/base.html:193
 msgid ""
 "The file INITIAL_SUPERADMIN_PASSWORD.txt is still in the data folder: "
 "delete it from the server."
@@ -1219,21 +1251,21 @@ msgstr ""
 "Il file INITIAL_SUPERADMIN_PASSWORD.txt è ancora nella cartella dei dati:"
 " eliminalo dal server."
 
-#: app/templates/base.html:195
+#: app/templates/base.html:194
 msgid "Two-step verification is off. Recommended for the superadmin account."
 msgstr ""
 "La verifica in due passaggi è disattivata. È consigliata per l'account "
 "superadmin."
 
-#: app/templates/base.html:195
+#: app/templates/base.html:194
 msgid "Turn it on"
 msgstr "Attivala"
 
-#: app/templates/base.html:207 app/templates/index.html:32
+#: app/templates/base.html:206 app/templates/index.html:32
 msgid "Dismiss"
 msgstr "Chiudi"
 
-#: app/templates/base.html:220
+#: app/templates/base.html:219
 msgid ""
 "AccessFlow is an independent project, not affiliated with or endorsed by "
 "Plex, Inc."
@@ -1241,12 +1273,12 @@ msgstr ""
 "AccessFlow è un progetto indipendente, non affiliato né approvato da "
 "Plex, Inc."
 
-#: app/templates/base.html:240 app/templates/base.html:245
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:239 app/templates/base.html:244
+#: app/templates/base.html:250 app/templates/base.html:257
 msgid "Welcome!"
 msgstr "Benvenuto!"
 
-#: app/templates/base.html:240
+#: app/templates/base.html:239
 msgid ""
 "AccessFlow helps you keep track of your Plex subscription: expiry, "
 "renewals and notifications, all in one place."
@@ -1254,7 +1286,7 @@ msgstr ""
 "AccessFlow ti aiuta a tenere sotto controllo il tuo abbonamento Plex: "
 "scadenza, rinnovi e notifiche, tutto in un unico posto."
 
-#: app/templates/base.html:241
+#: app/templates/base.html:240
 msgid ""
 "This is where you'll find your active plan, its expiry date and your "
 "payment status."
@@ -1262,12 +1294,12 @@ msgstr ""
 "Qui trovi il tuo piano attivo, la data di scadenza e lo stato dei "
 "pagamenti."
 
-#: app/templates/base.html:242 app/templates/base.html:248
-#: app/templates/base.html:255
+#: app/templates/base.html:241 app/templates/base.html:247
+#: app/templates/base.html:254
 msgid "Here you can manage your email, Telegram ID and expiry notifications."
 msgstr "Qui gestisci email, ID Telegram e notifiche di scadenza."
 
-#: app/templates/base.html:245
+#: app/templates/base.html:244
 msgid ""
 "AccessFlow helps you manage accounts and collect outstanding payments for"
 " your Plex library."
@@ -1275,12 +1307,12 @@ msgstr ""
 "AccessFlow ti aiuta a gestire gli account e a incassare i pagamenti in "
 "sospeso per la tua libreria Plex."
 
-#: app/templates/base.html:246 app/templates/base.html:252
-#: app/templates/base.html:259
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258
 msgid "Users & Collect"
 msgstr "Utenti e Incassa"
 
-#: app/templates/base.html:246
+#: app/templates/base.html:245
 #, python-format
 msgid ""
 "\"%(users)s\" manages accounts within your permissions; \"%(collect)s\" "
@@ -1289,7 +1321,7 @@ msgstr ""
 "\"%(users)s\" gestisce gli account nei limiti dei tuoi permessi; "
 "\"%(collect)s\" tiene traccia dei pagamenti ancora da riscuotere."
 
-#: app/templates/base.html:247
+#: app/templates/base.html:246
 msgid ""
 "Here you can review the renewal and expiry notifications already sent to "
 "users."
@@ -1297,7 +1329,7 @@ msgstr ""
 "Qui puoi rivedere le notifiche di rinnovo e scadenza già inviate agli "
 "utenti."
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:250 app/templates/base.html:257
 msgid ""
 "AccessFlow centralizes user management, subscriptions and communication "
 "for your Plex library."
@@ -1305,7 +1337,7 @@ msgstr ""
 "AccessFlow centralizza gestione utenti, abbonamenti e comunicazioni per "
 "la tua libreria Plex."
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:251 app/templates/base.html:258
 #, python-format
 msgid ""
 "\"%(users)s\" manages every account; \"%(collect)s\" tracks payments "
@@ -1314,11 +1346,11 @@ msgstr ""
 "\"%(users)s\" gestisce tutti gli account; \"%(collect)s\" tiene traccia "
 "dei pagamenti ancora da riscuotere."
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:252 app/templates/base.html:259
 msgid "Invites & Broadcast"
 msgstr "Inviti e Comunicazione"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:252 app/templates/base.html:259
 #, python-format
 msgid ""
 "\"%(invites)s\" brings in new members; \"%(broadcast)s\" sends a message "
@@ -1327,11 +1359,11 @@ msgstr ""
 "\"%(invites)s\" fa entrare nuovi membri; \"%(broadcast)s\" invia un "
 "messaggio a tutti in una volta."
 
-#: app/templates/base.html:254 app/templates/base.html:261
+#: app/templates/base.html:253 app/templates/base.html:260
 msgid "Reports & Audit log"
 msgstr "Report e Registro attività"
 
-#: app/templates/base.html:254 app/templates/base.html:261
+#: app/templates/base.html:253 app/templates/base.html:260
 #, python-format
 msgid ""
 "\"%(reports)s\" gives you subscription and revenue stats; \"%(audit)s\" "
@@ -1340,17 +1372,17 @@ msgstr ""
 "\"%(reports)s\" fornisce statistiche su abbonamenti e incassi; "
 "\"%(audit)s\" è lo storico completo delle azioni."
 
-#: app/templates/base.html:262
+#: app/templates/base.html:261
 msgid ""
 "This is where you configure the subscription plans available to invite "
 "users into."
 msgstr "Qui configuri i piani di abbonamento disponibili per invitare gli utenti."
 
-#: app/templates/base.html:263
+#: app/templates/base.html:262
 msgid "Settings & Profile"
 msgstr "Impostazioni e Profilo"
 
-#: app/templates/base.html:263
+#: app/templates/base.html:262
 #, python-format
 msgid ""
 "\"%(settings)s\" configures Plex, SMTP and Telegram; \"%(profile)s\" "
@@ -1359,20 +1391,20 @@ msgstr ""
 "\"%(settings)s\" configura Plex, SMTP e Telegram; \"%(profile)s\" "
 "gestisce il tuo account."
 
-#: app/templates/base.html:284
+#: app/templates/base.html:283
 msgid "Skip"
 msgstr "Salta"
 
-#: app/templates/base.html:287 app/templates/login_mfa.html:34
+#: app/templates/base.html:286 app/templates/login_mfa.html:34
 #: app/templates/settings_plex_select.html:35
 msgid "Back"
 msgstr "Indietro"
 
-#: app/templates/base.html:288 app/templates/base.html:289
+#: app/templates/base.html:287 app/templates/base.html:288
 msgid "Next"
 msgstr "Avanti"
 
-#: app/templates/base.html:288 app/templates/profile_mfa.html:21
+#: app/templates/base.html:287 app/templates/profile_mfa.html:21
 msgid "Done"
 msgstr "Fine"
 
@@ -1516,7 +1548,7 @@ msgstr "Ciao, %(name)s"
 msgid "Your subscription overview"
 msgstr "Riepilogo del tuo abbonamento"
 
-#: app/templates/index.html:22 app/templates/profile.html:212
+#: app/templates/index.html:22 app/templates/profile.html:213
 msgid "Install the app"
 msgstr "Installa l'app"
 
@@ -1530,11 +1562,11 @@ msgstr ""
 "Aggiungila alla schermata Home: si apre a schermo intero, come qualsiasi "
 "altra app."
 
-#: app/templates/index.html:28 app/templates/profile.html:218
+#: app/templates/index.html:28 app/templates/profile.html:219
 msgid "Install"
 msgstr "Installa"
 
-#: app/templates/index.html:30 app/templates/profile.html:221
+#: app/templates/index.html:30 app/templates/profile.html:222
 msgid "In Safari, tap Share and then “Add to Home Screen”."
 msgstr "In Safari tocca Condividi e poi “Aggiungi alla schermata Home”."
 
@@ -1741,7 +1773,7 @@ msgid "Password"
 msgstr "Password"
 
 #: app/templates/login_mfa.html:2 app/templates/login_mfa.html:9
-#: app/templates/profile.html:328 app/templates/profile_mfa.html:2
+#: app/templates/profile.html:329 app/templates/profile_mfa.html:2
 #: app/templates/profile_mfa.html:8
 msgid "Two-step verification"
 msgstr "Verifica in due passaggi"
@@ -1817,9 +1849,9 @@ msgstr "librerie"
 msgid "No libraries"
 msgstr "Nessuna libreria"
 
-#: app/templates/plans.html:141 app/templates/profile.html:121
+#: app/templates/plans.html:141 app/templates/profile.html:122
 #: app/templates/settings.html:487 app/templates/settings.html:495
-#: app/templates/settings_templates.html:75
+#: app/templates/settings_templates.html:81
 #: app/templates/subscriptions/detail.html:364
 #: app/templates/users/list.html:394
 msgid "Save"
@@ -1975,15 +2007,15 @@ msgstr ""
 "Una sola email/Telegram invece di un messaggio per utente. Usa i canali "
 "selezionati sopra (tienine almeno uno attivo)."
 
-#: app/templates/profile.html:132
+#: app/templates/profile.html:133
 msgid "Connect Telegram"
 msgstr "Collega Telegram"
 
-#: app/templates/profile.html:150
+#: app/templates/profile.html:151
 msgid "Notifications are sent by the bot"
 msgstr "Le notifiche sono inviate dal bot"
 
-#: app/templates/profile.html:155
+#: app/templates/profile.html:156
 msgid ""
 "Tap the button below, then press Start in Telegram. Your account links "
 "automatically."
@@ -1991,51 +2023,51 @@ msgstr ""
 "Tocca il pulsante qui sotto, poi premi Avvia in Telegram. L'account si "
 "collega in automatico."
 
-#: app/templates/profile.html:158
+#: app/templates/profile.html:159
 msgid "Open Telegram"
 msgstr "Apri Telegram"
 
-#: app/templates/profile.html:161
+#: app/templates/profile.html:162
 msgid "Send this command to the bot:"
 msgstr "Invia questo comando al bot:"
 
-#: app/templates/profile.html:164
+#: app/templates/profile.html:165
 msgid "This link expires in 1 hour."
 msgstr "Questo link scade tra 1 ora."
 
-#: app/templates/profile.html:171
+#: app/templates/profile.html:172
 msgid "Align with Overseerr"
 msgstr "Allinea con Overseerr"
 
-#: app/templates/profile.html:174
+#: app/templates/profile.html:175
 msgid "AccessFlow ID:"
 msgstr "ID AccessFlow:"
 
-#: app/templates/profile.html:174 app/templates/profile.html:175
+#: app/templates/profile.html:175 app/templates/profile.html:176
 msgid "not set"
 msgstr "non impostato"
 
-#: app/templates/profile.html:175
+#: app/templates/profile.html:176
 msgid "Overseerr ID:"
 msgstr "ID Overseerr:"
 
-#: app/templates/profile.html:180
+#: app/templates/profile.html:181
 msgid "The two IDs differ. Choose which one to keep."
 msgstr "I due ID sono diversi. Scegli quale tenere."
 
-#: app/templates/profile.html:185
+#: app/templates/profile.html:186
 msgid "The two IDs already match."
 msgstr "I due ID coincidono già."
 
-#: app/templates/profile.html:193
+#: app/templates/profile.html:194
 msgid "Keep AccessFlow ID"
 msgstr "Tieni l'ID di AccessFlow"
 
-#: app/templates/profile.html:200
+#: app/templates/profile.html:201
 msgid "Keep Overseerr ID"
 msgstr "Tieni l'ID di Overseerr"
 
-#: app/templates/profile.html:214
+#: app/templates/profile.html:215
 msgid ""
 "Put AccessFlow on your home screen or desktop: it gets its own icon and "
 "opens full screen, without the browser bars."
@@ -2043,7 +2075,7 @@ msgstr ""
 "Metti AccessFlow nella schermata Home o sul desktop: avrà la sua icona e "
 "si aprirà a schermo intero, senza le barre del browser."
 
-#: app/templates/profile.html:222
+#: app/templates/profile.html:223
 msgid ""
 "Open your browser menu and choose “Install app” or “Add to Home screen”. "
 "If it isn't there, try Chrome, Edge or Safari."
@@ -2051,15 +2083,15 @@ msgstr ""
 "Apri il menu del browser e scegli “Installa app” o “Aggiungi a schermata "
 "Home”. Se non c'è, prova con Chrome, Edge o Safari."
 
-#: app/templates/profile.html:225
+#: app/templates/profile.html:226
 msgid "You're using the installed app."
 msgstr "Stai usando l'app installata."
 
-#: app/templates/profile.html:233
+#: app/templates/profile.html:234
 msgid "Notifications on this device"
 msgstr "Notifiche su questo dispositivo"
 
-#: app/templates/profile.html:235
+#: app/templates/profile.html:236
 msgid ""
 "Get AccessFlow's messages as notifications, even with the app closed. "
 "They add to email and Telegram, and you turn them on separately on each "
@@ -2069,24 +2101,24 @@ msgstr ""
 "Si aggiungono a email e Telegram e si attivano su ogni dispositivo "
 "separatamente."
 
-#: app/templates/profile.html:239 app/templates/profile.html:365
+#: app/templates/profile.html:240 app/templates/profile.html:366
 #: app/templates/profile_mfa.html:50
 msgid "Turn on"
 msgstr "Attiva"
 
-#: app/templates/profile.html:245
+#: app/templates/profile.html:246
 msgid "On for this device."
 msgstr "Attive su questo dispositivo."
 
-#: app/templates/profile.html:248
+#: app/templates/profile.html:249
 msgid "Send a test"
 msgstr "Prova"
 
-#: app/templates/profile.html:249 app/templates/profile.html:358
+#: app/templates/profile.html:250 app/templates/profile.html:359
 msgid "Turn off"
 msgstr "Disattiva"
 
-#: app/templates/profile.html:252
+#: app/templates/profile.html:253
 msgid ""
 "On iPhone and iPad they work only from the installed app (iOS 16.4 or "
 "later): in Safari tap Share, then “Add to Home Screen”. Open AccessFlow "
@@ -2096,7 +2128,7 @@ msgstr ""
 "successivo): in Safari tocca Condividi e poi “Aggiungi alla schermata "
 "Home”. Apri AccessFlow da lì e torna su questa pagina."
 
-#: app/templates/profile.html:253
+#: app/templates/profile.html:254
 msgid ""
 "Browsers allow notifications only on secure addresses: open AccessFlow "
 "from its https address."
@@ -2104,7 +2136,7 @@ msgstr ""
 "I browser permettono le notifiche solo sugli indirizzi sicuri: apri "
 "AccessFlow dal suo indirizzo https."
 
-#: app/templates/profile.html:254
+#: app/templates/profile.html:255
 msgid ""
 "Notifications are blocked for this site: allow them in the browser or "
 "phone settings, then reload the page."
@@ -2112,19 +2144,19 @@ msgstr ""
 "Le notifiche sono bloccate per questo sito: consentile nelle impostazioni"
 " del browser o del telefono, poi ricarica la pagina."
 
-#: app/templates/profile.html:255
+#: app/templates/profile.html:256
 msgid "This browser doesn't support notifications: update it or try another one."
 msgstr "Questo browser non supporta le notifiche: aggiornalo o provane un altro."
 
-#: app/templates/profile.html:256
+#: app/templates/profile.html:257
 msgid "Turning on, it can take a few seconds…"
 msgstr "Attivazione in corso, può richiedere qualche secondo…"
 
-#: app/templates/profile.html:257
+#: app/templates/profile.html:258
 msgid "Test sent: it should appear in a few seconds."
 msgstr "Prova inviata: dovrebbe comparire tra pochi secondi."
 
-#: app/templates/profile.html:258
+#: app/templates/profile.html:259
 msgid ""
 "It didn't work. Try again; if it keeps failing, the server may be unable "
 "to reach the push service."
@@ -2132,48 +2164,48 @@ msgstr ""
 "Non ha funzionato. Riprova; se continua, il server potrebbe non riuscire "
 "a raggiungere il servizio di notifiche."
 
-#: app/templates/profile.html:261
+#: app/templates/profile.html:262
 msgid "Your devices"
 msgstr "I tuoi dispositivi"
 
-#: app/templates/profile.html:267
+#: app/templates/profile.html:268
 msgid "this device"
 msgstr "questo dispositivo"
 
-#: app/templates/profile.html:268
+#: app/templates/profile.html:269
 msgid "Paused: open AccessFlow there to resume"
 msgstr "In pausa: apri AccessFlow su quel dispositivo per riprendere"
 
-#: app/templates/profile.html:268
+#: app/templates/profile.html:269
 msgid "Since"
 msgstr "Dal"
 
-#: app/templates/profile.html:271
+#: app/templates/profile.html:272
 msgid "Remove"
 msgstr "Rimuovi"
 
-#: app/templates/profile.html:283 app/templates/profile.html:319
+#: app/templates/profile.html:284 app/templates/profile.html:320
 msgid "Change password"
 msgstr "Cambia password"
 
-#: app/templates/profile.html:301 app/templates/profile.html:347
+#: app/templates/profile.html:302 app/templates/profile.html:348
 #: app/templates/profile_mfa.html:45
 msgid "Current password"
 msgstr "Password attuale"
 
-#: app/templates/profile.html:306
+#: app/templates/profile.html:307
 msgid "New password"
 msgstr "Nuova password"
 
-#: app/templates/profile.html:309
+#: app/templates/profile.html:310
 msgid "At least 12 characters, not a common password, without the username."
 msgstr "Almeno 12 caratteri, non una password comune, senza lo username."
 
-#: app/templates/profile.html:312
+#: app/templates/profile.html:313
 msgid "Confirm new password"
 msgstr "Conferma nuova password"
 
-#: app/templates/profile.html:343
+#: app/templates/profile.html:344
 msgid ""
 "Active: after your password, sign-in asks for a code from your "
 "authenticator app."
@@ -2181,16 +2213,16 @@ msgstr ""
 "Attiva: dopo la password, l'accesso chiede un codice dalla tua app di "
 "autenticazione."
 
-#: app/templates/profile.html:344
+#: app/templates/profile.html:345
 #, python-format
 msgid "Recovery codes left: %(n)d"
 msgstr "Codici di recupero rimasti: %(n)d"
 
-#: app/templates/profile.html:352
+#: app/templates/profile.html:353
 msgid "Code or recovery code"
 msgstr "Codice o codice di recupero"
 
-#: app/templates/profile.html:362
+#: app/templates/profile.html:363
 msgid ""
 "Protect your account with a code from an authenticator app (Google "
 "Authenticator, Aegis, 1Password...) in addition to your password."
@@ -3219,23 +3251,23 @@ msgstr "Email · Testo (HTML)"
 msgid "Telegram · Message"
 msgstr "Telegram · Messaggio"
 
-#: app/templates/settings_templates.html:53
+#: app/templates/settings_templates.html:59
 msgid "Available variables"
 msgstr "Variabili disponibili"
 
-#: app/templates/settings_templates.html:54
+#: app/templates/settings_templates.html:60
 msgid "wrap each in double braces, e.g."
 msgstr "racchiudi ciascuna tra doppie graffe, es."
 
-#: app/templates/settings_templates.html:64
+#: app/templates/settings_templates.html:70
 msgid "custom"
 msgstr "personalizzato"
 
-#: app/templates/settings_templates.html:67
+#: app/templates/settings_templates.html:73
 msgid "Layout blocks"
 msgstr "Blocchi di impaginazione"
 
-#: app/templates/settings_templates.html:69
+#: app/templates/settings_templates.html:75
 msgid ""
 "they render a button, a highlighted note, a label/value panel and the "
 "digest list."
@@ -3243,7 +3275,7 @@ msgstr ""
 "producono un bottone, una nota in evidenza, un pannello etichetta/valore "
 "e l'elenco del riepilogo."
 
-#: app/templates/settings_templates.html:83
+#: app/templates/settings_templates.html:89
 msgid "Reset to default"
 msgstr "Ripristina predefinito"
 
@@ -3450,11 +3482,6 @@ msgstr "Scade tra"
 #: app/templates/users/list.html:320
 msgid "No plan"
 msgstr "Nessun piano"
-
-#: app/templates/subscriptions/detail.html:92 app/templates/users/_ui.html:73
-#: app/templates/users/list.html:165
-msgid "Unlimited"
-msgstr "Illimitato"
 
 #: app/templates/subscriptions/detail.html:94
 #, python-format
