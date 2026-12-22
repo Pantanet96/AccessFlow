@@ -5,6 +5,20 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Broadcast: before sending, a confirmation page shows the message, how many people get it by email, by Telegram or only in the app, and their names. Nothing goes out until you confirm.
+- Broadcast: recipients can be narrowed by status, plan, manager and role, combined as you like. The notice inside the app is shown only to them.
+- After sending, the page says how many messages went out and how many failed, with a link to see which.
+
+### Changed
+
+- A double click or a page reload no longer sends the same broadcast twice.
+- Broadcasts are limited to 4000 characters: Telegram refuses longer messages.
+- Migration `b0c1d2e3f4a5` (two columns on `broadcast`), applied at startup.
+
 ## [1.8.7] - 2026-12-22
 
 ### Added

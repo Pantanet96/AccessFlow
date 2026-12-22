@@ -4,8 +4,17 @@ import re
 from sqlmodel import Session, select
 
 from app.models import (
-    AppUser, Renewal, RenewalStatus, Role, Subscription, SubscriptionStatus,
+    AppUser,
+    Plan,
+    Renewal,
+    RenewalStatus,
+    Role,
+    Subscription,
+    SubscriptionStatus,
+    local_date,
+    utcnow,
 )
+from app.services.user_status import expiry_meta
 
 _VALID_LOCALES = ("it", "en")
 # A single, well-formed address: no spaces/commas, so it can't smuggle extra
@@ -194,3 +203,38 @@ def change_role(session: Session, user: AppUser, new_role: Role) -> AppUser:
     session.commit()
     session.refresh(user)
     return user
+
+
+def subscription_info(session, user_ids):
+    """Map user_id -> {plan, expiry, cat} for the list's Plan/Expiry columns.
+    cat is one of: unlimited, expired, soon (<=7d), later. Prefers the active
+    sub over an expired one if both somehow exist."""
+    if not user_ids:
+        return {}, []
+    subs = session.exec(
+        select(Subscription)
+        .where(Subscription.user_id.in_(user_ids))
+        .where(Subscription.status.in_(
+            (SubscriptionStatus.active, SubscriptionStatus.expired)))
+    ).all()
+    plan_ids = {s.plan_id for s in subs}
+    plan_map = {
+        p.id: p for p in
+        session.exec(select(Plan).where(Plan.id.in_(plan_ids))).all()
+    } if plan_ids else {}
+    today = local_date(utcnow())
+    info, plans_in_use = {}, set()
+    for s in subs:
+        is_active = s.status == SubscriptionStatus.active
+        prev = info.get(s.user_id)
+        if prev and prev["_active"] and not is_active:
+            continue
+        meta = expiry_meta(s.start_at, s.expiry_at, today)
+        plan = plan_map.get(s.plan_id)
+        name = plan.name if plan else "—"
+        info[s.user_id] = {
+            "plan": name, "plan_id": s.plan_id, "expiry": s.expiry_at, "_active": is_active, **meta,
+        }
+        if plan:
+            plans_in_use.add(name)
+    return info, sorted(plans_in_use)

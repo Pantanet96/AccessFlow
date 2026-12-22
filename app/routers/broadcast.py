@@ -1,47 +1,148 @@
 """Manual broadcast, Telegram + email (admin + superadmin)."""
+import hashlib
+import secrets
+
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, func, select
 
+from app import runtime_config
 from app.auth.deps import require_role, require_user
 from app.db import get_session
 from app.security import safe_next_url
-from app.models import AppUser, Broadcast, Role
+from app.i18n import gettext as _
+from app.models import AppUser, Broadcast, NotificationLog, Plan, Role
 from app.services import audit
 from app.services import broadcast as broadcast_svc
+from app.services import users as users_svc
 from app.templating import templates
 
 router = APIRouter()
+
+
+# "off" is missing on purpose: only active users get a broadcast.
+_STATES = ("active", "soon", "expired", "suspended", "none", "staff")
+
+
+def _page(request, viewer, session, *, message="", audience=None, **extra):
+    plans = session.exec(select(Plan).order_by(Plan.name)).all()
+    return templates.TemplateResponse(request, "broadcast.html", {
+        "current_user": viewer,
+        "message": message,
+        "audience": audience or broadcast_svc.Audience(),
+        "roles": list(Role),
+        "states": _STATES,
+        "plans": plans,
+        "managers": users_svc.manager_candidates(session),
+        "max_length": broadcast_svc.MAX_LENGTH,
+        **extra,
+    })
+
+
+def _fingerprint(users: list[AppUser]) -> str:
+    """Who a confirmation page showed, to notice if it changed before sending."""
+    return hashlib.sha256(",".join(str(u.id) for u in users).encode()).hexdigest()[:16]
+
+
+def _confirm(request, viewer, session, message, audience, users, **extra):
+    reach = {u.id: [c.value for c in broadcast_svc.channels(u)] for u in users}
+    return _page(
+        request, viewer, session, message=message, audience=audience,
+        confirm={
+            "users": users,
+            "reach": reach,
+            "email": sum("email" in r for r in reach.values()),
+            "telegram": sum("telegram" in r for r in reach.values()),
+            "banner_only": sum(not r for r in reach.values()),
+            "email_off": not runtime_config.smtp_config()["host"],
+            "telegram_off": not runtime_config.telegram_config()["token"],
+            "token": secrets.token_urlsafe(16),
+            "seen": _fingerprint(users),
+        },
+        **extra,
+    )
 
 
 @router.get("/broadcast", response_class=HTMLResponse)
 def broadcast_form(
     request: Request,
     viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
+    session: Session = Depends(get_session),
 ):
-    return templates.TemplateResponse(
-        request, "broadcast.html", {"current_user": viewer, "sent": None, "roles": list(Role)}
-    )
+    return _page(request, viewer, session)
 
 
 @router.post("/broadcast", response_class=HTMLResponse)
 def broadcast_send(
     request: Request,
-    message: str = Form(...),
-    only_role: str = Form(""),
+    message: str = Form(""),
+    role: list[Role] = Form([]),
+    state: list[str] = Form([]),
+    plan: list[int] = Form([]),
+    manager: list[int] = Form([]),
+    step: str = Form("preview"),
+    token: str = Form(""),
+    seen: str = Form(""),
     viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
     session: Session = Depends(get_session),
 ):
-    role = Role(only_role) if only_role else None
-    count = broadcast_svc.broadcast(session, message, only_role=role)
+    """Form -> confirmation page (step=preview) -> send (step=send).
+
+    Only a confirmation page has a token, so nothing goes out without one."""
+    message = message.replace("\r\n", "\n").strip()
+    audience = broadcast_svc.Audience(
+        roles=role, states=[s for s in state if s in _STATES], plans=plan, managers=manager,
+    )
+    if step == "edit":
+        return _page(request, viewer, session, message=message, audience=audience)
+    if not message:
+        error = _("Write a message first.")
+    elif len(message) > broadcast_svc.MAX_LENGTH:
+        error = _("The message is too long: %(n)d characters at most.") % {
+            "n": broadcast_svc.MAX_LENGTH}
+    else:
+        error = None
+    users = broadcast_svc.recipients(session, audience)
+    if error is None and not users:
+        error = _("Nobody matches these filters.")
+    if error:
+        return _page(request, viewer, session, message=message, audience=audience, error=error)
+    if step != "send" or not token:
+        return _confirm(request, viewer, session, message, audience, users)
+    # A second submit of the same page (double click, reload) must say so, even
+    # if the recipients changed meanwhile.
+    used = select(Broadcast).where(Broadcast.token == token)
+    if session.exec(used).first() is not None:
+        return _page(request, viewer, session, already_sent=True)
+    if seen != _fingerprint(users):
+        return _confirm(
+            request, viewer, session, message, audience, users,
+            error=_("The recipients changed in the meantime: check them and confirm again."),
+        )
+    recipients = len(users)
+    try:
+        sent = broadcast_svc.broadcast(session, message, audience=audience, token=token)
+    except IntegrityError:  # the other submit got there first
+        session.rollback()
+        return _page(request, viewer, session, already_sent=True)
+    record = session.exec(used).one()
+    failed = session.exec(
+        select(func.count()).select_from(NotificationLog)
+        .where(NotificationLog.broadcast_id == record.id)
+        .where(NotificationLog.status == "failed")
+    ).one()
     audit.record(
         session, viewer.id, "broadcast",
-        detail={"recipients": count, "only_role": only_role or None},
+        detail={
+            "recipients": recipients, "sent": sent, "failed": failed,
+            "roles": [r.value for r in audience.roles], "states": audience.states,
+            "plans": audience.plans, "managers": audience.managers,
+        },
     )
-    return templates.TemplateResponse(
-        request,
-        "broadcast.html",
-        {"current_user": viewer, "sent": count, "roles": list(Role)},
+    return _page(
+        request, viewer, session,
+        result={"recipients": recipients, "sent": sent, "failed": failed},
     )
 
 

@@ -92,7 +92,9 @@ needed from the Plans page — there are no predefined ones.
 
 **5. Telegram**
    - Users link their own Telegram account to the portal to receive reminders.
-   - Admin can send manual broadcasts.
+   - Admins can send broadcasts (email, Telegram and a notice in the app) to everyone or to
+     the users picked by status, plan, manager and role. A confirmation page shows the
+     recipients before anything is sent.
 
 **6. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:
