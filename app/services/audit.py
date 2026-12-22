@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import and_, or_
 from sqlmodel import Session, select
 
-from app.i18n import N_
+from app.i18n import N_, get_current_locale, localize_iso
 from app.i18n import gettext as _
 from app.models import (
     AppUser,
@@ -147,7 +147,7 @@ def _detail_summary(action: str, detail: dict | None) -> str:
             base += ", " + _("activated %(a)s") % {"a": detail["activated"]}
         return base
     # Fallback: compact key=value list
-    return ", ".join(f"{k}={v}" for k, v in detail.items())
+    return ", ".join(f"{k}={localize_iso(v, get_current_locale())}" for k, v in detail.items())
 
 
 def list_recent(

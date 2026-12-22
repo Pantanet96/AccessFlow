@@ -3,9 +3,8 @@
 Read on a locked screen by whoever holds the phone: no amounts, notes, emails or
 error details. Fixed copy, unlike the email/Telegram templates.
 """
-from datetime import date
 
-from app.i18n import format_day
+from app.i18n import localize_iso
 
 BROADCAST_CHARS = 200
 
@@ -130,13 +129,6 @@ _URLS = {
 }
 
 
-def _date(iso: str, locale: str) -> str:
-    try:
-        return format_day(date.fromisoformat(iso), locale)
-    except ValueError:
-        return iso
-
-
 def _variant(type_: str, ctx: dict) -> str:
     if type_ not in ("user_expiry", "user_overdue"):
         return type_
@@ -148,7 +140,7 @@ def _variant(type_: str, ctx: dict) -> str:
 def payload(type_: str, locale: str, ctx: dict) -> dict:
     """{title, body, url} from the same context the other channels get."""
     locale = locale if locale in _TEXTS else "en"
-    values = {**ctx, "expiry": _date(str(ctx.get("expiry_date", "")), locale)}
+    values = {**ctx, "expiry": localize_iso(ctx.get("expiry_date", ""), locale)}
     if "message" in values:
         text = " ".join(values["message"].split())
         if len(text) > BROADCAST_CHARS:

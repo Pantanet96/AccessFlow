@@ -304,7 +304,8 @@ Two layers, edited in different places:
   | `{{ facts("Piano", plan_name, "Scade il", expiry_date) }}` | Label/value rows in a quiet panel. |
   | `{{ rows(items) }}` | The digest list, one stacked block per subscription. Caps at 60 entries and adds a "+N not shown" line; the built-in digest slices to 40 and says so in words, because Gmail clips a message past ~102KB and the totals at the bottom are the first thing to go. |
 
-  Plus the `|longdate` filter (`2026-07-22` becomes `22 luglio 2026`) and two
+  Dates come out as the message's language writes them (`22-07-2026` in Italian).
+  Plus the `|longdate` filter (`22 luglio 2026`) and two
   variables available everywhere: `site_url` (empty while the public URL is
   still the local default, so the button simply disappears) and `brand`.
 

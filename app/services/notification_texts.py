@@ -19,7 +19,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_expiry", "telegram"): (
             "⏳ Bonjour {{ name|tg }}\\! Votre *{{ plan_name|tg }}* expire le "
-            "{{ expiry_date|day|tg }} \\(dans {{ days }} j\\)\\. "
+            "{{ expiry_date|tg }} \\(dans {{ days }} j\\)\\. "
             "Renouvelez auprès de votre responsable\\."
         ),
         ("manager_collect", "email_subject"):
@@ -34,7 +34,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("manager_collect", "telegram"): (
             "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} expire le "
-            "{{ expiry_date|day|tg }} \\(dans {{ days }} j\\)\\. "
+            "{{ expiry_date|tg }} \\(dans {{ days }} j\\)\\. "
             "Dû : *{{ amount_eur|tgmoney }}*\\. Encaissez et renouvelez\\."
         ),
         ("user_overdue", "email_subject"): (
@@ -60,7 +60,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "{% if suspended %}🚫 Bonjour {{ name|tg }}, votre *{{ plan_name|tg }}* a "
             "expiré et l'accès est suspendu\\. Renouvelez pour le rétablir\\."
             "{% else %}⚠️ Bonjour {{ name|tg }}, *{{ plan_name|tg }}* a expiré le "
-            "{{ expiry_date|day|tg }}\\. Tolérance : {{ grace_left }} j\\. "
+            "{{ expiry_date|tg }}\\. Tolérance : {{ grace_left }} j\\. "
             "Renouvelez maintenant\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
@@ -75,7 +75,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("manager_overdue", "telegram"): (
             "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} a expiré le "
-            "{{ expiry_date|day|tg }}\\. Dû : *{{ amount_eur|tgmoney }}*\\. "
+            "{{ expiry_date|tg }}\\. Dû : *{{ amount_eur|tgmoney }}*\\. "
             "Encaissez et renouvelez\\."
         ),
         ("manager_digest", "email_subject"):
@@ -93,7 +93,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ("manager_digest", "telegram"): (
             "💶 Bonjour {{ name|tg }}, {{ count }} à encaisser d'ici {{ window_days }} jours :\n"
             "{% for it in items[:25] %}• {{ it.user_name|tg }} — {{ it.plan_name|tg }} · "
-            "{{ it.expiry_date|day|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
+            "{{ it.expiry_date|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
             "{% if count > 25 %}\\+{{ count - 25 }} non affichés\n{% endif %}"
             "Total : *{{ total_eur|tgmoney }}*"
         ),
@@ -111,7 +111,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Ouvrir " ~ brand) }}'
         ),
         ("manager_trial_removal", "telegram"): (
-            "🧹 *{{ user_name|tg }}* — essai expiré le {{ expiry_date|day|tg }} "
+            "🧹 *{{ user_name|tg }}* — essai expiré le {{ expiry_date|tg }} "
             "\\(il y a {{ days }} j\\), non renouvelé\\. Toujours sur le serveur Plex : "
             "sans renouvellement, il faut l'en retirer\\."
         ),
@@ -158,7 +158,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("welcome", "telegram"): (
             "🎉 Bonjour {{ name|tg }}\\! Votre *{{ plan_name|tg }}* est actif "
-            "\\(échéance : {{ expiry_date|day|tg }}\\)\\."
+            "\\(échéance : {{ expiry_date|tg }}\\)\\."
             "{% if public_url +%}\nDemandes : {{ public_url|tg }}{% endif %}"
         ),
         ("invite", "email_subject"):
@@ -203,7 +203,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_expiry", "telegram"): (
             "⏳ Hallo {{ name|tg }}\\! Dein *{{ plan_name|tg }}* läuft am "
-            "{{ expiry_date|day|tg }} ab \\(in {{ days }} T\\.\\)\\. "
+            "{{ expiry_date|tg }} ab \\(in {{ days }} T\\.\\)\\. "
             "Verlängere bei deinem Ansprechpartner\\."
         ),
         ("manager_collect", "email_subject"):
@@ -216,7 +216,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, brand ~ " öffnen") }}'
         ),
         ("manager_collect", "telegram"): (
-            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} läuft am {{ expiry_date|day|tg }} ab "
+            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} läuft am {{ expiry_date|tg }} ab "
             "\\(in {{ days }} T\\.\\)\\. Offen: *{{ amount_eur|tgmoney }}*\\. "
             "Kassieren und verlängern\\."
         ),
@@ -243,7 +243,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "abgelaufen und der Zugang ist gesperrt\\. Verlängere, um ihn wieder "
             "freizuschalten\\."
             "{% else %}⚠️ Hallo {{ name|tg }}, *{{ plan_name|tg }}* ist am "
-            "{{ expiry_date|day|tg }} abgelaufen\\. Kulanz: {{ grace_left }} T\\. "
+            "{{ expiry_date|tg }} abgelaufen\\. Kulanz: {{ grace_left }} T\\. "
             "Verlängere jetzt\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
@@ -257,7 +257,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, brand ~ " öffnen") }}'
         ),
         ("manager_overdue", "telegram"): (
-            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} ist am {{ expiry_date|day|tg }} "
+            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} ist am {{ expiry_date|tg }} "
             "abgelaufen\\. Offen: *{{ amount_eur|tgmoney }}*\\. Kassieren und verlängern\\."
         ),
         ("manager_digest", "email_subject"):
@@ -276,7 +276,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "💶 Hallo {{ name|tg }}, {{ count }} zu kassieren in den nächsten "
             "{{ window_days }} Tagen:\n"
             "{% for it in items[:25] %}• {{ it.user_name|tg }} — {{ it.plan_name|tg }} · "
-            "{{ it.expiry_date|day|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
+            "{{ it.expiry_date|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
             "{% if count > 25 %}\\+{{ count - 25 }} nicht angezeigt\n{% endif %}"
             "Gesamt: *{{ total_eur|tgmoney }}*"
         ),
@@ -294,7 +294,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, brand ~ " öffnen") }}'
         ),
         ("manager_trial_removal", "telegram"): (
-            "🧹 *{{ user_name|tg }}* — Test am {{ expiry_date|day|tg }} abgelaufen "
+            "🧹 *{{ user_name|tg }}* — Test am {{ expiry_date|tg }} abgelaufen "
             "\\(vor {{ days }} T\\.\\), nicht verlängert\\. Noch auf dem Plex\\-Server: "
             "ohne Verlängerung bitte entfernen\\."
         ),
@@ -340,7 +340,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("welcome", "telegram"): (
             "🎉 Hallo {{ name|tg }}\\! Dein *{{ plan_name|tg }}* ist aktiv "
-            "\\(Ablauf: {{ expiry_date|day|tg }}\\)\\."
+            "\\(Ablauf: {{ expiry_date|tg }}\\)\\."
             "{% if public_url +%}\nAnfragen: {{ public_url|tg }}{% endif %}"
         ),
         ("invite", "email_subject"):
@@ -384,7 +384,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_expiry", "telegram"): (
             "⏳ ¡Hola, {{ name|tg }}\\! Tu *{{ plan_name|tg }}* vence el "
-            "{{ expiry_date|day|tg }} \\(en {{ days }} d\\)\\. Renueva con tu responsable\\."
+            "{{ expiry_date|tg }} \\(en {{ days }} d\\)\\. Renueva con tu responsable\\."
         ),
         ("manager_collect", "email_subject"):
             "Por cobrar: {{ user_name }} — {{ plan_name }} vence en {{ days }} día(s)",
@@ -396,7 +396,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("manager_collect", "telegram"): (
-            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} vence el {{ expiry_date|day|tg }} "
+            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} vence el {{ expiry_date|tg }} "
             "\\(en {{ days }} d\\)\\. A cobrar: *{{ amount_eur|tgmoney }}*\\. Cobra y renueva\\."
         ),
         ("user_overdue", "email_subject"): (
@@ -421,7 +421,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "{% if suspended %}🚫 Hola, {{ name|tg }}: tu *{{ plan_name|tg }}* ha caducado y "
             "el acceso está suspendido\\. Renueva para recuperarlo\\."
             "{% else %}⚠️ Hola, {{ name|tg }}: *{{ plan_name|tg }}* caducó el "
-            "{{ expiry_date|day|tg }}\\. Margen: {{ grace_left }} d\\. "
+            "{{ expiry_date|tg }}\\. Margen: {{ grace_left }} d\\. "
             "Renueva ahora\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
@@ -435,7 +435,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("manager_overdue", "telegram"): (
-            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} caducó el {{ expiry_date|day|tg }}\\. "
+            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} caducó el {{ expiry_date|tg }}\\. "
             "A cobrar: *{{ amount_eur|tgmoney }}*\\. Cobra y renueva\\."
         ),
         ("manager_digest", "email_subject"):
@@ -453,7 +453,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ("manager_digest", "telegram"): (
             "💶 Hola, {{ name|tg }}: {{ count }} por cobrar en {{ window_days }} días:\n"
             "{% for it in items[:25] %}• {{ it.user_name|tg }} — {{ it.plan_name|tg }} · "
-            "{{ it.expiry_date|day|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
+            "{{ it.expiry_date|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
             "{% if count > 25 %}\\+{{ count - 25 }} no mostradas\n{% endif %}"
             "Total: *{{ total_eur|tgmoney }}*"
         ),
@@ -471,7 +471,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("manager_trial_removal", "telegram"): (
-            "🧹 *{{ user_name|tg }}* — prueba caducada el {{ expiry_date|day|tg }} "
+            "🧹 *{{ user_name|tg }}* — prueba caducada el {{ expiry_date|tg }} "
             "\\(hace {{ days }} d\\), sin renovar\\. Sigue en el servidor de Plex: "
             "si no renueva, hay que quitarlo\\."
         ),
@@ -518,7 +518,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("welcome", "telegram"): (
             "🎉 ¡Hola, {{ name|tg }}\\! Tu *{{ plan_name|tg }}* está activo "
-            "\\(vencimiento: {{ expiry_date|day|tg }}\\)\\."
+            "\\(vencimiento: {{ expiry_date|tg }}\\)\\."
             "{% if public_url +%}\nPeticiones: {{ public_url|tg }}{% endif %}"
         ),
         ("invite", "email_subject"):
@@ -562,7 +562,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_expiry", "telegram"): (
             "⏳ Olá {{ name|tg }}\\! O seu *{{ plan_name|tg }}* expira em "
-            "{{ expiry_date|day|tg }} \\(faltam {{ days }} d\\)\\. "
+            "{{ expiry_date|tg }} \\(faltam {{ days }} d\\)\\. "
             "Renove com o seu responsável\\."
         ),
         ("manager_collect", "email_subject"):
@@ -575,7 +575,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("manager_collect", "telegram"): (
-            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} expira em {{ expiry_date|day|tg }} "
+            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} expira em {{ expiry_date|tg }} "
             "\\(faltam {{ days }} d\\)\\. A cobrar: *{{ amount_eur|tgmoney }}*\\. "
             "Cobre e renove\\."
         ),
@@ -601,7 +601,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "{% if suspended %}🚫 Olá {{ name|tg }}, o seu *{{ plan_name|tg }}* expirou e o "
             "acesso está suspenso\\. Renove para o recuperar\\."
             "{% else %}⚠️ Olá {{ name|tg }}, *{{ plan_name|tg }}* expirou em "
-            "{{ expiry_date|day|tg }}\\. Tolerância: {{ grace_left }} d\\. "
+            "{{ expiry_date|tg }}\\. Tolerância: {{ grace_left }} d\\. "
             "Renove agora\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
@@ -615,7 +615,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("manager_overdue", "telegram"): (
-            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} expirou em {{ expiry_date|day|tg }}\\. "
+            "💶 *{{ user_name|tg }}* — {{ plan_name|tg }} expirou em {{ expiry_date|tg }}\\. "
             "A cobrar: *{{ amount_eur|tgmoney }}*\\. Cobre e renove\\."
         ),
         ("manager_digest", "email_subject"):
@@ -633,7 +633,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ("manager_digest", "telegram"): (
             "💶 Olá {{ name|tg }}, {{ count }} a cobrar dentro de {{ window_days }} dias:\n"
             "{% for it in items[:25] %}• {{ it.user_name|tg }} — {{ it.plan_name|tg }} · "
-            "{{ it.expiry_date|day|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
+            "{{ it.expiry_date|tg }} · {{ it.amount_eur|tgmoney }}\n{% endfor %}"
             "{% if count > 25 %}\\+{{ count - 25 }} não mostradas\n{% endif %}"
             "Total: *{{ total_eur|tgmoney }}*"
         ),
@@ -652,7 +652,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("manager_trial_removal", "telegram"): (
             "🧹 *{{ user_name|tg }}* — período experimental expirado em "
-            "{{ expiry_date|day|tg }} \\(há {{ days }} d\\), não renovado\\. "
+            "{{ expiry_date|tg }} \\(há {{ days }} d\\), não renovado\\. "
             "Continua no servidor Plex: se não renovar, deve ser removido\\."
         ),
         ("manager_renewal_request", "email_subject"):
@@ -697,7 +697,7 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("welcome", "telegram"): (
             "🎉 Olá {{ name|tg }}\\! O seu *{{ plan_name|tg }}* está ativo "
-            "\\(fim do prazo: {{ expiry_date|day|tg }}\\)\\."
+            "\\(fim do prazo: {{ expiry_date|tg }}\\)\\."
             "{% if public_url +%}\nPedidos: {{ public_url|tg }}{% endif %}"
         ),
         ("invite", "email_subject"):

@@ -31,7 +31,7 @@
 </form>
 
 <section class="mb-gap-lg">
-  <h2 class="mb-gap-sm text-sm font-semibold uppercase tracking-wide text-on-surface-variant">{{ _("Earnings") }} — {{ month }}</h2>
+  <h2 class="mb-gap-sm text-sm font-semibold uppercase tracking-wide text-on-surface-variant">{{ _("Earnings") }} — {{ month | localize }}</h2>
   {% set collected_trend = ((earnings.current_collected - earnings.prev) / earnings.prev * 100) if earnings.prev else none %}
   {# Share of this month's money already in: collected / (collected + still to collect). #}
   {% set month_total = earnings.current_collected + earnings.current_collectable %}
@@ -140,7 +140,7 @@
 </section>
 
 <section class="mb-gap-lg">
-  <h2 class="mb-gap-sm text-sm font-semibold uppercase tracking-wide text-on-surface-variant">{{ _("Movements") }} — {{ month }}</h2>
+  <h2 class="mb-gap-sm text-sm font-semibold uppercase tracking-wide text-on-surface-variant">{{ _("Movements") }} — {{ month | localize }}</h2>
   <div class="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low">
     <div class="overflow-x-auto">
       <table class="responsive w-full text-left text-sm">
@@ -235,7 +235,7 @@
 <script>
   const planLabels = {{ counters | map(attribute='name') | list | tojson }};
   const planData = {{ counters | map(attribute='count') | list | tojson }};
-  const trendLabels = {{ series | map(attribute='month') | list | tojson }};
+  const trendLabels = {{ series | map(attribute='month') | map('localize') | list | tojson }};
   const trendData = {{ series | map(attribute='collected_cents') | list | tojson }}.map(c => c / 100);
 
   // Chart.js config isn't scanned by Tailwind and can't consume utility

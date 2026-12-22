@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Dates are written the way each language does (22-07-2026 in Italian, 22/07/2026 in French, Spanish and Portuguese, 22.07.2026 in German) on every page and in every message, including templates you have customized. Before, most of them were 2026-07-22 in every language. English keeps 2026-07-22, and so does the CSV export, which spreadsheets read as a date.
+
 ## [1.8.12] - 2026-12-22
 
 ### Added

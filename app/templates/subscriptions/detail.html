@@ -249,7 +249,7 @@
     <h3 class="panel-card__title">{{ _("Expiry date (manual override)") }}</h3>
     <form method="post" action="/users/{{ target.id }}/subscription/expiry" class="flex flex-wrap items-end gap-gap-sm">
       <label class="field">{{ _("Expiry date") }}
-        <input type="date" name="expiry_date" required value="{{ sub.expiry_at | date if sub.expiry_at else '' }}">
+        <input type="date" name="expiry_date" required value="{{ sub.expiry_at | isodate }}">
         <small class="max-w-xs">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
       </label>
       <button type="submit" class="btn-outline">{{ _("Save expiry") }}</button>

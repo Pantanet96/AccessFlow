@@ -1,5 +1,6 @@
 from datetime import datetime
 
+import pytest
 from sqlmodel import select
 
 from app.models import (
@@ -421,8 +422,29 @@ def test_month_is_cut_on_local_time(db_session):
     assert series == {"2026-03": 0, "2026-04": 500}
 
 
-def test_dates_render_on_local_time():
-    from app.templating import _date, _datetime
+@pytest.mark.parametrize("locale, day, minute", [
+    ("it", "15-03-2026", "10-01-2026 09:00"),
+    ("de", "15.03.2026", "10.01.2026 09:00"),
+    ("fr", "15/03/2026", "10/01/2026 09:00"),
+    ("en", "2026-03-15", "2026-01-10 09:00"),
+])
+def test_dates_render_on_local_time_in_the_viewers_language(monkeypatch, locale, day, minute):
+    from app import i18n
+    from app.templating import _date, _datetime, _isodate
 
-    assert _date(datetime(2026, 3, 14, 23, 30)) == "2026-03-15"
-    assert _datetime(datetime(2026, 1, 10, 8, 0)) == "2026-01-10 09:00"
+    monkeypatch.setattr(i18n, "get_current_locale", lambda: locale)
+    late = datetime(2026, 3, 14, 23, 30)
+    assert _date(late) == day
+    assert _datetime(datetime(2026, 1, 10, 8, 0)) == minute
+    assert _isodate(late) == "2026-03-15"  # form fields take nothing else
+    assert _isodate(None) == ""
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("2026-07-22", "22-07-2026"), ("2026-07", "07-2026"),
+    ("2026-13-99", "2026-13-99"), ("illimitato", "illimitato"), (None, "None"),
+])
+def test_iso_text_is_localized(value, expected):
+    from app.i18n import localize_iso
+
+    assert localize_iso(value, "it") == expected

@@ -56,18 +56,23 @@ def _money(amount) -> str:  # value already in major units (e.g. amount_eur)
 
 # Stored datetimes are naive UTC; people read the app's wall clock (settings.tz),
 # the same one the reminder mails already use.
+# Dates are written the way the viewer's language does.
 def _date(value) -> str:
-    return to_local(value).strftime("%Y-%m-%d") if value else "∞"
-
-
-def _day(value) -> str:
-    """Date as written in the viewer's language (_date is also used for form
-    fields, which need ISO)."""
-    return i18n.format_day(to_local(value).date(), i18n.get_current_locale())
+    return i18n.format_day(to_local(value), i18n.get_current_locale()) if value else "∞"
 
 
 def _datetime(value) -> str:
-    return to_local(value).strftime("%Y-%m-%d %H:%M") if value else "—"
+    return f"{_date(value)} {to_local(value):%H:%M}" if value else "—"
+
+
+def _isodate(value) -> str:
+    """For <input type="date">, which takes nothing but ISO."""
+    return to_local(value).strftime("%Y-%m-%d") if value else ""
+
+
+def _localize(value) -> str:
+    """For a date or month that is already ISO text."""
+    return i18n.localize_iso(value, i18n.get_current_locale())
 
 
 def _active_broadcast(current_user):
@@ -194,7 +199,8 @@ templates.env.filters["euros"] = _euros
 templates.env.filters["money"] = _money
 templates.env.filters["date"] = _date
 templates.env.filters["datetime"] = _datetime
-templates.env.filters["day"] = _day
+templates.env.filters["isodate"] = _isodate
+templates.env.filters["localize"] = _localize
 # Currency code (e.g. "USD", "" when none) for labels/chart/CSV headers.
 templates.env.globals["currency_code"] = lambda: _currency()["code"]
 # Selected color theme ("rame"/"inchiostro"/"muschio"), written onto

@@ -125,3 +125,56 @@ def test_telegram_messages_keep_their_line_breaks(db_session, locale):
     welcome = nt.render_telegram(db_session, "welcome", locale, nt.SAMPLE_CTX)
     assert len(request.splitlines()) == 3
     assert len(welcome.splitlines()) == 2
+
+
+_ISO = re.compile(r"\d{4}\\?-\d{2}\\?-\d{2}")
+
+
+@pytest.mark.parametrize("locale", [loc for loc in LOCALES if loc != "en"])
+def test_no_message_shows_an_iso_date(db_session, locale):
+    for type_ in nt.TYPES:
+        shown = list(nt.render_email(db_session, type_, locale, nt.SAMPLE_CTX))
+        if type_ != "invite":
+            shown.append(nt.render_telegram(db_session, type_, locale, nt.SAMPLE_CTX))
+        assert not _ISO.search("\n".join(shown)), type_
+
+
+def test_customized_templates_get_localized_dates_too():
+    source = '{{ d }} {{ d|tg }} {{ d|longdate }} {{ facts("Scade", d) }}'
+    out = nt._env.from_string(source).render(_locale="it", d="2026-07-22")
+    assert out.startswith("22-07-2026 22\\-07\\-2026 22 luglio 2026 ")
+    assert "2026-07-22" not in out
+
+
+def test_pages_show_no_iso_date(client, db_session, login_as):
+    """Everything outside tags: form fields and data attributes stay ISO."""
+    from datetime import timedelta
+
+    from sqlmodel import select
+
+    from app.models import Plan, Subscription, utcnow
+    from app.services import audit
+
+    admin = db_session.exec(select(AppUser).where(AppUser.role == Role.superadmin)).one()
+    user = AppUser(role=Role.user, real_name="Ana", plex_email="ana@example.com",
+                   manager_id=admin.id)
+    db_session.add(user)
+    db_session.commit()
+    plan = db_session.exec(select(Plan).where(Plan.is_paid)).first()
+    db_session.add(Subscription(user_id=user.id, plan_id=plan.id, start_at=utcnow(),
+                                expiry_at=utcnow() + timedelta(days=5)))
+    db_session.commit()
+    audit.record(db_session, admin.id, "set_expiry", "app_user", user.id,
+                 {"expiry": "2027-03-15"})
+    login_as(client, admin.id)
+    client.cookies.set("locale", "it")
+    for path in ("/", "/users", "/requests", "/reports", "/invites", "/audit",
+                 f"/users/{user.id}/subscription", "/settings?group=sistema",
+                 "/settings?group=jobs", "/profile"):
+        page = client.get(path)
+        assert page.status_code == 200, path
+        text = re.sub(r"<script.*?</script>|<[^>]*>", " ", page.text, flags=re.S)
+        assert not _ISO.search(text), path
+    detail = client.get(f"/users/{user.id}/subscription").text
+    assert re.search(r'name="expiry_date" required value="\d{4}-\d{2}-\d{2}"', detail)
+    assert "15-03-2027" in client.get("/audit").text

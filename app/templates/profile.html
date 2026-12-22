@@ -266,7 +266,7 @@
         <span class="min-w-0">
           <span class="text-on-surface">{{ d.label }}</span>
           <span data-push-here hidden class="text-status-active">· {{ _("this device") }}</span>
-          <small class="block text-on-surface-variant">{% if d.paused or d.gone %}<span data-push-paused>{{ _("Paused: open AccessFlow there to resume") }}</span>{% else %}{{ _("Since") }} {{ d.created_at | day }}{% endif %}</small>
+          <small class="block text-on-surface-variant">{% if d.paused or d.gone %}<span data-push-paused>{{ _("Paused: open AccessFlow there to resume") }}</span>{% else %}{{ _("Since") }} {{ d.created_at | date }}{% endif %}</small>
         </span>
         <form method="post" action="/push/devices/{{ d.id }}/remove" class="m-0">
           <button type="submit" class="btn-sm !mt-0 border border-outline-variant rounded-lg">{{ _("Remove") }}</button>
