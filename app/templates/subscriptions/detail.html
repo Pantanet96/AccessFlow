@@ -60,6 +60,7 @@
   <div class="flex-[1_1_16rem] min-w-0 flex flex-col gap-2">
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="normal-case text-2xl font-bold tracking-tight text-on-surface break-words min-w-0">{{ target.real_name }}</h2>
+      {% if can_rename %}<a href="#acct-name" id="editName" class="edit-name" aria-label="{{ _('Edit name') }}" title="{{ _('Edit name') }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></a>{% endif %}
       {{ state_pill(state) }}
       <span class="role-chip">{{ target.role.value }}</span>
     </div>
@@ -164,7 +165,7 @@
     {{ expiry_bar(info) }}
     {% else %}
     <div class="flex flex-col items-center gap-3 text-on-surface-variant text-center py-6 border border-dashed border-outline-variant rounded-xl">{{ _("No active subscription.") }}
-      {% if can_add_friends %}{% with u = target, next = request.url.path %}{% include "users/_friends.html" %}{% endwith %}{% endif %}</div>
+      {% if can_change_paid or can_change_any %}{% with u = target, next = request.url.path %}{% include "users/_no_plan.html" %}{% endwith %}{% endif %}</div>
     {% endif %}
   </div>
 
@@ -211,7 +212,7 @@
 {% if show_sub_tab %}
 <section id="panel-abbonamento" role="tabpanel" aria-labelledby="tab-abbonamento" class="flex flex-col gap-gap-md">
   {% if can_change_paid or can_change_any %}
-  <div class="panel-card">
+  <div class="panel-card" id="plan">
     <h3 class="panel-card__title">{{ _("Change / assign plan") }}</h3>
     <form method="post" action="/users/{{ target.id }}/subscription/plan" class="flex flex-col gap-gap-md">
       <label class="field">{{ _("Plan") }}
@@ -576,6 +577,24 @@
   let start = location.hash.slice(1).replace(/^panel-/, '');
   if (!ids.includes(start)) { try { start = sessionStorage.getItem(KEY); } catch (e) { start = null; } }
   show(ids.includes(start) ? start : ids[0], false);
+  const editName = document.getElementById('editName');
+  if (editName) editName.addEventListener('click', e => {
+    const field = document.getElementById('acct-name');
+    e.preventDefault();
+    field.scrollIntoView({ block: 'center' });
+    field.focus({ preventScroll: true });
+    field.select();
+  });
+  // "#plan" (or any id inside a panel): open its tab and go there.
+  function goToHash() {
+    const el = document.getElementById(location.hash.slice(1));
+    const panel = el && el.closest('[role="tabpanel"]');
+    if (!panel || panel === el) return;
+    show(panel.id.replace(/^panel-/, ''), true);
+    el.scrollIntoView({ block: 'center' });
+  }
+  window.addEventListener('hashchange', goToHash);
+  goToHash();
 })();
 </script>
 {% endblock %}

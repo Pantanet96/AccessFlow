@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - User page, History tab: payments, access changes and messages in date order, with a filter for each, and on top the customer's start date, total paid, last payment and last message. It covers what happened before the update too; messages go back as far as the notification retention.
 - Notes on a user, seen only by whoever manages them.
 - Labels on users ("colleagues", "gym"): from the user page or on several users at once, as a filter in the users list and as an audience for broadcasts. The people themselves never see them.
-- "Friends and family?" next to users without a plan, on the home page, in the users list, on their page and as a bulk action. It asks first, then gives them the free plan with no expiry. Admins only.
+- "Friends and family?" next to users without a plan, on the home page, in the users list, on their page and as a bulk action. It asks first, then gives them the free plan with no expiry. Admins only. "Assign plan" beside it opens the plan form.
+- A pencil next to the name on the user page goes to the field that changes it.
 
 ### Changed
 

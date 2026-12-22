@@ -911,8 +911,13 @@
            placeholder:text-on-surface-variant focus:outline-none focus:ring-0;
   }
   /* A question next to a name: nothing happens before it is confirmed. */
+  .edit-name {
+    @apply w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant no-underline
+           hover:bg-surface-container-high hover:text-on-surface;
+  }
+  .edit-name .material-symbols-outlined { font-size: 18px; }
   .ask-chip {
-    @apply h-7 px-3 rounded-full border border-primary/60 text-xs font-semibold text-primary
+    @apply inline-flex items-center h-7 px-3 rounded-full border border-primary/60 text-xs font-semibold text-primary
            whitespace-nowrap hover:bg-primary/10 transition-colors;
   }
 

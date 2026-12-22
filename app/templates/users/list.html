@@ -81,14 +81,10 @@
   <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
   <span class="flex-1 min-w-[14rem]">
     <strong>{{ _("Users without an active subscription (%(n)d):") % {'n': needs_sub|length} }}</strong>
-    {% if not can_add_friends -%}
-    {% for u in needs_sub[:3] %}<a href="/users/{{ u.id }}/subscription" class="font-medium">{{ u.real_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
-    {%- else -%}
     <span class="flex flex-wrap gap-x-5 gap-y-1.5 my-1.5">
       {% for u in needs_sub[:3] %}<span class="inline-flex flex-wrap items-center gap-2"><a href="/users/{{ u.id }}/subscription" class="font-medium">{{ u.real_name }}</a>
-        {% with next = "/users" %}{% include "users/_friends.html" %}{% endwith %}</span>{% endfor %}
+        {% with next = "/users" %}{% include "users/_no_plan.html" %}{% endwith %}</span>{% endfor %}
     </span>
-    {%- endif %}
     {%- if needs_sub|length > 3 %} {{ _("+%(n)d more") % {'n': needs_sub|length - 3} }}{% endif %}
     <small class="block text-on-surface-variant">{{ _("Assign a plan and a manager so they enter the billing lifecycle.") }}</small>
   </span>

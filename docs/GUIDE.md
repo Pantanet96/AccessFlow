@@ -105,6 +105,7 @@ needed from the Plans page — there are no predefined ones.
      the users list; the same labels work there as a filter and in the broadcasts.
    - **Friends and family?** next to a user without a plan gives them the Family & Friends
      plan after a confirmation (admins only). It never replaces an existing plan.
+     **Assign plan** next to it opens the plan form on their page.
 
 **7. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:

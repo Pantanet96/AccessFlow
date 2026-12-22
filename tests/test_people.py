@@ -241,6 +241,20 @@ def test_friends_and_family_only_without_a_plan(client, db_session, login_as, te
     assert sub_svc.get_current_subscription(db_session, payer.id).id == paid.id
 
 
+def test_assign_plan_leads_to_the_plan_form(client, db_session, login_as, team):
+    admin, mod, user = team
+    link = f'href="/users/{user.id}/subscription#plan"'
+    for viewer in (admin, mod):  # a moderator assigns paid plans to their users
+        login_as(client, viewer.id)
+        assert link in client.get("/").text
+        page = client.get(f"/users/{user.id}/subscription").text
+        assert link in page and 'id="plan"' in page
+    login_as(client, admin.id)
+    assert link in client.get("/users").text
+    login_as(client, user.id)
+    assert link not in client.get(f"/users/{user.id}/subscription").text
+
+
 def test_moderators_cannot_give_free_access(client, db_session, login_as, team):
     admin, mod, user = team
     login_as(client, mod.id)

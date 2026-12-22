@@ -277,7 +277,7 @@
     <ul class="m-0 list-none divide-y divide-outline-variant p-0">
       {% for u in worklist.no_sub %}
       <li class="py-2 flex flex-wrap items-center justify-between gap-gap-sm"><a class="text-primary no-underline hover:underline" href="/users/{{ u.id }}/subscription">{{ u.real_name }}</a>
-        {% if can_add_friends %}{% with next = "/" %}{% include "users/_friends.html" %}{% endwith %}{% endif %}</li>
+        {% with next = "/" %}{% include "users/_no_plan.html" %}{% endwith %}</li>
       {% endfor %}
     </ul>
   </article>
