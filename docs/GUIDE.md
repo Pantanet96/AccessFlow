@@ -94,7 +94,8 @@ needed from the Plans page — there are no predefined ones.
    - Users link their own Telegram account to the portal to receive reminders.
    - Admins can send broadcasts (email, Telegram and a notice in the app) to everyone or to
      the users picked by status, plan, label, manager and role. A confirmation page shows the
-     recipients before anything is sent.
+     recipients and the finished email before anything is sent. The subject is optional: it
+     is also the title of the push notification.
 
 **6. Keep track of a person**
    - The **History** tab of the user page lists payments, access changes and messages in

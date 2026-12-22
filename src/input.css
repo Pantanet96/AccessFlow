@@ -651,6 +651,7 @@
     @apply w-full flex-1 rounded-lg border border-outline-variant bg-white;
     min-height: 60vh;
   }
+  .np-frame--page { min-height: 0; height: 26rem; }
   .np-text {
     @apply text-sm whitespace-pre-wrap break-words font-sans m-0 p-3 rounded-lg
            bg-surface-container border border-outline-variant;

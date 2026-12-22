@@ -187,6 +187,9 @@ class Broadcast(SQLModel, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     message: str
+    # Email subject and push title. Null = the word for "announcement" in each
+    # recipient's language.
+    subject: str | None = None
     only_role: Role | None = Field(default=None)
     # Set when the audience was narrowed by more than one role: ",3,17,", the
     # users picked at send time. The banner is for them only. Null = only_role.

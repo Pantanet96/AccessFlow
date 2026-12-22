@@ -188,3 +188,51 @@ def test_typed_text_becomes_safe_html(typed, body):
     from app.services.notification_templates import _text_to_html
 
     assert _text_to_html(typed) == body
+
+
+# ---- subject and preview ----
+
+def test_subject_reaches_the_email_and_its_preview(client, db_session, people, monkeypatch):
+    sent = {}
+    monkeypatch.setattr(mail_service, "send_email",
+                        lambda to, subject, *a, **k: sent.update({to: subject}) or True)
+    page = client.post("/broadcast", data={
+        "message": "Ciao", "subject": "  Server\r\nBcc: <x>  fermo ", "state": "expired"}).text
+    assert "Server Bcc: &lt;x&gt; fermo" in page and "np-frame--page" in page
+    client.post("/broadcast", data={**_hidden(page), "subject": "Server fermo", "step": "send"})
+    assert sent == {"carla@ex.com": "Server fermo"}
+    db_session.expire_all()
+    assert db_session.exec(select(Broadcast)).one().subject == "Server fermo"
+
+
+def test_empty_subject_follows_the_language(client, db_session, people, monkeypatch):
+    sent = {}
+    monkeypatch.setattr(mail_service, "send_email",
+                        lambda to, subject, *a, **k: sent.update({to: subject}) or True)
+    people["carla"].locale = "fr"
+    db_session.add(people["carla"])
+    db_session.commit()
+    page = client.post("/broadcast", data={"message": "Ciao", "subject": "  "}).text
+    client.post("/broadcast", data={**_hidden(page), "step": "send"})
+    assert sent == {"anna@ex.com": "Comunicazione", "carla@ex.com": "Annonce"}
+
+
+def test_subject_too_long_and_back_to_editing(client, db_session, people, outbox):
+    page = client.post("/broadcast", data={"message": "Ciao", "subject": "x" * 121}).text
+    assert "oggetto è troppo lungo" in page and ">Ciao</textarea>" in page
+    page = client.post("/broadcast", data={
+        "message": "Ciao", "subject": 'Oggi "chiuso"', "step": "edit"}).text
+    assert 'name="subject" value="Oggi &#34;chiuso&#34;"' in page
+
+
+def test_no_email_preview_without_email_recipients(client, db_session, people):
+    assert "np-frame" not in client.post("/broadcast", data={
+        "message": "x", "state": "none"}).text
+
+
+def test_subject_is_the_push_title():
+    from app.services import push_texts
+
+    ctx = {"message": "Ciao", "subject": "Oggi {chiuso}"}
+    assert push_texts.payload("broadcast", "it", ctx)["title"] == "Oggi {chiuso}"
+    assert push_texts.payload("broadcast", "it", {**ctx, "subject": None})["title"] == "Comunicazione"

@@ -50,6 +50,11 @@ def _log_result(session, user_id, channel, nonce, *, broadcast_id=None,
 
 
 MAX_LENGTH = 4000  # Telegram refuses a message past 4096 characters
+MAX_SUBJECT = 120
+
+
+def subject_for(subject: str | None, locale: str) -> str:
+    return subject or _EMAIL_SUBJECT.get(locale, _EMAIL_SUBJECT["it"])
 
 
 @dataclass
@@ -111,8 +116,9 @@ def channels(user: AppUser, push_ids: set[int]) -> list[NotificationChannel]:
     return out
 
 
-def broadcast(session: Session, message: str, *, only_role: Role | None = None,
-              audience: Audience | None = None, token: str | None = None) -> int:
+def broadcast(session: Session, message: str, *, subject: str | None = None,
+              only_role: Role | None = None, audience: Audience | None = None,
+              token: str | None = None) -> int:
     """Returns the messages sent. Raises IntegrityError if token was already used."""
     audience = audience or Audience(roles=[only_role] if only_role else [])
     users = recipients(session, audience)
@@ -121,7 +127,7 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
     # regardless of whether their Telegram/email push succeeded.
     narrowed = not audience.is_everyone and audience.single_role is None
     record = Broadcast(
-        message=message, only_role=audience.single_role, token=token,
+        message=message, subject=subject or None, only_role=audience.single_role, token=token,
         recipient_ids="," + "".join(f"{u.id}," for u in users) if narrowed else None,
     )
     session.add(record)
@@ -150,12 +156,12 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
                         error=telegram_service.TELEGRAM_REFUSED,
                     )
             if NotificationChannel.email in reach:
-                subject = _EMAIL_SUBJECT.get(user.locale, _EMAIL_SUBJECT["it"])
                 try:
                     unsub = unsubscribe.url_for(user)
                     html, text = render_message(message, user.locale, unsubscribe_url=unsub or "")
                     ok = mail_service.send_email(
-                        user.effective_notify_email, subject, text, html,
+                        user.effective_notify_email, subject_for(subject, user.locale),
+                        text, html,
                         unsubscribe_url=unsub or None,
                     )
                 except Exception as exc:  # noqa: BLE001
@@ -172,7 +178,7 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
             if NotificationChannel.push in reach:
                 try:
                     ok = push.send_to_user(session, user.id, push_texts.payload(
-                        "broadcast", user.locale, {"message": message}))
+                        "broadcast", user.locale, {"message": message, "subject": subject}))
                 except Exception as exc:  # noqa: BLE001 - same as above
                     log.warning("broadcast push failed (user=%s): %s", user.id, exc)
                     _log_result(
