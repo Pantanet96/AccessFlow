@@ -83,13 +83,54 @@ def test_bottomnav_overflow_for_superadmin_includes_plans_and_settings(client, d
     assert 'href="/settings"' not in before
 
 
-def test_sidebar_unchanged_for_admin(client, db_session, login_as):
+def _sidebar(resp):
+    return resp.text.split('id="sidebar-nav"')[1].split("</nav>")[0]
+
+
+def test_sidebar_groups_for_admin(client, db_session, login_as):
     admin = _mk(db_session, Role.admin, "NavAdminSidebar")
     login_as(client, admin.id)
-    resp = client.get("/profile")
+    resp = client.get("/users")
     assert resp.status_code == 200
-    sidebar = resp.text.split('id="sidebar-nav"')[1].split("</nav>")[0]
-    assert "bottomnav-more" not in sidebar
+    sidebar = _sidebar(resp)
     for href in ("/users", "/requests", "/invites", "/broadcast", "/reports", "/audit"):
         assert f'href="{href}"' in sidebar
-    assert "logout-btn sidebar-link" in sidebar
+    assert 'href="/settings"' not in sidebar and 'href="/plans"' not in sidebar
+    assert sidebar.count('class="sidebar-group"') == 2
+    assert sidebar.count('aria-current="page"') == 1
+    # Collapsed, the name comes from the tooltip.
+    assert sidebar.count("data-tip=") == 6
+    assert 'id="sidebarToggle"' in resp.text
+
+
+def test_profile_and_logout_live_in_the_account_menu(client, db_session, login_as):
+    admin = _mk(db_session, Role.superadmin, "NavAccount")
+    login_as(client, admin.id)
+    resp = client.get("/users")
+    sidebar = _sidebar(resp)
+    assert 'href="/profile"' not in sidebar and "/logout" not in sidebar
+    menu = resp.text.split('id="accountMenu"')[1].split("</details>")[0]
+    assert 'href="/profile"' in menu and 'action="/logout"' in menu
+
+
+def test_every_nav_item_reaches_the_desktop(db_session):
+    # A new nav_items() entry must not vanish because no group lists it.
+    from app.templating import nav_groups, nav_items
+
+    for role in Role:
+        u = _mk(db_session, role, f"NavAll{role.value}")
+        grouped = {it[0] for _, items in nav_groups(u) for it in items}
+        assert grouped | {"/profile"} == {it[0] for it in nav_items(u)}
+
+
+def test_moderator_sent_notifications_is_marked_active(client, db_session, login_as):
+    mod = _mk(db_session, Role.moderator, "NavModAudit")
+    login_as(client, mod.id)
+    sidebar = _sidebar(client.get("/audit?tab=notifications"))
+    link = sidebar.split('href="/audit?tab=notifications"')[1].split(">")[0]
+    assert 'aria-current="page"' in link
+
+
+def test_login_page_has_no_sidebar(client):
+    resp = client.get("/login")
+    assert 'id="sidebar"' not in resp.text and "shell.js" not in resp.text
