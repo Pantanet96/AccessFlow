@@ -24,10 +24,12 @@ from app.routers import profile as profile_router
 from app.routers import push as push_router
 from app.routers import reports as reports_router
 from app.routers import unsubscribe as unsubscribe_router
+from app.routers import restore as restore_router
 from app.routers import settings as settings_router
 from app.routers import subscriptions as subscriptions_router
 from app.routers import tutorial as tutorial_router
 from app.routers import users as users_router
+from app.maintenance import MaintenanceGate
 from app.templating import BASE_DIR, templates
 
 
@@ -103,6 +105,10 @@ async def lifespan(app: FastAPI):
     run_migrations()
     with Session(engine) as session:
         seed_all(session)
+
+    from app.services import restore
+
+    restore.clean_staged(max_age=0)  # nothing is waiting for a confirmation now
 
     scheduler = None
     if settings.enable_scheduler:
@@ -229,6 +235,8 @@ def create_app() -> FastAPI:
             )
         return response
 
+    app.add_middleware(MaintenanceGate)  # added last = outermost
+
     app.include_router(auth_router.router)
     app.include_router(users_router.router)
     app.include_router(access_router.router)
@@ -238,6 +246,7 @@ def create_app() -> FastAPI:
     app.include_router(reports_router.router)
     app.include_router(plans_router.router)
     app.include_router(settings_router.router)
+    app.include_router(restore_router.router)
     app.include_router(profile_router.router)
     app.include_router(push_router.router)
     app.include_router(unsubscribe_router.router)

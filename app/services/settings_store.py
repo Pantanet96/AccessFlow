@@ -44,12 +44,17 @@ def _fernet() -> Fernet:
     return _fernet_from(_active_secret())
 
 
+def decrypt(value: str) -> str:
+    """InvalidToken if it was encrypted with another APP_SECRET_KEY."""
+    return _fernet().decrypt(value.encode()).decode()
+
+
 def get_value(session: Session, key: str) -> str | None:
     row = session.get(AppSetting, key)
     if row is None:
         return None
     try:
-        return _fernet().decrypt(row.value.encode()).decode()
+        return decrypt(row.value)
     except InvalidToken:
         return None
 

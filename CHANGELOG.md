@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.11] - 2026-12-22
+
+### Added
+
+- Restore a backup from the app, without stopping the container: Settings → System → Database backups, from the list or from a file you downloaded. Superadmin only, with the password. The file is checked and updated on a copy first; then the current database is saved, the site stops for a few seconds and the backup takes its place. If anything goes wrong, the previous database comes back.
+
 ## [1.8.10] - 2026-12-22
 
 > **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `5b7c9d1e3f60`), and 1.8.9 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.

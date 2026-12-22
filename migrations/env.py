@@ -32,7 +32,8 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    engine = make_engine()
+    # A path only when migrating a file other than the live one (restore).
+    engine = make_engine(config.attributes.get("database_path"))
     with engine.connect() as connection:
         context.configure(
             connection=connection,
@@ -41,6 +42,7 @@ def run_migrations_online() -> None:
         )
         with context.begin_transaction():
             context.run_migrations()
+    engine.dispose()
 
 
 if context.is_offline_mode():

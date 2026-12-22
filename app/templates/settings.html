@@ -367,7 +367,7 @@
     </div>
     <p class="text-sm text-on-surface-variant mb-2">{{ _("Backups are kept next to the database, so a broken disk takes both: download one now and then and store it elsewhere. The last %(n)d are kept.") % {'n': backup_keep} }}</p>
     <p class="text-sm text-on-surface-variant mb-4">{{ _("A backup holds all your users' data: keep it private. To restore it you also need the APP_SECRET_KEY in use when it was made, which is not in the file.") }}
-      <a class="text-primary" href="https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#restoring-a-backup" target="_blank" rel="noopener">{{ _("How to restore a backup") }}</a></p>
+      <a class="text-primary" href="https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#restoring-a-backup" target="_blank" rel="noopener">{{ _("More about restoring") }}</a></p>
     {% for job in jobs if job.id == 'db_backup' and job.last_run and job.last_run.problems %}
     <div class="rounded-lg border border-status-expired/30 bg-status-expired/10 px-4 py-3 mb-4 text-on-surface">
       <strong>{{ _("The last backup failed") }}</strong> <small class="text-on-surface-variant">{{ job.last_run.at | datetime }}</small>
@@ -382,17 +382,32 @@
       {% for b in backups %}
       <li class="flex items-center justify-between gap-3 py-2">
         <span class="text-on-surface">{{ b.at | datetime }} <small class="text-on-surface-variant">{{ b.size | filesizeformat }}</small></span>
+        <span class="flex flex-wrap items-center justify-end gap-x-1">
+        <a href="/settings/restore/{{ b.name }}" class="btn-sm inline-flex items-center gap-1 no-underline"
+           aria-label="{{ _('Restore the backup of %(when)s') % {'when': b.at | datetime} }}">
+          <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">settings_backup_restore</span>
+          {{ _("Restore") }}
+        </a>
         <a href="/settings/backups/{{ b.name }}" download class="btn-sm inline-flex items-center gap-1 no-underline"
            aria-label="{{ _('Download the backup of %(when)s') % {'when': b.at | datetime} }}">
           <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">download</span>
           {{ _("Download") }}
         </a>
+        </span>
       </li>
       {% endfor %}
     </ul>
     {% else %}
     <p class="mt-4 text-on-surface-variant">{{ _("No backups yet.") }}</p>
     {% endif %}
+    <details class="mt-4">
+      <summary class="cursor-pointer text-primary">{{ _("Restore from a file") }}</summary>
+      <form method="post" action="/settings/restore/upload" enctype="multipart/form-data" class="mt-3 space-y-3">
+        <p class="m-0 text-sm text-on-surface-variant">{{ _("Choose a backup you downloaded. It is checked first, and nothing changes until you confirm.") }}</p>
+        <input type="file" name="file" required accept=".db" aria-label="{{ _('Backup file') }}" class="block w-full text-sm text-on-surface">
+        <button type="submit" class="btn-sm !mt-0 border border-outline-variant rounded-lg">{{ _("Check the file") }}</button>
+      </form>
+    </details>
   </article>
 
   <article class="glass-panel rounded-xl border border-status-expired/40 p-6">

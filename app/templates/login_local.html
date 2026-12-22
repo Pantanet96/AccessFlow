@@ -9,6 +9,9 @@
     <h2 class="text-2xl font-bold text-on-surface mt-3 mb-1">{{ _("Local login") }}</h2>
     <p class="text-on-surface-variant mb-6">{{ _("Administrator login") }}</p>
 
+    {% if restored %}
+    <p class="text-status-active bg-status-active/10 rounded-lg py-2 px-3 mb-4 text-sm" role="status">{{ _("Backup restored. Sign in with the password you had at the time of the backup.") }}</p>
+    {% endif %}
     {% if error %}
     <p class="flex items-center justify-center gap-2 text-status-expired bg-status-expired/10 rounded-lg py-2 px-3 mb-4 text-sm" role="alert">
       <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>

@@ -230,8 +230,20 @@ read and must be entered again.
 
 ### Restoring a backup
 
+**From the app:** Settings → System → Database backups → **Restore** next to a backup, or
+**Restore from a file** for one you downloaded. AccessFlow checks it, tells you what it found and
+asks for your password. The current database is saved first (top of the list), the site stops for
+a few seconds, and everybody signs in again. You sign in with the password you had at the time of
+the backup.
+
+- Behind nginx, a large file may be refused with "413": raise `client_max_body_size`.
+- If a background job or a bulk send is running, the restore doesn't start: try again shortly.
+- Reminders sent after the backup may go out again: AccessFlow no longer knows about them.
+
 Restore with the same AccessFlow version or a newer one, never an older one: a newer version
-updates the database by itself at startup.
+updates the database by itself.
+
+**By hand**, if the app doesn't start or you can't sign in:
 
 1. **Stop the container** (`docker compose stop`, or Stop on Unraid). Never replace the file while
    the app is running.
@@ -259,13 +271,13 @@ docker compose up -d
 
 When the changelog of a version mentions a migration, the older versions no longer start on
 the updated database (`Can't locate revision` in the log). So **make a backup before updating**.
-To go back, restore that backup with the steps above and start the older version, setting its
+To go back, restore that backup by hand with the steps above (the app can't: it would update it again) and start the older version, setting its
 tag (e.g. `pantanet96/accessflow:1.8.7`) instead of `latest`. What was recorded after the backup
 is lost. Without a migration in between, changing the tag is enough.
 
 ### After a restore
 
-Once everything looks right, delete `before-restore`. Changes made on Plex after the backup are
+Once everything looks right, delete `before-restore` (manual restore only). Changes made on Plex after the backup are
 not undone: check the users' access, then run the jobs from Settings → Jobs.
 
 ## Notification emails

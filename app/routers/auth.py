@@ -47,7 +47,8 @@ def login_form(request: Request, user: AppUser | None = Depends(get_current_user
 def login_local_form(request: Request, user: AppUser | None = Depends(get_current_user)):
     if user is not None:
         return RedirectResponse("/", status_code=303)
-    return templates.TemplateResponse(request, "login_local.html", {"error": None})
+    return templates.TemplateResponse(request, "login_local.html", {
+        "error": None, "restored": request.query_params.get("restored") == "1"})
 
 
 def _client_ip(request: Request) -> str:
