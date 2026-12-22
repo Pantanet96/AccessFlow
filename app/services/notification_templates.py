@@ -822,9 +822,9 @@ def _layout_template():
 
 
 def _brand() -> str:
-    from app import runtime_config  # lazy: avoid an import cycle at module load
+    from app import branding, runtime_config  # lazy: avoid an import cycle at module load
 
-    return (runtime_config.smtp_config().get("from_name") or "").strip() or "AccessFlow"
+    return (runtime_config.smtp_config().get("from_name") or "").strip() or branding.app_name()
 
 
 def _compose(fragment: str, text: str, locale: str, *,
@@ -901,6 +901,35 @@ def render_email(session: Session, type_: str, locale: str, ctx: dict, *,
         html, text = _compose(html, text, locale, full_doc=full_doc,
                               unsubscribe_url=unsubscribe_url)
     return subject, html, text
+
+
+_LINK_IN_TEXT_RE = re.compile(r"https?://[^\s<>\"]+")
+
+
+def _text_to_html(text: str) -> str:
+    """What someone typed in a box, as an email body: everything escaped,
+    blank lines split paragraphs, web addresses become links."""
+    def escape(chunk: str) -> str:
+        out, at = [], 0
+        for m in _LINK_IN_TEXT_RE.finditer(chunk):
+            url = m[0].rstrip(".,;:!?'")
+            if url.endswith(")") and "(" not in url:
+                url = url.rstrip(").,;:!?'")
+            out.append(_htmlmod.escape(chunk[at:m.start()]))
+            out.append('<a href="{0}">{0}</a>'.format(_htmlmod.escape(url)))
+            at = m.start() + len(url)
+        out.append(_htmlmod.escape(chunk[at:]))
+        return "".join(out).replace("\n", "<br />")
+
+    text = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    return "".join(f"<p>{escape(part)}</p>" for part in re.split(r"\n[ \t]*\n\s*", text) if part)
+
+
+def render_message(message: str, locale: str, *, unsubscribe_url: str = "") -> tuple[str, str]:
+    """(html, plain_text) of a message written by hand (a broadcast), in the
+    same layout as every other email. Not a template: `{{ }}` stays as typed."""
+    return _compose(_text_to_html(message), message.strip(), locale,
+                    full_doc=False, unsubscribe_url=unsubscribe_url)
 
 
 def render_telegram(session: Session, type_: str, locale: str, ctx: dict) -> str:

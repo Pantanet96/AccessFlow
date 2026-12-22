@@ -287,6 +287,14 @@ templates.env.globals["currency_code"] = lambda: _currency()["code"]
 templates.env.globals["color_theme"] = _color_theme
 templates.env.globals["theme_background"] = _theme_background
 
+# The instance's own name and logo (Settings > Appearance).
+from app import branding as _branding  # noqa: E402
+
+templates.env.globals["app_name"] = _branding.app_name
+templates.env.globals["custom_name"] = _branding.custom_name
+templates.env.globals["brand_url"] = _branding.image_url
+templates.env.filters["branded"] = _branding.branded
+
 # Users list + user detail: avatars and state pills (app/templates/users/_ui.html).
 from app.services import user_status as _user_status  # noqa: E402
 

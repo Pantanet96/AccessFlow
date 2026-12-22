@@ -17,7 +17,7 @@ from app.templating import _active_broadcast
 def outbox(monkeypatch):
     out = []
     monkeypatch.setattr(mail_service, "send_email",
-                        lambda to, subject, body, **k: out.append(to) or True)
+                        lambda to, subject, body, html=None, **k: out.append(to) or True)
     monkeypatch.setattr(telegram_service, "send_message",
                         lambda chat, text, **k: out.append(chat) or True)
     return out
@@ -146,3 +146,45 @@ def test_failures_are_counted(client, db_session, people, monkeypatch):
     page = client.post("/broadcast", data={"message": "x", "state": "expired"}).text
     done = client.post("/broadcast", data={**_hidden(page), "step": "send"}).text
     assert "0 messaggi inviati" in done and "1 messaggi non consegnati" in done
+
+
+# ---- the email ----
+
+def test_email_has_the_layout_of_the_others(client, db_session, people, monkeypatch):
+    from app import runtime_config
+    from app.services import settings_store
+
+    sent = {}
+    monkeypatch.setattr(mail_service, "send_email",
+                        lambda to, subject, body, html=None, **k: sent.update({to: (body, html, k)}) or True)
+    settings_store.set_value(db_session, "public_base_url", "https://casa.example.com")
+    settings_store.set_value(db_session, "color_theme", "neon")
+    try:
+        svc.broadcast(db_session, "Server fermo domani.\n\nTorna alle 18:\nhttps://stato.example.com.",
+                      audience=svc.Audience(roles=[Role.user]))
+        text, html, extra = sent["anna@ex.com"]
+        assert html.lstrip().startswith("<!DOCTYPE") and "#9C009C" in html  # the theme's colour
+        assert "<p>Server fermo domani.</p><p>Torna alle 18:<br />" in html
+        assert '<a href="https://stato.example.com">https://stato.example.com</a>.</p>' in html
+        assert text.startswith("Server fermo domani.\n\nTorna alle 18:")
+        # A way out in both parts, and in the header.
+        assert extra["unsubscribe_url"] in html and extra["unsubscribe_url"] in text
+    finally:
+        settings_store.delete_value(db_session, "public_base_url")
+        settings_store.delete_value(db_session, "color_theme")
+    assert runtime_config.color_theme() == "rame"
+
+
+@pytest.mark.parametrize("typed, body", [
+    ("<b>Ciao</b> & {{ name }}", "<p>&lt;b&gt;Ciao&lt;/b&gt; &amp; {{ name }}</p>"),
+    ("a\r\nb\r\n \r\n\r\nc\n", "<p>a<br />b</p><p>c</p>"),
+    ("(vedi https://a.it/x)", '<p>(vedi <a href="https://a.it/x">https://a.it/x</a>)</p>'),
+    ("https://a.it/?a=1&b=2", '<p><a href="https://a.it/?a=1&amp;b=2">https://a.it/?a=1&amp;b=2</a></p>'),
+    ("https://a.it/x_(y)", '<p><a href="https://a.it/x_(y)">https://a.it/x_(y)</a></p>'),
+    ('https://a.it/"onclick=x', '<p><a href="https://a.it/">https://a.it/</a>&quot;onclick=x</p>'),
+    ("javascript:alert(1)", "<p>javascript:alert(1)</p>"),
+])
+def test_typed_text_becomes_safe_html(typed, body):
+    from app.services.notification_templates import _text_to_html
+
+    assert _text_to_html(typed) == body

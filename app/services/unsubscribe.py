@@ -64,13 +64,6 @@ def url_for(user: AppUser) -> str:
     return f"{base}/unsubscribe/{make_token(user)}"
 
 
-def label_for(locale: str | None) -> str:
-    """The visible wording of the link, in the reader's language."""
-    from app.services.notification_templates import _LAYOUT_STRINGS  # lazy
-
-    return (_LAYOUT_STRINGS.get(locale) or _LAYOUT_STRINGS["en"])["unsubscribe"]
-
-
 def apply(session: Session, user: AppUser) -> bool:
     """Switch email notifications off. Returns False when they already were,
     so a repeated click (or a provider retrying its POST) is not logged twice."""

@@ -8,7 +8,7 @@ import json
 import secrets
 from urllib.parse import urlparse
 
-from app import runtime_config
+from app import branding, runtime_config
 from app.auth.deps import require_role
 from app.auth.session import delete_cookie, get_cookie, read_value, set_cookie, sign_value
 from app.config import get_settings, is_weak_secret
@@ -196,7 +196,7 @@ def test_smtp(
 ):
     try:
         ok = mail_service.send_email(
-            to, _("AccessFlow — test email"), _("SMTP is configured correctly.")
+            to, branding.branded(_("AccessFlow — test email")), _("SMTP is configured correctly.")
         )
         extra = (
             {"message": _("Test email sent to %s") % to}
@@ -245,7 +245,7 @@ def test_telegram(
         ok = True
         if viewer.telegram_id:
             ok = telegram_service.send_message(
-                viewer.telegram_id, _("AccessFlow — test message.")
+                viewer.telegram_id, branding.branded(_("AccessFlow — test message."))
             )
             msg += " " + (_("(test message sent to your Telegram)") if ok else
                           _("(test message to your Telegram could not be sent)"))

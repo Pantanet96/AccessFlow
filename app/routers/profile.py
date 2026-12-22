@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlmodel import Session
 
-from app import runtime_config
+from app import branding, runtime_config
 from app.auth import mfa, throttle
 from app.auth.deps import require_user
 from app.auth.session import set_session_cookie
@@ -28,7 +28,7 @@ def _send_tg_confirm(chat_id) -> str:
     """Ping a freshly-set chat_id so we know if it's actually reachable."""
     return telegram_service.deliver(
         chat_id,
-        _("✅ Telegram notifications are now connected to AccessFlow."),
+        branding.branded(_("✅ Telegram notifications are now connected to AccessFlow.")),
     )
 
 
@@ -93,7 +93,7 @@ def sync_overseerr_chat_id(
                     email=user.plex_email,
                 )
                 message = (
-                    _("Overseerr now uses your AccessFlow Telegram ID.")
+                    branding.branded(_("Overseerr now uses your AccessFlow Telegram ID."))
                     if ok else _("Your Overseerr account was not found.")
                 )
             except Exception as exc:  # noqa: BLE001
@@ -234,7 +234,7 @@ def _mfa_setup_page(request, user, session, error=None, codes=None, status_code=
     ctx = {"current_user": user, "error": error, "codes": codes}
     if codes is None:
         secret = mfa.pending_secret(session, user.id) or mfa.start_setup(session, user.id)
-        uri = mfa.otpauth_uri(secret, user.username or str(user.id))
+        uri = mfa.otpauth_uri(secret, user.username or str(user.id), branding.app_name())
         ctx.update(secret=secret, qr=mfa.qr_svg(uri))
     return templates.TemplateResponse(request, "profile_mfa.html", ctx, status_code=status_code)
 

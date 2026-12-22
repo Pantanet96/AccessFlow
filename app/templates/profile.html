@@ -172,7 +172,7 @@
         <h3 class="text-base font-semibold text-on-surface">{{ _("Align with Overseerr") }}</h3>
       </div>
       <div class="text-sm text-on-surface-variant space-y-1">
-        <p>{{ _("AccessFlow ID:") }} <span class="account-handle">{{ current_user.telegram_id or _("not set") }}</span></p>
+        <p>{{ _("AccessFlow ID:") | branded }} <span class="account-handle">{{ current_user.telegram_id or _("not set") }}</span></p>
         <p>{{ _("Overseerr ID:") }} <span class="account-handle">{{ ov_chat_id or _("not set") }}</span></p>
       </div>
       {% if ov_mismatch %}
@@ -191,7 +191,7 @@
           <input type="hidden" name="direction" value="to_overseerr">
           <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-primary-container text-primary-container font-medium text-sm px-4 py-2 hover:bg-primary-container hover:text-on-primary transition-colors">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
-            {{ _("Keep AccessFlow ID") }}
+            {{ _("Keep AccessFlow ID") | branded }}
           </button>
         </form>
         <form method="post" action="/telegram/sync-overseerr">
@@ -212,7 +212,7 @@
       <span class="material-symbols-outlined text-primary-container" aria-hidden="true">install_mobile</span>
       <h2 class="text-lg font-semibold text-on-surface">{{ _("Install the app") }}</h2>
     </div>
-    <p class="text-sm text-on-surface-variant mb-4">{{ _("Put AccessFlow on your home screen or desktop: it gets its own icon and opens full screen, without the browser bars.") }}</p>
+    <p class="text-sm text-on-surface-variant mb-4">{{ _("Put AccessFlow on your home screen or desktop: it gets its own icon and opens full screen, without the browser bars.") | branded }}</p>
     <div data-pwa="prompt" hidden>
       <button type="button" data-pwa-install class="inline-flex items-center gap-2 rounded-lg bg-primary-container text-on-primary font-semibold text-sm px-5 py-2.5 hover:bg-primary transition-colors">
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
@@ -233,7 +233,7 @@
       <span class="material-symbols-outlined text-primary-container" aria-hidden="true">notifications_active</span>
       <h2 class="text-lg font-semibold text-on-surface">{{ _("Notifications on this device") }}</h2>
     </div>
-    <p class="text-sm text-on-surface-variant mb-4">{{ _("Get AccessFlow's messages as notifications, even with the app closed. They add to email and Telegram, and you turn them on separately on each device.") }}</p>
+    <p class="text-sm text-on-surface-variant mb-4">{{ _("Get AccessFlow's messages as notifications, even with the app closed. They add to email and Telegram, and you turn them on separately on each device.") | branded }}</p>
     <div data-push="off" hidden>
       <button type="button" data-push-do="on" class="inline-flex items-center gap-2 rounded-lg bg-primary-container text-on-primary font-semibold text-sm px-5 py-2.5 hover:bg-primary transition-colors disabled:opacity-60">
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
@@ -250,8 +250,8 @@
         <button type="button" data-push-do="off" class="rounded-lg border border-outline-variant text-on-surface-variant font-medium text-sm px-4 py-2 hover:bg-surface-container-high hover:text-on-surface transition-colors disabled:opacity-60">{{ _("Turn off") }}</button>
       </div>
     </div>
-    <p data-push="ios" hidden class="text-sm text-on-surface">{{ _("On iPhone and iPad they work only from the installed app (iOS 16.4 or later): in Safari tap Share, then “Add to Home Screen”. Open AccessFlow from there and come back to this page.") }}</p>
-    <p data-push="http" hidden class="text-sm text-on-surface">{{ _("Browsers allow notifications only on secure addresses: open AccessFlow from its https address.") }}</p>
+    <p data-push="ios" hidden class="text-sm text-on-surface">{{ _("On iPhone and iPad they work only from the installed app (iOS 16.4 or later): in Safari tap Share, then “Add to Home Screen”. Open AccessFlow from there and come back to this page.") | branded }}</p>
+    <p data-push="http" hidden class="text-sm text-on-surface">{{ _("Browsers allow notifications only on secure addresses: open AccessFlow from its https address.") | branded }}</p>
     <p data-push="denied" hidden class="text-sm text-on-surface">{{ _("Notifications are blocked for this site: allow them in the browser or phone settings, then reload the page.") }}</p>
     <p data-push="unsupported" hidden class="text-sm text-on-surface">{{ _("This browser doesn't support notifications: update it or try another one.") }}</p>
     <p data-push-note="working" hidden class="mt-3 text-sm text-on-surface-variant" role="status">{{ _("Turning on, it can take a few seconds…") }}</p>
@@ -266,7 +266,7 @@
         <span class="min-w-0">
           <span class="text-on-surface">{{ d.label }}</span>
           <span data-push-here hidden class="text-status-active">· {{ _("this device") }}</span>
-          <small class="block text-on-surface-variant">{% if d.paused or d.gone %}<span data-push-paused>{{ _("Paused: open AccessFlow there to resume") }}</span>{% else %}{{ _("Since") }} {{ d.created_at | date }}{% endif %}</small>
+          <small class="block text-on-surface-variant">{% if d.paused or d.gone %}<span data-push-paused>{{ _("Paused: open AccessFlow there to resume") | branded }}</span>{% else %}{{ _("Since") }} {{ d.created_at | date }}{% endif %}</small>
         </span>
         <form method="post" action="/push/devices/{{ d.id }}/remove" class="m-0">
           <button type="submit" class="btn-sm !mt-0 border border-outline-variant rounded-lg">{{ _("Remove") }}</button>

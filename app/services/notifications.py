@@ -12,7 +12,7 @@ from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from app import runtime_config
+from app import branding, runtime_config
 from app.config import get_settings
 from app.i18n import N_, translate
 from app.models import (
@@ -461,7 +461,7 @@ def _invite_ctx(session: Session, invite) -> dict:
         "login_url": f"{base}/login" if base else "",
         "libraries": libraries,
         "plan_name": plan.name if plan else "",
-        "inviter_name": (inviter.real_name if inviter else "") or "AccessFlow",
+        "inviter_name": (inviter.real_name if inviter else "") or branding.app_name(),
         "expires_date": local_date(invite.expires_at).isoformat() if invite.expires_at else "",
     }
 

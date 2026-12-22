@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
-from app import runtime_config
+from app import branding, runtime_config
 from app.auth.deps import get_current_user
 from app.config import get_settings
 from app.db import get_session
@@ -16,6 +16,7 @@ from app.i18n import detect_locale, set_current_locale
 from app.models import AppUser
 from app.routers import access as access_router
 from app.routers import auth as auth_router
+from app.routers import brand as brand_router
 from app.routers import broadcast as broadcast_router
 from app.routers import invites as invites_router
 from app.routers import plans as plans_router
@@ -246,6 +247,7 @@ def create_app() -> FastAPI:
     app.include_router(reports_router.router)
     app.include_router(plans_router.router)
     app.include_router(settings_router.router)
+    app.include_router(brand_router.router)
     app.include_router(restore_router.router)
     app.include_router(profile_router.router)
     app.include_router(push_router.router)
@@ -265,24 +267,31 @@ def create_app() -> FastAPI:
 
         bg = runtime_config.theme_background()
         icon = "/static/icons/"
+        icons = [
+            {"src": icon + "icon-192.png", "sizes": "192x192",
+             "type": "image/png", "purpose": "any"},
+            {"src": icon + "icon-512.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "any"},
+            {"src": icon + "icon-maskable-512.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "maskable"},
+        ]
+        if branding.image("logo") and branding.image("icon"):
+            icons = [
+                {"src": branding.image_url(kind), "sizes": "512x512",
+                 "type": "image/png", "purpose": purpose}
+                for kind, purpose in (("logo", "any"), ("icon", "maskable"))
+            ]
         return JSONResponse(
             {
-                "name": "AccessFlow",
-                "short_name": "AccessFlow",
+                "name": branding.app_name(),
+                "short_name": branding.app_name(),
                 "id": "/",
                 "start_url": "/",
                 "scope": "/",
                 "display": "standalone",
                 "background_color": bg,
                 "theme_color": bg,
-                "icons": [
-                    {"src": icon + "icon-192.png", "sizes": "192x192",
-                     "type": "image/png", "purpose": "any"},
-                    {"src": icon + "icon-512.png", "sizes": "512x512",
-                     "type": "image/png", "purpose": "any"},
-                    {"src": icon + "icon-maskable-512.png", "sizes": "512x512",
-                     "type": "image/png", "purpose": "maskable"},
-                ],
+                "icons": icons,
             },
             media_type="application/manifest+json",
             headers={"Cache-Control": "no-cache"},

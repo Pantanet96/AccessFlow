@@ -67,6 +67,7 @@ _ACTION_LABELS = {
     "restore_backup": N_("restored a database backup"),
     "download_backup": N_("downloaded a database backup"),
     "settings_notification_retention": N_("updated the notification retention window"),
+    "settings_brand": N_("changed the name or logo"),
     "settings_color_theme": N_("changed the color theme"),
     "settings_template": N_("edited a notification template"),
     "settings_rotate_key": N_("rotated the encryption key"),

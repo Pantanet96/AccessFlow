@@ -410,7 +410,10 @@
   /* As tall as the topbar. Open: brand, then the toggle at the right.
      Collapsed: just the toggle, on the icons' axis. */
   .sidebar-head { @apply flex items-center justify-between flex-none; height: 3.75rem; padding: 0 .75rem 0 1.375rem; }
-  .sidebar-brand { @apply flex items-center gap-gap-sm font-bold text-on-surface no-underline whitespace-nowrap; }
+  .sidebar-brand { @apply flex items-center gap-gap-sm font-bold text-on-surface no-underline whitespace-nowrap min-w-0; }
+  /* Up to 30 characters (app/branding.py): the long ones take two lines. */
+  .brand-name { @apply min-w-0 truncate; }
+  .brand-name--long { @apply whitespace-normal line-clamp-2; font-size: .8125rem; line-height: 1.15; overflow-wrap: anywhere; }
   .sidebar-toggle {
     @apply w-10 h-10 flex-none flex items-center justify-center rounded-lg bg-transparent border-0 cursor-pointer
            text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface
@@ -1094,6 +1097,10 @@
   .set-msg--ok { @apply border-status-active/40 bg-status-active/10 text-status-active; }
   .set-msg--bad { @apply border-status-expired/50 bg-status-expired/10 text-status-expired; }
   .set-warn { @apply flex items-start gap-2 px-5 py-3 text-sm border-b border-outline-variant bg-status-suspended/10 text-status-suspended; }
+
+  /* The logo as it is and as a home-screen icon. */
+  .brand-view { @apply flex flex-none gap-2; }
+  .brand-view img { @apply w-14 h-14 rounded-lg border border-outline-variant object-contain; }
 
   /* Theme picker: each option carries its own data-theme. */
   .theme-opts { @apply grid gap-3; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }

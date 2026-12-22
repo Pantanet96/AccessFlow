@@ -28,7 +28,7 @@ from app.models import (
 )
 from app.services import broadcast as broadcast_service
 from app.services import notifications, push_texts
-from app.services.notification_templates import render_email, render_telegram
+from app.services.notification_templates import render_email, render_message, render_telegram
 
 _PLACEHOLDER = "#"
 
@@ -206,7 +206,9 @@ def _broadcast(session: Session, log: NotificationLog) -> Preview | None:
         return _push("broadcast", user.locale if user else "", {"message": b.message})
     subjects = broadcast_service._EMAIL_SUBJECT
     subject = subjects.get(user.locale if user else "", subjects["it"])
-    return Preview(True, channel, subject=subject, text=b.message)
+    html, _text = render_message(b.message, user.locale if user else "it",
+                                 unsubscribe_url=_PLACEHOLDER)
+    return Preview(True, channel, subject=subject, html=html)
 
 
 def _job_problem(session: Session, log: NotificationLog) -> Preview | None:

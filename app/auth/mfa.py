@@ -57,6 +57,7 @@ def match_step(secret: str, code: str, after: int = -1, now: float | None = None
 
 
 def otpauth_uri(secret: str, account: str, issuer: str = "AccessFlow") -> str:
+    issuer = issuer.replace(":", "")  # the separator between issuer and account
     label = quote(f"{issuer}:{account}")
     return f"otpauth://totp/{label}?secret={secret}&issuer={quote(issuer)}&digits={DIGITS}&period={STEP}"
 
