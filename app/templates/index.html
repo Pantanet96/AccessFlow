@@ -12,7 +12,7 @@
 
 {% else %}
 <hgroup class="mb-gap-lg">
-  <h1 class="text-3xl font-bold text-on-surface">{{ _("Hi, %(name)s") % {'name': current_user.real_name} }}</h1>
+  <h1 class="normal-case text-3xl font-bold text-on-surface">{{ _("Hi, %(name)s") % {'name': current_user.real_name} }}</h1>
   {% if current_user.role.value == 'user' %}<p class="mt-1 text-on-surface-variant">{{ _("Your subscription overview") }}</p>{% endif %}
 </hgroup>
 

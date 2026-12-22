@@ -1,0 +1,17 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card("Telegram") %}
+<form method="post" action="/settings/telegram">
+  {% call ui.row(_("Bot token")) %}
+  <input name="telegram_bot_token" type="password" placeholder="{{ '••••• ' + _('(set)') if telegram_token_set else '' }}" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Bot username (without @)")) %}
+  <input name="telegram_bot_username" value="{{ telegram_username }}" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot">
+    <button type="submit" form="testForm" class="btn-outline">{{ _("Test bot") }}</button>
+    <button type="submit" class="btn-primary">{{ _("Save Telegram") }}</button>
+  </footer>
+</form>
+<form method="post" action="/settings/telegram/test" id="testForm" hidden></form>
+{% endcall %}
+{{ ui.result(telegram_test) }}

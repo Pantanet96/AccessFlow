@@ -1,4 +1,4 @@
-"""Restore a backup (Settings > System): pick or upload, check, confirm."""
+"""Restore a backup (Settings > Backup and restore): pick or upload, check, confirm."""
 from datetime import datetime
 
 import anyio
@@ -20,13 +20,13 @@ from app.templating import templates
 router = APIRouter(prefix="/settings/restore")
 
 _admin = require_role(Role.superadmin)
-_LIST = "/settings?group=sistema"
+_LIST = "/settings?group=backup"
 
 
 def _page(request: Request, viewer: AppUser, name: str | None, error: str | None = None,
           status_code: int = 200):
     """The confirmation, or just what is wrong with the file."""
-    ctx = {"current_user": viewer, "name": name, "error": error, "info": None, "made_at": None}
+    ctx = {"current_user": viewer, "group": "backup", "name": name, "error": error, "info": None, "made_at": None}
     path = restore.source_path(name) if name else None
     if path is not None:
         try:

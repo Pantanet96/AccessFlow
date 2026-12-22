@@ -26,7 +26,7 @@ module.exports = {
     "users-toolbar", "users-count", "contact-cell", "account-handle",
     "logout-form", "logout-btn", "app-footer",
     "toggle-switch", "toggle-switch__input", "toggle-switch__track", "toggle-switch__thumb",
-    "settings-card", "form-label", "form-input", "btn-primary",
+    "form-label", "form-input", "btn-primary",
   ],
   theme: {
     extend: {
@@ -34,7 +34,7 @@ module.exports = {
         // Each token is backed by a CSS variable (R G B, base 10) set per
         // [data-theme="..."] in src/input.css — NOT a flat hex — so Tailwind's
         // opacity modifiers (bg-status-active/20, bg-surface-container-low/80,
-        // etc.) keep working across all 3 selectable themes. Do not replace
+        // etc.) keep working across all selectable themes. Do not replace
         // these with plain hex strings.
         background: "rgb(var(--color-background) / <alpha-value>)",
         surface: "rgb(var(--color-surface) / <alpha-value>)",
@@ -59,14 +59,20 @@ module.exports = {
         "status-active": "rgb(var(--color-status-active) / <alpha-value>)",
         "status-suspended": "rgb(var(--color-status-suspended) / <alpha-value>)",
         "status-expired": "rgb(var(--color-status-expired) / <alpha-value>)",
+        danger: "rgb(var(--color-danger) / <alpha-value>)",
+        "danger-strong": "rgb(var(--color-danger-strong) / <alpha-value>)",
         "text-muted": "rgb(var(--color-text-muted) / <alpha-value>)",
         error: "rgb(var(--color-error) / <alpha-value>)",
       },
+      // Through variables so a theme can square every corner (neon does).
       borderRadius: {
-        DEFAULT: ".25rem",
-        lg: ".5rem",
-        xl: ".75rem",
-        full: "9999px",
+        sm: "calc(.125rem * var(--radius, 1))",
+        DEFAULT: "calc(.25rem * var(--radius, 1))",
+        md: "calc(.375rem * var(--radius, 1))",
+        lg: "calc(.5rem * var(--radius, 1))",
+        xl: "calc(.75rem * var(--radius, 1))",
+        "2xl": "calc(1rem * var(--radius, 1))",
+        full: "var(--radius-full, 9999px)",
       },
       spacing: {
         "gap-xs": "4px",

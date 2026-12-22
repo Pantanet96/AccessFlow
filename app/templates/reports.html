@@ -242,7 +242,7 @@
   // classes, so colors are read at render time from the active theme's CSS
   // custom properties (set per [data-theme="..."] in src/input.css, "R G B"
   // space-separated — see tailwind.config.js) instead of being hardcoded.
-  // This keeps the charts in sync across the Rame/Inchiostro/Muschio themes
+  // This keeps the charts in sync across the themes
   // instead of staying stuck on one fixed palette.
   function themeRGB(varName) {
     return getComputedStyle(document.documentElement).getPropertyValue(varName).trim().split(/\s+/).join(', ');

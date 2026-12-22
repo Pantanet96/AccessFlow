@@ -130,7 +130,7 @@ test** checks that it works.
   that it was read.
 
 Other automations: audit log of every action (filter it by person, action and dates), soft-delete with orphan protection,
-automatic backup of the SQLite database, downloadable from Settings → System (see
+automatic backup of the SQLite database, downloadable from Settings → Backup and restore (see
 [Backups](#backups)).
 
 ## Deploy
@@ -219,7 +219,7 @@ went wrong; the superadmin also gets an alert on the home page until the job run
 ## Backups
 
 The database is backed up on a schedule (Settings → Jobs) into `/data/backups`; the newest
-`BACKUP_KEEP` files are kept (default 14). **Settings → System → Database backups** lists them,
+`BACKUP_KEEP` files are kept (default 14). **Settings → Backup and restore** lists them,
 downloads them and makes one on the spot. They sit on the same disk as the database, so keep a
 downloaded copy somewhere else. Each download is written to the audit log.
 
@@ -230,7 +230,7 @@ read and must be entered again.
 
 ### Restoring a backup
 
-**From the app:** Settings → System → Database backups → **Restore** next to a backup, or
+**From the app:** Settings → Backup and restore → **Restore** next to a backup, or
 **Restore from a file** for one you downloaded. AccessFlow checks it, tells you what it found and
 asks for your password. The current database is saved first (top of the list), the site stops for
 a few seconds, and everybody signs in again. You sign in with the password you had at the time of
@@ -285,7 +285,7 @@ not undone: check the users' access, then run the jobs from Settings → Jobs.
 Two layers, edited in different places:
 
 - **The copy** is per type, per channel and per language, and an admin can
-  override any of it from **Settings -> Notification templates** without
+  override any of it from **Settings → Templates** without
   touching the code. Built-in defaults live in
   `app/services/notification_templates.py`.
 - **The layout** around that copy is `app/templates/email/_layout.html`:

@@ -326,12 +326,12 @@ def clamp_retention_days(n: int) -> int:
 # the hex palettes live in src/input.css under [data-theme="..."]. "rame" is
 # the default so a never-configured install (and any invalid/stale stored
 # value) renders exactly like a page with no data-theme attribute at all.
-COLOR_THEMES: tuple[str, ...] = ("rame", "inchiostro", "muschio")
+COLOR_THEMES: tuple[str, ...] = ("rame", "inchiostro", "muschio", "neon")
 DEFAULT_COLOR_THEME = "rame"
 
 
 def color_theme() -> str:
-    """Selected UI color theme (rame/inchiostro/muschio). DB-only setting;
+    """Selected UI color theme (one of COLOR_THEMES). DB-only setting;
     defaults to DEFAULT_COLOR_THEME when never configured or invalid."""
     return _cached("color_theme", _load_color_theme)
 
@@ -346,6 +346,7 @@ def _load_color_theme() -> str:
 # browser/app bar: <meta name="theme-color"> and the web app manifest.
 THEME_BACKGROUNDS: dict[str, str] = {
     "rame": "#15130F", "inchiostro": "#15151C", "muschio": "#131410",
+    "neon": "#000000",
 }
 
 

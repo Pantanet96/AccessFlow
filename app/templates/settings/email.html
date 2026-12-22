@@ -1,0 +1,41 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card("SMTP") %}
+{% if smtp_sender_warning %}
+{% call ui.warning("smtp-sender") %}
+{% if smtp_sender_warning == 'freemail' %}
+{{ _("The From address is on a free-mail domain but your messages leave a different server. That domain's DMARC policy will have them rejected or filed as spam — use an address on a domain you control.") }}
+{% elif smtp_sender_warning == 'no_from' %}
+{{ _("No From address set: the SMTP username is used instead, which on most relays is not a deliverable address.") }}
+{% endif %}
+{% endcall %}
+{% endif %}
+<form method="post" action="/settings/smtp">
+  {% call ui.row(_("Host") ~ " · " ~ _("Port"), tag='div') %}
+  <input name="smtp_host" value="{{ smtp.host }}" class="form-input" aria-label="{{ _('Host') }}" placeholder="smtp.example.com">
+  <input name="smtp_port" type="number" value="{{ smtp.port }}" class="form-input !w-28 flex-none" aria-label="{{ _('Port') }}">
+  {% endcall %}
+  {% call ui.row(_("Username")) %}<input name="smtp_user" value="{{ smtp.user }}" class="form-input">{% endcall %}
+  {% call ui.row(_("Password")) %}
+  <input name="smtp_pass" type="password" placeholder="{{ '••••• ' + _('(set)') if smtp_pass_set else '' }}" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("From address"), _("Its domain needs SPF, DKIM and DMARC records covering this relay, or most providers will file these messages as spam.")) %}
+  <input name="smtp_from" type="email" value="{{ smtp.from_addr }}" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("From display name"), _("Shown as the sender name, e.g. \"Plex Manager\".")) %}
+  <input name="smtp_from_name" value="{{ smtp.from_name }}" placeholder="Plex Manager" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Reply-To address"), _("Where a reply to a notification lands. Empty = the From address.")) %}
+  <input name="smtp_reply_to" type="email" value="{{ smtp.reply_to }}" class="form-input">
+  {% endcall %}
+  {{ ui.toggle("smtp_tls", smtp.tls, _("Use STARTTLS")) }}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save SMTP") }}</button></footer>
+</form>
+{% endcall %}
+{% call ui.card(_("Send test email")) %}
+<form method="post" action="/settings/smtp/test">
+  {% call ui.row(_("Recipient"), tag='div') %}
+  <input name="to" type="email" placeholder="{{ _('test recipient email') }}" aria-label="{{ _('test recipient email') }}" required class="form-input">
+  <button type="submit" class="btn-outline flex-none">{{ _("Send") }}</button>
+  {% endcall %}
+</form>
+{% endcall %}

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 12:42+0100\n"
+"POT-Creation-Date: 2026-12-22 15:14+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -15,34 +15,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/i18n.py:105 app/templates/plans.html:84 app/templates/plans.html:131
+#: app/i18n.py:130 app/templates/plans.html:84 app/templates/plans.html:131
 #: app/templates/subscriptions/detail.html:313 app/templates/users/_ui.html:35
 #: app/templates/users/list.html:40 app/templates/users/list.html:159
 #: app/templates/users/list.html:162
 msgid "Active"
 msgstr "Activo"
 
-#: app/i18n.py:106 app/templates/subscriptions/detail.html:312
+#: app/i18n.py:131 app/templates/subscriptions/detail.html:312
 #: app/templates/users/_ui.html:37 app/templates/users/list.html:159
 msgid "Suspended"
 msgstr "Suspendido"
 
-#: app/i18n.py:107 app/templates/invites/list.html:165
+#: app/i18n.py:132 app/templates/invites/list.html:165
 #: app/templates/subscriptions/detail.html:93 app/templates/users/_ui.html:38
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 msgid "Expired"
 msgstr "Caducado"
 
-#: app/i18n.py:108
+#: app/i18n.py:133
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: app/i18n.py:109
+#: app/i18n.py:134
 msgid "Pending"
 msgstr "Pendiente"
 
-#: app/i18n.py:110 app/templates/index.html:135 app/templates/index.html:143
-#: app/templates/plans.html:32 app/templates/plans.html:99
+#: app/i18n.py:135 app/templates/index.html:135 app/templates/index.html:143
 #: app/templates/subscriptions/detail.html:272
 #: app/templates/subscriptions/detail.html:285
 msgid "Paid"
@@ -80,78 +79,144 @@ msgstr "La contraseña no debe contener el nombre de usuario."
 msgid "This password is too common."
 msgstr "Esta contraseña es demasiado común."
 
-#: app/templates/base.html:245 app/templates/base.html:251
-#: app/templates/base.html:258 app/templates/settings.html:14
-#: app/templates/subscriptions/detail.html:17 app/templates/users/list.html:3
-#: app/templates/users/list.html:9 app/templating.py:109
+#: app/templates/base.html:249 app/templates/base.html:255
+#: app/templates/base.html:262 app/templates/subscriptions/detail.html:17
+#: app/templates/users/list.html:3 app/templates/users/list.html:9
+#: app/templating.py:116
 msgid "Users"
 msgstr "Usuarios"
 
-#: app/templates/base.html:245 app/templates/base.html:251
-#: app/templates/base.html:258 app/templates/requests.html:2
+#: app/templates/base.html:249 app/templates/base.html:255
+#: app/templates/base.html:262 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:45
-#: app/templating.py:110
+#: app/templating.py:117
 msgid "Collect"
 msgstr "Cobrar"
 
-#: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/invites/list.html:2 app/templating.py:113
+#: app/templates/base.html:256 app/templates/base.html:263
+#: app/templates/invites/list.html:2 app/templating.py:120
 msgid "Invites"
 msgstr "Invitaciones"
 
-#: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/broadcast.html:3 app/templating.py:114
+#: app/templates/base.html:256 app/templates/base.html:263
+#: app/templates/broadcast.html:3 app/templating.py:121
 msgid "Broadcast"
 msgstr "Aviso"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:257 app/templates/base.html:264
 #: app/templates/reports.html:2 app/templates/reports.html:7
-#: app/templating.py:115
+#: app/templating.py:122
 msgid "Reports"
 msgstr "Informes"
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
-#: app/templates/base.html:253 app/templates/base.html:260
-#: app/templating.py:116
+#: app/templates/base.html:257 app/templates/base.html:264
+#: app/templating.py:123
 msgid "Audit log"
 msgstr "Registro de actividad"
 
-#: app/templates/base.html:261 app/templates/plans.html:2
-#: app/templates/plans.html:6 app/templating.py:119
+#: app/templates/base.html:265 app/templates/plans.html:2
+#: app/templates/plans.html:6 app/templating.py:126
 msgid "Plans"
 msgstr "Planes"
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:246 app/templating.py:121
+#: app/templates/base.html:250 app/templating.py:128
 msgid "Sent notifications"
 msgstr "Notificaciones enviadas"
 
-#: app/templates/base.html:240 app/templating.py:123
+#: app/templates/base.html:244 app/templating.py:130
 msgid "My subscription"
 msgstr "Mi suscripción"
 
-#: app/templates/base.html:177 app/templates/base.html:241
-#: app/templates/base.html:247 app/templates/base.html:254
-#: app/templates/base.html:262 app/templating.py:124
+#: app/templates/base.html:181 app/templates/base.html:245
+#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:266 app/templating.py:131
 msgid "Profile"
 msgstr "Perfil"
 
-#: app/templates/base.html:262 app/templates/settings.html:2
-#: app/templates/settings.html:8 app/templating.py:126
+#: app/templates/base.html:266 app/templates/settings_base.html:5
+#: app/templates/settings_base.html:10 app/templates/settings_base.html:13
+#: app/templating.py:133
 msgid "Settings"
 msgstr "Ajustes"
 
-#: app/templating.py:143
+#: app/templating.py:150
 msgid "Management"
 msgstr "Gestión"
 
-#: app/templates/audit.html:14 app/templating.py:144
+#: app/templates/audit.html:14 app/templating.py:151
 msgid "Activity"
 msgstr "Actividad"
 
-#: app/templates/settings.html:15 app/templating.py:145
+#: app/templating.py:152
 msgid "System"
 msgstr "Sistema"
+
+#: app/templating.py:174
+msgid "General"
+msgstr "General"
+
+#: app/templating.py:175
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: app/templates/settings/valuta.html:4 app/templating.py:176
+msgid "Currency"
+msgstr "Moneda"
+
+#: app/templates/settings/indirizzo.html:2 app/templating.py:177
+msgid "Public address"
+msgstr "Dirección pública"
+
+#: app/templating.py:179
+msgid "Servers"
+msgstr "Servidores"
+
+#: app/templating.py:181
+msgid "Requests (Seerr)"
+msgstr "Peticiones (Seerr)"
+
+#: app/templating.py:183
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: app/templating.py:186
+msgid "Templates"
+msgstr "Plantillas"
+
+#: app/templating.py:187
+msgid "Reminders and digest"
+msgstr "Recordatorios y resumen"
+
+#: app/templating.py:189
+msgid "Security"
+msgstr "Seguridad"
+
+#: app/templates/login_local.html:2 app/templates/login_local.html:9
+#: app/templating.py:190
+msgid "Local login"
+msgstr "Acceso local"
+
+#: app/templating.py:191
+msgid "Encryption key"
+msgstr "Clave de cifrado"
+
+#: app/templating.py:193
+msgid "Data"
+msgstr "Datos"
+
+#: app/templating.py:194
+msgid "Backup and restore"
+msgstr "Copia y restauración"
+
+#: app/templating.py:195
+msgid "History retention"
+msgstr "Conservación del historial"
+
+#: app/templating.py:197
+msgid "Automation"
+msgstr "Automatización"
 
 #: app/bot/handlers.py:37
 #, python-format
@@ -431,81 +496,81 @@ msgstr "Superadmin"
 msgid "uploaded file"
 msgstr "archivo subido"
 
-#: app/routers/settings.py:142
+#: app/routers/settings.py:144
 msgid "SMTP port must be a number between 1 and 65535."
 msgstr "El puerto SMTP debe ser un número entre 1 y 65535."
 
-#: app/routers/settings.py:148
+#: app/routers/settings.py:150
 msgid "Line breaks are not allowed in the SMTP fields."
 msgstr "No se permiten saltos de línea en los campos SMTP."
 
-#: app/routers/settings.py:152
+#: app/routers/settings.py:154
 msgid "Reply-To must be an email address."
 msgstr "Reply-To debe ser una dirección de correo."
 
-#: app/routers/settings.py:197
+#: app/routers/settings.py:199
 msgid "AccessFlow — test email"
 msgstr "AccessFlow — correo de prueba"
 
-#: app/routers/settings.py:197
+#: app/routers/settings.py:199
 msgid "SMTP is configured correctly."
 msgstr "El SMTP está bien configurado."
 
-#: app/routers/settings.py:200
+#: app/routers/settings.py:202
 #, python-format
 msgid "Test email sent to %s"
 msgstr "Correo de prueba enviado a %s"
 
-#: app/routers/settings.py:202
+#: app/routers/settings.py:204
 msgid "SMTP not configured (no host)."
 msgstr "SMTP no configurado (sin servidor)."
 
-#: app/routers/settings.py:205
+#: app/routers/settings.py:207
 #, python-format
 msgid "Send failed: %s"
 msgstr "Error al enviar: %s"
 
-#: app/routers/settings.py:241
+#: app/routers/settings.py:243
 #, python-format
 msgid "Bot OK: @%s"
 msgstr "Bot OK: @%s"
 
-#: app/routers/settings.py:246
+#: app/routers/settings.py:248
 msgid "AccessFlow — test message."
 msgstr "AccessFlow — mensaje de prueba."
 
-#: app/routers/settings.py:248
+#: app/routers/settings.py:250
 msgid "(test message sent to your Telegram)"
 msgstr "(mensaje de prueba enviado a tu Telegram)"
 
-#: app/routers/settings.py:249
+#: app/routers/settings.py:251
 msgid "(test message to your Telegram could not be sent)"
 msgstr "(no se pudo enviar el mensaje de prueba a tu Telegram)"
 
-#: app/routers/settings.py:252
+#: app/routers/settings.py:254
 #, python-format
 msgid "Bot test failed: %s"
 msgstr "Error en la prueba del bot: %s"
 
-#: app/routers/settings.py:287
+#: app/routers/settings.py:289
 msgid "Plex sign-in was not completed."
 msgstr "No se completó el inicio de sesión con Plex."
 
-#: app/routers/settings.py:599
+#: app/routers/settings.py:602
 #, python-format
 msgid "Template error: %s"
 msgstr "Error en la plantilla: %s"
 
-#: app/routers/settings.py:609
+#: app/routers/settings.py:612
 msgid "Template saved."
 msgstr "Plantilla guardada."
 
-#: app/routers/settings.py:667
+#: app/routers/settings.py:670
 #, python-format
 msgid "That doesn't look like a valid URL: %s"
 msgstr "Esta URL no parece válida: %s"
 
-#: app/routers/settings.py:684
+#: app/routers/settings.py:687
 msgid ""
 "Open AccessFlow over https before saving an https address, or you will be"
 " signed out and unable to sign back in."
@@ -513,35 +578,35 @@ msgstr ""
 "Abre AccessFlow por https antes de guardar una dirección https, o se "
 "cerrará tu sesión y no podrás volver a entrar."
 
-#: app/routers/settings.py:744
+#: app/routers/settings.py:747
 msgid "New secret must be at least 32 characters."
 msgstr "La nueva clave debe tener al menos 32 caracteres."
 
-#: app/routers/settings.py:753
+#: app/routers/settings.py:756
 msgid "New secret is identical to the current one."
 msgstr "La nueva clave es igual a la actual."
 
-#: app/routers/settings.py:764
+#: app/routers/settings.py:767
 #, python-format
 msgid "Key rotation failed: %s"
 msgstr "Error al cambiar la clave: %s"
 
-#: app/routers/settings.py:785
+#: app/routers/settings.py:788
 #, python-format
 msgid "Connection OK and API key valid — Overseerr version %s"
 msgstr "Conexión correcta y clave API válida — Overseerr versión %s"
 
-#: app/routers/settings.py:791
+#: app/routers/settings.py:794
 #, python-format
 msgid "URL unreachable — check the Base URL. (%s)"
 msgstr "URL inaccesible: revisa la URL base. (%s)"
 
-#: app/routers/settings.py:796
+#: app/routers/settings.py:799
 #, python-format
 msgid "URL OK but the API key was rejected — check the API key. (%s)"
 msgstr "URL correcta, pero la clave API fue rechazada: revísala. (%s)"
 
-#: app/routers/settings.py:800
+#: app/routers/settings.py:803
 #, python-format
 msgid "Overseerr test failed: %s"
 msgstr "Error en la prueba de Overseerr: %s"
@@ -1031,6 +1096,7 @@ msgstr ""
 "envíos fallidos están marcados."
 
 #: app/templates/audit.html:24 app/templates/audit.html:57
+#: app/templates/settings/email.html:36
 msgid "Recipient"
 msgstr "Destinatario"
 
@@ -1064,7 +1130,7 @@ msgid "Sent"
 msgstr "Enviada"
 
 #: app/templates/audit.html:39 app/templates/audit.html:50
-#: app/templates/audit.html:62 app/templates/settings.html:458
+#: app/templates/audit.html:62 app/templates/settings/jobs.html:23
 msgid "Failed"
 msgstr "Fallida"
 
@@ -1223,17 +1289,18 @@ msgstr "Expandir menú"
 msgid "Sections"
 msgstr "Secciones"
 
-#: app/templates/base.html:160 app/templates/profile.html:111
-#: app/templates/settings_templates.html:46
+#: app/templates/base.html:162 app/templates/profile.html:111
+#: app/templates/settings_templates.html:24
 msgid "Language"
 msgstr "Idioma"
 
-#: app/templates/base.html:169 app/templates/subscriptions/detail.html:354
+#: app/templates/base.html:173 app/templates/settings/plex.html:4
+#: app/templates/subscriptions/detail.html:354
 #: app/templates/subscriptions/detail.html:357
 msgid "Account"
 msgstr "Cuenta"
 
-#: app/templates/base.html:192
+#: app/templates/base.html:196
 msgid ""
 "Your password does not meet the requirements (at least 12 characters, not"
 " a common password, without the username)."
@@ -1241,11 +1308,11 @@ msgstr ""
 "Tu contraseña no cumple los requisitos (al menos 12 caracteres, que no "
 "sea común y sin el nombre de usuario)."
 
-#: app/templates/base.html:192
+#: app/templates/base.html:196
 msgid "Change it"
 msgstr "Cámbiala"
 
-#: app/templates/base.html:193
+#: app/templates/base.html:197
 msgid ""
 "The file INITIAL_SUPERADMIN_PASSWORD.txt is still in the data folder: "
 "delete it from the server."
@@ -1253,21 +1320,21 @@ msgstr ""
 "El archivo INITIAL_SUPERADMIN_PASSWORD.txt sigue en la carpeta de datos: "
 "elimínalo del servidor."
 
-#: app/templates/base.html:194
+#: app/templates/base.html:198
 msgid "Two-step verification is off. Recommended for the superadmin account."
 msgstr ""
 "La verificación en dos pasos está desactivada. Se recomienda para la "
 "cuenta de superadmin."
 
-#: app/templates/base.html:194
+#: app/templates/base.html:198
 msgid "Turn it on"
 msgstr "Actívala"
 
-#: app/templates/base.html:206 app/templates/index.html:32
+#: app/templates/base.html:210 app/templates/index.html:32
 msgid "Dismiss"
 msgstr "Cerrar"
 
-#: app/templates/base.html:219
+#: app/templates/base.html:223
 msgid ""
 "AccessFlow is an independent project, not affiliated with or endorsed by "
 "Plex, Inc."
@@ -1275,12 +1342,12 @@ msgstr ""
 "AccessFlow es un proyecto independiente, sin relación con Plex, Inc. ni "
 "respaldo por su parte."
 
-#: app/templates/base.html:239 app/templates/base.html:244
-#: app/templates/base.html:250 app/templates/base.html:257
+#: app/templates/base.html:243 app/templates/base.html:248
+#: app/templates/base.html:254 app/templates/base.html:261
 msgid "Welcome!"
 msgstr "¡Bienvenido!"
 
-#: app/templates/base.html:239
+#: app/templates/base.html:243
 msgid ""
 "AccessFlow helps you keep track of your Plex subscription: expiry, "
 "renewals and notifications, all in one place."
@@ -1288,7 +1355,7 @@ msgstr ""
 "AccessFlow te ayuda a seguir tu suscripción de Plex: vencimiento, "
 "renovaciones y notificaciones, todo en un solo lugar."
 
-#: app/templates/base.html:240
+#: app/templates/base.html:244
 msgid ""
 "This is where you'll find your active plan, its expiry date and your "
 "payment status."
@@ -1296,14 +1363,14 @@ msgstr ""
 "Aquí encontrarás tu plan activo, su fecha de vencimiento y el estado de "
 "tu pago."
 
-#: app/templates/base.html:241 app/templates/base.html:247
-#: app/templates/base.html:254
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258
 msgid "Here you can manage your email, Telegram ID and expiry notifications."
 msgstr ""
 "Aquí puedes gestionar tu correo, tu ID de Telegram y las notificaciones "
 "de vencimiento."
 
-#: app/templates/base.html:244
+#: app/templates/base.html:248
 msgid ""
 "AccessFlow helps you manage accounts and collect outstanding payments for"
 " your Plex library."
@@ -1311,12 +1378,12 @@ msgstr ""
 "AccessFlow te ayuda a gestionar cuentas y a cobrar los pagos pendientes "
 "de tu biblioteca de Plex."
 
-#: app/templates/base.html:245 app/templates/base.html:251
-#: app/templates/base.html:258
+#: app/templates/base.html:249 app/templates/base.html:255
+#: app/templates/base.html:262
 msgid "Users & Collect"
 msgstr "Usuarios y Cobrar"
 
-#: app/templates/base.html:245
+#: app/templates/base.html:249
 #, python-format
 msgid ""
 "\"%(users)s\" manages accounts within your permissions; \"%(collect)s\" "
@@ -1325,7 +1392,7 @@ msgstr ""
 "«%(users)s» gestiona las cuentas según tus permisos; «%(collect)s» "
 "muestra los pagos por cobrar."
 
-#: app/templates/base.html:246
+#: app/templates/base.html:250
 msgid ""
 "Here you can review the renewal and expiry notifications already sent to "
 "users."
@@ -1333,7 +1400,7 @@ msgstr ""
 "Aquí puedes consultar las notificaciones de renovación y vencimiento ya "
 "enviadas a los usuarios."
 
-#: app/templates/base.html:250 app/templates/base.html:257
+#: app/templates/base.html:254 app/templates/base.html:261
 msgid ""
 "AccessFlow centralizes user management, subscriptions and communication "
 "for your Plex library."
@@ -1341,7 +1408,7 @@ msgstr ""
 "AccessFlow reúne la gestión de usuarios, las suscripciones y la "
 "comunicación de tu biblioteca de Plex."
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:255 app/templates/base.html:262
 #, python-format
 msgid ""
 "\"%(users)s\" manages every account; \"%(collect)s\" tracks payments "
@@ -1350,11 +1417,11 @@ msgstr ""
 "«%(users)s» gestiona todas las cuentas; «%(collect)s» muestra los pagos "
 "por cobrar."
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:256 app/templates/base.html:263
 msgid "Invites & Broadcast"
 msgstr "Invitaciones y Aviso"
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:256 app/templates/base.html:263
 #, python-format
 msgid ""
 "\"%(invites)s\" brings in new members; \"%(broadcast)s\" sends a message "
@@ -1363,11 +1430,11 @@ msgstr ""
 "«%(invites)s» incorpora a nuevos miembros; «%(broadcast)s» envía un "
 "mensaje a todos a la vez."
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:257 app/templates/base.html:264
 msgid "Reports & Audit log"
 msgstr "Informes y Registro de actividad"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:257 app/templates/base.html:264
 #, python-format
 msgid ""
 "\"%(reports)s\" gives you subscription and revenue stats; \"%(audit)s\" "
@@ -1376,7 +1443,7 @@ msgstr ""
 "«%(reports)s» ofrece estadísticas de suscripciones e ingresos; "
 "«%(audit)s» es el historial completo de acciones."
 
-#: app/templates/base.html:261
+#: app/templates/base.html:265
 msgid ""
 "This is where you configure the subscription plans available to invite "
 "users into."
@@ -1384,11 +1451,11 @@ msgstr ""
 "Aquí configuras los planes de suscripción disponibles al invitar a "
 "usuarios."
 
-#: app/templates/base.html:262
+#: app/templates/base.html:266
 msgid "Settings & Profile"
 msgstr "Ajustes y Perfil"
 
-#: app/templates/base.html:262
+#: app/templates/base.html:266
 #, python-format
 msgid ""
 "\"%(settings)s\" configures Plex, SMTP and Telegram; \"%(profile)s\" "
@@ -1397,20 +1464,20 @@ msgstr ""
 "«%(settings)s» configura Plex, SMTP y Telegram; «%(profile)s» gestiona tu"
 " propia cuenta."
 
-#: app/templates/base.html:283
+#: app/templates/base.html:287
 msgid "Skip"
 msgstr "Omitir"
 
-#: app/templates/base.html:286 app/templates/login_mfa.html:34
+#: app/templates/base.html:290 app/templates/login_mfa.html:34
 #: app/templates/settings_plex_select.html:35
 msgid "Back"
 msgstr "Atrás"
 
-#: app/templates/base.html:287 app/templates/base.html:288
+#: app/templates/base.html:291 app/templates/base.html:292
 msgid "Next"
 msgstr "Siguiente"
 
-#: app/templates/base.html:287 app/templates/profile_mfa.html:21
+#: app/templates/base.html:291 app/templates/profile_mfa.html:22
 msgid "Done"
 msgstr "Listo"
 
@@ -1754,13 +1821,9 @@ msgstr "Iniciar sesión con Plex"
 msgid "or"
 msgstr "o"
 
-#: app/templates/login.html:29 app/templates/settings.html:350
+#: app/templates/login.html:29 app/templates/settings/accesso.html:2
 msgid "Local administrator login"
 msgstr "Acceso local de administrador"
-
-#: app/templates/login_local.html:2 app/templates/login_local.html:9
-msgid "Local login"
-msgstr "Acceso local"
 
 #: app/templates/login_local.html:10
 msgid "Administrator login"
@@ -1774,17 +1837,17 @@ msgstr ""
 "Copia restaurada. Inicia sesión con la contraseña que tenías cuando se "
 "hizo la copia."
 
-#: app/templates/login_local.html:24 app/templates/settings.html:151
+#: app/templates/login_local.html:24 app/templates/settings/email.html:17
 msgid "Username"
 msgstr "Nombre de usuario"
 
-#: app/templates/login_local.html:29 app/templates/settings.html:153
+#: app/templates/login_local.html:29 app/templates/settings/email.html:18
 msgid "Password"
 msgstr "Contraseña"
 
 #: app/templates/login_mfa.html:2 app/templates/login_mfa.html:9
-#: app/templates/profile.html:329 app/templates/profile_mfa.html:2
-#: app/templates/profile_mfa.html:8
+#: app/templates/profile.html:329 app/templates/profile_mfa.html:3
+#: app/templates/profile_mfa.html:9
 msgid "Two-step verification"
 msgstr "Verificación en dos pasos"
 
@@ -1796,7 +1859,7 @@ msgstr ""
 "Introduce el código de 6 dígitos de tu aplicación de autenticación o uno "
 "de tus códigos de recuperación."
 
-#: app/templates/login_mfa.html:21 app/templates/profile_mfa.html:40
+#: app/templates/login_mfa.html:21 app/templates/profile_mfa.html:41
 msgid "Code"
 msgstr "Código"
 
@@ -1812,6 +1875,11 @@ msgstr "Nuevo plan"
 #: app/templates/plans.html:92 app/templates/users/list.html:132
 msgid "Name"
 msgstr "Nombre"
+
+#: app/templates/plans.html:32 app/templates/plans.html:99
+msgctxt "plan type"
+msgid "Paid"
+msgstr "De pago"
 
 #: app/templates/plans.html:40 app/templates/plans.html:82
 #: app/templates/plans.html:101
@@ -1862,8 +1930,8 @@ msgid "No libraries"
 msgstr "Sin bibliotecas"
 
 #: app/templates/plans.html:141 app/templates/profile.html:122
-#: app/templates/settings.html:487 app/templates/settings.html:495
-#: app/templates/settings_templates.html:81
+#: app/templates/settings/jobs.html:52 app/templates/settings/jobs.html:60
+#: app/templates/settings_templates.html:59
 #: app/templates/subscriptions/detail.html:364
 #: app/templates/users/list.html:394
 msgid "Save"
@@ -2112,7 +2180,7 @@ msgstr ""
 "separado en cada dispositivo."
 
 #: app/templates/profile.html:240 app/templates/profile.html:366
-#: app/templates/profile_mfa.html:50
+#: app/templates/profile_mfa.html:51
 msgid "Turn on"
 msgstr "Activar"
 
@@ -2199,7 +2267,7 @@ msgid "Change password"
 msgstr "Cambiar contraseña"
 
 #: app/templates/profile.html:302 app/templates/profile.html:348
-#: app/templates/profile_mfa.html:45
+#: app/templates/profile_mfa.html:46
 msgid "Current password"
 msgstr "Contraseña actual"
 
@@ -2240,15 +2308,15 @@ msgstr ""
 "Protege tu cuenta con un código de una aplicación de autenticación "
 "(Google Authenticator, Aegis, 1Password...) además de tu contraseña."
 
-#: app/templates/profile_mfa.html:14
+#: app/templates/profile_mfa.html:15
 msgid "Two-step verification is on."
 msgstr "La verificación en dos pasos está activada."
 
-#: app/templates/profile_mfa.html:16
+#: app/templates/profile_mfa.html:17
 msgid "Save these recovery codes now: they are shown only once."
 msgstr "Guarda ahora estos códigos de recuperación: solo se muestran una vez."
 
-#: app/templates/profile_mfa.html:17
+#: app/templates/profile_mfa.html:18
 msgid ""
 "Each one signs you in once if you lose your phone. Keep them somewhere "
 "safe, away from the phone."
@@ -2256,21 +2324,21 @@ msgstr ""
 "Cada uno sirve para entrar una vez si pierdes el teléfono. Guárdalos en "
 "un lugar seguro, fuera del teléfono."
 
-#: app/templates/profile_mfa.html:24
+#: app/templates/profile_mfa.html:25
 msgid "Scan this QR code with your authenticator app."
 msgstr "Escanea este código QR con tu aplicación de autenticación."
 
-#: app/templates/profile_mfa.html:25
+#: app/templates/profile_mfa.html:26
 msgid "Type the 6-digit code it shows, with your current password."
 msgstr ""
 "Escribe el código de 6 dígitos que muestra, junto con tu contraseña "
 "actual."
 
-#: app/templates/profile_mfa.html:28
+#: app/templates/profile_mfa.html:29
 msgid "Can't scan it? Enter this key by hand:"
 msgstr "¿No puedes escanearlo? Introduce esta clave a mano:"
 
-#: app/templates/profile_mfa.html:51 app/templates/users/list.html:377
+#: app/templates/profile_mfa.html:52 app/templates/users/list.html:377
 #: app/templates/users/list.html:393
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2458,611 +2526,25 @@ msgstr "Texto de la transacción"
 msgid "Confirm paid"
 msgstr "Confirmar pago"
 
-#: app/templates/settings.html:12
-msgid "Plex & Overseerr"
-msgstr "Plex y Overseerr"
-
-#: app/templates/settings.html:13
-msgid "Notifications"
-msgstr "Notificaciones"
-
-#: app/templates/settings.html:32
-msgid "Connected"
-msgstr "Conectado"
-
-#: app/templates/settings.html:34 app/templates/settings_plex_select.html:15
-msgid "Server"
-msgstr "Servidor"
-
-#: app/templates/settings.html:34
-msgid "not selected"
-msgstr "sin seleccionar"
-
-#: app/templates/settings.html:36
-msgid "Reconnect / change server"
-msgstr "Reconectar / cambiar servidor"
-
-#: app/templates/settings.html:38
-msgid "Disconnect"
-msgstr "Desconectar"
-
-#: app/templates/settings.html:42
-msgid "Not connected. Connect your Plex account, then pick the server."
-msgstr "No conectado. Conecta tu cuenta de Plex y luego elige el servidor."
-
-#: app/templates/settings.html:45
-msgid "Connect Plex"
-msgstr "Conectar Plex"
-
-#: app/templates/settings.html:51
-msgid "Default shared libraries (new users)"
-msgstr "Bibliotecas compartidas predeterminadas (usuarios nuevos)"
-
-#: app/templates/settings.html:61
-msgid "Save default libraries"
-msgstr "Guardar bibliotecas predeterminadas"
-
-#: app/templates/settings.html:76
-msgid "Enable integration"
-msgstr "Activar integración"
-
-#: app/templates/settings.html:79
-msgid "Base URL"
-msgstr "URL base"
-
-#: app/templates/settings.html:81
-msgid "Internal address the app uses to call the Overseerr API."
-msgstr "Dirección interna que usa la aplicación para llamar a la API de Overseerr."
-
-#: app/templates/settings.html:84
-msgid "Public URL (browser link)"
-msgstr "URL pública (enlace del navegador)"
-
-#: app/templates/settings.html:86
-msgid "Link shown to users on the home page. Defaults to Base URL."
-msgstr ""
-"Enlace que ven los usuarios en la página de inicio. Por defecto, la URL "
-"base."
-
-#: app/templates/settings.html:89
-msgid "API key"
-msgstr "Clave API"
-
-#: app/templates/settings.html:90 app/templates/settings.html:154
-#: app/templates/settings.html:200
-msgid "(set)"
-msgstr "(definida)"
-
-#: app/templates/settings.html:93
-msgid "Default permissions (bitmask for re-enable)"
-msgstr "Permisos predeterminados (máscara de bits para reactivar)"
-
-#: app/templates/settings.html:96
-msgid "Save Overseerr"
-msgstr "Guardar Overseerr"
-
-#: app/templates/settings.html:99
-msgid "Test Overseerr"
-msgstr "Probar Overseerr"
-
-#: app/templates/settings.html:110
-msgid "Same Telegram bot"
-msgstr "Mismo bot de Telegram"
-
-#: app/templates/settings.html:111
-msgid "AccessFlow and Overseerr use the same bot — chat IDs work on both."
-msgstr "AccessFlow y Overseerr usan el mismo bot: los ID de chat sirven en ambos."
-
-#: app/templates/settings.html:113
-msgid "Different Telegram bot"
-msgstr "Bot de Telegram distinto"
-
-#: app/templates/settings.html:114
-#, python-format
-msgid ""
-"AccessFlow (@%(p)s) and Overseerr (@%(o)s) use different bots. A user "
-"must press Start on both to receive messages."
-msgstr ""
-"AccessFlow (@%(p)s) y Overseerr (@%(o)s) usan bots distintos. El usuario "
-"debe pulsar Iniciar en ambos para recibir los mensajes."
-
-#: app/templates/settings.html:116
-msgid "AccessFlow Telegram bot not set"
-msgstr "Bot de Telegram de AccessFlow sin definir"
-
-#: app/templates/settings.html:117
-msgid ""
-"Set the AccessFlow bot below. Bots may differ from Overseerr — each user "
-"aligns their Telegram ID from their profile, so chat IDs work on both."
-msgstr ""
-"Define abajo el bot de AccessFlow. Puede ser distinto del de Overseerr: "
-"cada usuario iguala su ID de Telegram desde su perfil, así que los ID de "
-"chat sirven en ambos."
-
-#: app/templates/settings.html:119
-msgid "Bot match unknown"
-msgstr "Coincidencia de bots desconocida"
-
-#: app/templates/settings.html:120
-msgid "Could not compare the Telegram bots (API error)."
-msgstr "No se pudieron comparar los bots de Telegram (error de API)."
-
-#: app/templates/settings.html:138
-msgid ""
-"The From address is on a free-mail domain but your messages leave a "
-"different server. That domain's DMARC policy will have them rejected or "
-"filed as spam — use an address on a domain you control."
-msgstr ""
-"La dirección del remitente es de un dominio de correo gratuito, pero tus "
-"mensajes salen de otro servidor. La política DMARC de ese dominio hará "
-"que se rechacen o acaben en spam: usa una dirección de un dominio que "
-"controles."
-
-#: app/templates/settings.html:140
-msgid ""
-"No From address set: the SMTP username is used instead, which on most "
-"relays is not a deliverable address."
-msgstr ""
-"No hay dirección de remitente: se usa en su lugar el nombre de usuario "
-"SMTP, que en la mayoría de los servidores no es una dirección válida."
-
-#: app/templates/settings.html:147
-msgid "Host"
-msgstr "Servidor"
-
-#: app/templates/settings.html:148
-msgid "Port"
-msgstr "Puerto"
-
-#: app/templates/settings.html:159
-msgid "From address"
-msgstr "Dirección del remitente"
-
-#: app/templates/settings.html:161
-msgid ""
-"Its domain needs SPF, DKIM and DMARC records covering this relay, or most"
-" providers will file these messages as spam."
-msgstr ""
-"Su dominio necesita registros SPF, DKIM y DMARC que cubran este servidor,"
-" o la mayoría de los proveedores marcarán estos mensajes como spam."
-
-#: app/templates/settings.html:164
-msgid "From display name"
-msgstr "Nombre visible del remitente"
-
-#: app/templates/settings.html:166
-msgid "Shown as the sender name, e.g. \"Plex Manager\"."
-msgstr "Se muestra como nombre del remitente, p. ej., «Plex Manager»."
-
-#: app/templates/settings.html:171
-msgid "Reply-To address"
-msgstr "Dirección Reply-To"
-
-#: app/templates/settings.html:173
-msgid "Where a reply to a notification lands. Empty = the From address."
-msgstr ""
-"Adónde llega la respuesta a una notificación. Vacío = la dirección del "
-"remitente."
-
-#: app/templates/settings.html:180
-msgid "Use STARTTLS"
-msgstr "Usar STARTTLS"
-
-#: app/templates/settings.html:182
-msgid "Save SMTP"
-msgstr "Guardar SMTP"
-
-#: app/templates/settings.html:186
-msgid "test recipient email"
-msgstr "correo del destinatario de prueba"
-
-#: app/templates/settings.html:187
-msgid "Send test email"
-msgstr "Enviar correo de prueba"
-
-#: app/templates/settings.html:199
-msgid "Bot token"
-msgstr "Token del bot"
-
-#: app/templates/settings.html:203
-msgid "Bot username (without @)"
-msgstr "Nombre de usuario del bot (sin @)"
-
-#: app/templates/settings.html:206
-msgid "Save Telegram"
-msgstr "Guardar Telegram"
-
-#: app/templates/settings.html:209
-msgid "Test bot"
-msgstr "Probar bot"
-
-#: app/templates/settings.html:221 app/templates/settings_templates.html:2
-#: app/templates/settings_templates.html:7
-msgid "Notification templates"
-msgstr "Plantillas de notificación"
-
-#: app/templates/settings.html:223
-msgid "Customize the email and Telegram message text, per language."
-msgstr ""
-"Personaliza el texto de los correos y de los mensajes de Telegram, por "
-"idioma."
-
-#: app/templates/settings.html:224
-msgid "Edit notification templates"
-msgstr "Editar plantillas de notificación"
-
-#: app/templates/settings.html:230
-msgid "Notification history retention"
-msgstr "Conservación del historial de notificaciones"
-
-#: app/templates/settings.html:232
-msgid ""
-"Automatically delete sent-notification history older than this. A daily "
-"job does the cleanup."
-msgstr ""
-"Elimina automáticamente las notificaciones enviadas más antiguas que este"
-" plazo. Una tarea diaria hace la limpieza."
-
-#: app/templates/settings.html:235
-msgid "Keep notifications for (days)"
-msgstr "Conservar notificaciones (días)"
-
-#: app/templates/settings.html:238
-msgid ""
-"Minimum 1 day, default 30. Type 0 to keep the history forever. Welcome "
-"messages are never deleted."
-msgstr ""
-"Mínimo 1 día, 30 por defecto. Escribe 0 para conservar el historial "
-"siempre. Los mensajes de bienvenida nunca se eliminan."
-
-#: app/templates/settings.html:240
-msgid "Save retention"
-msgstr "Guardar conservación"
-
-#: app/templates/settings.html:249
-msgid "Reminder schedule"
-msgstr "Calendario de recordatorios"
-
-#: app/templates/settings.html:254
-msgid "Days before expiry"
-msgstr "Días antes del vencimiento"
-
-#: app/templates/settings.html:256
-msgid "Comma-separated days remaining. Empty = no pre-expiry reminders."
-msgstr ""
-"Días restantes separados por comas. Vacío = sin recordatorios antes del "
-"vencimiento."
-
-#: app/templates/settings.html:259
-msgid "Days after expiry"
-msgstr "Días después del vencimiento"
-
-#: app/templates/settings.html:261
-msgid "Comma-separated overdue days (0 = expiry day). Empty = no dunning."
-msgstr ""
-"Días de retraso separados por comas (0 = el día del vencimiento). Vacío ="
-" sin avisos de impago."
-
-#: app/templates/settings.html:264
-msgid "Save reminder schedule"
-msgstr "Guardar calendario de recordatorios"
-
-#: app/templates/settings.html:271
-msgid "Manager collect digest"
-msgstr "Resumen de cobros para responsables"
-
-#: app/templates/settings.html:273
-msgid ""
-"Managers get ONE weekly email listing their users to collect from (not a "
-"ping per user). Each manager picks the weekday and channels in their "
-"profile."
-msgstr ""
-"Los responsables reciben UN correo semanal con sus usuarios por cobrar "
-"(no un mensaje por usuario). Cada uno elige el día y los canales en su "
-"perfil."
-
-#: app/templates/settings.html:276
-msgid "Lookahead window (days)"
-msgstr "Periodo de antelación (días)"
-
-#: app/templates/settings.html:279
-msgid ""
-"Include subscriptions expiring within this many days (overdue ones always"
-" included). Suggested: 7, 14 or 30."
-msgstr ""
-"Incluir las suscripciones que vencen en este número de días (las vencidas"
-" siempre se incluyen). Recomendado: 7, 14 o 30."
-
-#: app/templates/settings.html:281
-msgid "Save digest window"
-msgstr "Guardar periodo del resumen"
-
-#: app/templates/settings.html:288
-msgid "Display currency"
-msgstr "Moneda mostrada"
-
-#: app/templates/settings.html:290
-msgid ""
-"Choose the currency shown next to prices and amounts. Amounts are never "
-"converted, only the symbol changes."
-msgstr ""
-"Elige la moneda que aparece junto a los precios e importes. Los importes "
-"nunca se convierten, solo cambia el símbolo."
-
-#: app/templates/settings.html:293
-msgid "Currency"
-msgstr "Moneda"
-
-#: app/templates/settings.html:296
-msgid "No currency"
-msgstr "Sin moneda"
-
-#: app/templates/settings.html:300
-msgid "Save currency"
-msgstr "Guardar moneda"
-
-#: app/templates/settings.html:309
-msgid "Public address"
-msgstr "Dirección pública"
-
-#: app/templates/settings.html:311
-msgid ""
-"The address users reach AccessFlow at, from outside your network. Plex "
-"sign-in and the links in outgoing email are built from it, so behind a "
-"reverse proxy it must be set here — the app cannot guess it."
-msgstr ""
-"La dirección con la que los usuarios llegan a AccessFlow desde fuera de "
-"tu red. El inicio de sesión con Plex y los enlaces de los correos se "
-"crean a partir de ella, así que detrás de un proxy inverso hay que "
-"definirla aquí: la aplicación no puede adivinarla."
-
-#: app/templates/settings.html:315
-msgid ""
-"Still set to a local address: Plex sign-in and invite links will not work"
-" for anyone but you."
-msgstr ""
-"Sigue siendo una dirección local: el inicio de sesión con Plex y los "
-"enlaces de invitación solo te funcionarán a ti."
-
-#: app/templates/settings.html:320
-msgid "Public URL"
-msgstr "URL pública"
-
-#: app/templates/settings.html:324
-msgid "Save address"
-msgstr "Guardar dirección"
-
-#: app/templates/settings.html:331
-msgid "Color theme"
-msgstr "Tema de color"
-
-#: app/templates/settings.html:333
-msgid "Choose the color palette used across the app."
-msgstr "Elige la paleta de colores de la aplicación."
-
-#: app/templates/settings.html:336
-msgid "Theme"
-msgstr "Tema"
-
-#: app/templates/settings.html:343
-msgid "Save theme"
-msgstr "Guardar tema"
-
-#: app/templates/settings.html:352
-msgid ""
-"Show the local login link on the sign-in page. Usually only needed for "
-"first-time setup — the page stays reachable at /login/local either way."
-msgstr ""
-"Mostrar el enlace de acceso local en la página de inicio de sesión. "
-"Normalmente solo hace falta en la primera configuración: la página sigue "
-"disponible en /login/local en cualquier caso."
-
-#: app/templates/settings.html:358
-msgid "Show local login link"
-msgstr "Mostrar enlace de acceso local"
-
-#: app/templates/settings.html:366
-msgid "Database backups"
-msgstr "Copias de seguridad de la base de datos"
-
-#: app/templates/settings.html:368
-#, python-format
-msgid ""
-"Backups are kept next to the database, so a broken disk takes both: "
-"download one now and then and store it elsewhere. The last %(n)d are "
-"kept."
-msgstr ""
-"Las copias se guardan junto a la base de datos, así que un disco roto se "
-"lleva las dos: descarga una de vez en cuando y guárdala en otro sitio. Se"
-" conservan las últimas %(n)d."
-
-#: app/templates/settings.html:369
-msgid ""
-"A backup holds all your users' data: keep it private. To restore it you "
-"also need the APP_SECRET_KEY in use when it was made, which is not in the"
-" file."
-msgstr ""
-"Una copia contiene todos los datos de tus usuarios: mantenla privada. "
-"Para restaurarla también necesitas la APP_SECRET_KEY que se usaba al "
-"crearla, que no está en el archivo."
-
-#: app/templates/settings.html:370
-msgid "More about restoring"
-msgstr "Más sobre la restauración"
-
-#: app/templates/settings.html:373
-msgid "The last backup failed"
-msgstr "La última copia de seguridad falló"
-
-#: app/templates/settings.html:378
-msgid "Back up now"
-msgstr "Hacer copia ahora"
-
-#: app/templates/settings.html:387
-#, python-format
-msgid "Restore the backup of %(when)s"
-msgstr "Restaurar la copia del %(when)s"
-
-#: app/templates/settings.html:389
-msgid "Restore"
-msgstr "Restaurar"
-
-#: app/templates/settings.html:392
-#, python-format
-msgid "Download the backup of %(when)s"
-msgstr "Descargar la copia del %(when)s"
-
-#: app/templates/settings.html:394
-msgid "Download"
-msgstr "Descargar"
-
-#: app/templates/settings.html:401
-msgid "No backups yet."
-msgstr "Todavía no hay copias."
-
-#: app/templates/settings.html:404
-msgid "Restore from a file"
-msgstr "Restaurar desde un archivo"
-
-#: app/templates/settings.html:406
-msgid ""
-"Choose a backup you downloaded. It is checked first, and nothing changes "
-"until you confirm."
-msgstr ""
-"Elige una copia que hayas descargado. Primero se comprueba y no cambia "
-"nada hasta que confirmes."
-
-#: app/templates/settings.html:407
-msgid "Backup file"
-msgstr "Archivo de copia"
-
-#: app/templates/settings.html:408
-msgid "Check the file"
-msgstr "Comprobar el archivo"
-
-#: app/templates/settings.html:416
-msgid "Encryption key (advanced)"
-msgstr "Clave de cifrado (avanzado)"
-
-#: app/templates/settings.html:418
-msgid ""
-"Re-encrypts all stored secrets with a new APP_SECRET_KEY. After rotating "
-"you MUST update the env var and restart, or the app can't read its "
-"settings until you do."
-msgstr ""
-"Vuelve a cifrar todos los secretos guardados con una nueva "
-"APP_SECRET_KEY. Después DEBES actualizar la variable de entorno y "
-"reiniciar; hasta entonces la aplicación no podrá leer sus ajustes."
-
-#: app/templates/settings.html:420
-msgid ""
-"Rotate the encryption key? You will need to update APP_SECRET_KEY and "
-"restart immediately afterwards."
-msgstr ""
-"¿Cambiar la clave de cifrado? Tendrás que actualizar APP_SECRET_KEY y "
-"reiniciar inmediatamente después."
-
-#: app/templates/settings.html:422
-msgid "New secret (leave blank to auto-generate)"
-msgstr "Nueva clave (déjala vacía para generarla automáticamente)"
-
-#: app/templates/settings.html:423
-msgid "auto-generate"
-msgstr "generar automáticamente"
-
-#: app/templates/settings.html:425
-msgid "Rotate encryption key"
-msgstr "Cambiar clave de cifrado"
-
-#: app/templates/settings.html:436
-msgid ""
-"AccessFlow runs some maintenance jobs on a regular schedule, but they can"
-" also be triggered manually below. Running a job manually does not change"
-" its schedule."
-msgstr ""
-"AccessFlow ejecuta algunas tareas de mantenimiento de forma periódica, "
-"pero también puedes lanzarlas aquí abajo. Ejecutar una a mano no cambia "
-"su programación."
-
-#: app/templates/settings.html:442 app/templates/settings.html:451
-msgid "Job name"
-msgstr "Tarea"
-
-#: app/templates/settings.html:443 app/templates/settings.html:453
-msgid "Last run"
-msgstr "Última ejecución"
-
-#: app/templates/settings.html:444 app/templates/settings.html:467
-msgid "Next run"
-msgstr "Próxima ejecución"
-
-#: app/templates/settings.html:452
-msgid "Daily"
-msgstr "Diaria"
-
-#: app/templates/settings.html:452
-msgid "Interval"
-msgstr "Por intervalo"
-
-#: app/templates/settings.html:456
-msgid "Succeeded"
-msgstr "Correcta"
-
-#: app/templates/settings.html:457
-msgid "With problems"
-msgstr "Con problemas"
-
-#: app/templates/settings.html:459
-msgid "Skipped"
-msgstr "Omitida"
-
-#: app/templates/settings.html:464
-msgid "Not recorded yet"
-msgstr "Aún sin registrar"
-
-#: app/templates/settings.html:471
-msgid "scheduler not running"
-msgstr "programador detenido"
-
-#: app/templates/settings.html:479
-msgid "Edit"
-msgstr "Editar"
-
-#: app/templates/settings.html:484
-msgid "Run at (hour, 0-23)"
-msgstr "Ejecutar a las (hora, 0-23)"
-
-#: app/templates/settings.html:492
-msgid "Run every (hours)"
-msgstr "Ejecutar cada (horas)"
-
-#: app/templates/settings.html:502
-msgid "Run now"
-msgstr "Ejecutar ahora"
-
-#: app/templates/settings.html:526
-msgid "due now"
-msgstr "ahora"
-
-#: app/templates/settings.html:531 app/templates/settings.html:532
-msgid "in"
-msgstr "en"
-
-#: app/templates/settings_key_rotated.html:2
-#: app/templates/settings_key_rotated.html:8
+#: app/templates/settings_base.html:24
+msgid "Section"
+msgstr "Sección"
+
+#: app/templates/settings_key_rotated.html:3
+#: app/templates/settings_key_rotated.html:9
 msgid "Encryption key rotated"
 msgstr "Clave de cifrado cambiada"
 
-#: app/templates/settings_key_rotated.html:10
+#: app/templates/settings_key_rotated.html:11
 #, python-format
 msgid "%(n)d setting(s) were re-encrypted with the new key."
 msgstr "%(n)d ajuste(s) cifrado(s) de nuevo con la nueva clave."
 
-#: app/templates/settings_key_rotated.html:12
+#: app/templates/settings_key_rotated.html:13
 msgid "Copy this secret now — it is shown only once:"
 msgstr "Copia esta clave ahora, solo se muestra una vez:"
 
-#: app/templates/settings_key_rotated.html:17
+#: app/templates/settings_key_rotated.html:18
 msgid ""
 "Until you set this value and restart, the running app cannot read its "
 "settings (Plex token, SMTP password, etc.). They are NOT lost — they are "
@@ -3072,22 +2554,21 @@ msgstr ""
 "podrá leer sus ajustes (token de Plex, contraseña SMTP, etc.). NO se han "
 "perdido: están cifrados con la nueva clave."
 
-#: app/templates/settings_key_rotated.html:21
+#: app/templates/settings_key_rotated.html:22
 msgid "Set APP_SECRET_KEY to the value above in your .env / docker-compose."
 msgstr "Pon en APP_SECRET_KEY el valor de arriba, en tu .env / docker-compose."
 
-#: app/templates/settings_key_rotated.html:22
+#: app/templates/settings_key_rotated.html:23
 msgid "Restart the container (docker compose up -d)."
 msgstr "Reinicia el contenedor (docker compose up -d)."
 
-#: app/templates/settings_key_rotated.html:23
+#: app/templates/settings_key_rotated.html:24
 msgid "Confirm Settings shows your Plex/SMTP/Telegram config again."
 msgstr ""
 "Comprueba que Ajustes vuelve a mostrar tu configuración de "
 "Plex/SMTP/Telegram."
 
-#: app/templates/settings_key_rotated.html:28
-#: app/templates/settings_templates.html:11
+#: app/templates/settings_key_rotated.html:29
 msgid "Back to settings"
 msgstr "Volver a los ajustes"
 
@@ -3100,6 +2581,11 @@ msgstr "Elegir servidor de Plex"
 msgid "Connected as"
 msgstr "Conectado como"
 
+#: app/templates/settings/plex.html:7
+#: app/templates/settings_plex_select.html:15
+msgid "Server"
+msgstr "Servidor"
+
 #: app/templates/settings_plex_select.html:25
 msgid "Save server"
 msgstr "Guardar servidor"
@@ -3108,39 +2594,39 @@ msgstr "Guardar servidor"
 msgid "No owned servers found on this account."
 msgstr "No se encontraron servidores propios en esta cuenta."
 
-#: app/templates/settings_restore.html:2 app/templates/settings_restore.html:6
+#: app/templates/settings_restore.html:2 app/templates/settings_restore.html:4
 msgid "Restore a backup"
 msgstr "Restaurar una copia de seguridad"
 
-#: app/templates/settings_restore.html:17
+#: app/templates/settings_restore.html:9
 msgid "The backup is intact and can be restored."
 msgstr "La copia está intacta y se puede restaurar."
 
-#: app/templates/settings_restore.html:20
+#: app/templates/settings_restore.html:12
 msgid "Made on"
 msgstr "Creada el"
 
-#: app/templates/settings_restore.html:21
+#: app/templates/settings_restore.html:13
 msgid "Uploaded file"
 msgstr "Archivo subido"
 
-#: app/templates/settings_restore.html:22
+#: app/templates/settings_restore.html:14
 msgid "Last activity recorded"
 msgstr "Última actividad registrada"
 
-#: app/templates/settings_restore.html:23
+#: app/templates/settings_restore.html:15
 msgid "Active users"
 msgstr "Usuarios activos"
 
-#: app/templates/settings_restore.html:24
+#: app/templates/settings_restore.html:16
 msgid "Made by an older version: it is updated during the restore."
 msgstr "Creada con una versión anterior: se actualiza durante la restauración."
 
-#: app/templates/settings_restore.html:29
+#: app/templates/settings_restore.html:21
 msgid "It was made with a different APP_SECRET_KEY."
 msgstr "Se creó con otra APP_SECRET_KEY."
 
-#: app/templates/settings_restore.html:30
+#: app/templates/settings_restore.html:22
 #, python-format
 msgid ""
 "The saved settings can't be read (%(n)d of %(tot)d): after the restore, "
@@ -3153,11 +2639,11 @@ msgstr ""
 "correo, Telegram y Overseerr, y activa de nuevo la verificación en dos "
 "pasos. Para evitarlo, pon antes la clave antigua en el contenedor."
 
-#: app/templates/settings_restore.html:34
+#: app/templates/settings_restore.html:26
 msgid "What happens"
 msgstr "Qué va a pasar"
 
-#: app/templates/settings_restore.html:36
+#: app/templates/settings_restore.html:28
 msgid ""
 "Everything recorded after this backup disappears from AccessFlow: users, "
 "renewals, payments, settings."
@@ -3165,7 +2651,7 @@ msgstr ""
 "Todo lo registrado después de esta copia desaparece de AccessFlow: "
 "usuarios, renovaciones, pagos y ajustes."
 
-#: app/templates/settings_restore.html:37
+#: app/templates/settings_restore.html:29
 msgid ""
 "The current database is saved first: you will find it at the top of the "
 "backup list, to go back."
@@ -3173,13 +2659,13 @@ msgstr ""
 "Antes se guarda la base de datos actual: la encontrarás la primera en la "
 "lista de copias, por si quieres volver atrás."
 
-#: app/templates/settings_restore.html:38
+#: app/templates/settings_restore.html:30
 msgid "The site stops for a few seconds, then everybody signs in again."
 msgstr ""
 "El sitio se detiene unos segundos y después todos tienen que iniciar "
 "sesión de nuevo."
 
-#: app/templates/settings_restore.html:39
+#: app/templates/settings_restore.html:31
 msgid ""
 "Changes already made on Plex stay as they are: check the users' access "
 "afterwards."
@@ -3187,30 +2673,35 @@ msgstr ""
 "Los cambios ya hechos en Plex se quedan como están: revisa después los "
 "accesos de los usuarios."
 
-#: app/templates/settings_restore.html:40
+#: app/templates/settings_restore.html:32
 msgid "Reminders sent after this backup may go out a second time."
 msgstr ""
 "Los recordatorios enviados después de esta copia pueden salir una segunda"
 " vez."
 
-#: app/templates/settings_restore.html:45
+#: app/templates/settings_restore.html:37
 msgid "Your current password"
 msgstr "Tu contraseña actual"
 
-#: app/templates/settings_restore.html:48
+#: app/templates/settings_restore.html:40
 msgid "Restore this backup"
 msgstr "Restaurar esta copia"
 
-#: app/templates/settings_restore.html:49
+#: app/templates/settings_restore.html:41
 msgid "Restoring: don't close this page…"
 msgstr "Restaurando: no cierres esta página…"
 
-#: app/templates/settings_restore.html:60
-#: app/templates/settings_restore.html:63
+#: app/templates/settings_restore.html:52
+#: app/templates/settings_restore.html:55
 msgid "Back to the backups"
 msgstr "Volver a las copias"
 
-#: app/templates/settings_templates.html:27
+#: app/templates/settings_templates.html:2
+#: app/templates/settings_templates.html:4
+msgid "Notification templates"
+msgstr "Plantillas de notificación"
+
+#: app/templates/settings_templates.html:5
 msgid ""
 "Edit the text per channel and language. Leave a field empty and save (or "
 "Reset) to go back to the built-in default. A bad template is rejected on "
@@ -3221,71 +2712,71 @@ msgstr ""
 "rechaza al guardar: las notificaciones reales siguen usando la última "
 "versión válida."
 
-#: app/templates/settings_templates.html:30
+#: app/templates/settings_templates.html:8
 msgid "User — expiring soon"
 msgstr "Usuario — a punto de vencer"
 
-#: app/templates/settings_templates.html:31
+#: app/templates/settings_templates.html:9
 msgid "Manager — collect payment"
 msgstr "Responsable — cobrar un pago"
 
-#: app/templates/settings_templates.html:32
+#: app/templates/settings_templates.html:10
 msgid "User — overdue / suspended"
 msgstr "Usuario — caducado / suspendido"
 
-#: app/templates/settings_templates.html:33
+#: app/templates/settings_templates.html:11
 msgid "Manager — overdue"
 msgstr "Responsable — vencido"
 
-#: app/templates/settings_templates.html:34
+#: app/templates/settings_templates.html:12
 msgid "Manager — weekly collect digest"
 msgstr "Responsable — resumen semanal de cobros"
 
-#: app/templates/settings_templates.html:35
+#: app/templates/settings_templates.html:13
 msgid "Manager — lapsed trial to remove from the server"
 msgstr "Responsable — prueba caducada por quitar del servidor"
 
-#: app/templates/settings_templates.html:36
+#: app/templates/settings_templates.html:14
 msgid "Manager — renewal requested"
 msgstr "Responsable — renovación solicitada"
 
-#: app/templates/settings_templates.html:37
+#: app/templates/settings_templates.html:15
 msgid "User — payment recorded"
 msgstr "Usuario — pago registrado"
 
-#: app/templates/settings_templates.html:38
+#: app/templates/settings_templates.html:16
 msgid "Welcome (on activation)"
 msgstr "Bienvenida (al activar)"
 
-#: app/templates/settings_templates.html:41
+#: app/templates/settings_templates.html:19
 msgid "Email · Subject"
 msgstr "Correo · Asunto"
 
-#: app/templates/settings_templates.html:42
+#: app/templates/settings_templates.html:20
 msgid "Email · Body (HTML)"
 msgstr "Correo · Texto (HTML)"
 
-#: app/templates/settings_templates.html:43
+#: app/templates/settings_templates.html:21
 msgid "Telegram · Message"
 msgstr "Telegram · Mensaje"
 
-#: app/templates/settings_templates.html:59
+#: app/templates/settings_templates.html:37
 msgid "Available variables"
 msgstr "Variables disponibles"
 
-#: app/templates/settings_templates.html:60
+#: app/templates/settings_templates.html:38
 msgid "wrap each in double braces, e.g."
 msgstr "escribe cada una entre llaves dobles, p. ej."
 
-#: app/templates/settings_templates.html:70
+#: app/templates/settings_templates.html:48
 msgid "custom"
 msgstr "personalizado"
 
-#: app/templates/settings_templates.html:73
+#: app/templates/settings_templates.html:51
 msgid "Layout blocks"
 msgstr "Bloques de diseño"
 
-#: app/templates/settings_templates.html:75
+#: app/templates/settings_templates.html:53
 msgid ""
 "they render a button, a highlighted note, a label/value panel and the "
 "digest list."
@@ -3293,7 +2784,7 @@ msgstr ""
 "generan un botón, una nota destacada, un panel de etiqueta/valor y la "
 "lista del resumen."
 
-#: app/templates/settings_templates.html:89
+#: app/templates/settings_templates.html:67
 msgid "Reset to default"
 msgstr "Restablecer el texto original"
 
@@ -3437,6 +2928,563 @@ msgstr "Historial de invitaciones"
 msgid "Accepted"
 msgstr "Aceptada"
 
+#: app/templates/settings/accesso.html:4
+msgid "Show local login link"
+msgstr "Mostrar enlace de acceso local"
+
+#: app/templates/settings/accesso.html:5
+msgid ""
+"Show the local login link on the sign-in page. Usually only needed for "
+"first-time setup — the page stays reachable at /login/local either way."
+msgstr ""
+"Mostrar el enlace de acceso local en la página de inicio de sesión. "
+"Normalmente solo hace falta en la primera configuración: la página sigue "
+"disponible en /login/local en cualquier caso."
+
+#: app/templates/settings/aspetto.html:2 app/templates/settings/aspetto.html:4
+msgid "Color theme"
+msgstr "Tema de color"
+
+#: app/templates/settings/aspetto.html:2
+msgid "Choose the color palette used across the app."
+msgstr "Elige la paleta de colores de la aplicación."
+
+#: app/templates/settings/aspetto.html:14
+msgid "Save theme"
+msgstr "Guardar tema"
+
+#: app/templates/settings/backup.html:4
+msgid "The last backup failed"
+msgstr "La última copia de seguridad falló"
+
+#: app/templates/settings/backup.html:8
+msgid "Database backups"
+msgstr "Copias de seguridad de la base de datos"
+
+#: app/templates/settings/backup.html:8
+#, python-format
+msgid ""
+"Backups are kept next to the database, so a broken disk takes both: "
+"download one now and then and store it elsewhere. The last %(n)d are "
+"kept."
+msgstr ""
+"Las copias se guardan junto a la base de datos, así que un disco roto se "
+"lleva las dos: descarga una de vez en cuando y guárdala en otro sitio. Se"
+" conservan las últimas %(n)d."
+
+#: app/templates/settings/backup.html:16
+#, python-format
+msgid "Restore the backup of %(when)s"
+msgstr "Restaurar la copia del %(when)s"
+
+#: app/templates/settings/backup.html:18
+msgid "Restore"
+msgstr "Restaurar"
+
+#: app/templates/settings/backup.html:21
+#, python-format
+msgid "Download the backup of %(when)s"
+msgstr "Descargar la copia del %(when)s"
+
+#: app/templates/settings/backup.html:23
+msgid "Download"
+msgstr "Descargar"
+
+#: app/templates/settings/backup.html:30
+msgid "No backups yet."
+msgstr "Todavía no hay copias."
+
+#: app/templates/settings/backup.html:32
+msgid "Back up now"
+msgstr "Hacer copia ahora"
+
+#: app/templates/settings/backup.html:34
+msgid "Restore from a file"
+msgstr "Restaurar desde un archivo"
+
+#: app/templates/settings/backup.html:34
+msgid ""
+"Choose a backup you downloaded. It is checked first, and nothing changes "
+"until you confirm."
+msgstr ""
+"Elige una copia que hayas descargado. Primero se comprueba y no cambia "
+"nada hasta que confirmes."
+
+#: app/templates/settings/backup.html:36
+msgid "Backup file"
+msgstr "Archivo de copia"
+
+#: app/templates/settings/backup.html:37
+msgid "Check the file"
+msgstr "Comprobar el archivo"
+
+#: app/templates/settings/backup.html:40
+msgid ""
+"A backup holds all your users' data: keep it private. To restore it you "
+"also need the APP_SECRET_KEY in use when it was made, which is not in the"
+" file."
+msgstr ""
+"Una copia contiene todos los datos de tus usuarios: mantenla privada. "
+"Para restaurarla también necesitas la APP_SECRET_KEY que se usaba al "
+"crearla, que no está en el archivo."
+
+#: app/templates/settings/backup.html:41
+msgid "More about restoring"
+msgstr "Más sobre la restauración"
+
+#: app/templates/settings/chiave.html:2
+msgid "Encryption key (advanced)"
+msgstr "Clave de cifrado (avanzado)"
+
+#: app/templates/settings/chiave.html:2
+msgid ""
+"Re-encrypts all stored secrets with a new APP_SECRET_KEY. After rotating "
+"you MUST update the env var and restart, or the app can't read its "
+"settings until you do."
+msgstr ""
+"Vuelve a cifrar todos los secretos guardados con una nueva "
+"APP_SECRET_KEY. Después DEBES actualizar la variable de entorno y "
+"reiniciar; hasta entonces la aplicación no podrá leer sus ajustes."
+
+#: app/templates/settings/chiave.html:4
+msgid ""
+"Rotate the encryption key? You will need to update APP_SECRET_KEY and "
+"restart immediately afterwards."
+msgstr ""
+"¿Cambiar la clave de cifrado? Tendrás que actualizar APP_SECRET_KEY y "
+"reiniciar inmediatamente después."
+
+#: app/templates/settings/chiave.html:5
+msgid "New secret (leave blank to auto-generate)"
+msgstr "Nueva clave (déjala vacía para generarla automáticamente)"
+
+#: app/templates/settings/chiave.html:6
+msgid "auto-generate"
+msgstr "generar automáticamente"
+
+#: app/templates/settings/chiave.html:8
+msgid "Rotate encryption key"
+msgstr "Cambiar clave de cifrado"
+
+#: app/templates/settings/email.html:6
+msgid ""
+"The From address is on a free-mail domain but your messages leave a "
+"different server. That domain's DMARC policy will have them rejected or "
+"filed as spam — use an address on a domain you control."
+msgstr ""
+"La dirección del remitente es de un dominio de correo gratuito, pero tus "
+"mensajes salen de otro servidor. La política DMARC de ese dominio hará "
+"que se rechacen o acaben en spam: usa una dirección de un dominio que "
+"controles."
+
+#: app/templates/settings/email.html:8
+msgid ""
+"No From address set: the SMTP username is used instead, which on most "
+"relays is not a deliverable address."
+msgstr ""
+"No hay dirección de remitente: se usa en su lugar el nombre de usuario "
+"SMTP, que en la mayoría de los servidores no es una dirección válida."
+
+#: app/templates/settings/email.html:13 app/templates/settings/email.html:14
+msgid "Host"
+msgstr "Servidor"
+
+#: app/templates/settings/email.html:13 app/templates/settings/email.html:15
+msgid "Port"
+msgstr "Puerto"
+
+#: app/templates/settings/email.html:19
+#: app/templates/settings/richieste.html:12
+#: app/templates/settings/telegram.html:5
+msgid "(set)"
+msgstr "(definida)"
+
+#: app/templates/settings/email.html:21
+msgid "From address"
+msgstr "Dirección del remitente"
+
+#: app/templates/settings/email.html:21
+msgid ""
+"Its domain needs SPF, DKIM and DMARC records covering this relay, or most"
+" providers will file these messages as spam."
+msgstr ""
+"Su dominio necesita registros SPF, DKIM y DMARC que cubran este servidor,"
+" o la mayoría de los proveedores marcarán estos mensajes como spam."
+
+#: app/templates/settings/email.html:24
+msgid "From display name"
+msgstr "Nombre visible del remitente"
+
+#: app/templates/settings/email.html:24
+msgid "Shown as the sender name, e.g. \"Plex Manager\"."
+msgstr "Se muestra como nombre del remitente, p. ej., «Plex Manager»."
+
+#: app/templates/settings/email.html:27
+msgid "Reply-To address"
+msgstr "Dirección Reply-To"
+
+#: app/templates/settings/email.html:27
+msgid "Where a reply to a notification lands. Empty = the From address."
+msgstr ""
+"Adónde llega la respuesta a una notificación. Vacío = la dirección del "
+"remitente."
+
+#: app/templates/settings/email.html:30
+msgid "Use STARTTLS"
+msgstr "Usar STARTTLS"
+
+#: app/templates/settings/email.html:31
+msgid "Save SMTP"
+msgstr "Guardar SMTP"
+
+#: app/templates/settings/email.html:34
+msgid "Send test email"
+msgstr "Enviar correo de prueba"
+
+#: app/templates/settings/email.html:37
+msgid "test recipient email"
+msgstr "correo del destinatario de prueba"
+
+#: app/templates/settings/email.html:38 app/templates/users/list.html:378
+msgid "Send"
+msgstr "Enviar"
+
+#: app/templates/settings/indirizzo.html:2
+msgid ""
+"The address users reach AccessFlow at, from outside your network. Plex "
+"sign-in and the links in outgoing email are built from it, so behind a "
+"reverse proxy it must be set here — the app cannot guess it."
+msgstr ""
+"La dirección con la que los usuarios llegan a AccessFlow desde fuera de "
+"tu red. El inicio de sesión con Plex y los enlaces de los correos se "
+"crean a partir de ella, así que detrás de un proxy inverso hay que "
+"definirla aquí: la aplicación no puede adivinarla."
+
+#: app/templates/settings/indirizzo.html:4
+msgid ""
+"Still set to a local address: Plex sign-in and invite links will not work"
+" for anyone but you."
+msgstr ""
+"Sigue siendo una dirección local: el inicio de sesión con Plex y los "
+"enlaces de invitación solo te funcionarán a ti."
+
+#: app/templates/settings/indirizzo.html:7
+msgid "Public URL"
+msgstr "URL pública"
+
+#: app/templates/settings/indirizzo.html:10
+msgid "Save address"
+msgstr "Guardar dirección"
+
+#: app/templates/settings/jobs.html:2
+msgid ""
+"AccessFlow runs some maintenance jobs on a regular schedule, but they can"
+" also be triggered manually below. Running a job manually does not change"
+" its schedule."
+msgstr ""
+"AccessFlow ejecuta algunas tareas de mantenimiento de forma periódica, "
+"pero también puedes lanzarlas aquí abajo. Ejecutar una a mano no cambia "
+"su programación."
+
+#: app/templates/settings/jobs.html:7 app/templates/settings/jobs.html:16
+msgid "Job name"
+msgstr "Tarea"
+
+#: app/templates/settings/jobs.html:8 app/templates/settings/jobs.html:18
+msgid "Last run"
+msgstr "Última ejecución"
+
+#: app/templates/settings/jobs.html:9 app/templates/settings/jobs.html:32
+msgid "Next run"
+msgstr "Próxima ejecución"
+
+#: app/templates/settings/jobs.html:17
+msgid "Daily"
+msgstr "Diaria"
+
+#: app/templates/settings/jobs.html:17
+msgid "Interval"
+msgstr "Por intervalo"
+
+#: app/templates/settings/jobs.html:21
+msgid "Succeeded"
+msgstr "Correcta"
+
+#: app/templates/settings/jobs.html:22
+msgid "With problems"
+msgstr "Con problemas"
+
+#: app/templates/settings/jobs.html:24
+msgid "Skipped"
+msgstr "Omitida"
+
+#: app/templates/settings/jobs.html:29
+msgid "Not recorded yet"
+msgstr "Aún sin registrar"
+
+#: app/templates/settings/jobs.html:36
+msgid "scheduler not running"
+msgstr "programador detenido"
+
+#: app/templates/settings/jobs.html:44
+msgid "Edit"
+msgstr "Editar"
+
+#: app/templates/settings/jobs.html:49
+msgid "Run at (hour, 0-23)"
+msgstr "Ejecutar a las (hora, 0-23)"
+
+#: app/templates/settings/jobs.html:57
+msgid "Run every (hours)"
+msgstr "Ejecutar cada (horas)"
+
+#: app/templates/settings/jobs.html:67
+msgid "Run now"
+msgstr "Ejecutar ahora"
+
+#: app/templates/settings/jobs.html:91
+msgid "due now"
+msgstr "ahora"
+
+#: app/templates/settings/jobs.html:96 app/templates/settings/jobs.html:97
+msgid "in"
+msgstr "en"
+
+#: app/templates/settings/plex.html:5
+msgid "Connected"
+msgstr "Conectado"
+
+#: app/templates/settings/plex.html:7
+msgid "not selected"
+msgstr "sin seleccionar"
+
+#: app/templates/settings/plex.html:9
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: app/templates/settings/plex.html:10
+msgid "Reconnect / change server"
+msgstr "Reconectar / cambiar servidor"
+
+#: app/templates/settings/plex.html:14
+msgid "Default shared libraries (new users)"
+msgstr "Bibliotecas compartidas predeterminadas (usuarios nuevos)"
+
+#: app/templates/settings/plex.html:24
+msgid "Save default libraries"
+msgstr "Guardar bibliotecas predeterminadas"
+
+#: app/templates/settings/plex.html:29
+msgid "Not connected. Connect your Plex account, then pick the server."
+msgstr "No conectado. Conecta tu cuenta de Plex y luego elige el servidor."
+
+#: app/templates/settings/plex.html:32
+msgid "Connect Plex"
+msgstr "Conectar Plex"
+
+#: app/templates/settings/promemoria.html:2
+msgid "Reminder schedule"
+msgstr "Calendario de recordatorios"
+
+#: app/templates/settings/promemoria.html:4
+msgid "Days before expiry"
+msgstr "Días antes del vencimiento"
+
+#: app/templates/settings/promemoria.html:4
+msgid "Comma-separated days remaining. Empty = no pre-expiry reminders."
+msgstr ""
+"Días restantes separados por comas. Vacío = sin recordatorios antes del "
+"vencimiento."
+
+#: app/templates/settings/promemoria.html:7
+msgid "Days after expiry"
+msgstr "Días después del vencimiento"
+
+#: app/templates/settings/promemoria.html:7
+msgid "Comma-separated overdue days (0 = expiry day). Empty = no dunning."
+msgstr ""
+"Días de retraso separados por comas (0 = el día del vencimiento). Vacío ="
+" sin avisos de impago."
+
+#: app/templates/settings/promemoria.html:10
+msgid "Save reminder schedule"
+msgstr "Guardar calendario de recordatorios"
+
+#: app/templates/settings/promemoria.html:13
+msgid "Manager collect digest"
+msgstr "Resumen de cobros para responsables"
+
+#: app/templates/settings/promemoria.html:13
+msgid ""
+"Managers get ONE weekly email listing their users to collect from (not a "
+"ping per user). Each manager picks the weekday and channels in their "
+"profile."
+msgstr ""
+"Los responsables reciben UN correo semanal con sus usuarios por cobrar "
+"(no un mensaje por usuario). Cada uno elige el día y los canales en su "
+"perfil."
+
+#: app/templates/settings/promemoria.html:15
+msgid "Lookahead window (days)"
+msgstr "Periodo de antelación (días)"
+
+#: app/templates/settings/promemoria.html:15
+msgid ""
+"Include subscriptions expiring within this many days (overdue ones always"
+" included). Suggested: 7, 14 or 30."
+msgstr ""
+"Incluir las suscripciones que vencen en este número de días (las vencidas"
+" siempre se incluyen). Recomendado: 7, 14 o 30."
+
+#: app/templates/settings/promemoria.html:18
+msgid "Save digest window"
+msgstr "Guardar periodo del resumen"
+
+#: app/templates/settings/richieste.html:4
+msgid "Enable integration"
+msgstr "Activar integración"
+
+#: app/templates/settings/richieste.html:5
+msgid "Base URL"
+msgstr "URL base"
+
+#: app/templates/settings/richieste.html:5
+msgid "Internal address the app uses to call the Overseerr API."
+msgstr "Dirección interna que usa la aplicación para llamar a la API de Overseerr."
+
+#: app/templates/settings/richieste.html:8
+msgid "Public URL (browser link)"
+msgstr "URL pública (enlace del navegador)"
+
+#: app/templates/settings/richieste.html:8
+msgid "Link shown to users on the home page. Defaults to Base URL."
+msgstr ""
+"Enlace que ven los usuarios en la página de inicio. Por defecto, la URL "
+"base."
+
+#: app/templates/settings/richieste.html:11
+msgid "API key"
+msgstr "Clave API"
+
+#: app/templates/settings/richieste.html:14
+msgid "Default permissions (bitmask for re-enable)"
+msgstr "Permisos predeterminados (máscara de bits para reactivar)"
+
+#: app/templates/settings/richieste.html:18
+msgid "Test Overseerr"
+msgstr "Probar Overseerr"
+
+#: app/templates/settings/richieste.html:19
+msgid "Save Overseerr"
+msgstr "Guardar Overseerr"
+
+#: app/templates/settings/richieste.html:29
+msgid "Same Telegram bot"
+msgstr "Mismo bot de Telegram"
+
+#: app/templates/settings/richieste.html:30
+msgid "AccessFlow and Overseerr use the same bot — chat IDs work on both."
+msgstr "AccessFlow y Overseerr usan el mismo bot: los ID de chat sirven en ambos."
+
+#: app/templates/settings/richieste.html:32
+msgid "Different Telegram bot"
+msgstr "Bot de Telegram distinto"
+
+#: app/templates/settings/richieste.html:33
+#, python-format
+msgid ""
+"AccessFlow (@%(p)s) and Overseerr (@%(o)s) use different bots. A user "
+"must press Start on both to receive messages."
+msgstr ""
+"AccessFlow (@%(p)s) y Overseerr (@%(o)s) usan bots distintos. El usuario "
+"debe pulsar Iniciar en ambos para recibir los mensajes."
+
+#: app/templates/settings/richieste.html:35
+msgid "AccessFlow Telegram bot not set"
+msgstr "Bot de Telegram de AccessFlow sin definir"
+
+#: app/templates/settings/richieste.html:36
+msgid ""
+"Set the AccessFlow bot in the Telegram section. Bots may differ from "
+"Overseerr — each user aligns their Telegram ID from their profile, so "
+"chat IDs work on both."
+msgstr ""
+"Configura el bot de AccessFlow en la sección Telegram. Puede ser distinto"
+" del de Overseerr: cada usuario alinea su ID de Telegram desde su perfil,"
+" así los ID de chat funcionan en ambos."
+
+#: app/templates/settings/richieste.html:38
+msgid "Bot match unknown"
+msgstr "Coincidencia de bots desconocida"
+
+#: app/templates/settings/richieste.html:39
+msgid "Could not compare the Telegram bots (API error)."
+msgstr "No se pudieron comparar los bots de Telegram (error de API)."
+
+#: app/templates/settings/storico.html:2
+msgid "Notification history retention"
+msgstr "Conservación del historial de notificaciones"
+
+#: app/templates/settings/storico.html:2
+msgid ""
+"Automatically delete sent-notification history older than this. A daily "
+"job does the cleanup."
+msgstr ""
+"Elimina automáticamente las notificaciones enviadas más antiguas que este"
+" plazo. Una tarea diaria hace la limpieza."
+
+#: app/templates/settings/storico.html:4
+msgid "Keep notifications for (days)"
+msgstr "Conservar notificaciones (días)"
+
+#: app/templates/settings/storico.html:4
+msgid ""
+"Minimum 1 day, default 30. Type 0 to keep the history forever. Welcome "
+"messages are never deleted."
+msgstr ""
+"Mínimo 1 día, 30 por defecto. Escribe 0 para conservar el historial "
+"siempre. Los mensajes de bienvenida nunca se eliminan."
+
+#: app/templates/settings/storico.html:7
+msgid "Save retention"
+msgstr "Guardar conservación"
+
+#: app/templates/settings/telegram.html:4
+msgid "Bot token"
+msgstr "Token del bot"
+
+#: app/templates/settings/telegram.html:7
+msgid "Bot username (without @)"
+msgstr "Nombre de usuario del bot (sin @)"
+
+#: app/templates/settings/telegram.html:11
+msgid "Test bot"
+msgstr "Probar bot"
+
+#: app/templates/settings/telegram.html:12
+msgid "Save Telegram"
+msgstr "Guardar Telegram"
+
+#: app/templates/settings/valuta.html:2
+msgid "Display currency"
+msgstr "Moneda mostrada"
+
+#: app/templates/settings/valuta.html:2
+msgid ""
+"Choose the currency shown next to prices and amounts. Amounts are never "
+"converted, only the symbol changes."
+msgstr ""
+"Elige la moneda que aparece junto a los precios e importes. Los importes "
+"nunca se convierten, solo cambia el símbolo."
+
+#: app/templates/settings/valuta.html:7
+msgid "No currency"
+msgstr "Sin moneda"
+
+#: app/templates/settings/valuta.html:11
+msgid "Save currency"
+msgstr "Guardar moneda"
+
 #: app/templates/subscriptions/detail.html:10
 msgid "Overview"
 msgstr "Resumen"
@@ -3577,14 +3625,14 @@ msgstr ""
 msgid "Apply plan"
 msgstr "Aplicar plan"
 
-#: app/templates/subscriptions/detail.html:209
+#: app/templates/subscriptions/detail.html:210
+msgid "Create renewal (pending)"
+msgstr "Crear renovación (pendiente)"
+
+#: app/templates/subscriptions/detail.html:211
 #, python-format
 msgid "Each period = one plan duration; amount = periods × %(p)s."
 msgstr "Cada periodo = una duración del plan; importe = periodos × %(p)s."
-
-#: app/templates/subscriptions/detail.html:211
-msgid "Create renewal (pending)"
-msgstr "Crear renovación (pendiente)"
 
 #: app/templates/subscriptions/detail.html:218
 msgid "Renew trial"
@@ -3627,7 +3675,11 @@ msgstr "Fecha de vencimiento (ajuste manual)"
 msgid "Expiry date"
 msgstr "Fecha de vencimiento"
 
-#: app/templates/subscriptions/detail.html:253
+#: app/templates/subscriptions/detail.html:254
+msgid "Save expiry"
+msgstr "Guardar vencimiento"
+
+#: app/templates/subscriptions/detail.html:255
 msgid ""
 "Force the expiry date for corrections. Access cut/restore still follows "
 "the Suspend/Reactivate buttons and the daily job."
@@ -3635,10 +3687,6 @@ msgstr ""
 "Fuerza la fecha de vencimiento para hacer correcciones. El acceso se "
 "sigue cortando o recuperando con los botones Suspender/Reactivar y con la"
 " tarea diaria."
-
-#: app/templates/subscriptions/detail.html:255
-msgid "Save expiry"
-msgstr "Guardar vencimiento"
 
 #: app/templates/subscriptions/detail.html:262
 msgid "Renewals"
@@ -3977,10 +4025,6 @@ msgstr ""
 #, python-brace-format
 msgid "Skipped, with no expiry date or no linked channel: {n}."
 msgstr "Omitidos, sin fecha de vencimiento o sin canal vinculado: {n}."
-
-#: app/templates/users/list.html:378
-msgid "Send"
-msgstr "Enviar"
 
 #: app/templates/users/list.html:385
 msgid "Change manager"

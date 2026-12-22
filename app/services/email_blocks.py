@@ -21,6 +21,7 @@ _THEME_COLOURS = {
     "rame": {"accent": "#B5652E", "link": "#A0541F", "dark": "#E08A4C"},
     "inchiostro": {"accent": "#565B85", "link": "#4A4F75", "dark": "#9BA0D0"},
     "muschio": {"accent": "#5F7040", "link": "#55663A", "dark": "#A8B884"},
+    "neon": {"accent": "#B000B0", "link": "#9C009C", "dark": "#FF7AFF"},
 }
 _FALLBACK = _THEME_COLOURS["rame"]
 

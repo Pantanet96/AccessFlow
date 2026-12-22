@@ -29,7 +29,7 @@
         {{ _("Type") }}
         <select name="plan_type" onchange="pumType(this.value)"
                 class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
-          <option value="paid">{{ _("Paid") }}</option>
+          <option value="paid">{{ pgettext("plan type", "Paid") }}</option>
           <option value="trial">Trial</option>
           <option value="family_friends">Family &amp; Friends</option>
         </select>
@@ -96,7 +96,7 @@
       <td data-label="{{ _('Type') }}" class="whitespace-nowrap px-3 py-2 align-middle">
         {% if p.is_unlimited %}<span class="badge badge--cancelled">F&amp;F</span>
         {% elif p.is_trial %}<span class="badge badge--suspended">Trial</span>
-        {% else %}<span class="badge badge--active">{{ _("Paid") }}</span>{% endif %}
+        {% else %}<span class="badge badge--active">{{ pgettext("plan type", "Paid") }}</span>{% endif %}
       </td>
       <td data-label="{{ _('Price') }}{% if currency_code() %} ({{ currency_code() }}){% endif %}" class="px-3 py-2 align-middle">
         <input form="edit-{{ p.id }}" name="price" type="number" step="0.01" min="0"

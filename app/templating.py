@@ -1,10 +1,12 @@
 """Shared Jinja2Templates instance (i18n installed)."""
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode
 
 from fastapi.templating import Jinja2Templates
+from starlette.routing import Match
 
 from app import __version__, i18n
-from app.i18n import gettext as _, install_jinja_i18n
+from app.i18n import N_, gettext as _, install_jinja_i18n
 from app.models import to_local
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -166,6 +168,82 @@ def nav_groups(u) -> list[tuple[str, list[tuple[str, str, str]]]]:
     return ([("", rest)] if rest else []) + groups
 
 
+# The Settings menu: (group, ((section, icon, label), ...)). The section is the
+# ?group= of its page, and names its template in templates/settings/.
+_SETTINGS_NAV = (
+    (N_("General"), (
+        ("aspetto", "palette", N_("Appearance")),
+        ("valuta", "payments", N_("Currency")),
+        ("indirizzo", "public", N_("Public address")),
+    )),
+    (N_("Servers"), (
+        ("plex", "live_tv", "Plex"),
+        ("richieste", "movie_filter", N_("Requests (Seerr)")),
+    )),
+    (N_("Notifications"), (
+        ("email", "mail", "Email"),
+        ("telegram", "send", "Telegram"),
+        ("modelli", "edit_note", N_("Templates")),
+        ("promemoria", "notifications_active", N_("Reminders and digest")),
+    )),
+    (N_("Security"), (
+        ("accesso", "admin_panel_settings", N_("Local login")),
+        ("chiave", "key", N_("Encryption key")),
+    )),
+    (N_("Data"), (
+        ("backup", "database", N_("Backup and restore")),
+        ("storico", "auto_delete", N_("History retention")),
+    )),
+    (N_("Automation"), (
+        ("jobs", "schedule", "Jobs"),
+    )),
+)
+# "modelli" has a page of its own, with a language in the address.
+SETTINGS_SECTIONS = tuple(
+    slug for _title, items in _SETTINGS_NAV for slug, _icon, _label in items if slug != "modelli"
+)
+
+
+def settings_nav() -> list[tuple[str, list[tuple[str, str, str, str]]]]:
+    """[(group title, [(section, href, icon, label)])] in the viewer's language."""
+    return [
+        (_(title), [
+            (slug, "/settings/templates" if slug == "modelli" else f"/settings?group={slug}",
+             icon, _(label))
+            for slug, icon, label in items
+        ])
+        for title, items in _SETTINGS_NAV
+    ]
+
+
+templates.env.globals["settings_nav"] = settings_nav
+
+
+def language_url(request, group: str | None = None) -> str:
+    """This page, up to a "locale=" for the language menu to complete.
+
+    A page that answers a form (Telegram test, a rejected save) has an address
+    that only takes POST, and opening it again is a 405: there it is the
+    settings section (`group`), or the nearest page above that opens."""
+    path = request.url.path
+    if request.method != "POST":
+        query = [(k, v) for k, v in request.query_params.multi_items() if k != "locale"]
+    elif group:
+        path, _sep, raw = next(
+            href for _title, items in settings_nav() for slug, href, _i, _l in items if slug == group
+        ).partition("?")
+        query = parse_qsl(raw)
+    else:
+        query = []
+        while path != "/" and not any(
+            r.matches({**request.scope, "method": "GET", "path": path})[0] is Match.FULL
+            for r in request.app.routes
+        ):
+            path = path.rsplit("/", 1)[0] or "/"
+    return f"{path}?{urlencode([*query, ('locale', '')])}"
+
+
+templates.env.globals["language_url"] = language_url
 templates.env.globals["nav_items"] = nav_items
 templates.env.globals["nav_groups"] = nav_groups
 templates.env.globals["nav_primary"] = nav_primary
@@ -203,7 +281,7 @@ templates.env.filters["isodate"] = _isodate
 templates.env.filters["localize"] = _localize
 # Currency code (e.g. "USD", "" when none) for labels/chart/CSV headers.
 templates.env.globals["currency_code"] = lambda: _currency()["code"]
-# Selected color theme ("rame"/"inchiostro"/"muschio"), written onto
+# Selected color theme (runtime_config.COLOR_THEMES), written onto
 # <html data-theme="..."> in base.html so every page (not just Settings)
 # picks up the SuperAdmin's chosen palette.
 templates.env.globals["color_theme"] = _color_theme

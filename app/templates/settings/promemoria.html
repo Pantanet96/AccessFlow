@@ -1,0 +1,20 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Reminder schedule")) %}
+<form method="post" action="/settings/reminders">
+  {% call ui.row(_("Days before expiry"), _("Comma-separated days remaining. Empty = no pre-expiry reminders.")) %}
+  <input name="reminder_days_before" value="{{ reminder_days_before }}" placeholder="7,3,1" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Days after expiry"), _("Comma-separated overdue days (0 = expiry day). Empty = no dunning.")) %}
+  <input name="reminder_days_after" value="{{ reminder_days_after }}" placeholder="0,3" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save reminder schedule") }}</button></footer>
+</form>
+{% endcall %}
+{% call ui.card(_("Manager collect digest"), _("Managers get ONE weekly email listing their users to collect from (not a ping per user). Each manager picks the weekday and channels in their profile.")) %}
+<form method="post" action="/settings/digest">
+  {% call ui.row(_("Lookahead window (days)"), _("Include subscriptions expiring within this many days (overdue ones always included). Suggested: 7, 14 or 30.")) %}
+  <input name="digest_lookahead_days" type="number" min="1" max="90" value="{{ digest_lookahead_days }}" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save digest window") }}</button></footer>
+</form>
+{% endcall %}
