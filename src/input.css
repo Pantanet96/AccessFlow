@@ -865,6 +865,40 @@
 
   /* Row "⋯" menu: opens sideways (a pill left of the button) so the table's
      overflow box never clips it, last row included. */
+  /* Bulk selection on the users list: checkboxes and the action bar only
+     show in select mode (html.is-selecting). */
+  .row-pick { @apply hidden w-5 h-5 flex-none cursor-pointer accent-primary; }
+  .is-selecting .row-pick { @apply block; }
+  .is-selecting #usersCards > li { @apply relative; }
+  .is-selecting #usersCards > li .row-pick { @apply absolute left-3 top-1/2 -translate-y-1/2 z-10; }
+  .is-selecting #usersCards > li > a { @apply pl-11; }
+  .is-selecting #usersTable tr:not([data-id]) td, .is-selecting #usersCards > li:not([data-id]) { @apply opacity-40; }
+  #usersTable tr.is-picked { @apply bg-primary/10; }
+  #usersCards > li.is-picked > a { @apply border-primary bg-primary/10; }
+  .bulk-bar {
+    @apply sticky bottom-4 z-20 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-primary
+           bg-surface-container-highest px-4 py-3 shadow-2xl;
+  }
+  .bulk-bar[hidden] { display: none; }
+  .bulk-bar__link { @apply h-10 px-2 text-sm font-medium text-primary hover:underline disabled:opacity-40; }
+  .bulk-bar__actions { @apply flex flex-wrap gap-2; }
+  .bulk-bar .filters-btn:disabled { @apply opacity-40 pointer-events-none; }
+  .bulk-dialog {
+    @apply m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-outline-variant
+           bg-surface-container p-6 text-on-surface shadow-2xl;
+  }
+  .bulk-dialog::backdrop { background: rgb(0 0 0 / .5); }
+  .bulk-dialog h3 { @apply m-0 mb-3 text-lg font-semibold; }
+  .bulk-dialog p { @apply m-0 mb-2; }
+  .bulk-dialog__foot { @apply mt-5 flex justify-end gap-3; }
+  .bulk-dialog__foot button:disabled { @apply opacity-40 pointer-events-none; }
+  @media (max-width: 767px) {
+    /* Above the bottom navigation. */
+    .bulk-bar { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+    .bulk-bar__actions { @apply w-full; }
+    .bulk-bar__actions > button { @apply flex-1 justify-center; }
+  }
+
   .row-menu { @apply relative inline-block; }
   .row-menu > summary { @apply list-none; }
   .row-menu > summary::-webkit-details-marker { display: none; }

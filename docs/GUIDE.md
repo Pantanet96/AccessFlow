@@ -110,7 +110,7 @@ needed from the Plans page — there are no predefined ones.
      browsers don't offer the install.
    - It's the same site, always online: no offline mode, no push notifications.
 
-Other automations: audit log of every action, soft-delete with orphan protection,
+Other automations: audit log of every action (filter it by person, action and dates), soft-delete with orphan protection,
 automatic backup of the SQLite database, downloadable from Settings → System (see
 [Backups](#backups)).
 

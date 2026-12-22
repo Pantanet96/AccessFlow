@@ -1,5 +1,6 @@
 """Append-only audit trail for sensitive actions."""
 import json
+from datetime import datetime
 
 from sqlalchemy import and_, or_
 from sqlmodel import Session, select
@@ -71,6 +72,10 @@ _ACTION_LABELS = {
     "plex_select_server": N_("selected the Plex server"),
     "plex_disconnect": N_("disconnected Plex"),
     "set_default_libraries": N_("set the default libraries"),
+    "resync_libraries": N_("re-applied the shared libraries on Plex"),
+    "set_expiry": N_("changed the expiry date"),
+    "settings_currency": N_("changed the currency"),
+    "settings_local_login_visible": N_("changed the visibility of the local sign-in"),
 }
 
 
@@ -142,14 +147,51 @@ def _detail_summary(action: str, detail: dict | None) -> str:
     return ", ".join(f"{k}={v}" for k, v in detail.items())
 
 
-def list_recent(session: Session, limit: int = 200, actor_id: int | None = None) -> list[dict]:
-    """Enriched, human-readable audit entries (newest first)."""
-    stmt = select(AuditLog).order_by(AuditLog.id.desc()).limit(limit)
-    if actor_id is not None:
-        stmt = select(AuditLog).where(AuditLog.actor_id == actor_id).order_by(
-            AuditLog.id.desc()
-        ).limit(limit)
+def list_recent(
+    session: Session,
+    limit: int = 200,
+    person_id: int | None = None,
+    system: bool = False,
+    action: str | None = None,
+    since: datetime | None = None,
+    until: datetime | None = None,
+    before_id: int | None = None,
+) -> list[dict]:
+    """Enriched, human-readable audit entries (newest first).
+
+    person_id -> what they did or what was done to them; system -> entries with no
+    author. since (included) / until (excluded) are naive UTC, like created_at.
+    before_id -> only entries older than that one (paging).
+    """
+    stmt = select(AuditLog)
+    if person_id is not None:
+        stmt = stmt.where(or_(AuditLog.actor_id == person_id,
+                              _about_user(session, person_id)))
+    if system:
+        stmt = stmt.where(AuditLog.actor_id.is_(None))
+    if action:
+        stmt = stmt.where(AuditLog.action == action)
+    if since is not None:
+        stmt = stmt.where(AuditLog.created_at >= since)
+    if until is not None:
+        stmt = stmt.where(AuditLog.created_at < until)
+    if before_id is not None:
+        stmt = stmt.where(AuditLog.id < before_id)
+    stmt = stmt.order_by(AuditLog.id.desc()).limit(limit)
     return _enrich_audit(session, session.exec(stmt).all())
+
+
+def action_options(session: Session) -> list[tuple[str, str]]:
+    """[(action, label)] for the actions that appear in the log, by label."""
+    keys = session.exec(select(AuditLog.action).distinct()).all()
+    return sorted(((k, _(_ACTION_LABELS.get(k, k))) for k in keys),
+                  key=lambda kv: kv[1].lower())
+
+
+def people_options(session: Session) -> list[tuple[int, str]]:
+    """[(user_id, name)] for the person filter: everybody, by name."""
+    rows = session.exec(select(AppUser.id, AppUser.real_name)).all()
+    return sorted(((i, n) for i, n in rows), key=lambda kv: kv[1].lower())
 
 
 def list_for_target(
@@ -166,8 +208,8 @@ def list_for_target(
     return _enrich_audit(session, session.exec(stmt).all())
 
 
-def list_for_user(session: Session, user_id: int, limit: int = 5) -> list[dict]:
-    """Newest audit entries about one user: the user row itself plus their
+def _about_user(session: Session, user_id: int):
+    """Condition: entries about one user, i.e. the user row itself plus their
     subscriptions and renewals, which are logged under their own target types
     (reminders, renewals, payments, expiry overrides)."""
     sub_ids = list(session.exec(
@@ -186,7 +228,17 @@ def list_for_user(session: Session, user_id: int, limit: int = 5) -> list[dict]:
     if ren_ids:
         cond = or_(cond, and_(AuditLog.target_type == "renewal",
                               AuditLog.target_id.in_([str(i) for i in ren_ids])))
-    stmt = select(AuditLog).where(cond).order_by(AuditLog.id.desc()).limit(limit)
+    return cond
+
+
+def list_for_user(session: Session, user_id: int, limit: int = 5) -> list[dict]:
+    """Newest audit entries about one user (see _about_user)."""
+    stmt = (
+        select(AuditLog)
+        .where(_about_user(session, user_id))
+        .order_by(AuditLog.id.desc())
+        .limit(limit)
+    )
     return _enrich_audit(session, session.exec(stmt).all())
 
 

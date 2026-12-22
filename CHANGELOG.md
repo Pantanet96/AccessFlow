@@ -5,6 +5,19 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.8.9] - 2026-12-22
+
+### Added
+
+- Users list: the Select button turns on selection. Tick users (or all those matching the filters, across pages) and send a reminder or change the manager for all of them at once. A confirmation says how many are affected; users with no expiry date or no linked channel are skipped by reminders. Moderators can send reminders to their own users.
+- Audit log: the activity can be filtered by person (what they did and what was done to them), action and dates. Older entries are now reachable page by page; before, only the last 300 were shown.
+
+### Fixed
+
+- Audit log: four actions (expiry date, currency, local sign-in visibility, libraries re-applied) were shown with their internal name.
+
 ## [1.8.8] - 2026-12-22
 
 > **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `b0c1d2e3f4a5`), and 1.8.7 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
