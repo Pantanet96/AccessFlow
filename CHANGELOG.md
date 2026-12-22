@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-22
+
 ### Changed
 
 - Profile: three tabs (Account, Notifications, Security) instead of one long page, in two columns on wide screens. Everything about Telegram is in one place, and each tab saves its own fields.
