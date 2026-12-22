@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 17:10+0100\n"
+"POT-Creation-Date: 2026-12-22 17:25+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -484,7 +484,7 @@ msgstr ""
 #: app/templates/reports.html:110 app/templates/reports.html:121
 #: app/templates/reports.html:153 app/templates/reports.html:167
 #: app/templates/subscriptions/detail.html:146
-#: app/templates/subscriptions/detail.html:512
+#: app/templates/subscriptions/detail.html:518
 #: app/templates/users/list.html:133 app/templates/users/list.html:178
 #: app/templates/users/list.html:207 app/templates/users/list.html:375
 #: app/templates/users/list.html:432
@@ -953,14 +953,14 @@ msgstr ""
 msgid "system"
 msgstr ""
 
-#: app/services/audit.py:306 app/services/audit.py:318
-#: app/services/audit.py:319 app/services/audit.py:320
-#: app/services/audit.py:321
+#: app/services/audit.py:306 app/services/audit.py:319
+#: app/services/audit.py:320 app/services/audit.py:321
+#: app/services/audit.py:322
 msgid "expiry reminder"
 msgstr ""
 
-#: app/services/audit.py:307 app/services/audit.py:322
-#: app/services/audit.py:323
+#: app/services/audit.py:307 app/services/audit.py:323
+#: app/services/audit.py:324
 msgid "overdue notice"
 msgstr ""
 
@@ -989,22 +989,26 @@ msgid "payment confirmation"
 msgstr ""
 
 #: app/services/audit.py:314
-msgid "temporary library about to end"
+msgid "temporary library given"
 msgstr ""
 
 #: app/services/audit.py:315
-msgid "broadcast"
+msgid "temporary library about to end"
 msgstr ""
 
 #: app/services/audit.py:316
-msgid "invite"
+msgid "broadcast"
 msgstr ""
 
 #: app/services/audit.py:317
+msgid "invite"
+msgstr ""
+
+#: app/services/audit.py:318
 msgid "background job problem"
 msgstr ""
 
-#: app/services/audit.py:386
+#: app/services/audit.py:388
 msgid "invite no longer pending"
 msgstr ""
 
@@ -1129,7 +1133,7 @@ msgstr ""
 msgid "Plex is not connected"
 msgstr ""
 
-#: app/services/notifications.py:621
+#: app/services/notifications.py:639
 #: app/templates/subscriptions/detail.html:128 app/templates/users/_ui.html:73
 #: app/templates/users/list.html:165
 msgid "Unlimited"
@@ -1371,13 +1375,13 @@ msgid "Sections"
 msgstr ""
 
 #: app/templates/base.html:166 app/templates/profile.html:111
-#: app/templates/settings_templates.html:25
+#: app/templates/settings_templates.html:26
 msgid "Language"
 msgstr ""
 
 #: app/templates/base.html:177 app/templates/settings/plex.html:4
-#: app/templates/subscriptions/detail.html:485
-#: app/templates/subscriptions/detail.html:488
+#: app/templates/subscriptions/detail.html:491
+#: app/templates/subscriptions/detail.html:494
 msgid "Account"
 msgstr ""
 
@@ -1637,7 +1641,7 @@ msgstr ""
 
 #: app/templates/broadcast.html:114 app/templates/invites/list.html:47
 #: app/templates/invites/list.html:116 app/templates/invites/list.html:124
-#: app/templates/subscriptions/detail.html:501
+#: app/templates/subscriptions/detail.html:507
 #: app/templates/users/list.html:133 app/templates/users/list.html:182
 msgid "Role"
 msgstr ""
@@ -1966,8 +1970,8 @@ msgstr ""
 
 #: app/templates/libraries.html:76 app/templates/plans.html:141
 #: app/templates/profile.html:122 app/templates/settings/jobs.html:52
-#: app/templates/settings/jobs.html:60 app/templates/settings_templates.html:60
-#: app/templates/subscriptions/detail.html:495
+#: app/templates/settings/jobs.html:60 app/templates/settings_templates.html:61
+#: app/templates/subscriptions/detail.html:501
 #: app/templates/users/list.html:399 app/templates/users/list.html:439
 msgid "Save"
 msgstr ""
@@ -2110,7 +2114,7 @@ msgstr ""
 #: app/templates/invites/list.html:40 app/templates/invites/list.html:116
 #: app/templates/invites/list.html:123 app/templates/invites/list.html:157
 #: app/templates/invites/list.html:163 app/templates/profile.html:19
-#: app/templates/subscriptions/detail.html:491
+#: app/templates/subscriptions/detail.html:497
 msgid "Real name"
 msgstr ""
 
@@ -2166,7 +2170,7 @@ msgstr ""
 msgid "Easier: use the one-tap button in the Connect Telegram section below."
 msgstr ""
 
-#: app/templates/profile.html:62 app/templates/subscriptions/detail.html:527
+#: app/templates/profile.html:62 app/templates/subscriptions/detail.html:533
 msgid "Notification channels"
 msgstr ""
 
@@ -2832,48 +2836,52 @@ msgid "User — payment recorded"
 msgstr ""
 
 #: app/templates/settings_templates.html:16
-msgid "User — temporary library about to end"
+msgid "User — temporary library given"
 msgstr ""
 
 #: app/templates/settings_templates.html:17
+msgid "User — temporary library about to end"
+msgstr ""
+
+#: app/templates/settings_templates.html:18
 msgid "Welcome (on activation)"
 msgstr ""
 
-#: app/templates/settings_templates.html:20
+#: app/templates/settings_templates.html:21
 msgid "Email · Subject"
 msgstr ""
 
-#: app/templates/settings_templates.html:21
+#: app/templates/settings_templates.html:22
 msgid "Email · Body (HTML)"
 msgstr ""
 
-#: app/templates/settings_templates.html:22
+#: app/templates/settings_templates.html:23
 msgid "Telegram · Message"
 msgstr ""
 
-#: app/templates/settings_templates.html:38
+#: app/templates/settings_templates.html:39
 msgid "Available variables"
 msgstr ""
 
-#: app/templates/settings_templates.html:39
+#: app/templates/settings_templates.html:40
 msgid "wrap each in double braces, e.g."
 msgstr ""
 
-#: app/templates/settings_templates.html:49
+#: app/templates/settings_templates.html:50
 msgid "custom"
 msgstr ""
 
-#: app/templates/settings_templates.html:52
+#: app/templates/settings_templates.html:53
 msgid "Layout blocks"
 msgstr ""
 
-#: app/templates/settings_templates.html:54
+#: app/templates/settings_templates.html:55
 msgid ""
 "they render a button, a highlighted note, a label/value panel and the "
 "digest list."
 msgstr ""
 
-#: app/templates/settings_templates.html:68
+#: app/templates/settings_templates.html:69
 msgid "Reset to default"
 msgstr ""
 
@@ -2942,13 +2950,13 @@ msgstr ""
 #: app/templates/invites/list.html:35 app/templates/invites/list.html:116
 #: app/templates/invites/list.html:123 app/templates/invites/list.html:157
 #: app/templates/invites/list.html:163
-#: app/templates/subscriptions/detail.html:529
+#: app/templates/subscriptions/detail.html:535
 #: app/templates/users/list.html:259
 msgid "Email"
 msgstr ""
 
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67
-#: app/templates/subscriptions/detail.html:515
+#: app/templates/subscriptions/detail.html:521
 #: app/templates/users/list.html:174 app/templates/users/list.html:179
 #: app/templates/users/list.html:435
 msgid "— none —"
@@ -3556,7 +3564,7 @@ msgid "Subscription"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:26
-#: app/templates/subscriptions/detail.html:471
+#: app/templates/subscriptions/detail.html:477
 #: app/templates/users/list.html:158
 msgid "Access"
 msgstr ""
@@ -3851,104 +3859,108 @@ msgstr ""
 msgid "Give until that day"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:438
+#: app/templates/subscriptions/detail.html:441
+msgid "Tell them now, with the last day"
+msgstr ""
+
+#: app/templates/subscriptions/detail.html:444
 msgid "To move the end of one already given, tick it again with the new day."
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:441
+#: app/templates/subscriptions/detail.html:447
 msgid "They already have every library."
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:450
+#: app/templates/subscriptions/detail.html:456
 msgid "Customer since"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:454
+#: app/templates/subscriptions/detail.html:460
 msgid "Total paid"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:456
+#: app/templates/subscriptions/detail.html:462
 #, python-format
 msgid "Payments: %(n)d"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:459
+#: app/templates/subscriptions/detail.html:465
 msgid "Last payment"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:464
+#: app/templates/subscriptions/detail.html:470
 msgid "Last message"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:470 app/templates/users/list.html:97
+#: app/templates/subscriptions/detail.html:476 app/templates/users/list.html:97
 msgid "Show"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:471 app/templates/users/list.html:98
+#: app/templates/subscriptions/detail.html:477 app/templates/users/list.html:98
 #: app/templates/users/list.html:346
 msgid "All"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:471
+#: app/templates/subscriptions/detail.html:477
 msgid "Payments"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:471
+#: app/templates/subscriptions/detail.html:477
 msgid "Messages"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:476
+#: app/templates/subscriptions/detail.html:482
 msgid "Nothing here yet."
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:477
+#: app/templates/subscriptions/detail.html:483
 msgid "Show more"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:478
+#: app/templates/subscriptions/detail.html:484
 msgid ""
 "Messages are kept for as long as set in Settings, the rest from the "
 "beginning."
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:530
+#: app/templates/subscriptions/detail.html:536
 #: app/templates/users/list.html:262
 msgid "No email"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:531
 #: app/templates/subscriptions/detail.html:537
 #: app/templates/subscriptions/detail.html:543
+#: app/templates/subscriptions/detail.html:549
 msgid "On"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:532
 #: app/templates/subscriptions/detail.html:538
-#: app/templates/subscriptions/detail.html:544 app/templates/users/_ui.html:39
+#: app/templates/subscriptions/detail.html:544
+#: app/templates/subscriptions/detail.html:550 app/templates/users/_ui.html:39
 #: app/templates/users/list.html:159
 msgid "Off"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:536
+#: app/templates/subscriptions/detail.html:542
 #: app/templates/users/list.html:266
 msgid "Telegram linked"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:536
+#: app/templates/subscriptions/detail.html:542
 #: app/templates/users/list.html:269
 msgid "Telegram not linked"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:542
+#: app/templates/subscriptions/detail.html:548
 msgid "Browser or installed app"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:551
+#: app/templates/subscriptions/detail.html:557
 #: app/templates/users/list.html:284
 msgid "Delete this user?"
 msgstr ""
 
-#: app/templates/subscriptions/detail.html:554
+#: app/templates/subscriptions/detail.html:560
 msgid "Delete user"
 msgstr ""
 

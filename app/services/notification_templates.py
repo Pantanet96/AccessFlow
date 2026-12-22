@@ -36,6 +36,7 @@ TYPES: dict[str, list[str]] = {
     "manager_renewal_request": ["name", "user_name", "plan_name", "expiry_date", "periods",
                                 "amount_eur", "note"],
     "user_renewal_paid": ["name", "plan_name", "expiry_date", "periods", "amount_eur"],
+    "user_library_given": ["name", "libraries", "expiry_date", "days"],
     "user_library_end": ["name", "libraries", "expiry_date", "days"],
     "welcome": ["name", "plan_name", "expiry_date", "public_url", "telegram_link"],
     "invite": ["name", "email", "login_url", "libraries", "plan_name", "inviter_name",
@@ -559,6 +560,29 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "*{{ expiry_date|longdate|tg }}*\\.",
         "✅ Payment recorded, {{ name|tg }}\\! *{{ plan_name|tg }}* is active until "
         "*{{ expiry_date|longdate|tg }}*\\.",
+    ),
+    # ---- user_library_given (temporary libraries, if whoever gives them says so) ----
+    ("user_library_given", "email_subject"): _d(
+        "{{ libraries|join(', ') }}: accesso fino al {{ expiry_date|longdate }}",
+        "{{ libraries|join(', ') }}: yours until {{ expiry_date|longdate }}",
+    ),
+    ("user_library_given", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        "<p>per un periodo hai qualche libreria in più su Plex, "
+        "oltre a quelle che vedi già. Buona visione.</p>"
+        '{{ facts("Librerie", libraries|join(", "), "Ultimo giorno", expiry_date|longdate) }}'
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        "<p>for a while you have some extra libraries on Plex, "
+        "on top of the ones you already see. Enjoy.</p>"
+        '{{ facts("Libraries", libraries|join(", "), "Last day", expiry_date|longdate) }}'
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_library_given", "telegram"): _d(
+        "🎁 {{ name|tg }}, hai accesso a *{{ libraries|join(', ')|tg }}* fino al "
+        "*{{ expiry_date|longdate|tg }}* compreso\\. Buona visione\\.",
+        "🎁 {{ name|tg }}, you have access to *{{ libraries|join(', ')|tg }}* until "
+        "*{{ expiry_date|longdate|tg }}* included\\. Enjoy\\.",
     ),
     # ---- user_library_end (temporary libraries about to end) ----
     ("user_library_end", "email_subject"): _d(

@@ -18,6 +18,7 @@ _TEXTS = {
         "suspended": ("Accesso sospeso", "Il tuo abbonamento è scaduto il {expiry}: rinnova "
                                          "per riattivare l'accesso."),
         "user_renewal_paid": ("Rinnovo confermato", "Il tuo abbonamento ora scade il {expiry}."),
+        "user_library_given": ("Nuove librerie su Plex", "{titles}: fino al {expiry} compreso."),
         "user_library_end": ("Accesso temporaneo in scadenza",
                              "{titles}: ultimo giorno il {expiry}."),
         "manager_renewal_request": ("Richiesta di rinnovo", "{user_name} ha chiesto un rinnovo."),
@@ -37,6 +38,7 @@ _TEXTS = {
         "suspended": ("Access suspended", "Your subscription expired on {expiry}: renew "
                                           "to get access back."),
         "user_renewal_paid": ("Renewal confirmed", "Your subscription now expires on {expiry}."),
+        "user_library_given": ("New libraries on Plex", "{titles}: until {expiry} included."),
         "user_library_end": ("Temporary access ending",
                              "{titles}: last day {expiry}."),
         "manager_renewal_request": ("Renewal request", "{user_name} asked for a renewal."),
@@ -57,6 +59,7 @@ _TEXTS = {
                                         "pour retrouver l'accès."),
         "user_renewal_paid": ("Renouvellement confirmé",
                               "Votre abonnement expire maintenant le {expiry}."),
+        "user_library_given": ("Nouvelles bibliothèques sur Plex", "{titles} : jusqu'au {expiry} inclus."),
         "user_library_end": ("Fin d'un accès temporaire",
                              "{titles} : dernier jour le {expiry}."),
         "manager_renewal_request": ("Demande de renouvellement",
@@ -79,6 +82,7 @@ _TEXTS = {
         "suspended": ("Zugang gesperrt", "Dein Abo ist am {expiry} abgelaufen: Verlängere es, "
                                          "um wieder Zugang zu haben."),
         "user_renewal_paid": ("Verlängerung bestätigt", "Dein Abo läuft jetzt am {expiry} ab."),
+        "user_library_given": ("Neue Bibliotheken auf Plex", "{titles}: bis einschließlich {expiry}."),
         "user_library_end": ("Befristeter Zugang endet",
                              "{titles}: letzter Tag am {expiry}."),
         "manager_renewal_request": ("Verlängerungsanfrage",
@@ -99,6 +103,7 @@ _TEXTS = {
         "suspended": ("Acceso suspendido", "Tu suscripción caducó el {expiry}: renueva "
                                            "para recuperar el acceso."),
         "user_renewal_paid": ("Renovación confirmada", "Tu suscripción vence ahora el {expiry}."),
+        "user_library_given": ("Nuevas bibliotecas en Plex", "{titles}: hasta el {expiry} incluido."),
         "user_library_end": ("Acceso temporal a punto de terminar",
                              "{titles}: último día el {expiry}."),
         "manager_renewal_request": ("Solicitud de renovación",
@@ -119,6 +124,7 @@ _TEXTS = {
         "suspended": ("Acesso suspenso", "A sua subscrição expirou em {expiry}: renove "
                                          "para recuperar o acesso."),
         "user_renewal_paid": ("Renovação confirmada", "A sua subscrição expira agora em {expiry}."),
+        "user_library_given": ("Novas bibliotecas no Plex", "{titles}: até {expiry} inclusive."),
         "user_library_end": ("Acesso temporário a terminar",
                              "{titles}: último dia em {expiry}."),
         "manager_renewal_request": ("Pedido de renovação", "{user_name} pediu uma renovação."),

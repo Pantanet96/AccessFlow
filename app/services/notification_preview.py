@@ -154,13 +154,14 @@ def _trial_removal(session: Session, log: NotificationLog) -> Preview | None:
                    notifications._trial_removal_ctx(rcpt, row))
 
 
-def _library_end(session: Session, log: NotificationLog) -> Preview | None:
+def _library(session: Session, log: NotificationLog) -> Preview | None:
     """The libraries come from the activity log: once ended, they are gone from
     their table."""
     user = session.get(AppUser, log.user_id) if log.user_id else None
     parts = log.dedup_key.split(":")
-    if user is None or parts[0] != "libend":
+    if user is None or parts[0] not in ("libend", "libgiven"):
         return None  # "fail:" rows don't say which day
+    given_now = parts[0] == "libgiven"
     until, titles = parts[2], []
     for raw in session.exec(
         select(AuditLog.detail).where(AuditLog.action == "temp_libraries")
@@ -171,12 +172,12 @@ def _library_end(session: Session, log: NotificationLog) -> Preview | None:
         # The last date given for each library is the one that counted.
         titles = [t for t in titles if t not in given["titles"]]
         if given["until"] == until:
-            titles += given["titles"]
+            titles = given["titles"] if given_now else titles + given["titles"]
     if not titles:
         return None
     days = (date.fromisoformat(until) - local_date(log.sent_at)).days
-    return _render(session, log, "user_library_end", user.locale,
-                   notifications._library_end_ctx(user, titles, until, days))
+    return _render(session, log, "user_library_given" if given_now else "user_library_end",
+                   user.locale, notifications._library_ctx(user, titles, until, days))
 
 
 def _renewal(session: Session, log: NotificationLog) -> Preview | None:
@@ -253,7 +254,8 @@ _BUILDERS = {
     "welcome": _welcome,
     "manager_digest": _digest,
     "trial_removal": _trial_removal,
-    "library_end": _library_end,
+    "library_given": _library,
+    "library_end": _library,
     "renewal_request": _renewal,
     "renewal_paid": _renewal,
     "invite": _invite,

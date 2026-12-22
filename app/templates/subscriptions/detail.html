@@ -435,6 +435,12 @@
         </label>
         <button type="submit" class="btn-outline">{{ _("Give until that day") }}</button>
       </div>
+      {% if not target.access_suspended %}
+      <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+        <input type="checkbox" name="notify" value="1" checked autocomplete="off" class="accent-primary-container">
+        {{ _("Tell them now, with the last day") }}
+      </label>
+      {% endif %}
       {% if temp_libraries %}<p class="field-row__hint m-0">{{ _("To move the end of one already given, tick it again with the new day.") }}</p>{% endif %}
     </form>
     {% else %}

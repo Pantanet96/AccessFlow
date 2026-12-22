@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Friends and family?" next to users without a plan, on the home page, in the users list, on their page and as a bulk action. It asks first, then gives them the free plan with no expiry. Admins only. "Assign plan" beside it opens the plan form.
 - A pencil next to the name on the user page goes to the field that changes it.
 - Libraries page, for admins: a table of people and Plex libraries. Give or take a library for one person or for everybody listed, see who differs from their plan and go back to the plan with one click.
-- Temporary access to a library: on the user page, Access tab, give one or more extra libraries up to a day. They are taken away on their own, the normal libraries are never touched, and the person is told 3 days before (email, Telegram, push; the text can be changed in Settings).
+- Temporary access to a library: on the user page, Access tab, give one or more extra libraries up to a day. They are taken away on their own, the normal libraries are never touched, and the person is told 3 days before and, if you tick the box, when you give them (email, Telegram, push; the text can be changed in Settings).
 - The Plex username next to the name in the lists of users without a plan.
 
 ### Changed

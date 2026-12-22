@@ -1,14 +1,14 @@
 """Access lifecycle actions: suspend / reactivate / remove-from-plex / grace / libraries."""
 from datetime import date
 
-from fastapi import APIRouter, Depends, Form, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, status
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session
 
 from app.auth.deps import require_role
 from app.db import get_session
 from app.models import AppUser, Role, local_date, utcnow
-from app.services import access_service, audit, plex_service, temp_access
+from app.services import access_service, audit, notifications, plex_service, temp_access
 from app.services import users as users_svc
 
 router = APIRouter()
@@ -116,8 +116,10 @@ def set_libraries(
 @router.post("/users/{user_id}/temp-libraries")
 def give_temp_libraries(
     user_id: int,
+    background: BackgroundTasks,
     libraries: list[str] = Form(default=[]),
     until: str = Form(""),
+    notify: bool = Form(False),
     viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
     session: Session = Depends(get_session),
 ):
@@ -128,10 +130,13 @@ def give_temp_libraries(
         last_day = date.min
     live = {s["title"] for s in plex_service.list_sections_safe()}
     titles = [t for t in dict.fromkeys(libraries) if t in live]
-    ok = last_day >= local_date(utcnow()) and temp_access.give(
-        session, target, titles, last_day, viewer.id)
+    given = temp_access.give(
+        session, target, titles, last_day, viewer.id
+    ) if last_day >= local_date(utcnow()) else []
+    if given and notify and target.is_active and not target.access_suspended:
+        background.add_task(notifications.send_library_given, target.id, given, last_day)
     return RedirectResponse(
-        f"/users/{user_id}/subscription{'' if ok else '?temp_refused=1'}#accesso",
+        f"/users/{user_id}/subscription{'' if given else '?temp_refused=1'}#accesso",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 

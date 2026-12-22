@@ -183,6 +183,27 @@ def test_told_once_three_days_before(client, db_session, ugo, plex, mails):
     assert "Serie TV" in notification_preview.build_preview(db_session, logs[0]).subject
 
 
+def test_told_when_given_only_if_asked(client, db_session, ugo, plex, mails):
+    url = f"/users/{ugo.id}/temp-libraries"
+    client.post(url, data={"libraries": ["Film", "Film 4K"], "until": str(_day(9))})
+    assert mails == []
+    for _ in range(2):
+        client.post(url, data={"libraries": ["Film", "Film 4K"], "until": str(_day(9)), "notify": "1"})
+    assert len(mails) == 2 and mails[0][1].startswith("Film 4K: accesso fino al")
+    db_session.expire_all()
+    row = db_session.exec(select(NotificationLog).where(
+        NotificationLog.type == NotificationType.library_given)).first()
+    preview = notification_preview.build_preview(db_session, row)
+    assert preview.subject == mails[0][1] and "qualche libreria in più" in preview.html
+    # Nothing given, or no access to use it: no message.
+    client.post(url, data={"libraries": ["Film"], "until": str(_day(9)), "notify": "1"})
+    ugo.access_suspended = True
+    db_session.add(ugo)
+    db_session.commit()
+    client.post(url, data={"libraries": ["Serie TV"], "until": str(_day(9)), "notify": "1"})
+    assert len(mails) == 2
+
+
 def test_nothing_to_say_when_they_keep_it(client, db_session, ugo, plex, mails):
     _give(client, ugo, ["Film 4K"], _day(2))
     ugo.shared_libraries = json.dumps(["Film", "Film 4K"])

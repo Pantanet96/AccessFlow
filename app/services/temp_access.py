@@ -14,13 +14,14 @@ from app.services import access_service, audit
 NOTICE_DAYS = 3  # the user is told this many days before the end
 
 
-def give(session: Session, user: AppUser, titles: list[str], until: date, actor_id: int) -> bool:
-    """Add the libraries, or move the end of the ones already temporary. False
-    if there is nothing to give: they have them already."""
+def give(session: Session, user: AppUser, titles: list[str], until: date,
+         actor_id: int) -> list[str]:
+    """Add the libraries, or move the end of the ones already temporary.
+    Returns the ones given: not those the user has anyway."""
     own = access_service.own_libraries(session, user)
     titles = [t for t in titles if own and t not in own]
     if not titles:
-        return False
+        return []
     # Every row, not only the running ones: one that ended last night is still
     # there until the daily check, and (user, title) is unique.
     rows = {t.title: t for t in session.exec(
@@ -33,7 +34,7 @@ def give(session: Session, user: AppUser, titles: list[str], until: date, actor_
     audit.record(session, actor_id, "temp_libraries", "app_user", user.id,
                  {"titles": titles, "until": until.isoformat()})
     access_service.share_libraries(session, user)
-    return True
+    return titles
 
 
 def end_now(session: Session, user: AppUser, row_id: int, actor_id: int) -> None:

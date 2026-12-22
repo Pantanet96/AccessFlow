@@ -147,6 +147,19 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "✅ Paiement enregistré, {{ name|tg }}\\! *{{ plan_name|tg }}* est actif jusqu'au "
             "*{{ expiry_date|longdate|tg }}*\\."
         ),
+        ("user_library_given", "email_subject"):
+            "{{ libraries|join(', ') }} : accès jusqu'au {{ expiry_date|longdate }}",
+        ("user_library_given", "email_html"): (
+            "<p>Bonjour {{ name|e }},</p>"
+            "<p>pendant quelque temps, vous avez des bibliothèques en plus sur Plex, "
+            "en complément de celles que vous voyez déjà. Bon visionnage.</p>"
+            '{{ facts("Bibliothèques", libraries|join(", "), "Dernier jour", expiry_date|longdate) }}'
+            '{{ button(site_url, "Ouvrir " ~ brand) }}'
+        ),
+        ("user_library_given", "telegram"): (
+            "🎁 {{ name|tg }}, vous avez accès à *{{ libraries|join(', ')|tg }}* jusqu'au "
+            "*{{ expiry_date|longdate|tg }}* inclus\\. Bon visionnage\\."
+        ),
         ("user_library_end", "email_subject"):
             "{{ libraries|join(', ') }} : accès jusqu'au {{ expiry_date|longdate }}",
         ("user_library_end", "email_html"): (
@@ -342,6 +355,19 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "✅ Zahlung verbucht, {{ name|tg }}\\! *{{ plan_name|tg }}* ist aktiv bis "
             "*{{ expiry_date|longdate|tg }}*\\."
         ),
+        ("user_library_given", "email_subject"):
+            "{{ libraries|join(', ') }}: Zugang bis {{ expiry_date|longdate }}",
+        ("user_library_given", "email_html"): (
+            "<p>Hallo {{ name|e }},</p>"
+            "<p>für eine Weile hast du auf Plex zusätzliche Bibliotheken, ergänzend "
+            "zu denen, die du schon siehst. Viel Spaß beim Schauen.</p>"
+            '{{ facts("Bibliotheken", libraries|join(", "), "Letzter Tag", expiry_date|longdate) }}'
+            '{{ button(site_url, brand ~ " öffnen") }}'
+        ),
+        ("user_library_given", "telegram"): (
+            "🎁 {{ name|tg }}, du hast Zugang zu *{{ libraries|join(', ')|tg }}* bis einschließlich "
+            "*{{ expiry_date|longdate|tg }}*\\. Viel Spaß beim Schauen\\."
+        ),
         ("user_library_end", "email_subject"):
             "{{ libraries|join(', ') }}: Zugang bis {{ expiry_date|longdate }}",
         ("user_library_end", "email_html"): (
@@ -531,6 +557,19 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ("user_renewal_paid", "telegram"): (
             "✅ Pago registrado, {{ name|tg }}\\. *{{ plan_name|tg }}* está activo hasta el "
             "*{{ expiry_date|longdate|tg }}*\\."
+        ),
+        ("user_library_given", "email_subject"):
+            "{{ libraries|join(', ') }}: acceso hasta el {{ expiry_date|longdate }}",
+        ("user_library_given", "email_html"): (
+            "<p>Hola, {{ name|e }},</p>"
+            "<p>durante un tiempo tienes bibliotecas adicionales en "
+            "Plex, además de las que ya ves. Que lo disfrutes.</p>"
+            '{{ facts("Bibliotecas", libraries|join(", "), "Último día", expiry_date|longdate) }}'
+            '{{ button(site_url, "Abrir " ~ brand) }}'
+        ),
+        ("user_library_given", "telegram"): (
+            "🎁 {{ name|tg }}, tienes acceso a *{{ libraries|join(', ')|tg }}* hasta el "
+            "*{{ expiry_date|longdate|tg }}* incluido\\. Que lo disfrutes\\."
         ),
         ("user_library_end", "email_subject"):
             "{{ libraries|join(', ') }}: acceso hasta el {{ expiry_date|longdate }}",
@@ -724,6 +763,19 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ("user_renewal_paid", "telegram"): (
             "✅ Pagamento registado, {{ name|tg }}\\! *{{ plan_name|tg }}* está ativo até "
             "*{{ expiry_date|longdate|tg }}*\\."
+        ),
+        ("user_library_given", "email_subject"):
+            "{{ libraries|join(', ') }}: acesso até {{ expiry_date|longdate }}",
+        ("user_library_given", "email_html"): (
+            "<p>Olá, {{ name|e }},</p>"
+            "<p>durante algum tempo tem bibliotecas adicionais no "
+            "Plex, para além das que já vê. Bom visionamento.</p>"
+            '{{ facts("Bibliotecas", libraries|join(", "), "Último dia", expiry_date|longdate) }}'
+            '{{ button(site_url, "Abrir " ~ brand) }}'
+        ),
+        ("user_library_given", "telegram"): (
+            "🎁 {{ name|tg }}, tem acesso a *{{ libraries|join(', ')|tg }}* até "
+            "*{{ expiry_date|longdate|tg }}* inclusive\\. Bom visionamento\\."
         ),
         ("user_library_end", "email_subject"):
             "{{ libraries|join(', ') }}: acesso até {{ expiry_date|longdate }}",
