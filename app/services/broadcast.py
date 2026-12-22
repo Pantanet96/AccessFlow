@@ -15,6 +15,7 @@ from app.models import (
 )
 from app.services import mail_service, push, push_texts, telegram_service, unsubscribe
 from app.services import users as users_svc
+from app.services.notification_templates import render_message
 from app.services.user_status import user_state
 
 log = logging.getLogger("pum.broadcast")
@@ -146,15 +147,9 @@ def broadcast(session: Session, message: str, *, only_role: Role | None = None,
                 subject = _EMAIL_SUBJECT.get(user.locale, _EMAIL_SUBJECT["it"])
                 try:
                     unsub = unsubscribe.url_for(user)
-                    body = message
-                    if unsub:
-                        # Plain text has no footer of its own: without this
-                        # line the only way out is the provider's button,
-                        # which not every client shows.
-                        body += "\n\n--\n%s: %s" % (
-                            unsubscribe.label_for(user.locale), unsub)
+                    html, text = render_message(message, user.locale, unsubscribe_url=unsub or "")
                     ok = mail_service.send_email(
-                        user.effective_notify_email, subject, body,
+                        user.effective_notify_email, subject, text, html,
                         unsubscribe_url=unsub or None,
                     )
                 except Exception as exc:  # noqa: BLE001

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Your own name and logo, in Settings → Appearance. They replace AccessFlow on the sign-in page, in the menu, in the browser tab, on the icon of the installed app, in emails, push notifications and the bot's replies. The logo is saved in the database, so backups include it. Phones that already have the app installed may show the new icon only after installing it again.
 
+### Fixed
+
+- Broadcast emails went out as bare text. They now have the same look as every other email, with the theme's colours, the footer and the unsubscribe link; web addresses in the message are links.
+
 ## [1.8.14] - 2026-12-22
 
 ### Added

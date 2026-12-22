@@ -168,7 +168,7 @@ def test_broadcast_preview_by_id_and_by_time(db_session):
     by_id = _log(db_session, user_id=u.id, type=NotificationType.broadcast,
                  channel=NotificationChannel.email, broadcast_id=old.id)
     p = build_preview(db_session, by_id)
-    assert p.available and p.text == "Vecchio annuncio" and p.subject
+    assert p.available and "<p>Vecchio annuncio</p>" in p.html and p.subject
     by_time = _log(db_session, user_id=u.id, type=NotificationType.broadcast,
                    channel=NotificationChannel.telegram,
                    sent_at=utcnow() - timedelta(minutes=4))
