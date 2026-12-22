@@ -1103,6 +1103,12 @@
   .panel-card {
     @apply flex flex-col gap-gap-md rounded-2xl border border-outline-variant bg-surface-container-low p-5;
   }
+  /* Profile: two columns of cards, and parts of one card. */
+  .profile-grid { @apply grid gap-gap-md items-start; }
+  .profile-grid[hidden] { display: none; }
+  .profile-grid > * { @apply min-w-0; }
+  @media (min-width: 1024px) { .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 80rem; } }
+  .profile-part { @apply flex flex-col gap-gap-md border-t border-outline-variant pt-5 mt-1; }
   .panel-card__title { @apply text-base font-semibold text-on-surface m-0; }
 
   .field { @apply flex flex-col gap-1.5 text-sm font-medium text-on-surface-variant; }

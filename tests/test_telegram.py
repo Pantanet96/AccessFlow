@@ -146,7 +146,7 @@ def test_telegram_link_redirects_to_profile(client, db_session, login_as):
     login_as(client, u.id)
     resp = client.get("/telegram/link", follow_redirects=False)
     assert resp.status_code == 303
-    assert resp.headers["location"] == "/profile"
+    assert resp.headers["location"] == "/profile#telegram"
     # The connect section is rendered on the profile page (locale-independent
     # marker: the manual /start link command always appears when no bot deep link).
     page = client.get("/profile")

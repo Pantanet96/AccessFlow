@@ -124,7 +124,7 @@ needed from the Plans page — there are no predefined ones.
    - Android / Chrome: menu → **Install app** (or **Add to Home screen**). iPhone /
      iPad: open it in **Safari** → Share → **Add to Home Screen**. Desktop
      Chrome / Edge: the install icon in the address bar.
-   - **Profile → Install the app** has an Install button (or the iPhone steps).
+   - **Profile → Account** has an Install button (or the iPhone steps).
      The home page shows a small banner with the same offer, only where the app
      can be installed and isn't yet; closed with ✕, it doesn't come back on that
      device.
@@ -194,7 +194,7 @@ Ships a Community Applications template → [UNRAID.md](UNRAID.md).
 ## Security
 
 - `APP_SECRET_KEY` is mandatory (random, ≥32 chars) — the app won't start without one.
-- SuperAdmin password auto-generates on first boot if left blank (written to a file in the data folder); change it from `/profile`.
+- SuperAdmin password auto-generates on first boot if left blank (written to a file in the data folder); change it from `/profile` → Security.
 - Optional two-step verification (TOTP), asked after both the password and the Plex sign-in, with one-time recovery codes.
 - Failed logins lock the IP out for longer each time (5 min up to 4 h); new passwords need 12+ characters.
 - Set `FORWARDED_ALLOW_IPS` to your reverse proxy's subnet — never `*` on a directly exposed app.
