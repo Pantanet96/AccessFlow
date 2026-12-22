@@ -390,18 +390,29 @@
       <thead>
         <tr class="border-b border-outline-variant text-on-surface-variant text-xs uppercase tracking-wide">
           <th class="px-4 py-3">{{ _("Job name") }}</th>
-          <th class="px-4 py-3">{{ _("Type") }}</th>
+          <th class="px-4 py-3">{{ _("Last run") }}</th>
           <th class="px-4 py-3">{{ _("Next run") }}</th>
           <th class="px-4 py-3"></th>
         </tr>
       </thead>
       <tbody>
         {% for job in jobs %}
-        <tr class="border-b border-outline-variant last:border-0 hover:bg-surface-container/60">
-          <td class="px-4 py-3" data-label="{{ _('Job name') }}">{{ _(job.label) }}</td>
-          <td class="px-4 py-3" data-label="{{ _('Type') }}">
-            <span class="badge badge--active">{{ _("Job") }}</span>
-            <span class="badge badge--cancelled">{{ _("Daily") if job.schedule == 'daily' else _("Interval") }}</span>
+        <tr class="{% if job.last_run and job.last_run.problems %}job-has-problems{% else %}border-b border-outline-variant last:border-0{% endif %}">
+          <td class="px-4 py-3" data-label="{{ _('Job name') }}"><span>{{ _(job.label) }}
+            <small class="block text-on-surface-variant">{{ _("Daily") if job.schedule == 'daily' else _("Interval") }}</small></span></td>
+          <td class="px-4 py-3" data-label="{{ _('Last run') }}">
+            {% if job.last_run %}
+            {% set badge, text = {
+              'ok': ('active', _("Succeeded")),
+              'partial': ('suspended', _("With problems")),
+              'failed': ('expired', _("Failed")),
+              'skipped': ('cancelled', _("Skipped")),
+            }[job.last_run.status] %}
+            <span><span class="badge badge--{{ badge }}">{{ text }}</span>
+            <small class="block whitespace-nowrap text-on-surface-variant">{{ job.last_run.at | datetime }}</small></span>
+            {% else %}
+            <span class="text-on-surface-variant">{{ _("Not recorded yet") }}</span>
+            {% endif %}
           </td>
           <td class="px-4 py-3" data-label="{{ _('Next run') }}">
             {% if job.next_run %}
@@ -444,6 +455,13 @@
             </div>
           </td>
         </tr>
+        {% if job.last_run and job.last_run.problems %}
+        <tr class="job-problems border-b border-outline-variant last:border-0">
+          <td colspan="4" class="px-4 pb-3" data-label="">
+            {% with problems = job.last_run.problems %}{% include "_job_problems.html" %}{% endwith %}
+          </td>
+        </tr>
+        {% endif %}
         {% endfor %}
       </tbody>
     </table>

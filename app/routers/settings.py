@@ -56,7 +56,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "plex_server": plex["server_name"],
         "sections": sections,
         "default_sections": runtime_config.plex_default_sections(),
-        "jobs": _jobs_status(),
+        "jobs": _jobs_status(session),
         "reminder_days_before": ",".join(str(d) for d in sched["before"]),
         "reminder_days_after": ",".join(str(-d) for d in sched["after"]),
         "digest_lookahead_days": runtime_config.digest_lookahead(),
@@ -95,12 +95,12 @@ def _admin(viewer: AppUser = Depends(require_role(Role.superadmin))) -> AppUser:
     return viewer
 
 
-def _jobs_status() -> list[dict]:
+def _jobs_status(session: Session) -> list[dict]:
     # Lazy import: the scheduler module is only relevant when it's running
     # (disabled in tests), same pattern as the /healthz check in main.py.
     from app import scheduler as sched_module
 
-    return sched_module.jobs_status()
+    return sched_module.jobs_status(session)
 
 
 @router.get("/settings", response_class=HTMLResponse)

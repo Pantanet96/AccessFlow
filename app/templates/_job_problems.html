@@ -1,0 +1,7 @@
+{% if problems %}
+<ul class="m-0 mt-1 list-none p-0 text-sm text-on-surface-variant">
+  {% for p in problems %}
+  <li class="break-words">{{ _(p.label) }}{% if p.count > 1 %} ({{ p.count }}){% endif %}{% if p.details %}: {{ p.details | join(", ") }}{% if p.count > p.details|length and p.details|length >= 5 %}…{% endif %}{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}

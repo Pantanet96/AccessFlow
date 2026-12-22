@@ -215,10 +215,19 @@ def _resolve_existing_share(account, server, email: str, sections) -> bool:
     return True
 
 
+def is_owner(email: str | None) -> bool:
+    """True for the account the server is connected with: it already sees every
+    library, and Plex answers 400 to an invite sent to yourself."""
+    owner = (runtime_config.plex_config().get("account_email") or "").strip().lower()
+    return bool(owner) and (email or "").strip().lower() == owner
+
+
 def share(email: str, sections: list[str]) -> None:
     """Ensure `email` is shared with exactly `sections` (invite or update).
     Titles no longer present on the server are dropped (plexapi would 404 on a
-    renamed/deleted library)."""
+    renamed/deleted library). No-op for the server owner."""
+    if is_owner(email):
+        return
     account, server = _account_and_server()
     if sections:
         live = {s.title for s in server.library.sections()}

@@ -13,7 +13,7 @@ def test_jobs_status_lists_all_jobs_even_without_scheduler(db_session):
     # jobs_status() reads each job's interval from the DB -- db_session guarantees
     # the schema exists regardless of what other tests have run before this one.
     scheduler_module._scheduler = None
-    status = scheduler_module.jobs_status()
+    status = scheduler_module.jobs_status(db_session)
     assert {j["id"] for j in status} == set(scheduler_module.JOB_IDS)
     assert all(j["next_run"] is None for j in status)
 

@@ -451,3 +451,43 @@ def test_failed_unshare_leaves_user_unsuspended_for_retry(db_session, monkeypatc
     monkeypatch.setattr(plex_service, "unshare", lambda *a, **k: None)
     assert access_service.reconcile_all(db_session) == 1
     assert u.access_suspended is True
+
+
+# ---- the server owner is never shared with (issue #17) ----
+
+def _owner_and_user(session, monkeypatch):
+    settings_store.set_value(session, "plex_token", "tok")
+    settings_store.set_value(session, "plex_account_email", "Owner@ex.com")
+    settings_store.set_value(session, "plex_default_sections", json.dumps(["Movies"]))
+    monkeypatch.setattr(plex_service, "list_sections", lambda force=False: [{"title": "Movies"}])
+    monkeypatch.setattr(plex_service, "get_user_sections", lambda email: [])
+    return _mk(session, name="owner"), _mk(session, name="Regular")
+
+
+def test_resync_skips_the_server_owner(db_session, monkeypatch):
+    _owner_and_user(db_session, monkeypatch)
+    calls = []
+    monkeypatch.setattr(plex_service, "share", lambda email, secs: calls.append(email))
+    access_service.resync_libraries(db_session)
+    assert calls == ["Regular@ex.com"]
+
+
+def test_reactivate_and_libraries_never_invite_the_owner(db_session, monkeypatch):
+    owner, regular = _owner_and_user(db_session, monkeypatch)
+    invited = []
+
+    class Section:
+        title = "Movies"
+
+    class Server:
+        class library:
+            sections = staticmethod(lambda: [Section])
+
+    monkeypatch.setattr(plex_service, "_account_and_server", lambda: (None, Server))
+    monkeypatch.setattr(plex_service, "_is_friend", lambda account, email: False)
+    monkeypatch.setattr(plex_service, "_invite",
+                        lambda account, server, email, secs: invited.append(email))
+    for user in (owner, regular):
+        access_service.reactivate(db_session, user)
+        access_service.apply_libraries(db_session, user, ["Movies"])
+    assert invited == ["Regular@ex.com"] * 2

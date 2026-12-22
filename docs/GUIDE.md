@@ -186,6 +186,9 @@ Plex reconciliation and DB backups every few hours, and the Telegram bot in poll
 Dates, reminders and report months follow the `TZ` timezone.
 They're toggled with `ENABLE_SCHEDULER` / `ENABLE_BOT`.
 
+**Settings → Jobs** shows how the last run of each job went and the reason when something
+went wrong; the superadmin also gets an alert on the home page until the job runs cleanly.
+
 ## Notification emails
 
 Two layers, edited in different places:

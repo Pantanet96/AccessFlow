@@ -15,7 +15,7 @@ from sqlmodel import Session, select
 
 from app import runtime_config
 from app.models import AppUser, Plan, utcnow
-from app.services import overseerr_service, plex_service, settings_store
+from app.services import job_runs, overseerr_service, plex_service, settings_store
 from app.services.subscriptions import get_current_subscription
 
 log = logging.getLogger("pum.access")
@@ -71,6 +71,7 @@ def _ov_disable(session: Session, user: AppUser) -> None:
         ou = overseerr_service.find_user(plex_id=user.plex_account_id, email=user.plex_email)
     except Exception as exc:  # noqa: BLE001
         log.warning("overseerr find failed: %s", exc)
+        job_runs.report("overseerr_failed", job_runs.describe(exc))
         return
     if not ou:
         return
@@ -105,6 +106,7 @@ def _ov_enable(session: Session, user: AppUser) -> None:
         ou = overseerr_service.find_user(plex_id=user.plex_account_id, email=user.plex_email)
     except Exception as exc:  # noqa: BLE001
         log.warning("overseerr find failed: %s", exc)
+        job_runs.report("overseerr_failed", job_runs.describe(exc))
         return
     if not ou:
         return
@@ -118,6 +120,7 @@ def _ov_delete(user: AppUser) -> None:
         ou = overseerr_service.find_user(plex_id=user.plex_account_id, email=user.plex_email)
     except Exception as exc:  # noqa: BLE001
         log.warning("overseerr find failed: %s", exc)
+        job_runs.report("overseerr_failed", job_runs.describe(exc))
         return
     if ou:
         _safe(overseerr_service.delete_user, ou["id"])
@@ -275,7 +278,10 @@ def resync_libraries(session: Session, *, only_user_id: int | None = None) -> di
     """
     try:
         live = {s["title"] for s in plex_service.list_sections()}
+    except plex_service.PlexNotConnected:
+        return {"updated": 0, "skipped": 0, "pruned": 0}
     except Exception as exc:  # noqa: BLE001
+        job_runs.report("sync_unreachable", job_runs.describe(exc))
         log.debug("resync_libraries skipped: %s", exc)
         return {"updated": 0, "skipped": 0, "pruned": 0}
     pruned = prune_stale_refs(session, live)
@@ -284,7 +290,7 @@ def resync_libraries(session: Session, *, only_user_id: int | None = None) -> di
         stmt = stmt.where(AppUser.id == only_user_id)
     updated = skipped = 0
     for u in session.exec(stmt).all():
-        if u.access_suspended or not u.plex_email:
+        if u.access_suspended or not u.plex_email or plex_service.is_owner(u.plex_email):
             skipped += 1
             continue
         desired = [t for t in libraries_for(session, u) if t in live]
@@ -301,6 +307,7 @@ def resync_libraries(session: Session, *, only_user_id: int | None = None) -> di
         if _safe(plex_service.share, u.plex_email, desired):
             updated += 1
         else:
+            job_runs.report("share_failed", u.real_name)
             skipped += 1
     return {"updated": updated, "skipped": skipped, "pruned": pruned}
 
@@ -332,4 +339,6 @@ def reconcile_all(session: Session, now: datetime | None = None) -> int:
         if now > sub.expiry_at + timedelta(days=user.grace_days):
             if suspend(session, user):
                 suspended += 1
+            else:
+                job_runs.report("suspend_failed", user.real_name)
     return suspended

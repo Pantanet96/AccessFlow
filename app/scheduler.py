@@ -22,12 +22,13 @@ from app.i18n import N_
 _scheduler: BackgroundScheduler | None = None
 
 
-def _run_expiry_scan() -> None:
+def _run_expiry_scan() -> str | None:
     import logging
 
     from sqlmodel import Session
 
     from app.db import engine
+    from app.services import job_runs
     from app.services.access_service import reconcile_all, resync_libraries
     from app.services.invites import expire_invites
     from app.services.notifications import (
@@ -57,6 +58,7 @@ def _run_expiry_scan() -> None:
         # Trim notification_log to the admin-configured retention window (no-op at 0).
         ("prune_notifications", prune_old_notifications),
     )
+    failed = False
     with Session(engine) as session:
         for name, fn in stages:
             try:
@@ -64,25 +66,27 @@ def _run_expiry_scan() -> None:
             except Exception as exc:  # noqa: BLE001 - isolate stages
                 session.rollback()
                 log.warning("scheduled stage %r failed: %s", name, exc)
+                job_runs.report(name, job_runs.describe(exc))
+                failed = True
+    return job_runs.FAILED if failed else None
 
 
-def _run_plex_import() -> None:
+def _run_plex_import() -> str | None:
     """Auto-import of Plex-shared users + pending-invite reconciliation."""
-    import logging
-
     from sqlmodel import Session
 
     from app.db import engine
-    from app.services import plex_import
+    from app.services import job_runs, plex_import
     from app.services.plex_service import PlexNotConnected
 
     try:
         with Session(engine) as session:
             plex_import.import_plex_users(session)
     except PlexNotConnected:
-        return  # Plex not configured yet -> nothing to do
-    except Exception as exc:  # noqa: BLE001
-        logging.getLogger("pum.scheduler").warning("auto-import failed: %s", exc)
+        # Plex not configured yet -> nothing to do
+        job_runs.report("plex_not_connected")
+        return job_runs.SKIPPED
+    return None
 
 
 def _run_backup() -> None:
@@ -119,11 +123,13 @@ _locks = {job_id: threading.Lock() for job_id in JOB_IDS}
 
 def _run_exclusive(job_id: str) -> bool:
     """Run the job unless it is already running. False if skipped."""
+    from app.services import job_runs
+
     lock = _locks[job_id]
     if not lock.acquire(blocking=False):
         return False
     try:
-        job_by_id(job_id)["fn"]()
+        job_runs.run(job_id, job_by_id(job_id)["fn"])
     finally:
         lock.release()
     return True
@@ -190,16 +196,29 @@ def run_job_now(job_id: str) -> bool:
     return _run_exclusive(job_id)
 
 
-def jobs_status() -> list[dict]:
-    """[{id, label, schedule, interval_hours|run_hour, next_run}] for
+def job_alerts(session) -> list[dict]:
+    """[{label, last_run}] of the jobs whose last run had problems (home page)."""
+    from app.services import job_runs
+
+    runs = ((j["label"], job_runs.last_run(session, j["id"])) for j in JOBS)
+    return [
+        {"label": label, "last_run": run} for label, run in runs
+        if run and run["status"] in (job_runs.FAILED, job_runs.PARTIAL)
+    ]
+
+
+def jobs_status(session) -> list[dict]:
+    """[{id, label, schedule, interval_hours|run_hour, next_run, last_run}] for
     Settings > Jobs."""
     from app import runtime_config
+    from app.services import job_runs
 
     out = []
     for j in JOBS:
         entry = {
             "id": j["id"], "label": j["label"], "schedule": j["schedule"],
             "next_run": job_next_run(j["id"]),
+            "last_run": job_runs.last_run(session, j["id"]),
         }
         if j["schedule"] == "daily":
             entry["run_hour"] = runtime_config.job_run_hour(j["id"])

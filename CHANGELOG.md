@@ -5,6 +5,19 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.5] - 2026-12-22
+
+### Added
+
+- Settings → Jobs shows how the last run of each background job went (succeeded, with problems, failed, skipped), when, and why. It also reports what used to fail quietly inside a run: a suspension Plex refused, libraries or invites it couldn't update, messages not sent, Overseerr not responding.
+- Home page: the superadmin sees an alert when the last run of a job failed or had problems. It goes away once the job runs cleanly.
+
+### Fixed
+
+- The daily library sync no longer tries to invite the owner of the Plex server, which Plex refused with an error in the log every day. The same goes for reactivating the owner's access or changing their libraries (#17).
+- "Run now" on a job that fails no longer shows an error page.
+- Phone: the Settings tabs no longer run off the screen; they wrap onto a second line.
+
 ## [1.8.4] - 2026-12-22
 
 ### Added
