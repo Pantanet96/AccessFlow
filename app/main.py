@@ -426,6 +426,10 @@ def create_app() -> FastAPI:
             from app.services.worklist import build_worklist
 
             ctx["worklist"] = build_worklist(session, current_user)
+        if current_user.role.value == "superadmin":  # the only role with Settings
+            from app.scheduler import job_alerts
+
+            ctx["job_alerts"] = job_alerts(session)
         return templates.TemplateResponse(request, "index.html", ctx)
 
     return app

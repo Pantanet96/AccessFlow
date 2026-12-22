@@ -26,7 +26,7 @@ from app.models import (
     local_date,
     utcnow,
 )
-from app.services import mail_service, telegram_service, unsubscribe
+from app.services import job_runs, mail_service, telegram_service, unsubscribe
 from app.services.notification_templates import render_email, render_telegram
 
 _TG = "MarkdownV2"  # templates emit MarkdownV2; dynamic values escaped via |tg
@@ -70,6 +70,8 @@ def _log_failure(
         )
     )
     session.commit()
+    recipient = session.get(AppUser, recipient_id) if recipient_id else None
+    job_runs.report("send_failed", recipient.real_name if recipient else "")
 
 
 def _send_deduped(

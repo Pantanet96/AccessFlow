@@ -523,6 +523,14 @@
     table.responsive td > form,
     table.responsive td > details { flex: 1 1 auto; margin: 0; min-width: 0; }
     table.responsive td[data-label=""] { flex-wrap: wrap; gap: .5rem; }
+    /* Jobs: the row with the problems continues the card above it. */
+    table.responsive tr.job-has-problems {
+      margin-bottom: 0; border-bottom: none;
+      border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+    }
+    table.responsive tr.job-problems {
+      border-top: none; border-top-left-radius: 0; border-top-right-radius: 0;
+    }
 
     /* Plans: i campi meno urgenti (mesi/giorni/azioni) si nascondono sotto
        768px finché non si apre il toggle dedicato nell'ultima colonna. Le
@@ -626,7 +634,7 @@
   }
 
   /* ---- Notifications history: tab bar + filter row ---- */
-  .notif-tabs { @apply flex gap-1 mb-gap-md border-b border-outline-variant; }
+  .notif-tabs { @apply flex flex-wrap gap-x-1 mb-gap-md border-b border-outline-variant; }
   .notif-tab {
     @apply px-3 py-2 text-sm font-semibold text-on-surface-variant no-underline
            border-b-2 border-transparent -mb-px transition-colors;

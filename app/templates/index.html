@@ -163,11 +163,27 @@
     <span class="material-symbols-outlined text-primary-container" aria-hidden="true">checklist</span>
     {{ _("To do") }}
   </h2>
-  {% if not (worklist.pending or worklist.to_collect or worklist.paid_suspended or worklist.no_sub or worklist.invites or worklist.trial_to_remove) %}
+  {% if not (worklist.pending or worklist.to_collect or worklist.paid_suspended or worklist.no_sub or worklist.invites or worklist.trial_to_remove or job_alerts) %}
   <p class="flex items-center gap-gap-sm text-on-surface-variant">
     <span class="material-symbols-outlined text-status-active" aria-hidden="true">task_alt</span>
     {{ _("All clear — nothing needs attention.") }}
   </p>
+  {% endif %}
+
+  {% if job_alerts %}
+  <article class="cinematic-shadow mb-gap-md rounded-xl border-l-4 border-status-expired bg-surface-container p-gap-md">
+    <h3 class="mb-gap-sm flex items-center gap-gap-sm text-base font-semibold text-on-surface">
+      <span class="material-symbols-outlined text-status-expired" aria-hidden="true">sync_problem</span>
+      {{ _("Background jobs with problems") }} ({{ job_alerts|length }})
+    </h3>
+    <ul class="m-0 list-none divide-y divide-outline-variant p-0">
+      {% for it in job_alerts %}
+      <li class="py-2"><a class="text-primary no-underline hover:underline" href="/settings?group=jobs">{{ _(it.label) }}</a>
+        <small class="text-on-surface-variant">{{ it.last_run.at | datetime }}</small>
+        {% with problems = it.last_run.problems %}{% include "_job_problems.html" %}{% endwith %}</li>
+      {% endfor %}
+    </ul>
+  </article>
   {% endif %}
 
   {% if worklist.pending %}

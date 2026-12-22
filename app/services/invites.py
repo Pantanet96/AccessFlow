@@ -11,7 +11,7 @@ from sqlmodel import Session, select
 
 from app.models import AppUser, Invite, InviteStatus, Role, local_date, utcnow
 from app.permissions import Capability, has_capability
-from app.services import audit, plex_import, plex_service
+from app.services import audit, job_runs, plex_import, plex_service
 
 INVITE_DAYS = 30
 
@@ -94,6 +94,7 @@ def expire_invites(session: Session) -> int:
             except Exception:  # noqa: BLE001 - share may still be live: retry tomorrow
                 log.warning("Plex withdraw failed for expired invite %s", inv.email,
                             exc_info=True)
+                job_runs.report("withdraw_failed", inv.email)
                 continue
         inv.status = InviteStatus.expired
         session.add(inv)

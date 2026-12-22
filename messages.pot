@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 00:56+0100\n"
+"POT-Creation-Date: 2026-12-22 06:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,15 +50,15 @@ msgstr ""
 msgid "Paid"
 msgstr ""
 
-#: app/scheduler.py:99
+#: app/scheduler.py:103
 msgid "Expiry scan & reminders"
 msgstr ""
 
-#: app/scheduler.py:103
+#: app/scheduler.py:107
 msgid "Plex reconciliation"
 msgstr ""
 
-#: app/scheduler.py:107
+#: app/scheduler.py:111
 msgid "Database backup"
 msgstr ""
 
@@ -784,6 +784,66 @@ msgstr ""
 msgid "invite no longer pending"
 msgstr ""
 
+#: app/services/job_runs.py:25
+msgid "Stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:26
+msgid "Expiry reminders stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:27
+msgid "Automatic suspension stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:28
+msgid "Library sync stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:29
+msgid "Invite expiry stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:30
+msgid "Manager digests stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:31
+msgid "Trial removal reminders stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:32
+msgid "Notification history cleanup stopped by an error"
+msgstr ""
+
+#: app/services/job_runs.py:33
+msgid "Access not suspended: Plex refused or did not respond"
+msgstr ""
+
+#: app/services/job_runs.py:34
+msgid "Libraries not synced: Plex did not respond"
+msgstr ""
+
+#: app/services/job_runs.py:35
+msgid "Libraries not updated on Plex"
+msgstr ""
+
+#: app/services/job_runs.py:36
+msgid "Expired invites not withdrawn from Plex"
+msgstr ""
+
+#: app/services/job_runs.py:37
+msgid "Messages not sent"
+msgstr ""
+
+#: app/services/job_runs.py:38
+msgid "Overseerr did not respond"
+msgstr ""
+
+#: app/services/job_runs.py:39
+msgid "Plex is not connected"
+msgstr ""
+
 #: app/templates/audit.html:20
 msgid "Notifications the system sent (newest first). Failed sends are flagged."
 msgstr ""
@@ -798,8 +858,7 @@ msgstr ""
 
 #: app/templates/audit.html:30 app/templates/audit.html:58
 #: app/templates/plans.html:29 app/templates/plans.html:82
-#: app/templates/plans.html:96 app/templates/settings.html:393
-#: app/templates/settings.html:402
+#: app/templates/plans.html:96
 msgid "Type"
 msgstr ""
 
@@ -823,7 +882,7 @@ msgid "Sent"
 msgstr ""
 
 #: app/templates/audit.html:39 app/templates/audit.html:50
-#: app/templates/audit.html:62
+#: app/templates/audit.html:62 app/templates/settings.html:408
 msgid "Failed"
 msgstr ""
 
@@ -1186,19 +1245,19 @@ msgstr ""
 msgid "Expires on"
 msgstr ""
 
-#: app/templates/index.html:76 app/templates/index.html:198
-#: app/templates/index.html:247 app/templates/invites/_expiry.html:2
+#: app/templates/index.html:76 app/templates/index.html:214
+#: app/templates/index.html:263 app/templates/invites/_expiry.html:2
 #, python-format
 msgid "%(d)d day(s) left"
 msgstr ""
 
-#: app/templates/index.html:77 app/templates/index.html:199
-#: app/templates/index.html:247 app/templates/invites/_expiry.html:2
+#: app/templates/index.html:77 app/templates/index.html:215
+#: app/templates/index.html:263 app/templates/invites/_expiry.html:2
 msgid "Expires today"
 msgstr ""
 
-#: app/templates/index.html:78 app/templates/index.html:200
-#: app/templates/index.html:229
+#: app/templates/index.html:78 app/templates/index.html:216
+#: app/templates/index.html:245
 #, python-format
 msgid "Expired %(d)d day(s) ago"
 msgstr ""
@@ -1289,38 +1348,42 @@ msgid "All clear — nothing needs attention."
 msgstr ""
 
 #: app/templates/index.html:177
-msgid "Pending payment confirmations"
+msgid "Background jobs with problems"
 msgstr ""
 
 #: app/templates/index.html:193
+msgid "Pending payment confirmations"
+msgstr ""
+
+#: app/templates/index.html:209
 msgid "To collect (expiring or overdue)"
 msgstr ""
 
-#: app/templates/index.html:210
+#: app/templates/index.html:226
 msgid "Paid but still suspended"
 msgstr ""
 
-#: app/templates/index.html:224
+#: app/templates/index.html:240
 msgid "Lapsed trials to remove from the server"
 msgstr ""
 
-#: app/templates/index.html:240
+#: app/templates/index.html:256
 msgid "Invites not accepted yet"
 msgstr ""
 
-#: app/templates/index.html:246
+#: app/templates/index.html:262
 msgid "Invited on"
 msgstr ""
 
-#: app/templates/index.html:247 app/templates/invites/_expiry.html:2
+#: app/templates/index.html:263 app/templates/invites/_expiry.html:2
 msgid "Expires at the next daily check"
 msgstr ""
 
-#: app/templates/index.html:259
+#: app/templates/index.html:275
 msgid "Without active subscription"
 msgstr ""
 
-#: app/templates/index.html:272
+#: app/templates/index.html:288
 msgid "Go to management"
 msgstr ""
 
@@ -1432,7 +1495,7 @@ msgid "No libraries"
 msgstr ""
 
 #: app/templates/plans.html:141 app/templates/profile.html:121
-#: app/templates/settings.html:426 app/templates/settings.html:434
+#: app/templates/settings.html:437 app/templates/settings.html:445
 #: app/templates/settings_templates.html:73
 #: app/templates/subscriptions/detail.html:364
 msgid "Save"
@@ -2323,47 +2386,63 @@ msgstr ""
 msgid "Job name"
 msgstr ""
 
-#: app/templates/settings.html:394 app/templates/settings.html:406
+#: app/templates/settings.html:393 app/templates/settings.html:403
+msgid "Last run"
+msgstr ""
+
+#: app/templates/settings.html:394 app/templates/settings.html:417
 msgid "Next run"
 msgstr ""
 
-#: app/templates/settings.html:403
-msgid "Job"
-msgstr ""
-
-#: app/templates/settings.html:404
+#: app/templates/settings.html:402
 msgid "Daily"
 msgstr ""
 
-#: app/templates/settings.html:404
+#: app/templates/settings.html:402
 msgid "Interval"
 msgstr ""
 
-#: app/templates/settings.html:410
+#: app/templates/settings.html:406
+msgid "Succeeded"
+msgstr ""
+
+#: app/templates/settings.html:407
+msgid "With problems"
+msgstr ""
+
+#: app/templates/settings.html:409
+msgid "Skipped"
+msgstr ""
+
+#: app/templates/settings.html:414
+msgid "Not recorded yet"
+msgstr ""
+
+#: app/templates/settings.html:421
 msgid "scheduler not running"
 msgstr ""
 
-#: app/templates/settings.html:418
+#: app/templates/settings.html:429
 msgid "Edit"
 msgstr ""
 
-#: app/templates/settings.html:423
+#: app/templates/settings.html:434
 msgid "Run at (hour, 0-23)"
 msgstr ""
 
-#: app/templates/settings.html:431
+#: app/templates/settings.html:442
 msgid "Run every (hours)"
 msgstr ""
 
-#: app/templates/settings.html:441
+#: app/templates/settings.html:452
 msgid "Run now"
 msgstr ""
 
-#: app/templates/settings.html:458
+#: app/templates/settings.html:476
 msgid "due now"
 msgstr ""
 
-#: app/templates/settings.html:463 app/templates/settings.html:464
+#: app/templates/settings.html:481 app/templates/settings.html:482
 msgid "in"
 msgstr ""
 
