@@ -235,6 +235,8 @@ _NTYPE_LABELS = {
     "manager_digest": N_("manager digest"),
     "manager_collect": N_("manager collect"),
     "trial_removal": N_("lapsed trial: remove from server"),
+    "renewal_request": N_("renewal request"),
+    "renewal_paid": N_("payment confirmation"),
     "broadcast": N_("broadcast"),
     "invite": N_("invite"),
     "expiry_7d": N_("expiry reminder"),
@@ -254,6 +256,8 @@ _FILTER_NTYPES = (
     NotificationType.welcome,
     NotificationType.manager_digest,
     NotificationType.trial_removal,
+    NotificationType.renewal_request,
+    NotificationType.renewal_paid,
     NotificationType.broadcast,
     NotificationType.invite,
 )

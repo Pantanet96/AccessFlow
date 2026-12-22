@@ -34,6 +34,8 @@ class NotificationType(str, enum.Enum):
     manager_collect = "manager_collect"
     manager_digest = "manager_digest"  # weekly cumulative collect digest
     trial_removal = "trial_removal"    # staff: lapsed trial still on the server
+    renewal_request = "renewal_request"  # manager: a user asked to renew
+    renewal_paid = "renewal_paid"      # user: payment recorded, new expiry
     invite = "invite"                  # invite email (no AppUser yet)
     broadcast = "broadcast"
     welcome = "welcome"
