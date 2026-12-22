@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 13:51+0100\n"
+"POT-Creation-Date: 2026-12-22 15:14+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -15,34 +15,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/i18n.py:124 app/templates/plans.html:84 app/templates/plans.html:131
+#: app/i18n.py:130 app/templates/plans.html:84 app/templates/plans.html:131
 #: app/templates/subscriptions/detail.html:313 app/templates/users/_ui.html:35
 #: app/templates/users/list.html:40 app/templates/users/list.html:159
 #: app/templates/users/list.html:162
 msgid "Active"
 msgstr "Ativo"
 
-#: app/i18n.py:125 app/templates/subscriptions/detail.html:312
+#: app/i18n.py:131 app/templates/subscriptions/detail.html:312
 #: app/templates/users/_ui.html:37 app/templates/users/list.html:159
 msgid "Suspended"
 msgstr "Suspenso"
 
-#: app/i18n.py:126 app/templates/invites/list.html:165
+#: app/i18n.py:132 app/templates/invites/list.html:165
 #: app/templates/subscriptions/detail.html:93 app/templates/users/_ui.html:38
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 msgid "Expired"
 msgstr "Expirado"
 
-#: app/i18n.py:127
+#: app/i18n.py:133
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: app/i18n.py:128
+#: app/i18n.py:134
 msgid "Pending"
 msgstr "Pendente"
 
-#: app/i18n.py:129 app/templates/index.html:135 app/templates/index.html:143
-#: app/templates/plans.html:32 app/templates/plans.html:99
+#: app/i18n.py:135 app/templates/index.html:135 app/templates/index.html:143
 #: app/templates/subscriptions/detail.html:272
 #: app/templates/subscriptions/detail.html:285
 msgid "Paid"
@@ -80,142 +79,142 @@ msgstr "A palavra-passe não pode conter o nome de utilizador."
 msgid "This password is too common."
 msgstr "Esta palavra-passe é demasiado comum."
 
-#: app/templates/base.html:245 app/templates/base.html:251
-#: app/templates/base.html:258 app/templates/subscriptions/detail.html:17
+#: app/templates/base.html:249 app/templates/base.html:255
+#: app/templates/base.html:262 app/templates/subscriptions/detail.html:17
 #: app/templates/users/list.html:3 app/templates/users/list.html:9
-#: app/templating.py:114
+#: app/templating.py:116
 msgid "Users"
 msgstr "Utilizadores"
 
-#: app/templates/base.html:245 app/templates/base.html:251
-#: app/templates/base.html:258 app/templates/requests.html:2
+#: app/templates/base.html:249 app/templates/base.html:255
+#: app/templates/base.html:262 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:45
-#: app/templating.py:115
+#: app/templating.py:117
 msgid "Collect"
 msgstr "Cobrar"
 
-#: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/invites/list.html:2 app/templating.py:118
+#: app/templates/base.html:256 app/templates/base.html:263
+#: app/templates/invites/list.html:2 app/templating.py:120
 msgid "Invites"
 msgstr "Convites"
 
-#: app/templates/base.html:252 app/templates/base.html:259
-#: app/templates/broadcast.html:3 app/templating.py:119
+#: app/templates/base.html:256 app/templates/base.html:263
+#: app/templates/broadcast.html:3 app/templating.py:121
 msgid "Broadcast"
 msgstr "Comunicado"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:257 app/templates/base.html:264
 #: app/templates/reports.html:2 app/templates/reports.html:7
-#: app/templating.py:120
+#: app/templating.py:122
 msgid "Reports"
 msgstr "Relatórios"
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
-#: app/templates/base.html:253 app/templates/base.html:260
-#: app/templating.py:121
+#: app/templates/base.html:257 app/templates/base.html:264
+#: app/templating.py:123
 msgid "Audit log"
 msgstr "Registo de atividade"
 
-#: app/templates/base.html:261 app/templates/plans.html:2
-#: app/templates/plans.html:6 app/templating.py:124
+#: app/templates/base.html:265 app/templates/plans.html:2
+#: app/templates/plans.html:6 app/templating.py:126
 msgid "Plans"
 msgstr "Planos"
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:246 app/templating.py:126
+#: app/templates/base.html:250 app/templating.py:128
 msgid "Sent notifications"
 msgstr "Notificações enviadas"
 
-#: app/templates/base.html:240 app/templating.py:128
+#: app/templates/base.html:244 app/templating.py:130
 msgid "My subscription"
 msgstr "A minha subscrição"
 
-#: app/templates/base.html:177 app/templates/base.html:241
-#: app/templates/base.html:247 app/templates/base.html:254
-#: app/templates/base.html:262 app/templating.py:129
+#: app/templates/base.html:181 app/templates/base.html:245
+#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:266 app/templating.py:131
 msgid "Profile"
 msgstr "Perfil"
 
-#: app/templates/base.html:262 app/templates/settings_base.html:5
+#: app/templates/base.html:266 app/templates/settings_base.html:5
 #: app/templates/settings_base.html:10 app/templates/settings_base.html:13
-#: app/templating.py:131
+#: app/templating.py:133
 msgid "Settings"
 msgstr "Definições"
 
-#: app/templating.py:148
+#: app/templating.py:150
 msgid "Management"
 msgstr "Gestão"
 
-#: app/templates/audit.html:14 app/templating.py:149
+#: app/templates/audit.html:14 app/templating.py:151
 msgid "Activity"
 msgstr "Atividade"
 
-#: app/templating.py:150
+#: app/templating.py:152
 msgid "System"
 msgstr "Sistema"
 
-#: app/templating.py:172
+#: app/templating.py:174
 msgid "General"
 msgstr "Geral"
 
-#: app/templating.py:173
+#: app/templating.py:175
 msgid "Appearance"
 msgstr "Aspeto"
 
-#: app/templates/settings/valuta.html:4 app/templating.py:174
+#: app/templates/settings/valuta.html:4 app/templating.py:176
 msgid "Currency"
 msgstr "Moeda"
 
-#: app/templates/settings/indirizzo.html:2 app/templating.py:175
+#: app/templates/settings/indirizzo.html:2 app/templating.py:177
 msgid "Public address"
 msgstr "Endereço público"
 
-#: app/templating.py:177
+#: app/templating.py:179
 msgid "Servers"
 msgstr "Servidores"
 
-#: app/templating.py:179
+#: app/templating.py:181
 msgid "Requests (Seerr)"
 msgstr "Pedidos (Seerr)"
 
-#: app/templating.py:181
+#: app/templating.py:183
 msgid "Notifications"
 msgstr "Notificações"
 
-#: app/templating.py:184
+#: app/templating.py:186
 msgid "Templates"
 msgstr "Modelos"
 
-#: app/templating.py:185
+#: app/templating.py:187
 msgid "Reminders and digest"
 msgstr "Lembretes e resumo"
 
-#: app/templating.py:187
+#: app/templating.py:189
 msgid "Security"
 msgstr "Segurança"
 
 #: app/templates/login_local.html:2 app/templates/login_local.html:9
-#: app/templating.py:188
+#: app/templating.py:190
 msgid "Local login"
 msgstr "Acesso local"
 
-#: app/templating.py:189
+#: app/templating.py:191
 msgid "Encryption key"
 msgstr "Chave de cifragem"
 
-#: app/templating.py:191
+#: app/templating.py:193
 msgid "Data"
 msgstr "Dados"
 
-#: app/templating.py:192
+#: app/templating.py:194
 msgid "Backup and restore"
 msgstr "Cópia e restauro"
 
-#: app/templating.py:193
+#: app/templating.py:195
 msgid "History retention"
 msgstr "Conservação do histórico"
 
-#: app/templating.py:195
+#: app/templating.py:197
 msgid "Automation"
 msgstr "Automatização"
 
@@ -1290,18 +1289,18 @@ msgstr "Expandir menu"
 msgid "Sections"
 msgstr "Secções"
 
-#: app/templates/base.html:160 app/templates/profile.html:111
+#: app/templates/base.html:162 app/templates/profile.html:111
 #: app/templates/settings_templates.html:24
 msgid "Language"
 msgstr "Idioma"
 
-#: app/templates/base.html:169 app/templates/settings/plex.html:4
+#: app/templates/base.html:173 app/templates/settings/plex.html:4
 #: app/templates/subscriptions/detail.html:354
 #: app/templates/subscriptions/detail.html:357
 msgid "Account"
 msgstr "Conta"
 
-#: app/templates/base.html:192
+#: app/templates/base.html:196
 msgid ""
 "Your password does not meet the requirements (at least 12 characters, not"
 " a common password, without the username)."
@@ -1309,11 +1308,11 @@ msgstr ""
 "A sua palavra-passe não cumpre os requisitos (pelo menos 12 caracteres, "
 "não ser comum e não conter o nome de utilizador)."
 
-#: app/templates/base.html:192
+#: app/templates/base.html:196
 msgid "Change it"
 msgstr "Alterar"
 
-#: app/templates/base.html:193
+#: app/templates/base.html:197
 msgid ""
 "The file INITIAL_SUPERADMIN_PASSWORD.txt is still in the data folder: "
 "delete it from the server."
@@ -1321,21 +1320,21 @@ msgstr ""
 "O ficheiro INITIAL_SUPERADMIN_PASSWORD.txt ainda está na pasta de dados: "
 "elimine-o do servidor."
 
-#: app/templates/base.html:194
+#: app/templates/base.html:198
 msgid "Two-step verification is off. Recommended for the superadmin account."
 msgstr ""
 "A verificação em dois passos está desativada. É recomendada para a conta "
 "de superadmin."
 
-#: app/templates/base.html:194
+#: app/templates/base.html:198
 msgid "Turn it on"
 msgstr "Ativar"
 
-#: app/templates/base.html:206 app/templates/index.html:32
+#: app/templates/base.html:210 app/templates/index.html:32
 msgid "Dismiss"
 msgstr "Fechar"
 
-#: app/templates/base.html:219
+#: app/templates/base.html:223
 msgid ""
 "AccessFlow is an independent project, not affiliated with or endorsed by "
 "Plex, Inc."
@@ -1343,12 +1342,12 @@ msgstr ""
 "O AccessFlow é um projeto independente, sem ligação à Plex, Inc. nem "
 "aprovação desta."
 
-#: app/templates/base.html:239 app/templates/base.html:244
-#: app/templates/base.html:250 app/templates/base.html:257
+#: app/templates/base.html:243 app/templates/base.html:248
+#: app/templates/base.html:254 app/templates/base.html:261
 msgid "Welcome!"
 msgstr "Bem-vindo!"
 
-#: app/templates/base.html:239
+#: app/templates/base.html:243
 msgid ""
 "AccessFlow helps you keep track of your Plex subscription: expiry, "
 "renewals and notifications, all in one place."
@@ -1356,7 +1355,7 @@ msgstr ""
 "O AccessFlow ajuda-o a acompanhar a sua subscrição do Plex: fim do prazo,"
 " renovações e notificações, tudo num só lugar."
 
-#: app/templates/base.html:240
+#: app/templates/base.html:244
 msgid ""
 "This is where you'll find your active plan, its expiry date and your "
 "payment status."
@@ -1364,14 +1363,14 @@ msgstr ""
 "Aqui encontra o seu plano ativo, a data de fim e o estado do seu "
 "pagamento."
 
-#: app/templates/base.html:241 app/templates/base.html:247
-#: app/templates/base.html:254
+#: app/templates/base.html:245 app/templates/base.html:251
+#: app/templates/base.html:258
 msgid "Here you can manage your email, Telegram ID and expiry notifications."
 msgstr ""
 "Aqui pode gerir o seu e-mail, o ID do Telegram e os avisos de fim de "
 "prazo."
 
-#: app/templates/base.html:244
+#: app/templates/base.html:248
 msgid ""
 "AccessFlow helps you manage accounts and collect outstanding payments for"
 " your Plex library."
@@ -1379,12 +1378,12 @@ msgstr ""
 "O AccessFlow ajuda-o a gerir contas e a cobrar os pagamentos em falta da "
 "sua biblioteca Plex."
 
-#: app/templates/base.html:245 app/templates/base.html:251
-#: app/templates/base.html:258
+#: app/templates/base.html:249 app/templates/base.html:255
+#: app/templates/base.html:262
 msgid "Users & Collect"
 msgstr "Utilizadores e Cobrar"
 
-#: app/templates/base.html:245
+#: app/templates/base.html:249
 #, python-format
 msgid ""
 "\"%(users)s\" manages accounts within your permissions; \"%(collect)s\" "
@@ -1393,7 +1392,7 @@ msgstr ""
 "«%(users)s» gere as contas de acordo com as suas permissões; "
 "«%(collect)s» mostra os pagamentos ainda por cobrar."
 
-#: app/templates/base.html:246
+#: app/templates/base.html:250
 msgid ""
 "Here you can review the renewal and expiry notifications already sent to "
 "users."
@@ -1401,7 +1400,7 @@ msgstr ""
 "Aqui pode consultar os avisos de renovação e de fim de prazo já enviados "
 "aos utilizadores."
 
-#: app/templates/base.html:250 app/templates/base.html:257
+#: app/templates/base.html:254 app/templates/base.html:261
 msgid ""
 "AccessFlow centralizes user management, subscriptions and communication "
 "for your Plex library."
@@ -1409,7 +1408,7 @@ msgstr ""
 "O AccessFlow reúne a gestão de utilizadores, as subscrições e a "
 "comunicação da sua biblioteca Plex."
 
-#: app/templates/base.html:251 app/templates/base.html:258
+#: app/templates/base.html:255 app/templates/base.html:262
 #, python-format
 msgid ""
 "\"%(users)s\" manages every account; \"%(collect)s\" tracks payments "
@@ -1418,11 +1417,11 @@ msgstr ""
 "«%(users)s» gere todas as contas; «%(collect)s» mostra os pagamentos "
 "ainda por cobrar."
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:256 app/templates/base.html:263
 msgid "Invites & Broadcast"
 msgstr "Convites e Comunicado"
 
-#: app/templates/base.html:252 app/templates/base.html:259
+#: app/templates/base.html:256 app/templates/base.html:263
 #, python-format
 msgid ""
 "\"%(invites)s\" brings in new members; \"%(broadcast)s\" sends a message "
@@ -1431,11 +1430,11 @@ msgstr ""
 "«%(invites)s» traz novos membros; «%(broadcast)s» envia uma mensagem a "
 "todos de uma vez."
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:257 app/templates/base.html:264
 msgid "Reports & Audit log"
 msgstr "Relatórios e Registo de atividade"
 
-#: app/templates/base.html:253 app/templates/base.html:260
+#: app/templates/base.html:257 app/templates/base.html:264
 #, python-format
 msgid ""
 "\"%(reports)s\" gives you subscription and revenue stats; \"%(audit)s\" "
@@ -1444,7 +1443,7 @@ msgstr ""
 "«%(reports)s» apresenta estatísticas de subscrições e receitas; "
 "«%(audit)s» é o histórico completo das ações."
 
-#: app/templates/base.html:261
+#: app/templates/base.html:265
 msgid ""
 "This is where you configure the subscription plans available to invite "
 "users into."
@@ -1452,11 +1451,11 @@ msgstr ""
 "É aqui que configura os planos de subscrição disponíveis ao convidar "
 "utilizadores."
 
-#: app/templates/base.html:262
+#: app/templates/base.html:266
 msgid "Settings & Profile"
 msgstr "Definições e Perfil"
 
-#: app/templates/base.html:262
+#: app/templates/base.html:266
 #, python-format
 msgid ""
 "\"%(settings)s\" configures Plex, SMTP and Telegram; \"%(profile)s\" "
@@ -1465,20 +1464,20 @@ msgstr ""
 "«%(settings)s» configura o Plex, o SMTP e o Telegram; «%(profile)s» gere "
 "a sua própria conta."
 
-#: app/templates/base.html:283
+#: app/templates/base.html:287
 msgid "Skip"
 msgstr "Ignorar"
 
-#: app/templates/base.html:286 app/templates/login_mfa.html:34
+#: app/templates/base.html:290 app/templates/login_mfa.html:34
 #: app/templates/settings_plex_select.html:35
 msgid "Back"
 msgstr "Anterior"
 
-#: app/templates/base.html:287 app/templates/base.html:288
+#: app/templates/base.html:291 app/templates/base.html:292
 msgid "Next"
 msgstr "Seguinte"
 
-#: app/templates/base.html:287 app/templates/profile_mfa.html:21
+#: app/templates/base.html:291 app/templates/profile_mfa.html:22
 msgid "Done"
 msgstr "Concluir"
 
@@ -1849,8 +1848,8 @@ msgid "Password"
 msgstr "Palavra-passe"
 
 #: app/templates/login_mfa.html:2 app/templates/login_mfa.html:9
-#: app/templates/profile.html:329 app/templates/profile_mfa.html:2
-#: app/templates/profile_mfa.html:8
+#: app/templates/profile.html:329 app/templates/profile_mfa.html:3
+#: app/templates/profile_mfa.html:9
 msgid "Two-step verification"
 msgstr "Verificação em dois passos"
 
@@ -1862,7 +1861,7 @@ msgstr ""
 "Introduza o código de 6 dígitos da sua aplicação de autenticação ou um "
 "dos seus códigos de recuperação."
 
-#: app/templates/login_mfa.html:21 app/templates/profile_mfa.html:40
+#: app/templates/login_mfa.html:21 app/templates/profile_mfa.html:41
 msgid "Code"
 msgstr "Código"
 
@@ -1878,6 +1877,11 @@ msgstr "Novo plano"
 #: app/templates/plans.html:92 app/templates/users/list.html:132
 msgid "Name"
 msgstr "Nome"
+
+#: app/templates/plans.html:32 app/templates/plans.html:99
+msgctxt "plan type"
+msgid "Paid"
+msgstr "Pago"
 
 #: app/templates/plans.html:40 app/templates/plans.html:82
 #: app/templates/plans.html:101
@@ -2178,7 +2182,7 @@ msgstr ""
 "separado em cada dispositivo."
 
 #: app/templates/profile.html:240 app/templates/profile.html:366
-#: app/templates/profile_mfa.html:50
+#: app/templates/profile_mfa.html:51
 msgid "Turn on"
 msgstr "Ativar"
 
@@ -2265,7 +2269,7 @@ msgid "Change password"
 msgstr "Alterar palavra-passe"
 
 #: app/templates/profile.html:302 app/templates/profile.html:348
-#: app/templates/profile_mfa.html:45
+#: app/templates/profile_mfa.html:46
 msgid "Current password"
 msgstr "Palavra-passe atual"
 
@@ -2306,15 +2310,15 @@ msgstr ""
 "Proteja a sua conta com um código de uma aplicação de autenticação "
 "(Google Authenticator, Aegis, 1Password...), além da palavra-passe."
 
-#: app/templates/profile_mfa.html:14
+#: app/templates/profile_mfa.html:15
 msgid "Two-step verification is on."
 msgstr "A verificação em dois passos está ativa."
 
-#: app/templates/profile_mfa.html:16
+#: app/templates/profile_mfa.html:17
 msgid "Save these recovery codes now: they are shown only once."
 msgstr "Guarde já estes códigos de recuperação: só são mostrados uma vez."
 
-#: app/templates/profile_mfa.html:17
+#: app/templates/profile_mfa.html:18
 msgid ""
 "Each one signs you in once if you lose your phone. Keep them somewhere "
 "safe, away from the phone."
@@ -2322,19 +2326,19 @@ msgstr ""
 "Cada um permite iniciar sessão uma vez se perder o telemóvel. Guarde-os "
 "num local seguro, longe do telemóvel."
 
-#: app/templates/profile_mfa.html:24
+#: app/templates/profile_mfa.html:25
 msgid "Scan this QR code with your authenticator app."
 msgstr "Leia este código QR com a sua aplicação de autenticação."
 
-#: app/templates/profile_mfa.html:25
+#: app/templates/profile_mfa.html:26
 msgid "Type the 6-digit code it shows, with your current password."
 msgstr "Escreva o código de 6 dígitos apresentado, com a sua palavra-passe atual."
 
-#: app/templates/profile_mfa.html:28
+#: app/templates/profile_mfa.html:29
 msgid "Can't scan it? Enter this key by hand:"
 msgstr "Não consegue lê-lo? Introduza esta chave à mão:"
 
-#: app/templates/profile_mfa.html:51 app/templates/users/list.html:377
+#: app/templates/profile_mfa.html:52 app/templates/users/list.html:377
 #: app/templates/users/list.html:393
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2526,21 +2530,21 @@ msgstr "Confirmar pagamento"
 msgid "Section"
 msgstr "Secção"
 
-#: app/templates/settings_key_rotated.html:2
-#: app/templates/settings_key_rotated.html:8
+#: app/templates/settings_key_rotated.html:3
+#: app/templates/settings_key_rotated.html:9
 msgid "Encryption key rotated"
 msgstr "Chave de encriptação mudada"
 
-#: app/templates/settings_key_rotated.html:10
+#: app/templates/settings_key_rotated.html:11
 #, python-format
 msgid "%(n)d setting(s) were re-encrypted with the new key."
 msgstr "%(n)d definição(ões) encriptada(s) de novo com a nova chave."
 
-#: app/templates/settings_key_rotated.html:12
+#: app/templates/settings_key_rotated.html:13
 msgid "Copy this secret now — it is shown only once:"
 msgstr "Copie esta chave agora, só é mostrada uma vez:"
 
-#: app/templates/settings_key_rotated.html:17
+#: app/templates/settings_key_rotated.html:18
 msgid ""
 "Until you set this value and restart, the running app cannot read its "
 "settings (Plex token, SMTP password, etc.). They are NOT lost — they are "
@@ -2550,21 +2554,21 @@ msgstr ""
 "ler as suas definições (token do Plex, palavra-passe do SMTP, etc.). NÃO "
 "se perderam: estão encriptadas com a nova chave."
 
-#: app/templates/settings_key_rotated.html:21
+#: app/templates/settings_key_rotated.html:22
 msgid "Set APP_SECRET_KEY to the value above in your .env / docker-compose."
 msgstr "Coloque em APP_SECRET_KEY o valor acima, no seu .env / docker-compose."
 
-#: app/templates/settings_key_rotated.html:22
+#: app/templates/settings_key_rotated.html:23
 msgid "Restart the container (docker compose up -d)."
 msgstr "Reinicie o contentor (docker compose up -d)."
 
-#: app/templates/settings_key_rotated.html:23
+#: app/templates/settings_key_rotated.html:24
 msgid "Confirm Settings shows your Plex/SMTP/Telegram config again."
 msgstr ""
 "Confirme que as Definições voltam a mostrar a sua configuração de "
 "Plex/SMTP/Telegram."
 
-#: app/templates/settings_key_rotated.html:28
+#: app/templates/settings_key_rotated.html:29
 msgid "Back to settings"
 msgstr "Voltar às definições"
 
@@ -3616,14 +3620,14 @@ msgstr ""
 msgid "Apply plan"
 msgstr "Aplicar plano"
 
-#: app/templates/subscriptions/detail.html:209
+#: app/templates/subscriptions/detail.html:210
+msgid "Create renewal (pending)"
+msgstr "Criar renovação (pendente)"
+
+#: app/templates/subscriptions/detail.html:211
 #, python-format
 msgid "Each period = one plan duration; amount = periods × %(p)s."
 msgstr "Cada período = uma duração do plano; valor = períodos × %(p)s."
-
-#: app/templates/subscriptions/detail.html:211
-msgid "Create renewal (pending)"
-msgstr "Criar renovação (pendente)"
 
 #: app/templates/subscriptions/detail.html:218
 msgid "Renew trial"
@@ -3668,17 +3672,17 @@ msgstr "Data de fim (ajuste manual)"
 msgid "Expiry date"
 msgstr "Data de fim"
 
-#: app/templates/subscriptions/detail.html:253
+#: app/templates/subscriptions/detail.html:254
+msgid "Save expiry"
+msgstr "Guardar data de fim"
+
+#: app/templates/subscriptions/detail.html:255
 msgid ""
 "Force the expiry date for corrections. Access cut/restore still follows "
 "the Suspend/Reactivate buttons and the daily job."
 msgstr ""
 "Força a data de fim para correções. O corte e a reposição do acesso "
 "continuam a depender dos botões Suspender/Reativar e da tarefa diária."
-
-#: app/templates/subscriptions/detail.html:255
-msgid "Save expiry"
-msgstr "Guardar data de fim"
 
 #: app/templates/subscriptions/detail.html:262
 msgid "Renewals"

@@ -203,12 +203,12 @@
   {% if can_renew %}
   <div class="panel-card" id="renew">
     <h3 class="panel-card__title">{{ _("Renew") }}</h3>
-    <form method="post" action="/subscriptions/{{ sub.id }}/renew" class="flex flex-wrap items-end gap-gap-sm">
+    <form method="post" action="/subscriptions/{{ sub.id }}/renew" class="field-row">
       <label class="field">{{ _("Periods to renew") }}
-        <input type="number" name="periods" min="1" max="60" step="1" value="1" class="sm:w-28">
-        <small>{{ _("Each period = one plan duration; amount = periods × %(p)s.") % {'p': plan.price_cents|euros} }}</small>
+        <input type="number" name="periods" min="1" max="60" step="1" value="1" class="sm:w-28" aria-describedby="renew-hint">
       </label>
       <button type="submit" class="btn-primary">{{ _("Create renewal (pending)") }}</button>
+      <small id="renew-hint" class="field-row__hint">{{ _("Each period = one plan duration; amount = periods × %(p)s.") % {'p': plan.price_cents|euros} }}</small>
     </form>
   </div>
   {% endif %}
@@ -217,7 +217,7 @@
   <div class="panel-card flex flex-col gap-gap-md" id="renew">
     <h3 class="panel-card__title">{{ _("Renew trial") }}</h3>
     {% if can_convert_trial and paid_plans %}
-    <form method="post" action="/subscriptions/{{ sub.id }}/trial/convert" class="flex flex-wrap items-end gap-gap-sm">
+    <form method="post" action="/subscriptions/{{ sub.id }}/trial/convert" class="field-row">
       <label class="field">{{ _("Paid plan") }}
         <select name="plan_slug" required>
           {% for p in paid_plans %}
@@ -229,16 +229,16 @@
         <input type="number" name="periods" min="1" max="60" step="1" value="1" class="sm:w-28">
       </label>
       <button type="submit" class="btn-primary">{{ _("Switch plan and create renewal (pending)") }}</button>
-      <small class="basis-full text-on-surface-variant">{{ _("Paid time starts when you mark the renewal as paid; access is restored then.") }}</small>
+      <small class="field-row__hint">{{ _("Paid time starts when you mark the renewal as paid; access is restored then.") }}</small>
     </form>
     {% endif %}
     {% if can_extend_trial %}
-    <form method="post" action="/subscriptions/{{ sub.id }}/trial/extend" class="flex flex-wrap items-end gap-gap-sm">
+    <form method="post" action="/subscriptions/{{ sub.id }}/trial/extend" class="field-row">
       <label class="field">{{ _("Extend trial by (days, max %(n)d)") % {'n': trial_max_days} }}
         <input type="number" name="days" min="1" max="{{ trial_max_days }}" step="1" value="7" required class="sm:w-28">
       </label>
       <button type="submit" class="btn-outline">{{ _("Extend trial") }}</button>
-      <small class="basis-full text-on-surface-variant">{{ _("Counted from today if the trial has already expired. Access is restored.") }}</small>
+      <small class="field-row__hint">{{ _("Counted from today if the trial has already expired. Access is restored.") }}</small>
     </form>
     {% endif %}
   </div>
@@ -247,12 +247,12 @@
   {% if can_override_expiry %}
   <div class="panel-card">
     <h3 class="panel-card__title">{{ _("Expiry date (manual override)") }}</h3>
-    <form method="post" action="/users/{{ target.id }}/subscription/expiry" class="flex flex-wrap items-end gap-gap-sm">
+    <form method="post" action="/users/{{ target.id }}/subscription/expiry" class="field-row">
       <label class="field">{{ _("Expiry date") }}
-        <input type="date" name="expiry_date" required value="{{ sub.expiry_at | isodate }}">
-        <small class="max-w-xs">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
+        <input type="date" name="expiry_date" required value="{{ sub.expiry_at | isodate }}" aria-describedby="expiry-hint">
       </label>
       <button type="submit" class="btn-outline">{{ _("Save expiry") }}</button>
+      <small id="expiry-hint" class="field-row__hint">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
     </form>
   </div>
   {% endif %}
@@ -319,7 +319,7 @@
       </form>
       {% endif %}
     </div>
-    <form method="post" action="/users/{{ target.id }}/grace" class="flex flex-wrap items-end gap-gap-sm pt-gap-md border-t border-outline-variant">
+    <form method="post" action="/users/{{ target.id }}/grace" class="field-row pt-gap-md border-t border-outline-variant">
       <label class="field">{{ _("Grace days after expiry (max 15)") }}
         <input type="number" name="grace_days" min="0" max="15" value="{{ target.grace_days }}" class="sm:w-32">
       </label>
@@ -419,7 +419,7 @@
   <form method="post" action="/users/{{ target.id }}/delete" class="m-0"
         onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
     <input type="hidden" name="next" value="/users">
-    <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-status-suspended/50 text-status-suspended hover:bg-status-suspended/10 transition-colors">
+    <button type="submit" class="w-full btn-sm btn-red h-10 inline-flex items-center justify-center gap-1.5">
       <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete user") }}</button>
   </form>
   {% endif %}

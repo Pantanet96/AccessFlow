@@ -59,6 +59,8 @@ module.exports = {
         "status-active": "rgb(var(--color-status-active) / <alpha-value>)",
         "status-suspended": "rgb(var(--color-status-suspended) / <alpha-value>)",
         "status-expired": "rgb(var(--color-status-expired) / <alpha-value>)",
+        danger: "rgb(var(--color-danger) / <alpha-value>)",
+        "danger-strong": "rgb(var(--color-danger-strong) / <alpha-value>)",
         "text-muted": "rgb(var(--color-text-muted) / <alpha-value>)",
         error: "rgb(var(--color-error) / <alpha-value>)",
       },

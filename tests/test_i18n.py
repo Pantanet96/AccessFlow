@@ -101,3 +101,16 @@ def test_no_language_menu_next_to_a_secret_shown_once(client, db_session, login_
     login_as(client, admin.id)
     page = client.post("/settings/rotate-key", data={"new_secret": ""})
     assert "APP_SECRET_KEY=" in page.text and "data-url=" not in page.text
+
+
+def test_paid_plan_and_paid_renewal_are_different_words():
+    from app import i18n
+
+    i18n.set_current_locale("it")
+    try:
+        assert i18n.pgettext("plan type", "Paid") == "A pagamento"
+        assert i18n.gettext("Paid") == "Pagato"
+        i18n.set_current_locale("en")
+        assert i18n.pgettext("plan type", "Paid") == "Paid"
+    finally:
+        i18n._current_locale.set(None)

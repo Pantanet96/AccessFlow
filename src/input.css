@@ -96,6 +96,14 @@
   --color-error: 156 74 58;                  /* #9C4A3A */
 }
 
+/* Red for actions that remove something, the same in every theme (all dark):
+   the status reds are toned down to sit in tables and are hard to read here. */
+:root { --color-danger: 239 83 80; --color-danger-strong: 198 40 40; } /* #EF5350, #C62828 */
+
+/* Every theme is dark: calendar icons, number arrows and scrollbars drawn by
+   the browser must be too. */
+:root { color-scheme: dark; }
+
 /* Black, white, cyan and magenta, square corners: the look of pantani.net.
    What tokens can't say (heavy titles, the split shadow) is at the end of
    this file. */
@@ -482,10 +490,10 @@
     @apply px-3 py-1 text-[.82rem] whitespace-nowrap leading-snug rounded h-auto;
   }
   .btn-red {
-    @apply border border-status-expired text-status-expired transition-colors;
+    @apply border border-danger/60 text-danger transition-colors;
   }
   .btn-red:hover, .btn-red:focus {
-    @apply bg-status-expired text-white;
+    @apply bg-danger-strong border-danger-strong text-white;
   }
   .btn-brand {
     @apply flex items-center justify-center gap-gap-sm w-full bg-primary-container text-on-primary font-bold py-3 px-4 rounded border border-primary-container transition-colors;
@@ -942,7 +950,7 @@
     @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm text-on-surface no-underline
            hover:bg-surface-container-high;
   }
-  .row-menu__item--danger { @apply text-status-suspended; }
+  .row-menu__item--danger { @apply text-danger; }
 
   /* ---- User detail page (subscriptions/detail.html) ---- */
   .stat-card {
@@ -974,6 +982,11 @@
            text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
   }
   .field small { @apply text-xs font-normal text-on-surface-variant; }
+  /* Field(s) with the button beside them: same height, same line. A hint goes
+     after the button, on its own line, or it would push the button down. */
+  .field-row { @apply flex flex-wrap items-end gap-3; }
+  .field-row > :is(.btn-primary, .btn-outline), .field-row > .field :is(input, select) { @apply h-11 py-0; }
+  .field-row__hint { @apply basis-full text-xs text-on-surface-variant; }
 
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2 rounded-lg border border-outline-variant px-5 py-2.5

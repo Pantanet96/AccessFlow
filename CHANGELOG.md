@@ -15,10 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Settings: a menu on the left with one section at a time, using the whole width of the screen. On the phone the menu is a list at the top. Old links keep working.
 - Plain background instead of the photo, on every page and in every theme.
+- Buttons that delete or remove something are a clear red in every theme.
 
 ### Fixed
 
 - Changing language right after a test or a rejected save showed `Method Not Allowed`. The language menu now also keeps the open section and the filters.
+- User page: the renewal and expiry buttons line up with their fields.
+- Date fields: the calendar icon was black on a dark background in Chrome.
+- Plans: the type "Paid" is "A pagamento" in Italian, not "Pagato", and has its own wording in the other languages too.
 
 ## [1.8.13] - 2026-12-22
 

@@ -77,6 +77,12 @@ def gettext(message: str) -> str:
     return _load(get_current_locale()).gettext(message)
 
 
+def pgettext(context: str, message: str) -> str:
+    """For an English word that needs different words elsewhere: "Paid" is a
+    settled renewal ("Pagato") and also a type of plan ("A pagamento")."""
+    return _load(get_current_locale()).pgettext(context, message)
+
+
 def translate(message: str, locale: str) -> str:
     """In a given language, for messages to someone other than the viewer."""
     return _load(locale).gettext(message)
@@ -132,5 +138,6 @@ STATUS_LABELS = (
 
 def install_jinja_i18n(templates) -> None:
     templates.env.globals["_"] = gettext
+    templates.env.globals["pgettext"] = pgettext
     templates.env.globals["get_locale"] = get_current_locale
     templates.env.globals["languages"] = LANGUAGES
