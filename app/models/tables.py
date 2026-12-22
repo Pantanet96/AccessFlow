@@ -243,6 +243,32 @@ class PushDevice(SQLModel, table=True):
     created_at: NaiveDatetime = Field(default_factory=utcnow)
 
 
+class UserNote(SQLModel, table=True):
+    """Free text about a user, for whoever manages them. The user never sees it."""
+    __tablename__ = "user_note"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="app_user.id", index=True)
+    author_id: int | None = Field(default=None, foreign_key="app_user.id")
+    text: str
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
+class Label(SQLModel, table=True):
+    """A word to group users by ("gym"). Gone with the last user who has it."""
+    __tablename__ = "label"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(unique=True, index=True)
+
+
+class UserLabel(SQLModel, table=True):
+    __tablename__ = "user_label"
+
+    user_id: int = Field(foreign_key="app_user.id", primary_key=True)
+    label_id: int = Field(foreign_key="label.id", primary_key=True, index=True)
+
+
 class AuditLog(SQLModel, table=True):
     __tablename__ = "audit_log"
 

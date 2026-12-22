@@ -334,6 +334,12 @@ def get_plan_by_slug(session: Session, slug: str) -> Plan | None:
     return session.exec(select(Plan).where(Plan.slug == slug)).first()
 
 
+def friends_plan(session: Session) -> Plan | None:
+    """The free plan with no expiry, if it is still there (Family & Friends)."""
+    free = [p for p in list_plans(session) if p.is_unlimited and not p.is_paid]
+    return next((p for p in free if p.slug == "family_friends"), free[0] if free else None)
+
+
 def get_pending_renewal(session: Session, sub_id: int) -> Renewal | None:
     return session.exec(
         select(Renewal)

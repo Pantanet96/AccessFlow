@@ -1,0 +1,7 @@
+{#- "Friends and family?" next to somebody without a plan. Needs `u`; `next`
+    is where to go back to. Nothing happens until the question is confirmed. -#}
+<form method="post" action="/users/{{ u.id }}/friends" class="m-0 inline-flex"
+      onsubmit='return confirm({{ (_("Put %(name)s in Friends and family? They get free access with no expiry.") % {"name": u.real_name})|tojson }});'>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="ask-chip">{{ _("Friends and family?") }}</button>
+</form>

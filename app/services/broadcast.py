@@ -13,7 +13,7 @@ from app.models import (
     NotificationType,
     Role,
 )
-from app.services import mail_service, push, push_texts, telegram_service, unsubscribe
+from app.services import labels, mail_service, push, push_texts, telegram_service, unsubscribe
 from app.services import users as users_svc
 from app.services.notification_templates import render_message
 from app.services.user_status import user_state
@@ -60,17 +60,20 @@ class Audience:
     states: list[str] = field(default_factory=list)
     plans: list[int] = field(default_factory=list)
     managers: list[int] = field(default_factory=list)
+    labels: list[int] = field(default_factory=list)
 
     @property
     def single_role(self) -> Role | None:
         """The role, when that is the only filter."""
-        if len(self.roles) == 1 and not (self.states or self.plans or self.managers):
+        if len(self.roles) == 1 and not (
+                self.states or self.plans or self.managers or self.labels):
             return self.roles[0]
         return None
 
     @property
     def is_everyone(self) -> bool:
-        return not (self.roles or self.states or self.plans or self.managers)
+        return not (self.roles or self.states or self.plans or self.managers
+                    or self.labels)
 
 
 def recipients(session: Session, audience: Audience) -> list[AppUser]:
@@ -79,6 +82,7 @@ def recipients(session: Session, audience: Audience) -> list[AppUser]:
         select(AppUser).where(AppUser.is_active.is_(True)).order_by(AppUser.real_name)
     ).all()
     info, _plans = users_svc.subscription_info(session, [u.id for u in users])
+    tagged = labels.by_user(session, [u.id for u in users]) if audience.labels else {}
 
     def matches(u: AppUser) -> bool:
         sub = info.get(u.id)
@@ -87,6 +91,8 @@ def recipients(session: Session, audience: Audience) -> list[AppUser]:
             and (not audience.states or user_state(u, sub) in audience.states)
             and (not audience.plans or (sub and sub["plan_id"]) in audience.plans)
             and (not audience.managers or (u.manager_id or 0) in audience.managers)
+            and (not audience.labels
+                 or any(lb.id in audience.labels for lb in tagged.get(u.id, ())))
         )
 
     return [u for u in users if matches(u)]

@@ -15,8 +15,10 @@ from sqlmodel import Session, select
 
 from app import runtime_config
 from app.models import AppUser, Plan, utcnow
-from app.services import job_runs, overseerr_service, plex_service, settings_store
-from app.services.subscriptions import get_current_subscription
+from app.services import audit, job_runs, overseerr_service, plex_service, settings_store
+from app.services.subscriptions import (
+    create_subscription, friends_plan, get_current_subscription,
+)
 
 log = logging.getLogger("pum.access")
 
@@ -159,6 +161,23 @@ def sync_overseerr_permissions(session: Session, user: AppUser) -> None:
     if user.access_suspended:
         return
     _ov_enable(session, user)
+
+
+def add_to_friends(session: Session, user: AppUser, actor_id: int | None) -> bool:
+    """Put a user without a subscription on the Family & Friends plan: free
+    access with no expiry. False if they have one already (a late click must
+    not replace a paid plan) or the plan was removed."""
+    plan = friends_plan(session)
+    if plan is None or get_current_subscription(session, user.id) is not None:
+        return False
+    create_subscription(session, user, plan)
+    audit.record(session, actor_id, "create_subscription", "app_user", user.id,
+                 {"plan": plan.slug})
+    if user.access_suspended:
+        reactivate(session, user)
+    else:
+        sync_overseerr_permissions(session, user)
+    return True
 
 
 def remove_from_plex(session: Session, user: AppUser) -> None:
@@ -339,6 +358,7 @@ def reconcile_all(session: Session, now: datetime | None = None) -> int:
         if now > sub.expiry_at + timedelta(days=user.grace_days):
             if suspend(session, user):
                 suspended += 1
+                audit.record(session, None, "suspend_access", "app_user", user.id)
             else:
                 job_runs.report("suspend_failed", user.real_name)
     return suspended

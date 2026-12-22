@@ -72,6 +72,10 @@ _ACTION_LABELS = {
     "settings_template": N_("edited a notification template"),
     "settings_rotate_key": N_("rotated the encryption key"),
     "rename_user": N_("renamed a user"),
+    "add_note": N_("added a note"),
+    "delete_note": N_("deleted a note"),
+    "add_label": N_("added a label"),
+    "remove_label": N_("removed a label"),
     "plex_connect": N_("connected Plex"),
     "plex_select_server": N_("selected the Plex server"),
     "plex_disconnect": N_("disconnected Plex"),
@@ -126,6 +130,8 @@ def _detail_summary(action: str, detail: dict | None) -> str:
         return detail.get("role", "")
     if action in ("create_invite", "delete_invite", "resend_invite"):
         return detail.get("email", "")
+    if action in ("add_label", "remove_label"):
+        return detail.get("label", "")
     if action in ("create_plan", "edit_plan"):
         return detail.get("name") or detail.get("type") or ""
     if action == "broadcast":
@@ -235,14 +241,16 @@ def _about_user(session: Session, user_id: int):
     return cond
 
 
-def list_for_user(session: Session, user_id: int, limit: int = 5) -> list[dict]:
+def list_for_user(
+    session: Session, user_id: int, limit: int | None = None, actions=None
+) -> list[dict]:
     """Newest audit entries about one user (see _about_user)."""
-    stmt = (
-        select(AuditLog)
-        .where(_about_user(session, user_id))
-        .order_by(AuditLog.id.desc())
-        .limit(limit)
-    )
+    stmt = select(AuditLog).where(_about_user(session, user_id))
+    if actions is not None:
+        stmt = stmt.where(AuditLog.action.in_(actions))
+    stmt = stmt.order_by(AuditLog.id.desc())
+    if limit is not None:
+        stmt = stmt.limit(limit)
     return _enrich_audit(session, session.exec(stmt).all())
 
 
@@ -320,6 +328,10 @@ _FILTER_NTYPES = (
     NotificationType.invite,
     NotificationType.job_problem,
 )
+
+
+def notification_label(ntype: NotificationType) -> str:
+    return _(_NTYPE_LABELS.get(ntype.value, ntype.value))
 
 
 def notification_type_options() -> list[tuple[str, str]]:

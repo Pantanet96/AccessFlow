@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `6c8d0e2f4a71`), and 1.8.15 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
+
+### Added
+
+- User page, History tab: payments, access changes and messages in date order, with a filter for each, and on top the customer's start date, total paid, last payment and last message. It covers what happened before the update too; messages go back as far as the notification retention.
+- Notes on a user, seen only by whoever manages them.
+- Labels on users ("colleagues", "gym"): from the user page or on several users at once, as a filter in the users list and as an audience for broadcasts. The people themselves never see them.
+- "Friends and family?" next to users without a plan, on the home page, in the users list, on their page and as a bulk action. It asks first, then gives them the free plan with no expiry. Admins only.
+
+### Changed
+
+- Moderators see the history of their own users. Until now "Recent activity" was for admins only.
+- Suspensions made by the daily check appear in the activity log.
+
 ## [1.8.15] - 2026-12-22
 
 ### Added

@@ -93,10 +93,20 @@ needed from the Plans page — there are no predefined ones.
 **5. Telegram**
    - Users link their own Telegram account to the portal to receive reminders.
    - Admins can send broadcasts (email, Telegram and a notice in the app) to everyone or to
-     the users picked by status, plan, manager and role. A confirmation page shows the
+     the users picked by status, plan, label, manager and role. A confirmation page shows the
      recipients before anything is sent.
 
-**6. Use it as an app**
+**6. Keep track of a person**
+   - The **History** tab of the user page lists payments, access changes and messages in
+     date order. Messages go back as far as the notification retention (Settings).
+   - **Notes** and **labels** are for whoever manages the user (the admins and their own
+     manager); the user never sees them. A moderator deletes only the notes they wrote.
+   - A label exists as long as somebody has it. To tag several people, use **Select** in
+     the users list; the same labels work there as a filter and in the broadcasts.
+   - **Friends and family?** next to a user without a plan gives them the Family & Friends
+     plan after a confirmation (admins only). It never replaces an existing plan.
+
+**7. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:
      it gets its own icon and opens full screen, without the browser bars.
    - Android / Chrome: menu → **Install app** (or **Add to Home screen**). iPhone /

@@ -10,8 +10,8 @@ from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
 from app.config import get_settings
 from app.services import (
-    access_service, audit, notifications, plex_import, plex_service, push,
-    users as users_svc,
+    access_service, audit, labels, notifications, plex_import, plex_service, push,
+    subscriptions, users as users_svc,
 )
 from app.services.broadcast import channels
 from app.services.user_status import kpi_counts, user_state
@@ -45,6 +45,11 @@ def _render_list(request, viewer, session, error=None, message=None,
     needs_sub = (
         plex_import.users_without_active_subscription(session) if is_admin else []
     )
+    can_add_friends = (
+        has_capability(viewer, Capability.change_plan_any)
+        and subscriptions.friends_plan(session) is not None
+    )
+    user_labels = labels.for_viewer(session, viewer)
     # Warn-only: libraries added/removed on Plex vs what the app shares.
     lib_drift = access_service.library_drift(session) if is_admin else {}
     states = {u.id: user_state(u, sub_info.get(u.id)) for u in user_rows}
@@ -76,6 +81,10 @@ def _render_list(request, viewer, session, error=None, message=None,
                            if _remindable(u, sub_info.get(u.id), push_ids)},
             # Managers of the users this viewer sees (a moderator: just them).
             "manager_count": len({u.manager_id for u in user_rows if u.manager_id}),
+            "user_labels": user_labels,
+            "labels": labels.distinct(user_labels),
+            "can_add_friends": can_add_friends,
+            "friendable": {u.id for u in needs_sub} if can_add_friends else set(),
             "plans_in_use": plans_in_use,
             "stale": stale or [],
             "error": error,
@@ -99,6 +108,8 @@ def users_list(
         "remind": _("Reminders on their way (users: %(n)d). "
                     "The outcome is in the sent notifications."),
         "manager": _("Manager updated (users: %(n)d)."),
+        "label": _("Label updated (users: %(n)d)."),
+        "friends": _("Now in Friends and family (users: %(n)d)."),
     }.get(done)
     return _render_list(request, viewer, session, message=message and message % {"n": n})
 
@@ -109,6 +120,8 @@ def bulk_action(
     background: BackgroundTasks,
     ids: list[int] = Form([]),
     manager_id: str = Form(""),
+    label: str = Form(""),
+    mode: str = Form("add"),
     actor: AppUser = Depends(require_user),
     session: Session = Depends(get_session),
 ):
@@ -136,6 +149,21 @@ def bulk_action(
             users_svc.assign_manager(session, u, new_id)
             audit.record(session, actor.id, "assign_manager", "app_user", u.id,
                          {"manager_id": new_id})
+    elif action == "label" and actor.role != Role.user:
+        if mode == "remove":
+            found = labels.find(session, label)
+            name = found.name if found else ""
+            targets = labels.remove(session, targets, found)
+        else:
+            name = labels.clean_name(label)
+            targets = labels.add(session, targets, label)
+        for u in targets:
+            audit.record(session, actor.id,
+                         "remove_label" if mode == "remove" else "add_label",
+                         "app_user", u.id, {"label": name})
+    elif action == "friends" and has_capability(actor, Capability.change_plan_any):
+        targets = [u for u in targets if u.role == Role.user
+                   and access_service.add_to_friends(session, u, actor.id)]
     else:
         return RedirectResponse("/users", status_code=303)
     return RedirectResponse(f"/users?done={action}&n={len(targets)}", status_code=303)

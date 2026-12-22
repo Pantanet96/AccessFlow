@@ -6,6 +6,7 @@
 {% for s in audience.states %}<input type="hidden" name="state" value="{{ s }}">{% endfor %}
 {% for p in audience.plans %}<input type="hidden" name="plan" value="{{ p }}">{% endfor %}
 {% for m in audience.managers %}<input type="hidden" name="manager" value="{{ m }}">{% endfor %}
+{% for l in audience.labels %}<input type="hidden" name="label" value="{{ l }}">{% endfor %}
 {% endmacro %}
 {% macro opt(name, value, label, on) %}
 <label class="filter-opt"><input type="checkbox" name="{{ name }}" value="{{ value }}" {% if on %}checked{% endif %}><span>{{ label }}</span></label>
@@ -97,6 +98,11 @@
         {% if plans %}
         <fieldset class="filter-group"><legend>{{ _("Plan") }}</legend><div class="filter-opts">
           {% for p in plans %}{{ opt("plan", p.id, p.name, p.id in audience.plans) }}{% endfor %}
+        </div></fieldset>
+        {% endif %}
+        {% if labels %}
+        <fieldset class="filter-group"><legend>{{ _("Labels") }}</legend><div class="filter-opts">
+          {% for l in labels %}{{ opt("label", l.id, l.name, l.id in audience.labels) }}{% endfor %}
         </div></fieldset>
         {% endif %}
         {% if managers %}

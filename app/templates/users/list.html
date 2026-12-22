@@ -81,7 +81,14 @@
   <span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
   <span class="flex-1 min-w-[14rem]">
     <strong>{{ _("Users without an active subscription (%(n)d):") % {'n': needs_sub|length} }}</strong>
+    {% if not can_add_friends -%}
     {% for u in needs_sub[:3] %}<a href="/users/{{ u.id }}/subscription" class="font-medium">{{ u.real_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    {%- else -%}
+    <span class="flex flex-wrap gap-x-5 gap-y-1.5 my-1.5">
+      {% for u in needs_sub[:3] %}<span class="inline-flex flex-wrap items-center gap-2"><a href="/users/{{ u.id }}/subscription" class="font-medium">{{ u.real_name }}</a>
+        {% with next = "/users" %}{% include "users/_friends.html" %}{% endwith %}</span>{% endfor %}
+    </span>
+    {%- endif %}
     {%- if needs_sub|length > 3 %} {{ _("+%(n)d more") % {'n': needs_sub|length - 3} }}{% endif %}
     <small class="block text-on-surface-variant">{{ _("Assign a plan and a manager so they enter the billing lifecycle.") }}</small>
   </span>
@@ -146,8 +153,8 @@
       {#- Each group filters one data-* attribute of the rows; several ticks in
           a group mean "any of these". The number is how many users the
           option would show with every other filter as it is. -#}
-      {% macro facet(key, title) -%}
-      <fieldset class="filter-group" data-facet="{{ key }}" data-title="{{ title }}">
+      {% macro facet(key, title, multi=false) -%}
+      <fieldset class="filter-group" data-facet="{{ key }}" data-title="{{ title }}"{% if multi %} data-multi{% endif %}>
         <legend>{{ title }}</legend>
         <div class="filter-opts">{{ caller() }}</div>
       </fieldset>
@@ -167,6 +174,11 @@
       {% if plans_in_use %}
       {% call facet('plan', _("Plan")) %}
         {% for p in plans_in_use %}{{ opt(p|lower, p) }}{% endfor %}
+      {% endcall %}
+      {% endif %}
+      {% if labels %}
+      {% call facet('labels', _("Labels"), multi=true) %}
+        {% for l in labels %}{{ opt(l.id, l.name) }}{% endfor %}{{ opt('', _("— none —")) }}
       {% endcall %}
       {% endif %}
       {% if can_assign_manager %}
@@ -210,7 +222,7 @@
     {% set st = states[u.id] %}
     <tr class="border-b border-outline-variant/60 last:border-0 hover:bg-surface-container-high/40 transition-colors cursor-pointer"
         data-href="/users/{{ u.id }}/subscription"
-        {% if u.id in selectable %}data-id="{{ u.id }}"{% endif %}{% if u.id in remindable %} data-remind{% endif %}
+        {% if u.id in selectable %}data-id="{{ u.id }}"{% endif %}{% if u.id in remindable %} data-remind{% endif %}{% if u.id in friendable %} data-nosub{% endif %}
         data-name="{{ u.real_name|lower }}"
         data-email="{{ (u.plex_email or '')|lower }} {{ (u.effective_notify_email or '')|lower }} {{ (u.plex_username or '')|lower }}"
         data-role="{{ u.role.value }}"
@@ -219,6 +231,7 @@
         data-status="{{ 'off' if not u.is_active else ('suspended' if u.access_suspended else 'active') }}"
         data-sub="{{ 'active' if (info and info['_active']) else ('expired' if info else 'none') }}"
         data-manager="{{ managers_by_id.get(u.manager_id, '')|lower }}"
+        data-labels="{{ user_labels.get(u.id, [])|map(attribute='id')|join(' ') }}"
         data-plan="{{ (info.plan if info else '')|lower }}"
         data-expcat="{{ info.cat if info else 'none' }}"
         data-expts="{{ info.expiry.strftime('%Y-%m-%d') if (info and info.expiry) else ('9999' if (info and info.cat == 'unlimited') else '') }}">
@@ -232,6 +245,7 @@
               {% if u.role.value != 'user' %}<span class="role-chip">{{ u.role.value }}</span>{% endif %}
             </span>
             {% if u.plex_username %}<span class="account-handle truncate">@{{ u.plex_username }}</span>{% endif %}
+            {% if u.id in user_labels %}<span class="flex flex-wrap gap-1 mt-0.5">{% for l in user_labels[u.id] %}<span class="label-chip label-chip--sm">{{ l.name }}</span>{% endfor %}</span>{% endif %}
           </span>
         </div>
       </td>
@@ -300,6 +314,7 @@
       data-status="{{ 'off' if not u.is_active else ('suspended' if u.access_suspended else 'active') }}"
       data-sub="{{ 'active' if (info and info['_active']) else ('expired' if info else 'none') }}"
       data-manager="{{ managers_by_id.get(u.manager_id, '')|lower }}"
+        data-labels="{{ user_labels.get(u.id, [])|map(attribute='id')|join(' ') }}"
       data-plan="{{ (info.plan if info else '')|lower }}"
       data-expcat="{{ info.cat if info else 'none' }}"
       data-expts="{{ info.expiry.strftime('%Y-%m-%d') if (info and info.expiry) else ('9999' if (info and info.cat == 'unlimited') else '') }}">
@@ -319,6 +334,7 @@
         <span class="block text-xs text-on-surface-variant truncate">
           {%- if u.role.value != 'user' %}{{ u.role.value }}{% else %}{{ info.plan if info else _("No plan") }}{% endif %}
           {%- if u.plex_username %} · <span class="font-mono">@{{ u.plex_username }}</span>{% endif %}</span>
+        {% if u.id in user_labels %}<span class="flex flex-wrap gap-1 mt-1">{% for l in user_labels[u.id] %}<span class="label-chip label-chip--sm">{{ l.name }}</span>{% endfor %}</span>{% endif %}
         {% if info %}<span class="block mt-1.5">{{ expiry_bar(info) }}</span>{% endif %}
       </span>
     </a>
@@ -365,10 +381,46 @@
     <button type="button" class="filters-btn" data-bulk="bulkManager">
       <span class="material-symbols-outlined text-base" aria-hidden="true">supervisor_account</span>{{ _("Manager") }}</button>
     {% endif %}
+    <button type="button" class="filters-btn" data-bulk="bulkLabel">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">sell</span>{{ _("Label") }}</button>
+    {% if can_add_friends %}
+    <button type="button" class="filters-btn" data-bulk="bulkFriends">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">family_restroom</span>{{ _("Friends and family?") }}</button>
+    {% endif %}
   </span>
 </div>
 
-<dialog id="bulkRemind" class="bulk-dialog" aria-labelledby="bulkRemindTitle">
+<dialog id="bulkLabel" class="bulk-dialog" aria-labelledby="bulkLabelTitle">
+  <form method="post" action="/users/bulk/label">
+    <h3 id="bulkLabelTitle">{{ _("Label") }}</h3>
+    <p data-tpl="{{ _('Users selected: {n}.') }}" data-n="all"></p>
+    <div class="flex flex-wrap gap-2 mb-3">
+      <label class="filter-opt"><input type="radio" name="mode" value="add" checked><span>{{ _("Add") }}</span></label>
+      <label class="filter-opt"><input type="radio" name="mode" value="remove"><span>{{ _("Remove") }}</span></label>
+    </div>
+    <input type="text" name="label" required maxlength="30" list="knownLabels" autocomplete="off" class="form-input"
+           placeholder="{{ _('e.g. colleagues, gym') }}" aria-label="{{ _('Label') }}">
+    <datalist id="knownLabels">{% for l in labels %}<option value="{{ l.name }}"></option>{% endfor %}</datalist>
+    <div class="bulk-dialog__foot">
+      <button type="button" data-close class="btn-sm h-11 border border-outline-variant text-on-surface-variant">{{ _("Cancel") }}</button>
+      <button type="submit" class="btn-primary h-11">{{ _("Save") }}</button>
+    </div>
+  </form>
+</dialog>
+{% if can_add_friends %}
+<dialog id="bulkFriends" class="bulk-dialog" data-test="nosub" aria-labelledby="bulkFriendsTitle">
+  <form method="post" action="/users/bulk/friends">
+    <h3 id="bulkFriendsTitle">{{ _("Friends and family?") }}</h3>
+    <p data-tpl="{{ _('Users who will get free access with no expiry: {n}.') }}" data-n="yes"></p>
+    <p class="text-on-surface-variant" data-tpl="{{ _('Skipped, they already have a plan: {n}.') }}" data-n="no"></p>
+    <div class="bulk-dialog__foot">
+      <button type="button" data-close class="btn-sm h-11 border border-outline-variant text-on-surface-variant">{{ _("Cancel") }}</button>
+      <button type="submit" class="btn-primary h-11">{{ _("Confirm") }}</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+<dialog id="bulkRemind" class="bulk-dialog" data-test="remind" aria-labelledby="bulkRemindTitle">
   <form method="post" action="/users/bulk/remind">
     <h3 id="bulkRemindTitle">{{ _("Send reminder") }}</h3>
     <p data-tpl="{{ _('Users who will get a message about their own expiry date: {n}.') }}" data-n="yes"></p>
@@ -420,9 +472,11 @@
   if (!tbody) return;
   // One entry per filter group in the sheet: its data-* key, title, boxes.
   const facets = Array.from(dialog.querySelectorAll('[data-facet]')).map(fs => ({
-    key: fs.dataset.facet, title: fs.dataset.title,
+    key: fs.dataset.facet, title: fs.dataset.title, multi: 'multi' in fs.dataset,
     boxes: Array.from(fs.querySelectorAll('input[type="checkbox"]')),
   }));
+  // A user has one value per filter, except labels: ids separated by spaces.
+  const valuesOf = (d, f) => f.multi ? (d[f.key] || '').split(' ') : [d[f.key] || ''];
   const picked = f => f.boxes.filter(b => b.checked).map(b => b.value);
   const cardsList = document.getElementById('usersCards');
   // cards[i] is the mobile card of rows[i]; sort() reorders both together.
@@ -453,7 +507,7 @@
     return facets.every(f => {
       if (f === skip) return true;
       const vals = picked(f);
-      return !vals.length || vals.includes(d[f.key] || '');
+      return !vals.length || valuesOf(d, f).some(v => vals.includes(v));
     });
   }
   function renderChips() {
@@ -475,7 +529,7 @@
     facets.forEach(f => {
       const base = rows.filter(tr => passes(tr.dataset, q, f));
       f.boxes.forEach(box => {
-        const n = base.filter(tr => (tr.dataset[f.key] || '') === box.value).length;
+        const n = base.filter(tr => valuesOf(tr.dataset, f).includes(box.value)).length;
         box.nextElementSibling.querySelector('[data-n]').textContent = n;
         box.disabled = !n && !box.checked;
       });
@@ -574,7 +628,8 @@
     });
     bar.querySelectorAll('[data-bulk]').forEach(b => b.addEventListener('click', () => {
       const dlg = document.getElementById(b.dataset.bulk), form = dlg.querySelector('form');
-      const yes = rows.filter(tr => sel.has(tr.dataset.id) && 'remind' in tr.dataset).length;
+      const test = dlg.dataset.test;  // what a user needs for the action to apply
+      const yes = rows.filter(tr => sel.has(tr.dataset.id) && test in tr.dataset).length;
       const n = { all: sel.size, yes: yes, no: sel.size - yes };
       dlg.querySelectorAll('[data-tpl]').forEach(p => {
         p.textContent = p.dataset.tpl.replace('{n}', n[p.dataset.n]);
@@ -586,7 +641,7 @@
         i.type = 'hidden'; i.name = 'ids'; i.value = id;
         form.appendChild(i);
       });
-      form.querySelector('[type="submit"]').disabled = dlg.id === 'bulkRemind' && !yes;
+      form.querySelector('[type="submit"]').disabled = !!test && !yes;
       dlg.showModal();
     }));
     document.querySelectorAll('.bulk-dialog').forEach(dlg => {
