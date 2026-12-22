@@ -24,6 +24,8 @@ _ACTION_LABELS = {
     "login_lockout": N_("login locked out (too many failed attempts)"),
     "send_reminder": N_("manually sent an expiry reminder"),
     "update_profile": N_("updated their profile"),
+    "push_on": N_("turned on push notifications on a device"),
+    "push_off": N_("turned off push notifications on a device"),
     "unsubscribe_email": N_("turned off email notifications from an email link"),
     "change_password": N_("changed their password"),
     "enable_mfa": N_("turned on two-step verification"),
@@ -292,6 +294,7 @@ _NTYPE_LABELS = {
     "renewal_paid": N_("payment confirmation"),
     "broadcast": N_("broadcast"),
     "invite": N_("invite"),
+    "job_problem": N_("background job problem"),
     "expiry_7d": N_("expiry reminder"),
     "expiry_3d": N_("expiry reminder"),
     "expiry_1d": N_("expiry reminder"),
@@ -313,6 +316,7 @@ _FILTER_NTYPES = (
     NotificationType.renewal_paid,
     NotificationType.broadcast,
     NotificationType.invite,
+    NotificationType.job_problem,
 )
 
 

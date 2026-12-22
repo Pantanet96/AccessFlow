@@ -58,6 +58,15 @@ def gettext(message: str) -> str:
     return _load(get_current_locale()).gettext(message)
 
 
+def translate(message: str, locale: str) -> str:
+    """In a given language, for messages to someone other than the viewer."""
+    return _load(locale).gettext(message)
+
+
+def format_day(day, locale: str) -> str:
+    return day.strftime("%d-%m-%Y" if locale == "it" else "%Y-%m-%d")
+
+
 def N_(message: str) -> str:
     """Mark a literal for extraction without translating it here.
 

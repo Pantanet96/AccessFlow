@@ -21,6 +21,7 @@ from app.routers import invites as invites_router
 from app.routers import plans as plans_router
 from app.routers import audit as audit_router
 from app.routers import profile as profile_router
+from app.routers import push as push_router
 from app.routers import reports as reports_router
 from app.routers import unsubscribe as unsubscribe_router
 from app.routers import settings as settings_router
@@ -238,6 +239,7 @@ def create_app() -> FastAPI:
     app.include_router(plans_router.router)
     app.include_router(settings_router.router)
     app.include_router(profile_router.router)
+    app.include_router(push_router.router)
     app.include_router(unsubscribe_router.router)
     app.include_router(audit_router.router)
     app.include_router(tutorial_router.router)
@@ -246,8 +248,8 @@ def create_app() -> FastAPI:
     # an app (home-screen icon, opens standalone, no browser bars). A route
     # rather than a static file so the bar colour follows the colour theme
     # picked in Settings. Public on purpose: browsers fetch it without
-    # cookies. No service worker: installability no longer needs one, and
-    # caching logged-in pages offline is exactly what this app must not do.
+    # cookies. The service worker (/sw.js) only handles push: caching
+    # logged-in pages offline is exactly what this app must not do.
     @app.get("/manifest.webmanifest", include_in_schema=False)
     def web_manifest():
         from fastapi.responses import JSONResponse

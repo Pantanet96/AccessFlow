@@ -13,7 +13,7 @@ from app.db import get_session
 from app.security import safe_next_url
 from app.i18n import gettext as _
 from app.models import AppUser, Broadcast, NotificationLog, Plan, Role
-from app.services import audit
+from app.services import audit, push
 from app.services import broadcast as broadcast_svc
 from app.services import users as users_svc
 from app.templating import templates
@@ -46,7 +46,8 @@ def _fingerprint(users: list[AppUser]) -> str:
 
 
 def _confirm(request, viewer, session, message, audience, users, **extra):
-    reach = {u.id: [c.value for c in broadcast_svc.channels(u)] for u in users}
+    push_ids = push.reachable(session)
+    reach = {u.id: [c.value for c in broadcast_svc.channels(u, push_ids)] for u in users}
     return _page(
         request, viewer, session, message=message, audience=audience,
         confirm={
@@ -54,6 +55,7 @@ def _confirm(request, viewer, session, message, audience, users, **extra):
             "reach": reach,
             "email": sum("email" in r for r in reach.values()),
             "telegram": sum("telegram" in r for r in reach.values()),
+            "push": sum("push" in r for r in reach.values()),
             "banner_only": sum(not r for r in reach.values()),
             "email_off": not runtime_config.smtp_config()["host"],
             "telegram_off": not runtime_config.telegram_config()["token"],

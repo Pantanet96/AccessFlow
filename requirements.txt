@@ -20,6 +20,7 @@ cryptography==50.0.2
 python-multipart==0.0.34
 segno==1.6.6  # QR code for the two-step verification setup (pure Python, no deps)
 httpx==0.29.0
+http_ece==1.2.3  # Web Push payload encryption (one file, needs only cryptography)
 
 # Dropped: aiosmtplib — it was unused (mail_service uses stdlib smtplib), so
 # removing it also removes CVE-2026-53533 from the tree.

@@ -14,6 +14,7 @@ from app.security import hash_password, password_problem, verify_password
 from app.services import (
     audit,
     overseerr_service,
+    push,
     telegram_service,
     users as users_svc,
 )
@@ -157,9 +158,11 @@ def profile_form(
         "mfa_message": mfa_message,
         "mfa_error": mfa_error,
     }
-    if user.password_hash:
-        # Own short session: this handler is also called directly (no Depends).
-        with Session(engine) as s:
+    # Own short session: this handler is also called directly (no Depends).
+    with Session(engine) as s:
+        ctx["push_devices"] = push.devices(s, user.id)
+        s.expunge_all()
+        if user.password_hash:
             ctx["mfa_enabled"] = mfa.enabled(s, user.id)
             ctx["mfa_recovery_left"] = mfa.recovery_left(s, user.id)
     ctx.update(_overseerr_sync_ctx(user))
@@ -204,6 +207,7 @@ def profile_password(
         # Invalidate every existing session cookie (a changed password should log
         # out other devices / any stolen cookie); re-issue one for THIS session.
         user.session_gen = (user.session_gen or 0) + 1
+        push.pause_all(session, user.id)
         session.add(user)
         session.commit()
         audit.record(session, user.id, "change_password", "app_user", user.id)
@@ -274,6 +278,7 @@ def profile_mfa_enable(
     throttle.reset(tkey, tip)
     # Log out every other session: one may be the reason MFA is going on.
     user.session_gen = (user.session_gen or 0) + 1
+    push.pause_all(session, user.id)
     session.add(user)
     session.commit()
     audit.record(session, user.id, "enable_mfa", "app_user", user.id)

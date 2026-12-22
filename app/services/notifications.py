@@ -27,7 +27,14 @@ from app.models import (
     local_date,
     utcnow,
 )
-from app.services import job_runs, mail_service, telegram_service, unsubscribe
+from app.services import (
+    job_runs,
+    mail_service,
+    push,
+    push_texts,
+    telegram_service,
+    unsubscribe,
+)
 from app.services.notification_templates import render_email, render_telegram
 
 _TG = "MarkdownV2"  # templates emit MarkdownV2; dynamic values escaped via |tg
@@ -175,6 +182,23 @@ def _send_telegram(session, *, recipient, sub_id, ntype, dedup_key, type_, ctx) 
     )
 
 
+def _send_push(session, *, recipient, sub_id, ntype, dedup_key, type_, ctx) -> bool:
+    """On every device the recipient turned on; one log row for all of them."""
+    return _send_deduped(
+        session,
+        recipient_id=recipient.id,
+        sub_id=sub_id,
+        ntype=ntype,
+        channel=NotificationChannel.push,
+        dedup_key=dedup_key,
+        sender=lambda: push.send_to_user(
+            session, recipient.id, push_texts.payload(type_, recipient.locale, ctx)),
+    )
+
+
+_CHANNELS = (("email", _send_email), ("telegram", _send_telegram), ("push", _send_push))
+
+
 def _expiry_ctx(user: AppUser, plan: Plan, exp: str, days: int) -> dict:
     """Context shared by user_expiry / user_overdue (send + content preview)."""
     grace_left = user.grace_days + days    # days <= 0 when overdue
@@ -212,6 +236,10 @@ def notify_expiry(
     _send_telegram(
         session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,
         dedup_key=f"{tag}:{sub.id}:{step}:{exp}:user:telegram", ctx=uctx,
+    )
+    _send_push(
+        session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,
+        dedup_key=f"{tag}:{sub.id}:{step}:{exp}:user:push", ctx=uctx,
     )
     # NB: managers are NOT pinged per-user here anymore — that spammed them once
     # per user per reminder day. They get a consolidated weekly digest instead
@@ -349,6 +377,11 @@ def run_manager_digests(session, today=None) -> int:
                 ntype=NotificationType.manager_digest, type_="manager_digest",
                 dedup_key=f"digest:{mid}:{period}:telegram", ctx=ctx,
             )
+            sent += _send_push(
+                session, recipient=mgr, sub_id=None,
+                ntype=NotificationType.manager_digest, type_="manager_digest",
+                dedup_key=f"digest:{mid}:{period}:push", ctx=ctx,
+            )
     return sent
 
 
@@ -359,6 +392,7 @@ def _trial_removal_ctx(recipient: AppUser, row: dict) -> dict:
     return {
         "name": recipient.real_name,
         "user_name": row["user"].real_name,
+        "user_id": row["user"].id,
         "plan_name": row["plan"].name,
         "expiry_date": local_date(row["sub"].expiry_at).isoformat(),
         "days": row["days_over"],
@@ -394,7 +428,7 @@ def run_trial_removal_reminders(session: Session, today: datetime | None = None)
             exp = local_date(sub.expiry_at).isoformat()
             for rcpt in _trial_removal_recipients(session, row["user"]):
                 ctx = _trial_removal_ctx(rcpt, row)
-                for channel, send in (("email", _send_email), ("telegram", _send_telegram)):
+                for channel, send in _CHANNELS:
                     sent += send(
                         session, recipient=rcpt, sub_id=sub.id,
                         ntype=NotificationType.trial_removal,
@@ -506,7 +540,7 @@ def _notify_renewal(session, renewal, recipients, ntype, type_, key) -> int:
     with mail_service.bulk_session():
         for rcpt in recipients(user):
             ctx = _renewal_ctx(rcpt, user, plan, sub, renewal)
-            for channel, send in (("email", _send_email), ("telegram", _send_telegram)):
+            for channel, send in _CHANNELS:
                 sent += send(
                     session, recipient=rcpt, sub_id=sub.id, ntype=ntype, type_=type_,
                     dedup_key=f"{key(sub)}:{rcpt.id}:{channel}", ctx=ctx,
@@ -616,7 +650,44 @@ def notify_expiry_manual(session: Session, sub: Subscription) -> int:
         session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,
         dedup_key=f"{tag}:{sub.id}:manual:{stamp}:{exp}:user:telegram", ctx=ctx,
     )
+    sent += _send_push(
+        session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,
+        dedup_key=f"{tag}:{sub.id}:manual:{stamp}:{exp}:user:push", ctx=ctx,
+    )
     return sent
+
+
+# ---- Background job that went wrong: superadmins, push only ----
+
+def _job_problem_ctx(job_id: str, locale: str) -> dict:
+    from app import i18n
+    from app.scheduler import job_by_id
+
+    job = job_by_id(job_id)
+    return {"job": i18n.translate(job["label"], locale) if job else job_id}
+
+
+def notify_job_problem(job_id: str, status: str) -> None:
+    """At most one a day per job: some run every few hours. Never raises."""
+    from app.db import engine
+
+    type_ = {job_runs.FAILED: "job_failed", job_runs.PARTIAL: "job_partial"}.get(status)
+    if type_ is None:
+        return
+    try:
+        with Session(engine) as session:
+            for user in session.exec(
+                select(AppUser).where(AppUser.role == Role.superadmin)
+                .where(AppUser.is_active.is_(True))
+            ).all():
+                _send_push(
+                    session, recipient=user, sub_id=None,
+                    ntype=NotificationType.job_problem, type_=type_,
+                    dedup_key=f"{type_}:{job_id}:{local_date(utcnow())}:{user.id}:push",
+                    ctx=_job_problem_ctx(job_id, user.locale),
+                )
+    except Exception:  # noqa: BLE001 - the outcome is on the home page anyway
+        log.exception("job problem push failed (job=%s)", job_id)
 
 
 # ---- Retention: prune old notification_log rows (admin-configured) ----

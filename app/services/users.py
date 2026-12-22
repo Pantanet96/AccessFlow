@@ -14,6 +14,7 @@ from app.models import (
     local_date,
     utcnow,
 )
+from app.services import push
 from app.services.user_status import expiry_meta
 
 _VALID_LOCALES = ("it", "en")
@@ -85,6 +86,7 @@ def soft_delete(session: Session, user: AppUser) -> None:
     # would otherwise make every pre-deletion session valid again.
     user.session_gen = (user.session_gen or 0) + 1
     session.add(user)
+    push.remove_all(session, user.id)
     # Nothing left to bill or remind: the expiry scan, reports and /requests
     # key on the subscription, not on is_active.
     subs = session.exec(
