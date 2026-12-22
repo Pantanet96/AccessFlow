@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 
 from sqlmodel import select
@@ -85,7 +86,7 @@ def test_older_pages_keep_the_filters(client, db_session, login_as, monkeypatch)
     last = client.get(f"/audit?action=edit_plan&before={ids[2]}").text
     assert last.count('class="audit-item"') == 2
     # Exactly the last page: no further "older" link.
-    assert "&amp;before=" not in last
+    assert not re.search(r'href="[^"]*before=', last)
 
 
 def test_no_match_message_and_moderator_stays_out(client, db_session, login_as):
