@@ -1,6 +1,7 @@
 """The people × libraries table: who sees what, and changes for several people.
 
-It shows what AccessFlow shares (own list -> plan -> default), not a live read
+It shows what AccessFlow shares (own list -> plan -> default; temporary libraries
+are marked, not ticked), not a live read
 of every share on Plex, which takes seconds per person. The daily sync keeps the
 two equal.
 """
@@ -24,7 +25,7 @@ def _sets(session: Session, user: AppUser, live: list[str]) -> tuple[set[str], s
     """(libraries they have, the ones of their plan, nobody ever chose them)."""
     everything = set(live)
     plan = access_service.plan_libraries(session, user)
-    own = access_service.libraries_for(session, user)
+    own = access_service.own_libraries(session, user)
     # An empty list means "all of them", on Plex too.
     return (set(own) & everything if own else everything,
             set(plan) & everything if plan else everything, not own)
@@ -38,19 +39,21 @@ def rows(session: Session, viewer: AppUser, live: list[str]) -> list[dict]:
         have, plan, unset = _sets(session, u, live)
         sub = info.get(u.id)
         out.append({"user": u, "state": user_state(u, sub), "plan": sub["plan"] if sub else None,
-                    "have": have, "plan_set": plan, "unset": unset})
+                    "have": have, "plan_set": plan, "unset": unset,
+                    "temp": {t.title: t.until.isoformat()
+                             for t in access_service.temporary(session, u.id)}})
     return out
 
 
 def change(
     session: Session, actor: AppUser, wanted: dict[int, dict[str, bool]], live: list[str]
-) -> tuple[dict[int, list[str]], int]:
+) -> tuple[list[int], int]:
     """Give (True) or take (False) libraries, per user id. Anything not named
     stays as it is now, so two admins don't undo each other.
 
-    Returns ({user_id: titles to share on Plex}, people left alone because
+    Returns (ids of the people changed, how many were left alone because
     nothing would have stayed)."""
-    changed, refused = {}, 0
+    changed, refused = [], 0
     for u in _people(session, actor):
         asked = {t: on for t, on in wanted.get(u.id, {}).items() if t in live}
         if not asked:
@@ -66,15 +69,15 @@ def change(
         access_service.set_libraries(session, u, titles)
         audit.record(session, actor.id, "set_libraries", "app_user", u.id,
                      {"given": sorted(new - have), "taken": sorted(have - new)})
-        changed[u.id] = titles
+        changed.append(u.id)
     return changed, refused
 
 
-def send_to_plex(changed: dict[int, list[str]]) -> None:
+def send_to_plex(changed: list[int]) -> None:
     """After the response: a few seconds per person."""
     from app.db import engine
 
     with Session(engine) as session:
         for user in session.exec(select(AppUser).where(AppUser.id.in_(changed))).all():
-            access_service.share_libraries(user, changed[user.id])
+            access_service.share_libraries(session, user)
 

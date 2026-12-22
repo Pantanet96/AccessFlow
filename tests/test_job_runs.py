@@ -116,7 +116,7 @@ def test_every_stage_has_a_label():
     import re
 
     stages = re.findall(r'\("(\w+)", \w+\)', inspect.getsource(sched._run_expiry_scan))
-    assert len(stages) == 7
+    assert len(stages) == 9
     assert set(stages) <= set(job_runs.KINDS)
 
 

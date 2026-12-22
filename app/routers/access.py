@@ -1,12 +1,14 @@
 """Access lifecycle actions: suspend / reactivate / remove-from-plex / grace / libraries."""
+from datetime import date
+
 from fastapi import APIRouter, Depends, Form, HTTPException, status
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session
 
 from app.auth.deps import require_role
 from app.db import get_session
-from app.models import AppUser, Role
-from app.services import access_service, audit
+from app.models import AppUser, Role, local_date, utcnow
+from app.services import access_service, audit, plex_service, temp_access
 from app.services import users as users_svc
 
 router = APIRouter()
@@ -103,9 +105,45 @@ def set_libraries(
             f"/users/{target.id}/subscription?no_library=1#accesso",
             status_code=status.HTTP_303_SEE_OTHER,
         )
-    before = set(access_service.libraries_for(session, target))
+    before = set(access_service.own_libraries(session, target))
     access_service.apply_libraries(session, target, libraries)
     audit.record(session, viewer.id, "set_libraries", "app_user", user_id,
                  {"given": sorted(set(libraries) - before),
                   "taken": sorted(before - set(libraries))})
     return _redirect(user_id)
+
+
+@router.post("/users/{user_id}/temp-libraries")
+def give_temp_libraries(
+    user_id: int,
+    libraries: list[str] = Form(default=[]),
+    until: str = Form(""),
+    viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
+    session: Session = Depends(get_session),
+):
+    target = _managed_target(session, viewer, user_id)
+    try:
+        last_day = date.fromisoformat(until)
+    except ValueError:
+        last_day = date.min
+    live = {s["title"] for s in plex_service.list_sections_safe()}
+    titles = [t for t in dict.fromkeys(libraries) if t in live]
+    ok = last_day >= local_date(utcnow()) and temp_access.give(
+        session, target, titles, last_day, viewer.id)
+    return RedirectResponse(
+        f"/users/{user_id}/subscription{'' if ok else '?temp_refused=1'}#accesso",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+@router.post("/users/{user_id}/temp-libraries/{row_id}/end")
+def end_temp_library(
+    user_id: int,
+    row_id: int,
+    viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
+    session: Session = Depends(get_session),
+):
+    target = _managed_target(session, viewer, user_id)
+    temp_access.end_now(session, target, row_id, viewer.id)
+    return RedirectResponse(f"/users/{user_id}/subscription#accesso",
+                            status_code=status.HTTP_303_SEE_OTHER)

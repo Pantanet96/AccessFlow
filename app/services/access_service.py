@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from sqlmodel import Session, select
 
 from app import runtime_config
-from app.models import AppUser, Plan, utcnow
+from app.models import AppUser, Plan, TempLibrary, local_date, utcnow
 from app.services import audit, job_runs, overseerr_service, plex_service, settings_store
 from app.services.subscriptions import (
     create_subscription, friends_plan, get_current_subscription,
@@ -39,7 +39,25 @@ def _parse(raw: str | None) -> list[str] | None:
 
 
 def libraries_for(session: Session, user: AppUser) -> list[str]:
-    """Precedence: user override -> current plan's libraries -> global default.
+    """What Plex must share: the normal libraries plus the temporary ones.
+    Empty = all of them, and then there is nothing to add."""
+    own = own_libraries(session, user)
+    if not own:
+        return own
+    return own + [t.title for t in temporary(session, user.id) if t.title not in own]
+
+
+def temporary(session: Session, user_id: int) -> list[TempLibrary]:
+    """The user's temporary libraries still running, first to end first."""
+    return list(session.exec(
+        select(TempLibrary).where(TempLibrary.user_id == user_id)
+        .where(TempLibrary.until >= local_date(utcnow()))
+        .order_by(TempLibrary.until, TempLibrary.title)
+    ).all())
+
+
+def own_libraries(session: Session, user: AppUser) -> list[str]:
+    """The normal ones: user override -> current plan's libraries -> global default.
 
     Current, not active: in the grace period the sub is already `expired`, and
     an active-only lookup fell through to the (often wider) global default."""
@@ -218,23 +236,27 @@ def remove_from_overseerr(user: AppUser) -> None:
 
 def set_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
     """Store the user's own list. The same libraries as the plan means no list
-    of their own: they keep following the plan when it changes."""
+    of their own: they keep following the plan when it changes. A temporary
+    library given for good is no longer temporary."""
     plan = plan_libraries(session, user)
     same = bool(plan) and set(plan) == set(titles)
     user.shared_libraries = None if same else json.dumps(titles)
     session.add(user)
+    for t in temporary(session, user.id):
+        if t.title in titles:
+            session.delete(t)
     session.commit()
 
 
-def share_libraries(user: AppUser, titles: list[str]) -> None:
+def share_libraries(session: Session, user: AppUser) -> None:
     """Best-effort: the daily sync retries what Plex did not take."""
     if user.is_active and not user.access_suspended and user.plex_email:
-        _safe(plex_service.share, user.plex_email, titles)
+        _safe(plex_service.share, user.plex_email, libraries_for(session, user))
 
 
 def apply_libraries(session: Session, user: AppUser, titles: list[str]) -> None:
     set_libraries(session, user, titles)
-    share_libraries(user, titles)
+    share_libraries(session, user)
 
 
 def library_drift(session: Session) -> dict:
@@ -257,6 +279,7 @@ def library_drift(session: Session) -> dict:
         referenced |= set(_parse(plan.libraries) or [])
     for u in session.exec(select(AppUser).where(AppUser.is_active.is_(True))).all():
         referenced |= set(_parse(u.shared_libraries) or [])
+    referenced |= set(session.exec(select(TempLibrary.title)).all())
     # Only flag "new" libraries when SOME explicit config exists; with nothing
     # configured everything is the implicit "all", so there's nothing to add.
     new_on_plex = sorted(live - referenced) if referenced else []
@@ -299,6 +322,10 @@ def prune_stale_refs(session: Session, live: set[str]) -> int:
             u.shared_libraries = json.dumps(res[0])
             session.add(u)
             removed += res[1]
+    for t in session.exec(select(TempLibrary)).all():
+        if t.title not in live:
+            session.delete(t)
+            removed += 1
     if removed:
         session.commit()
     return removed

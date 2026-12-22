@@ -3,6 +3,7 @@ from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
 from pydantic import NaiveDatetime
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 from app.models.enums import (
@@ -267,6 +268,18 @@ class UserLabel(SQLModel, table=True):
 
     user_id: int = Field(foreign_key="app_user.id", primary_key=True)
     label_id: int = Field(foreign_key="label.id", primary_key=True, index=True)
+
+
+class TempLibrary(SQLModel, table=True):
+    """A library on top of the normal ones, up to a day (included, local time).
+    The normal list is never touched, so the end needs nothing put back."""
+    __tablename__ = "temp_library"
+    __table_args__ = (UniqueConstraint("user_id", "title"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="app_user.id", index=True)
+    title: str
+    until: date
 
 
 class AuditLog(SQLModel, table=True):

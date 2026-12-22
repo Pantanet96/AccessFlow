@@ -111,6 +111,10 @@ needed from the Plans page — there are no predefined ones.
      The highlighted boxes differ from the plan, and one click on the row goes back to it.
      At least one library must stay; to take them all away, suspend the access. The table
      shows what AccessFlow shares: a change made directly on Plex is not listed here.
+   - **Temporary access** (user page, **Access** tab, admins only) gives extra libraries up
+     to a day, included. The daily check takes them away the day after, and tries again if
+     Plex does not answer. The person gets a notice 3 days before the end (at the next daily
+     check, if fewer are left). Ticking the library in the normal list makes it permanent.
 
 **7. Use it as an app**
    - Everyone (staff and users) can install the site on their phone or computer:

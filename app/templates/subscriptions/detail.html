@@ -396,6 +396,51 @@
       <div><button type="submit" class="btn-outline">{{ _("Save libraries") }}</button></div>
     </form>
   </div>
+
+  <div class="panel-card">
+    <h3 class="panel-card__title">{{ _("Temporary access") }}</h3>
+    <p class="m-0 text-sm text-on-surface-variant">{{ _("Extra libraries up to a date, on top of the ones above. They are taken away on their own, and the person is told 3 days before.") }}</p>
+    {% if temp_refused %}
+    <p class="m-0 text-sm text-status-expired" role="alert">{{ _("Not given: choose at least one library they don't have yet and a day from today on.") }}</p>
+    {% endif %}
+    {% if temp_libraries %}
+    <ul class="temp-list">
+      {% for t in temp_libraries %}
+      <li>
+        <span class="min-w-0 break-words"><strong class="font-semibold text-on-surface">{{ t.title }}</strong>
+          <span class="block text-xs text-text-muted">{{ _("until %(date)s included") % {'date': t.until.isoformat() | localize} }}</span></span>
+        <form method="post" action="/users/{{ target.id }}/temp-libraries/{{ t.id }}/end" class="m-0">
+          <button type="submit" class="ask-chip" aria-label="{{ _('End now') }}: {{ t.title }}">{{ _("End now") }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% set missing = sections | rejectattr('title', 'in', user_libraries) | list %}
+    {% if missing %}
+    <form method="post" action="/users/{{ target.id }}/temp-libraries" class="flex flex-col gap-gap-md">
+      <fieldset class="m-0 p-0 border-0">
+        <legend class="sr-only">{{ _("Libraries to give until a date") }}</legend>
+        <div class="flex flex-wrap gap-gap-sm">
+          {% for s in missing %}
+          <label class="lib-chip">
+            <input type="checkbox" name="libraries" value="{{ s.title }}" autocomplete="off" class="accent-primary-container"> {{ s.title }}
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="field-row">
+        <label class="field">{{ _("Last day") }}
+          <input type="date" name="until" required min="{{ today }}">
+        </label>
+        <button type="submit" class="btn-outline">{{ _("Give until that day") }}</button>
+      </div>
+      {% if temp_libraries %}<p class="field-row__hint m-0">{{ _("To move the end of one already given, tick it again with the new day.") }}</p>{% endif %}
+    </form>
+    {% else %}
+    <p class="m-0 text-sm text-on-surface-variant">{{ _("They already have every library.") }}</p>
+    {% endif %}
+  </div>
   {% endif %}
 </section>
 

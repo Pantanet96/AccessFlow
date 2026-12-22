@@ -35,9 +35,12 @@ def _run_expiry_scan() -> str | None:
     from app.services.notifications import (
         prune_old_notifications,
         run_expiry_scan,
+        run_library_end_reminders,
         run_manager_digests,
         run_trial_removal_reminders,
     )
+
+    from app.services.temp_access import end_lapsed
 
     log = logging.getLogger("pum.scheduler")
     # Isolate each stage: a failure in one (e.g. a Plex/SMTP hiccup) must NOT skip
@@ -47,9 +50,13 @@ def _run_expiry_scan() -> str | None:
         ("expiry_scan", run_expiry_scan),
         # Auto-suspend users expired beyond their grace period (Plex + Overseerr).
         ("reconcile", reconcile_all),
+        # Temporary libraries past their last day; the sync below takes them off Plex.
+        ("temp_libraries", end_lapsed),
         # Re-apply configured libraries to active users (propagates plan/default
         # changes; drops titles deleted on Plex). Never auto-shares new libraries.
         ("resync_libraries", resync_libraries),
+        # Tell users their temporary libraries are about to end.
+        ("library_end_reminders", run_library_end_reminders),
         # Pending invites past their 30 days: expire + withdraw the Plex share.
         ("expire_invites", expire_invites),
         # Weekly per-manager collect digest (only fires on each manager's weekday).

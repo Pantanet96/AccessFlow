@@ -29,6 +29,8 @@ _ACTIONS = {
     "reactivate_access": (ACCESS, "lock_open"),
     "remove_from_plex": (ACCESS, "person_remove"),
     "set_libraries": (ACCESS, "video_library"),
+    "temp_libraries": (ACCESS, "more_time"),
+    "temp_libraries_end": (ACCESS, "timer_off"),
     "assign_manager": (ACCESS, "supervisor_account"),
     "change_role": (ACCESS, "badge"),
     "delete_user": (ACCESS, "delete"),

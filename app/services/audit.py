@@ -42,6 +42,8 @@ _ACTION_LABELS = {
     "reactivate_access": N_("reactivated access"),
     "remove_from_plex": N_("removed from Plex"),
     "set_libraries": N_("changed shared libraries"),
+    "temp_libraries": N_("gave a library until a date"),
+    "temp_libraries_end": N_("ended a temporary library"),
     "set_grace": N_("changed grace days"),
     "assign_manager": N_("assigned a manager"),
     "change_role": N_("changed the role"),
@@ -133,6 +135,10 @@ def _detail_summary(action: str, detail: dict | None) -> str:
     if action == "set_libraries":
         return ", ".join([f"+ {t}" for t in detail.get("given", [])]
                          + [f"− {t}" for t in detail.get("taken", [])])
+    if action in ("temp_libraries", "temp_libraries_end"):
+        titles = ", ".join(detail.get("titles", []))
+        until = detail.get("until")
+        return f"{titles} → {localize_iso(until, get_current_locale())}" if until else titles
     if action in ("add_label", "remove_label"):
         return detail.get("label", "")
     if action in ("create_plan", "edit_plan"):
@@ -305,6 +311,7 @@ _NTYPE_LABELS = {
     "trial_removal": N_("lapsed trial: remove from server"),
     "renewal_request": N_("renewal request"),
     "renewal_paid": N_("payment confirmation"),
+    "library_end": N_("temporary library about to end"),
     "broadcast": N_("broadcast"),
     "invite": N_("invite"),
     "job_problem": N_("background job problem"),
@@ -327,6 +334,7 @@ _FILTER_NTYPES = (
     NotificationType.trial_removal,
     NotificationType.renewal_request,
     NotificationType.renewal_paid,
+    NotificationType.library_end,
     NotificationType.broadcast,
     NotificationType.invite,
     NotificationType.job_problem,

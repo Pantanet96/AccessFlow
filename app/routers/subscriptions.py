@@ -99,12 +99,15 @@ def subscription_detail(
     )
     roles = [r for r in Role if r != Role.superadmin]
     sections = []
-    user_libraries = []
+    user_libraries, temp_libraries = [], []
     if is_admin:
         from app.services import access_service, plex_service
 
         sections = plex_service.list_sections_safe()
-        user_libraries = access_service.libraries_for(session, target)
+        # An empty list means all of them: show it as it is on Plex.
+        user_libraries = (access_service.own_libraries(session, target)
+                          or [s["title"] for s in sections])
+        temp_libraries = access_service.temporary(session, target.id)
     meta = (
         expiry_meta(sub.start_at, sub.expiry_at, local_date(utcnow())) if sub else None
     )
@@ -146,7 +149,9 @@ def subscription_detail(
                 can_change_any and sub is None and target.is_active
                 and target.role == Role.user and sub_svc.friends_plan(session) is not None
             ),
-            "lib_count": (len(user_libraries), len(sections)) if sections else None,
+            "lib_count": (
+                sum(s["title"] in {*user_libraries, *(t.title for t in temp_libraries)}
+                    for s in sections), len(sections)) if sections else None,
             "sub": sub,
             "plan": plan,
             "renewals": renewals,
@@ -161,6 +166,8 @@ def subscription_detail(
             "can_remind": can_remind,
             "reminder_sent": reminder_sent,
             "suspend_failed": suspend_failed,
+            "temp_refused": bool(request.query_params.get("temp_refused")),
+            "today": local_date(utcnow()).isoformat(),
             "no_library": bool(request.query_params.get("no_library")),
             "can_change_paid": can_change_paid,
             "can_change_any": can_change_any,
@@ -175,6 +182,7 @@ def subscription_detail(
             "roles": roles,
             "sections": sections,
             "user_libraries": user_libraries,
+            "temp_libraries": temp_libraries,
             "plan_by_id": {p.id: p for p in sub_svc.list_plans(session, only_active=False)},
         },
     )

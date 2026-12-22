@@ -57,7 +57,8 @@
       </th>
       {% for s in sections %}
       <td><label class="lib-cell"><input type="checkbox" autocomplete="off" data-key="{{ s.key }}"{% if s.title in r.plan_set %} data-in-plan{% endif %}{% if s.title in r.have %} checked{% endif %}
-            aria-label="{{ r.user.real_name }}: {{ s.title }}"><span aria-hidden="true">{{ s.title }}</span></label></td>
+            aria-label="{{ r.user.real_name }}: {{ s.title }}"><span aria-hidden="true">{{ s.title }}</span></label>
+        {%- if s.title in r.temp and s.title not in r.have %}<small class="lib-temp">{{ _("until %(date)s") % {'date': r.temp[s.title] | localize} }}</small>{% endif %}</td>
       {% endfor %}
     </tr>
     {% endfor %}
@@ -65,7 +66,7 @@
 </table>
 </div>
 <p id="libNone" class="users-count py-8 text-center" hidden>{{ _("No users match your filters.") }}</p>
-<p class="mt-3 text-xs text-text-muted">{{ _("A highlighted box is different from the plan. For suspended people the change applies when access is given back.") }}</p>
+<p class="mt-3 text-xs text-text-muted">{{ _("A highlighted box is different from the plan. A date under a box means temporary access, given from the user page. For suspended people the change applies when access is given back.") }}</p>
 
 <form id="libForm" method="post" action="/libraries" class="bulk-bar" hidden>
   <strong id="libCount" class="mr-auto text-on-surface" aria-live="polite" data-tpl="{{ _('Given: {g} · taken away: {t}') }}"></strong>

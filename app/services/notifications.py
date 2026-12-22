@@ -440,6 +440,33 @@ def run_trial_removal_reminders(session: Session, today: datetime | None = None)
     return sent
 
 
+# ---- Temporary libraries about to end ----
+
+def _library_end_ctx(user: AppUser, titles: list[str], until: str, days: int) -> dict:
+    """Context for user_library_end (send + content preview)."""
+    return {"name": user.real_name, "libraries": titles, "expiry_date": until, "days": days}
+
+
+def run_library_end_reminders(session: Session, today: datetime | None = None) -> int:
+    """Once per person and end day. A later date is a new message, and so is
+    another library ending the same day (its row has a higher id)."""
+    from app.services import temp_access
+
+    day, sent = local_date(today or utcnow()), 0
+    with mail_service.bulk_session():
+        for user, until, rows in temp_access.ending(session, day):
+            ctx = _library_end_ctx(user, [r.title for r in rows], until.isoformat(),
+                                   (until - day).days)
+            for channel, send in _CHANNELS:
+                sent += send(
+                    session, recipient=user, sub_id=None,
+                    ntype=NotificationType.library_end, type_="user_library_end",
+                    dedup_key=f"libend:{user.id}:{until}:{max(r.id for r in rows)}:{channel}",
+                    ctx=ctx,
+                )
+    return sent
+
+
 # ---- Invite email (no AppUser yet: the invitee signs up on Plex first) ----
 
 def _invite_ctx(session: Session, invite) -> dict:

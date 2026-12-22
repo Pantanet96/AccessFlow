@@ -320,7 +320,7 @@ _CTX = {
     "name": "Mario", "user_name": "Mario", "user_id": 7, "plan_name": "Gold",
     "expiry_date": "2027-03-10", "days": 7, "grace_left": 3, "suspended": False,
     "amount_eur": "99.99", "total_eur": "99.99", "note": "SEGRETO", "count": 5,
-    "window_days": 7, "items": [], "periods": 1, "job": "Backup", "message": "Ciao",
+    "window_days": 7, "items": [], "periods": 1, "job": "Backup", "libraries": ["Film 4K"], "message": "Ciao",
 }
 
 

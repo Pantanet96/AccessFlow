@@ -18,6 +18,8 @@ _TEXTS = {
         "suspended": ("Accesso sospeso", "Il tuo abbonamento è scaduto il {expiry}: rinnova "
                                          "per riattivare l'accesso."),
         "user_renewal_paid": ("Rinnovo confermato", "Il tuo abbonamento ora scade il {expiry}."),
+        "user_library_end": ("Accesso temporaneo in scadenza",
+                             "{titles}: ultimo giorno il {expiry}."),
         "manager_renewal_request": ("Richiesta di rinnovo", "{user_name} ha chiesto un rinnovo."),
         "manager_digest": ("Riepilogo incassi", "Utenti da incassare: {count}."),
         "manager_trial_removal": ("Prova scaduta", "La prova di {user_name} è scaduta: "
@@ -35,6 +37,8 @@ _TEXTS = {
         "suspended": ("Access suspended", "Your subscription expired on {expiry}: renew "
                                           "to get access back."),
         "user_renewal_paid": ("Renewal confirmed", "Your subscription now expires on {expiry}."),
+        "user_library_end": ("Temporary access ending",
+                             "{titles}: last day {expiry}."),
         "manager_renewal_request": ("Renewal request", "{user_name} asked for a renewal."),
         "manager_digest": ("Collection digest", "Users to collect from: {count}."),
         "manager_trial_removal": ("Trial expired", "{user_name}'s trial has expired: "
@@ -53,6 +57,8 @@ _TEXTS = {
                                         "pour retrouver l'accès."),
         "user_renewal_paid": ("Renouvellement confirmé",
                               "Votre abonnement expire maintenant le {expiry}."),
+        "user_library_end": ("Fin d'un accès temporaire",
+                             "{titles} : dernier jour le {expiry}."),
         "manager_renewal_request": ("Demande de renouvellement",
                                     "{user_name} a demandé un renouvellement."),
         "manager_digest": ("Récapitulatif des encaissements",
@@ -73,6 +79,8 @@ _TEXTS = {
         "suspended": ("Zugang gesperrt", "Dein Abo ist am {expiry} abgelaufen: Verlängere es, "
                                          "um wieder Zugang zu haben."),
         "user_renewal_paid": ("Verlängerung bestätigt", "Dein Abo läuft jetzt am {expiry} ab."),
+        "user_library_end": ("Befristeter Zugang endet",
+                             "{titles}: letzter Tag am {expiry}."),
         "manager_renewal_request": ("Verlängerungsanfrage",
                                     "{user_name} möchte das Abo verlängern."),
         "manager_digest": ("Zahlungsübersicht", "Benutzer, bei denen zu kassieren ist: {count}."),
@@ -91,6 +99,8 @@ _TEXTS = {
         "suspended": ("Acceso suspendido", "Tu suscripción caducó el {expiry}: renueva "
                                            "para recuperar el acceso."),
         "user_renewal_paid": ("Renovación confirmada", "Tu suscripción vence ahora el {expiry}."),
+        "user_library_end": ("Acceso temporal a punto de terminar",
+                             "{titles}: último día el {expiry}."),
         "manager_renewal_request": ("Solicitud de renovación",
                                     "{user_name} ha solicitado una renovación."),
         "manager_digest": ("Resumen de cobros", "Usuarios por cobrar: {count}."),
@@ -109,6 +119,8 @@ _TEXTS = {
         "suspended": ("Acesso suspenso", "A sua subscrição expirou em {expiry}: renove "
                                          "para recuperar o acesso."),
         "user_renewal_paid": ("Renovação confirmada", "A sua subscrição expira agora em {expiry}."),
+        "user_library_end": ("Acesso temporário a terminar",
+                             "{titles}: último dia em {expiry}."),
         "manager_renewal_request": ("Pedido de renovação", "{user_name} pediu uma renovação."),
         "manager_digest": ("Resumo de cobranças", "Utilizadores a cobrar: {count}."),
         "manager_trial_removal": ("Período experimental expirado",
@@ -141,6 +153,8 @@ def payload(type_: str, locale: str, ctx: dict) -> dict:
     """{title, body, url} from the same context the other channels get."""
     locale = locale if locale in _TEXTS else "en"
     values = {**ctx, "expiry": localize_iso(ctx.get("expiry_date", ""), locale)}
+    if "libraries" in values:
+        values["titles"] = ", ".join(values["libraries"])
     if "message" in values:
         text = " ".join(values["message"].split())
         if len(text) > BROADCAST_CHARS:

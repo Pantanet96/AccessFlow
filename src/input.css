@@ -956,6 +956,9 @@
     @apply w-5 h-5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
     accent-color: rgb(var(--color-primary)); }
   .lib-reset { @apply mt-1.5; }
+  .lib-temp { @apply block text-xs text-primary whitespace-nowrap; }
+  .temp-list { @apply m-0 p-0 list-none; }
+  .temp-list li { @apply flex items-center justify-between gap-3 py-2 border-t border-outline-variant/60 text-sm; }
   .lib-reset[hidden] { display: none; }
   @media (min-width: 768px) {
     .lib-wrap { @apply rounded-2xl border border-outline-variant bg-surface-container-low overflow-auto; max-height: calc(100vh - 9rem); }
@@ -972,6 +975,7 @@
     .lib-table td { @apply p-0 text-center; }
     .lib-cell { @apply flex items-center justify-center min-h-[3.5rem] px-3; }
     .lib-cell span { @apply hidden; }
+    .lib-temp { @apply px-2 pb-2 -mt-2; }
     .lib-table td.is-diff { @apply bg-status-suspended/15; }
     .lib-table td.is-changed { @apply bg-primary/20; }
     .lib-table tr.is-empty td { @apply bg-status-expired/20; }
