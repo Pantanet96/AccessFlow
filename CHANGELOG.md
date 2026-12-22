@@ -5,6 +5,13 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.7] - 2026-12-22
+
+### Added
+
+- Settings → System → Database backups: the list of backups with date and size, a Download button and "Back up now". Superadmin only; each download is written to the audit log. Keep a copy elsewhere: backups sit on the same disk as the database.
+- Guide: how to restore a backup, step by step.
+
 ## [1.8.6] - 2026-12-22
 
 ### Added

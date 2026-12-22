@@ -9,6 +9,7 @@ Full reference. For the short version see the [README](../README.md).
 - [Security](#security)
 - [Configuration](#configuration)
 - [Background workers](#background-workers)
+- [Backups](#backups)
 - [Notification emails](#notification-emails)
 - [i18n](#i18n)
 - [Local development](#local-development)
@@ -108,7 +109,8 @@ needed from the Plans page — there are no predefined ones.
    - It's the same site, always online: no offline mode, no push notifications.
 
 Other automations: audit log of every action, soft-delete with orphan protection,
-nightly backup of the SQLite database.
+automatic backup of the SQLite database, downloadable from Settings → System (see
+[Backups](#backups)).
 
 ## Deploy
 
@@ -192,6 +194,48 @@ They're toggled with `ENABLE_SCHEDULER` / `ENABLE_BOT`.
 
 **Settings → Jobs** shows how the last run of each job went and the reason when something
 went wrong; the superadmin also gets an alert on the home page until the job runs cleanly.
+
+## Backups
+
+The database is backed up on a schedule (Settings → Jobs) into `/data/backups`; the newest
+`BACKUP_KEEP` files are kept (default 14). **Settings → System → Database backups** lists them,
+downloads them and makes one on the spot. They sit on the same disk as the database, so keep a
+downloaded copy somewhere else. Each download is written to the audit log.
+
+A backup contains everything (users, payments, settings). Two things are **not** in it: the
+`.env` file and `APP_SECRET_KEY`. Save the key separately: without the one in use when the
+backup was made, the Plex token, the mail password and the other saved settings can't be
+read and must be entered again.
+
+### Restoring a backup
+
+Restore with the same AccessFlow version or a newer one, never an older one: a newer version
+updates the database by itself at startup.
+
+1. **Stop the container** (`docker compose stop`, or Stop on Unraid). Never replace the file while
+   the app is running.
+2. In the data folder (`/mnt/user/appdata/accessflow` on Unraid, otherwise the volume mounted
+   on `/data`), move the current files away: `app.db`, `app.db-wal` and `app.db-shm`. The last two
+   may not exist, but if they do they **must not stay**: they belong to the old database and would
+   damage the restored one.
+3. Copy the backup there and name it `app.db`.
+4. Make it writable by the app: `chown 10001:10001 app.db`.
+5. Check that `APP_SECRET_KEY` is the one in use when the backup was made, then start the
+   container.
+
+With `docker compose`, from the folder of `docker-compose.yml` and with the backup in it:
+
+```bash
+docker compose stop
+docker compose run --rm --no-deps -T -u 0 app sh -c '
+  cd /data && mkdir -p before-restore &&
+  for f in app.db app.db-wal app.db-shm; do [ ! -e $f ] || mv $f before-restore/; done &&
+  cat > app.db && chown 10001:10001 app.db' < app-YYYYMMDD-HHMMSS-ffffff.db
+docker compose up -d
+```
+
+Once everything looks right, delete `before-restore`. Changes made on Plex after the backup are
+not undone: check the users' access, then run the jobs from Settings → Jobs.
 
 ## Notification emails
 

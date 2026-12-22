@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 06:41+0100\n"
+"POT-Creation-Date: 2026-12-22 06:55+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -375,81 +375,81 @@ msgstr "Responsabile"
 msgid "Superadmin"
 msgstr "Superadmin"
 
-#: app/routers/settings.py:138
+#: app/routers/settings.py:141
 msgid "SMTP port must be a number between 1 and 65535."
 msgstr "La porta SMTP deve essere un numero tra 1 e 65535."
 
-#: app/routers/settings.py:144
+#: app/routers/settings.py:147
 msgid "Line breaks are not allowed in the SMTP fields."
 msgstr "Gli a capo non sono ammessi nei campi SMTP."
 
-#: app/routers/settings.py:148
+#: app/routers/settings.py:151
 msgid "Reply-To must be an email address."
 msgstr "Il Reply-To deve essere un indirizzo email."
 
-#: app/routers/settings.py:193
+#: app/routers/settings.py:196
 msgid "AccessFlow — test email"
 msgstr "AccessFlow — email di prova"
 
-#: app/routers/settings.py:193
+#: app/routers/settings.py:196
 msgid "SMTP is configured correctly."
 msgstr "SMTP configurato correttamente."
 
-#: app/routers/settings.py:196
+#: app/routers/settings.py:199
 #, python-format
 msgid "Test email sent to %s"
 msgstr "Email di prova inviata a %s"
 
-#: app/routers/settings.py:198
+#: app/routers/settings.py:201
 msgid "SMTP not configured (no host)."
 msgstr "SMTP non configurato (host mancante)."
 
-#: app/routers/settings.py:201
+#: app/routers/settings.py:204
 #, python-format
 msgid "Send failed: %s"
 msgstr "Invio fallito: %s"
 
-#: app/routers/settings.py:237
+#: app/routers/settings.py:240
 #, python-format
 msgid "Bot OK: @%s"
 msgstr "Bot OK: @%s"
 
-#: app/routers/settings.py:242
+#: app/routers/settings.py:245
 msgid "AccessFlow — test message."
 msgstr "AccessFlow — messaggio di prova."
 
-#: app/routers/settings.py:244
+#: app/routers/settings.py:247
 msgid "(test message sent to your Telegram)"
 msgstr "(messaggio di prova inviato al tuo Telegram)"
 
-#: app/routers/settings.py:245
+#: app/routers/settings.py:248
 msgid "(test message to your Telegram could not be sent)"
 msgstr "(impossibile inviare il messaggio di prova sul tuo Telegram)"
 
-#: app/routers/settings.py:248
+#: app/routers/settings.py:251
 #, python-format
 msgid "Bot test failed: %s"
 msgstr "Prova bot fallita: %s"
 
-#: app/routers/settings.py:283
+#: app/routers/settings.py:286
 msgid "Plex sign-in was not completed."
 msgstr "Accesso con Plex non completato."
 
-#: app/routers/settings.py:561
+#: app/routers/settings.py:595
 #, python-format
 msgid "Template error: %s"
 msgstr "Errore nel modello: %s"
 
-#: app/routers/settings.py:571
+#: app/routers/settings.py:605
 msgid "Template saved."
 msgstr "Modello salvato."
 
-#: app/routers/settings.py:628
+#: app/routers/settings.py:662
 #, python-format
 msgid "That doesn't look like a valid URL: %s"
 msgstr "Non sembra un URL valido: %s"
 
-#: app/routers/settings.py:645
+#: app/routers/settings.py:679
 msgid ""
 "Open AccessFlow over https before saving an https address, or you will be"
 " signed out and unable to sign back in."
@@ -457,35 +457,35 @@ msgstr ""
 "Apri AccessFlow in https prima di salvare un indirizzo https, altrimenti "
 "verrai disconnesso e non potrai rientrare."
 
-#: app/routers/settings.py:705
+#: app/routers/settings.py:739
 msgid "New secret must be at least 32 characters."
 msgstr "Il nuovo segreto deve avere almeno 32 caratteri."
 
-#: app/routers/settings.py:714
+#: app/routers/settings.py:748
 msgid "New secret is identical to the current one."
 msgstr "Il nuovo segreto è identico a quello attuale."
 
-#: app/routers/settings.py:725
+#: app/routers/settings.py:759
 #, python-format
 msgid "Key rotation failed: %s"
 msgstr "Rotazione chiave fallita: %s"
 
-#: app/routers/settings.py:746
+#: app/routers/settings.py:780
 #, python-format
 msgid "Connection OK and API key valid — Overseerr version %s"
 msgstr "Connessione OK e API key valida — Overseerr versione %s"
 
-#: app/routers/settings.py:752
+#: app/routers/settings.py:786
 #, python-format
 msgid "URL unreachable — check the Base URL. (%s)"
 msgstr "URL irraggiungibile — controlla il Base URL. (%s)"
 
-#: app/routers/settings.py:757
+#: app/routers/settings.py:791
 #, python-format
 msgid "URL OK but the API key was rejected — check the API key. (%s)"
 msgstr "URL OK ma API key rifiutata — controlla la API key. (%s)"
 
-#: app/routers/settings.py:761
+#: app/routers/settings.py:795
 #, python-format
 msgid "Overseerr test failed: %s"
 msgstr "Test Overseerr fallito: %s"
@@ -684,119 +684,123 @@ msgid "ran a background job manually"
 msgstr "ha eseguito manualmente un job"
 
 #: app/services/audit.py:64
+msgid "downloaded a database backup"
+msgstr "ha scaricato un backup del database"
+
+#: app/services/audit.py:65
 msgid "updated the notification retention window"
 msgstr "ha aggiornato la conservazione delle notifiche"
 
-#: app/services/audit.py:65
+#: app/services/audit.py:66
 msgid "changed the color theme"
 msgstr "ha cambiato il tema colore"
 
-#: app/services/audit.py:66
+#: app/services/audit.py:67
 msgid "edited a notification template"
 msgstr "ha modificato un template di notifica"
 
-#: app/services/audit.py:67
+#: app/services/audit.py:68
 msgid "rotated the encryption key"
 msgstr "ha ruotato la chiave di cifratura"
 
-#: app/services/audit.py:68
+#: app/services/audit.py:69
 msgid "renamed a user"
 msgstr "ha rinominato un utente"
 
-#: app/services/audit.py:69
+#: app/services/audit.py:70
 msgid "connected Plex"
 msgstr "ha collegato Plex"
 
-#: app/services/audit.py:70
+#: app/services/audit.py:71
 msgid "selected the Plex server"
 msgstr "ha selezionato il server Plex"
 
-#: app/services/audit.py:71
+#: app/services/audit.py:72
 msgid "disconnected Plex"
 msgstr "ha scollegato Plex"
 
-#: app/services/audit.py:72
+#: app/services/audit.py:73
 msgid "set the default libraries"
 msgstr "ha impostato le librerie predefinite"
 
-#: app/services/audit.py:104
+#: app/services/audit.py:105
 #, python-format
 msgid "sent %(n)s message(s)"
 msgstr "inviati %(n)s messaggio/i"
 
-#: app/services/audit.py:112
+#: app/services/audit.py:113
 #, python-format
 msgid "+%(n)s days"
 msgstr "+%(n)s giorni"
 
-#: app/services/audit.py:125
+#: app/services/audit.py:126
 #, python-format
 msgid "%(job)s: daily at %(h)s:00"
 msgstr "%(job)s: ogni giorno alle %(h)s:00"
 
-#: app/services/audit.py:128
+#: app/services/audit.py:129
 #, python-format
 msgid "%(job)s: every %(h)sh"
 msgstr "%(job)s: ogni %(h)sh"
 
-#: app/services/audit.py:134
+#: app/services/audit.py:135
 #, python-format
 msgid "created %(c)s, skipped %(s)s"
 msgstr "creati %(c)s, saltati %(s)s"
 
-#: app/services/audit.py:138
+#: app/services/audit.py:139
 #, python-format
 msgid "activated %(a)s"
 msgstr "attivati %(a)s"
 
-#: app/services/audit.py:207
+#: app/services/audit.py:208
 msgid "system"
 msgstr "sistema"
 
-#: app/services/audit.py:232 app/services/audit.py:242
-#: app/services/audit.py:243 app/services/audit.py:244
-#: app/services/audit.py:245
+#: app/services/audit.py:233 app/services/audit.py:243
+#: app/services/audit.py:244 app/services/audit.py:245
+#: app/services/audit.py:246
 msgid "expiry reminder"
 msgstr "promemoria scadenza"
 
-#: app/services/audit.py:233 app/services/audit.py:246
-#: app/services/audit.py:247
+#: app/services/audit.py:234 app/services/audit.py:247
+#: app/services/audit.py:248
 msgid "overdue notice"
 msgstr "avviso di scaduto"
 
-#: app/services/audit.py:234
+#: app/services/audit.py:235
 msgid "welcome"
 msgstr "benvenuto"
 
-#: app/services/audit.py:235
+#: app/services/audit.py:236
 msgid "manager digest"
 msgstr "riepilogo referente"
 
-#: app/services/audit.py:236
+#: app/services/audit.py:237
 msgid "manager collect"
 msgstr "incasso referente"
 
-#: app/services/audit.py:237
+#: app/services/audit.py:238
 msgid "lapsed trial: remove from server"
 msgstr "prova scaduta: da rimuovere dal server"
 
-#: app/services/audit.py:238
+#: app/services/audit.py:239
 msgid "renewal request"
 msgstr "richiesta di rinnovo"
 
-#: app/services/audit.py:239
+#: app/services/audit.py:240
 msgid "payment confirmation"
 msgstr "conferma di pagamento"
 
-#: app/services/audit.py:240
+#: app/services/audit.py:241
 msgid "broadcast"
 msgstr "comunicazione"
 
-#: app/services/audit.py:241
+#: app/services/audit.py:242
 msgid "invite"
 msgstr "invito"
 
-#: app/services/audit.py:304
+#: app/services/audit.py:305
 msgid "invite no longer pending"
 msgstr "invito non più in sospeso"
 
@@ -900,7 +904,7 @@ msgid "Sent"
 msgstr "Inviato"
 
 #: app/templates/audit.html:39 app/templates/audit.html:50
-#: app/templates/audit.html:62 app/templates/settings.html:408
+#: app/templates/audit.html:62 app/templates/settings.html:443
 msgid "Failed"
 msgstr "Fallita"
 
@@ -1553,7 +1557,7 @@ msgid "No libraries"
 msgstr "Nessuna libreria"
 
 #: app/templates/plans.html:141 app/templates/profile.html:121
-#: app/templates/settings.html:437 app/templates/settings.html:445
+#: app/templates/settings.html:472 app/templates/settings.html:480
 #: app/templates/settings_templates.html:75
 #: app/templates/subscriptions/detail.html:364
 msgid "Save"
@@ -2464,10 +2468,60 @@ msgid "Show local login link"
 msgstr "Mostra link di accesso locale"
 
 #: app/templates/settings.html:366
+msgid "Database backups"
+msgstr "Backup del database"
+
+#: app/templates/settings.html:368
+#, python-format
+msgid ""
+"Backups are kept next to the database, so a broken disk takes both: "
+"download one now and then and store it elsewhere. The last %(n)d are "
+"kept."
+msgstr ""
+"I backup stanno accanto al database: se si rompe il disco perdi entrambi."
+" Ogni tanto scaricane uno e conservalo altrove. Vengono tenuti gli ultimi"
+" %(n)d."
+
+#: app/templates/settings.html:369
+msgid ""
+"A backup holds all your users' data: keep it private. To restore it you "
+"also need the APP_SECRET_KEY in use when it was made, which is not in the"
+" file."
+msgstr ""
+"Un backup contiene tutti i dati dei tuoi utenti: tienilo riservato. Per "
+"ripristinarlo serve anche la APP_SECRET_KEY in uso quando è stato creato,"
+" che non è nel file."
+
+#: app/templates/settings.html:370
+msgid "How to restore a backup"
+msgstr "Come ripristinare un backup"
+
+#: app/templates/settings.html:373
+msgid "The last backup failed"
+msgstr "L'ultimo backup è fallito"
+
+#: app/templates/settings.html:378
+msgid "Back up now"
+msgstr "Esegui backup ora"
+
+#: app/templates/settings.html:386
+#, python-format
+msgid "Download the backup of %(when)s"
+msgstr "Scarica il backup del %(when)s"
+
+#: app/templates/settings.html:388
+msgid "Download"
+msgstr "Scarica"
+
+#: app/templates/settings.html:394
+msgid "No backups yet."
+msgstr "Nessun backup ancora."
+
+#: app/templates/settings.html:401
 msgid "Encryption key (advanced)"
 msgstr "Chiave di cifratura (avanzato)"
 
-#: app/templates/settings.html:368
+#: app/templates/settings.html:403
 msgid ""
 "Re-encrypts all stored secrets with a new APP_SECRET_KEY. After rotating "
 "you MUST update the env var and restart, or the app can't read its "
@@ -2477,7 +2531,7 @@ msgstr ""
 "rotazione DEVI aggiornare la variabile d'ambiente e riavviare, altrimenti"
 " l'app non può leggere le sue impostazioni."
 
-#: app/templates/settings.html:370
+#: app/templates/settings.html:405
 msgid ""
 "Rotate the encryption key? You will need to update APP_SECRET_KEY and "
 "restart immediately afterwards."
@@ -2485,19 +2539,19 @@ msgstr ""
 "Ruotare la chiave di cifratura? Subito dopo dovrai aggiornare "
 "APP_SECRET_KEY e riavviare."
 
-#: app/templates/settings.html:372
+#: app/templates/settings.html:407
 msgid "New secret (leave blank to auto-generate)"
 msgstr "Nuovo segreto (lascia vuoto per generarlo automaticamente)"
 
-#: app/templates/settings.html:373
+#: app/templates/settings.html:408
 msgid "auto-generate"
 msgstr "genera automaticamente"
 
-#: app/templates/settings.html:375
+#: app/templates/settings.html:410
 msgid "Rotate encryption key"
 msgstr "Ruota la chiave di cifratura"
 
-#: app/templates/settings.html:386
+#: app/templates/settings.html:421
 msgid ""
 "AccessFlow runs some maintenance jobs on a regular schedule, but they can"
 " also be triggered manually below. Running a job manually does not change"
@@ -2507,67 +2561,67 @@ msgstr ""
 "regolare, ma possono anche essere avviati manualmente qui sotto. Eseguire"
 " un job manualmente non modifica la sua pianificazione."
 
-#: app/templates/settings.html:392 app/templates/settings.html:401
+#: app/templates/settings.html:427 app/templates/settings.html:436
 msgid "Job name"
 msgstr "Nome job"
 
-#: app/templates/settings.html:393 app/templates/settings.html:403
+#: app/templates/settings.html:428 app/templates/settings.html:438
 msgid "Last run"
 msgstr "Ultima esecuzione"
 
-#: app/templates/settings.html:394 app/templates/settings.html:417
+#: app/templates/settings.html:429 app/templates/settings.html:452
 msgid "Next run"
 msgstr "Prossima esecuzione"
 
-#: app/templates/settings.html:402
+#: app/templates/settings.html:437
 msgid "Daily"
 msgstr "Giornaliero"
 
-#: app/templates/settings.html:402
+#: app/templates/settings.html:437
 msgid "Interval"
 msgstr "A intervallo"
 
-#: app/templates/settings.html:406
+#: app/templates/settings.html:441
 msgid "Succeeded"
 msgstr "Riuscita"
 
-#: app/templates/settings.html:407
+#: app/templates/settings.html:442
 msgid "With problems"
 msgstr "Con problemi"
 
-#: app/templates/settings.html:409
+#: app/templates/settings.html:444
 msgid "Skipped"
 msgstr "Saltata"
 
-#: app/templates/settings.html:414
+#: app/templates/settings.html:449
 msgid "Not recorded yet"
 msgstr "Non ancora registrata"
 
-#: app/templates/settings.html:421
+#: app/templates/settings.html:456
 msgid "scheduler not running"
 msgstr "scheduler non attivo"
 
-#: app/templates/settings.html:429
+#: app/templates/settings.html:464
 msgid "Edit"
 msgstr "Modifica"
 
-#: app/templates/settings.html:434
+#: app/templates/settings.html:469
 msgid "Run at (hour, 0-23)"
 msgstr "Esegui alle (ora, 0-23)"
 
-#: app/templates/settings.html:442
+#: app/templates/settings.html:477
 msgid "Run every (hours)"
 msgstr "Esegui ogni (ore)"
 
-#: app/templates/settings.html:452
+#: app/templates/settings.html:487
 msgid "Run now"
 msgstr "Esegui ora"
 
-#: app/templates/settings.html:476
+#: app/templates/settings.html:511
 msgid "due now"
 msgstr "adesso"
 
-#: app/templates/settings.html:481 app/templates/settings.html:482
+#: app/templates/settings.html:516 app/templates/settings.html:517
 msgid "in"
 msgstr "tra"
 
