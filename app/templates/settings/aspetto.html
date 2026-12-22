@@ -1,0 +1,16 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Color theme"), _("Choose the color palette used across the app.")) %}
+<form method="post" action="/settings/color-theme">
+  <div class="set-card__body theme-opts" role="radiogroup" aria-label="{{ _('Color theme') }}">
+    {% for t in color_themes %}
+    {#- data-theme here: each option is drawn in its own colors. -#}
+    <label class="theme-opt" data-theme="{{ t }}">
+      <input type="radio" name="color_theme" value="{{ t }}"{% if t == color_theme_setting %} checked{% endif %}>
+      <span class="theme-opt__view" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="theme-opt__name">{{ t | capitalize }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save theme") }}</button></footer>
+</form>
+{% endcall %}

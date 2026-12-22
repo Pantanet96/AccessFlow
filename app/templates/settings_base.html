@@ -1,0 +1,39 @@
+{#- Every settings page: the section menu (a list on the left, a select on the
+   phone) and one section next to it. `group` is the open section; the menu
+   itself is settings_nav() in app/templating.py. -#}
+{% extends "base.html" %}
+{% block title %}{{ _("Settings") }}{% endblock %}
+{% block content %}
+{% set menu = settings_nav() %}
+<div class="flex items-center gap-gap-sm mb-gap-md">
+  <span class="material-symbols-outlined text-primary-container" aria-hidden="true">settings</span>
+  <h2 class="text-2xl font-bold text-on-surface m-0">{{ _("Settings") }}</h2>
+</div>
+<div class="set-layout">
+  <nav class="set-nav" aria-label="{{ _('Settings') }}">
+    {% for title, items in menu %}
+    <div role="group" aria-label="{{ title }}">
+      <p class="set-nav__title" aria-hidden="true">{{ title }}</p>
+      {% for slug, href, icon, label in items %}
+      <a href="{{ href }}" class="set-nav__link{% if slug == group %} active{% endif %}"{% if slug == group %} aria-current="page"{% endif %}>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </nav>
+  <select class="form-input set-pick" aria-label="{{ _('Section') }}" autocomplete="off" onchange="window.location.href=this.value">
+    {% for title, items in menu %}
+    <optgroup label="{{ title }}">
+      {% for slug, href, icon, label in items %}
+      <option value="{{ href }}"{% if slug == group %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </optgroup>
+    {% endfor %}
+  </select>
+  <div class="set-main">
+    {% if message %}<p class="set-msg set-msg--ok" role="status">{{ message }}</p>{% endif %}
+    {% if error %}<p class="set-msg set-msg--bad" role="alert">{{ error }}</p>{% endif %}
+    {% block section %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,16 +1,8 @@
-{% extends "base.html" %}
+{% extends "settings_base.html" %}
 {% block title %}{{ _("Restore a backup") }}{% endblock %}
-{% block content %}
-<div class="flex items-center gap-gap-sm mb-gap-md">
-  <span class="material-symbols-outlined text-primary-container" aria-hidden="true">settings_backup_restore</span>
-  <h2 class="text-2xl font-bold text-on-surface">{{ _("Restore a backup") }}</h2>
-</div>
-
-{% if error %}
-<p class="max-w-2xl rounded-lg border border-status-expired/30 bg-status-expired/10 px-4 py-3 mb-gap-md text-on-surface font-medium" role="alert">{{ error }}</p>
-{% endif %}
-
-<div class="max-w-2xl rounded-xl bg-surface-container border border-outline-variant p-6 cinematic-shadow">
+{% block section %}
+<h3 class="set-title">{{ _("Restore a backup") }}</h3>
+<div class="set-card p-6">
 {% if info %}
   <p class="flex items-center gap-1.5 text-status-active m-0">
     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
@@ -60,7 +52,7 @@
     <button type="submit" class="rounded-lg border border-outline-variant text-on-surface px-4 py-2 font-medium hover:bg-surface-container-high transition-colors">{{ _("Back to the backups") }}</button>
   </form>
   {% else %}
-  <a href="/settings?group=sistema#backups" class="text-primary">{{ _("Back to the backups") }}</a>
+  <a href="/settings?group=backup" class="text-primary">{{ _("Back to the backups") }}</a>
   {% endif %}
 </div>
 {% endblock %}

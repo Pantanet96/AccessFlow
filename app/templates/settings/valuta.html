@@ -1,0 +1,13 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Display currency"), _("Choose the currency shown next to prices and amounts. Amounts are never converted, only the symbol changes.")) %}
+<form method="post" action="/settings/currency">
+  {% call ui.row(_("Currency")) %}
+  <select name="currency" class="form-input">
+    {% for code in currencies %}
+    <option value="{{ code }}" {% if code == currency_setting %}selected{% endif %}>{{ _("No currency") if code == 'none' else code }}</option>
+    {% endfor %}
+  </select>
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save currency") }}</button></footer>
+</form>
+{% endcall %}

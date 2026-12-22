@@ -1,3 +1,4 @@
+import pytest
 from sqlmodel import select
 
 import app.services.mail_service as mail_service
@@ -6,6 +7,7 @@ import app.services.telegram_service as telegram_service
 from app import runtime_config
 from app.models import AppUser, Role
 from app.services import settings_store
+from app.templating import SETTINGS_SECTIONS
 
 
 def _superadmin(session):
@@ -487,3 +489,36 @@ def test_bad_stored_smtp_port_does_not_break_settings(client, db_session, login_
     assert settings_store.get_value(db_session, "smtp_port") == "1e3"
     resp = client.post("/settings/smtp", data={"smtp_port": "587"}, follow_redirects=False)
     assert resp.status_code == 303
+
+
+# ---- section menu ----
+
+def _open_settings(client, db_session, login_as, group):
+    admin = db_session.exec(select(AppUser).where(AppUser.role == Role.superadmin)).one()
+    login_as(client, admin.id)
+    return client.get(f"/settings?group={group}")
+
+
+@pytest.mark.parametrize("group", SETTINGS_SECTIONS)
+def test_every_settings_section_opens_and_is_marked_in_the_menu(client, db_session, login_as, group):
+    resp = _open_settings(client, db_session, login_as, group)
+    assert resp.status_code == 200
+    href = f"/settings?group={group}"
+    assert f'<a href="{href}" class="set-nav__link active" aria-current="page">' in resp.text
+    assert f'<option value="{href}" selected>' in resp.text  # the phone's menu
+    assert 'class="set-card' in resp.text
+
+
+@pytest.mark.parametrize("old, now", [
+    ("notifiche", "email"), ("utenti", "promemoria"), ("sistema", "backup"), ("boh", "plex"),
+])
+def test_old_settings_links_still_open(client, db_session, login_as, old, now):
+    page = _open_settings(client, db_session, login_as, old).text
+    assert f'<option value="/settings?group={now}" selected>' in page
+
+
+def test_a_saved_setting_goes_back_to_its_own_section(client, db_session, login_as):
+    _open_settings(client, db_session, login_as, "aspetto")
+    resp = client.post("/settings/color-theme", data={"color_theme": "neon"}, follow_redirects=False)
+    assert resp.headers["location"] == "/settings?group=aspetto"
+    assert '<html lang="it" data-theme="neon">' in client.get("/settings?group=aspetto").text

@@ -1,0 +1,35 @@
+{% import "settings/_ui.html" as ui %}
+{% if plex_connected %}
+{% call ui.card("Plex") %}
+{% call ui.row(_("Account"), tag='div') %}
+<span class="set-value"><span class="material-symbols-outlined text-status-active" aria-hidden="true">check_circle</span>{{ _("Connected") }} — {{ plex_email or '?' }}</span>
+{% endcall %}
+{% call ui.row(_("Server"), tag='div') %}<strong class="set-value">{{ plex_server or _("not selected") }}</strong>{% endcall %}
+<form method="post" action="/settings/plex/disconnect" class="set-card__foot">
+  <button type="submit" class="btn-red rounded-lg px-4 py-2.5 font-medium">{{ _("Disconnect") }}</button>
+  <a href="/settings/plex/connect" class="btn-outline no-underline">{{ _("Reconnect / change server") }}</a>
+</form>
+{% endcall %}
+{% if sections %}
+{% call ui.card(_("Default shared libraries (new users)")) %}
+<form method="post" action="/settings/plex/libraries">
+  <div class="set-card__body flex flex-wrap gap-2">
+    {% for s in sections %}
+    <label class="lib-chip">
+      <input type="checkbox" name="libraries" value="{{ s.title }}" class="w-4 h-4 rounded accent-primary"
+        {% if s.title in default_sections %}checked{% endif %}> {{ s.title }}
+    </label>
+    {% endfor %}
+  </div>
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save default libraries") }}</button></footer>
+</form>
+{% endcall %}
+{% endif %}
+{% else %}
+{% call ui.card("Plex", _("Not connected. Connect your Plex account, then pick the server.")) %}
+<footer class="set-card__foot">
+  <a href="/settings/plex/connect" class="btn-primary inline-flex items-center gap-gap-sm no-underline">
+    <span class="material-symbols-outlined" aria-hidden="true">link</span>{{ _("Connect Plex") }}</a>
+</footer>
+{% endcall %}
+{% endif %}

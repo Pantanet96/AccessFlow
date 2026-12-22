@@ -1,0 +1,10 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Encryption key (advanced)"), _("Re-encrypts all stored secrets with a new APP_SECRET_KEY. After rotating you MUST update the env var and restart, or the app can't read its settings until you do."), danger=true) %}
+<form method="post" action="/settings/rotate-key"
+      onsubmit='return confirm({{ _("Rotate the encryption key? You will need to update APP_SECRET_KEY and restart immediately afterwards.")|tojson }});'>
+  {% call ui.row(_("New secret (leave blank to auto-generate)")) %}
+  <input name="new_secret" type="text" autocomplete="off" placeholder="{{ _('auto-generate') }}" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-red rounded-lg px-5 py-2.5 font-semibold">{{ _("Rotate encryption key") }}</button></footer>
+</form>
+{% endcall %}

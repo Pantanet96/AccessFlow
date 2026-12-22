@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Email notifications") }}{% endblock %}
 {% block content %}
-<div class="cinematic-bg rounded-xl flex items-center justify-center min-h-[70vh] px-gap-md">
+<div class="flex items-center justify-center min-h-[70vh] px-gap-md">
   <div class="glass-panel cinematic-shadow border border-outline-variant rounded-xl w-full max-w-md p-8 text-center">
     <span class="brand-badge w-16 h-16 mb-1">
       <span class="material-symbols-outlined text-primary-container text-[32px]" aria-hidden="true">{{ 'mark_email_read' if state == 'done' else ('link_off' if state == 'invalid' else 'unsubscribe') }}</span>

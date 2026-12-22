@@ -1,0 +1,7 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Local administrator login")) %}
+<form method="post" action="/settings/local-login">
+  {{ ui.toggle("local_login_visible", local_login_visible, _("Show local login link"),
+               _("Show the local login link on the sign-in page. Usually only needed for first-time setup — the page stays reachable at /login/local either way."), autosave=true) }}
+</form>
+{% endcall %}

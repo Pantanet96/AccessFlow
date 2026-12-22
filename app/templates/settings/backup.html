@@ -1,0 +1,41 @@
+{% import "settings/_ui.html" as ui %}
+{% for job in jobs if job.id == 'db_backup' and job.last_run and job.last_run.problems %}
+<div class="set-msg set-msg--bad !text-on-surface">
+  <strong>{{ _("The last backup failed") }}</strong> <small class="text-on-surface-variant">{{ job.last_run.at | datetime }}</small>
+  {% with problems = job.last_run.problems %}{% include "_job_problems.html" %}{% endwith %}
+</div>
+{% endfor %}
+{% call ui.card(_("Database backups"), _("Backups are kept next to the database, so a broken disk takes both: download one now and then and store it elsewhere. The last %(n)d are kept.") % {'n': backup_keep}) %}
+{% if backups %}
+<ul class="set-list">
+  {% for b in backups %}
+  <li>
+    <span class="text-on-surface">{{ b.at | datetime }} <small class="ml-1 text-on-surface-variant">{{ b.size | filesizeformat }}</small></span>
+    <span class="flex flex-wrap items-center justify-end gap-x-1">
+      <a href="/settings/restore/{{ b.name }}" class="btn-sm inline-flex items-center gap-1 no-underline"
+         aria-label="{{ _('Restore the backup of %(when)s') % {'when': b.at | datetime} }}">
+        <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">settings_backup_restore</span>
+        {{ _("Restore") }}
+      </a>
+      <a href="/settings/backups/{{ b.name }}" download class="btn-sm inline-flex items-center gap-1 no-underline"
+         aria-label="{{ _('Download the backup of %(when)s') % {'when': b.at | datetime} }}">
+        <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">download</span>
+        {{ _("Download") }}
+      </a>
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="set-card__body m-0 text-on-surface-variant">{{ _("No backups yet.") }}</p>
+{% endif %}
+<form method="post" action="/settings/backups" class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Back up now") }}</button></form>
+{% endcall %}
+{% call ui.card(_("Restore from a file"), _("Choose a backup you downloaded. It is checked first, and nothing changes until you confirm.")) %}
+<form method="post" action="/settings/restore/upload" enctype="multipart/form-data" class="set-card__foot !justify-between">
+  <input type="file" name="file" required accept=".db" aria-label="{{ _('Backup file') }}" class="block min-w-0 max-w-full text-sm text-on-surface">
+  <button type="submit" class="btn-outline">{{ _("Check the file") }}</button>
+</form>
+{% endcall %}
+<p class="m-0 text-sm text-on-surface-variant">{{ _("A backup holds all your users' data: keep it private. To restore it you also need the APP_SECRET_KEY in use when it was made, which is not in the file.") }}
+  <a class="text-primary" href="https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#restoring-a-backup" target="_blank" rel="noopener">{{ _("More about restoring") }}</a></p>

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Neon theme: black, white, cyan and magenta, square corners. Settings → Appearance.
+
+### Changed
+
+- Settings: a menu on the left with one section at a time, using the whole width of the screen. On the phone the menu is a list at the top. Old links keep working.
+- Plain background instead of the photo, on every page and in every theme.
+
 ## [1.8.13] - 2026-12-22
 
 ### Fixed

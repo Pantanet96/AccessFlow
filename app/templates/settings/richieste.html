@@ -1,0 +1,42 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card("Overseerr / Jellyseerr / Seerr") %}
+<form method="post" action="/settings/overseerr">
+  {{ ui.toggle("overseerr_enabled", overseerr_enabled, _("Enable integration")) }}
+  {% call ui.row(_("Base URL"), _("Internal address the app uses to call the Overseerr API.")) %}
+  <input name="overseerr_url" value="{{ overseerr_url }}" placeholder="http://overseerr:5055" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Public URL (browser link)"), _("Link shown to users on the home page. Defaults to Base URL.")) %}
+  <input name="overseerr_public_url" value="{{ overseerr_public_url }}" placeholder="https://overseerr.example.com" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("API key")) %}
+  <input name="overseerr_api_key" type="password" placeholder="{{ '••••• ' + _('(set)') if overseerr_key_set else '' }}" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Default permissions (bitmask for re-enable)")) %}
+  <input name="overseerr_default_permissions" type="number" value="{{ overseerr_default_permissions }}" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot">
+    <button type="submit" form="testForm" class="btn-outline">{{ _("Test Overseerr") }}</button>
+    <button type="submit" class="btn-primary">{{ _("Save Overseerr") }}</button>
+  </footer>
+</form>
+<form method="post" action="/settings/overseerr/test" id="testForm" hidden></form>
+{% endcall %}
+{{ ui.result(overseerr_test) }}
+
+{% if telegram_bot_match and telegram_bot_match.checked %}
+<div class="flex items-start gap-3 flex-wrap">
+  {% if telegram_bot_match.same is sameas true %}
+    <span class="badge badge--active">{{ _("Same Telegram bot") }}</span>
+    <small class="text-sm text-on-surface-variant">{{ _("AccessFlow and Overseerr use the same bot — chat IDs work on both.") }}</small>
+  {% elif telegram_bot_match.same is sameas false %}
+    <span class="badge badge--suspended">{{ _("Different Telegram bot") }}</span>
+    <small class="text-sm text-on-surface-variant">{{ _("AccessFlow (@%(p)s) and Overseerr (@%(o)s) use different bots. A user must press Start on both to receive messages.") % {'p': telegram_bot_match.pum_username or '?', 'o': telegram_bot_match.ov_username or '?'} }}</small>
+  {% elif telegram_bot_match.reason == "insufficient_data" %}
+    <span class="badge badge--suspended">{{ _("AccessFlow Telegram bot not set") }}</span>
+    <small class="text-sm text-on-surface-variant">{{ _("Set the AccessFlow bot in the Telegram section. Bots may differ from Overseerr — each user aligns their Telegram ID from their profile, so chat IDs work on both.") }}</small>
+  {% else %}
+    <span class="badge badge--cancelled">{{ _("Bot match unknown") }}</span>
+    <small class="text-sm text-on-surface-variant">{{ _("Could not compare the Telegram bots (API error).") }}</small>
+  {% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,9 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Notification history retention"), _("Automatically delete sent-notification history older than this. A daily job does the cleanup.")) %}
+<form method="post" action="/settings/notification-retention">
+  {% call ui.row(_("Keep notifications for (days)"), _("Minimum 1 day, default 30. Type 0 to keep the history forever. Welcome messages are never deleted.")) %}
+  <input name="notification_retention_days" type="number" min="0" max="3650" value="{{ notification_retention_days }}" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Save retention") }}</button></footer>
+</form>
+{% endcall %}

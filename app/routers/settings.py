@@ -27,18 +27,20 @@ from app.services import (
     settings_store,
     telegram_service,
 )
-from app.templating import templates
+from app.templating import SETTINGS_SECTIONS, templates
 
 router = APIRouter()
 
 _PIN_COOKIE = "plex_setup_pin"
 _PIN_SALT = "plex-setup-pin"
 
-_GROUPS = ("plex", "notifiche", "utenti", "sistema", "jobs")
+# The five tabs Settings had up to 1.8.13: old links open the closest section.
+_OLD_GROUPS = {"notifiche": "email", "utenti": "promemoria", "sistema": "backup"}
 
 
 def _valid_group(group: str) -> str:
-    return group if group in _GROUPS else "plex"
+    group = _OLD_GROUPS.get(group, group)
+    return group if group in SETTINGS_SECTIONS else "plex"
 
 
 def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) -> dict:
@@ -48,7 +50,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
     ov = runtime_config.overseerr_config()
     sched = runtime_config.reminder_schedule()
     sections = []
-    if plex["token"] and plex["server_name"]:
+    if group == "plex" and plex["token"] and plex["server_name"]:
         sections = plex_service.list_sections_safe()
     ctx = {
         "current_user": viewer,
@@ -59,7 +61,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "sections": sections,
         "default_sections": runtime_config.plex_default_sections(),
         "jobs": _jobs_status(session),
-        "backups": backup.list_backups() if group == "sistema" else [],
+        "backups": backup.list_backups() if group == "backup" else [],
         "backup_keep": max(1, get_settings().backup_keep),
         "reminder_days_before": ",".join(str(d) for d in sched["before"]),
         "reminder_days_after": ",".join(str(-d) for d in sched["after"]),
@@ -82,7 +84,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "overseerr_key_set": bool(ov["api_key"]),
         "overseerr_default_permissions": ov["default_permissions"],
         "telegram_bot_match": (
-            overseerr_service.bot_match() if ov["enabled"] else {"checked": False}
+            overseerr_service.bot_match() if group == "richieste" and ov["enabled"] else {"checked": False}
         ),
         "message": None,
         "error": None,
@@ -155,7 +157,7 @@ def save_smtp(
             request,
             "settings.html",
             _context(
-                session, viewer, group="notifiche", error=error,
+                session, viewer, group="email", error=error,
                 # Keep what was just typed: _context() rebuilds `smtp` from the
                 # STORED values, so without this a rejected save also wipes
                 # every other field the admin had just filled in.
@@ -182,7 +184,7 @@ def save_smtp(
     if smtp_pass:  # blank keeps the existing password
         settings_store.set_value(session, "smtp_pass", smtp_pass)
     audit.record(session, viewer.id, "settings_smtp")
-    return RedirectResponse("/settings?group=notifiche", status_code=303)
+    return RedirectResponse("/settings?group=email", status_code=303)
 
 
 @router.post("/settings/smtp/test", response_class=HTMLResponse)
@@ -204,7 +206,7 @@ def test_smtp(
     except Exception as exc:  # noqa: BLE001
         extra = {"error": _("Send failed: %s") % exc}
     return templates.TemplateResponse(
-        request, "settings.html", _context(session, viewer, group="notifiche", **extra)
+        request, "settings.html", _context(session, viewer, group="email", **extra)
     )
 
 
@@ -227,7 +229,7 @@ def save_telegram(
             # Sync route runs in a worker thread; the bot lives on the event loop.
             anyio.from_thread.run(restart_bot, request.app)
     audit.record(session, viewer.id, "settings_telegram")
-    return RedirectResponse("/settings?group=notifiche", status_code=303)
+    return RedirectResponse("/settings?group=telegram", status_code=303)
 
 
 @router.post("/settings/telegram/test", response_class=HTMLResponse)
@@ -252,7 +254,7 @@ def test_telegram(
         result = {"ok": False, "text": _("Bot test failed: %s") % exc}
     return templates.TemplateResponse(
         request, "settings.html",
-        _context(session, viewer, group="notifiche", telegram_test=result),
+        _context(session, viewer, group="telegram", telegram_test=result),
     )
 
 
@@ -354,7 +356,7 @@ def save_currency(
         currency = "EUR"
     settings_store.set_value(session, "currency", currency)
     audit.record(session, viewer.id, "settings_currency", detail={"currency": currency})
-    return RedirectResponse("/settings?group=utenti", status_code=303)
+    return RedirectResponse("/settings?group=valuta", status_code=303)
 
 
 # ---- Local login link visibility ----
@@ -369,7 +371,7 @@ def save_local_login_visible(
         session, "local_login_visible", "true" if local_login_visible == "on" else "false"
     )
     audit.record(session, viewer.id, "settings_local_login_visible")
-    return RedirectResponse("/settings?group=sistema", status_code=303)
+    return RedirectResponse("/settings?group=accesso", status_code=303)
 
 
 # ---- Color theme ----
@@ -384,7 +386,7 @@ def save_color_theme(
         color_theme = runtime_config.DEFAULT_COLOR_THEME
     settings_store.set_value(session, "color_theme", color_theme)
     audit.record(session, viewer.id, "settings_color_theme", detail={"theme": color_theme})
-    return RedirectResponse("/settings?group=sistema", status_code=303)
+    return RedirectResponse("/settings?group=aspetto", status_code=303)
 
 
 # ---- Reminder / dunning schedule ----
@@ -412,7 +414,7 @@ def save_reminders(
         session, viewer.id, "settings_reminders",
         detail={"before": before, "after": after},
     )
-    return RedirectResponse("/settings?group=utenti", status_code=303)
+    return RedirectResponse("/settings?group=promemoria", status_code=303)
 
 
 # ---- Background jobs (Settings > Jobs) ----
@@ -480,7 +482,7 @@ def run_job_now(
     return RedirectResponse("/settings?group=jobs", status_code=303)
 
 
-# ---- Backups (Settings > System) ----
+# ---- Backups (Settings > Backup and restore) ----
 
 @router.post("/settings/backups")
 def backup_now(
@@ -491,7 +493,7 @@ def backup_now(
 
     sched_module.run_job_now("db_backup")  # a failure shows on the card
     audit.record(session, viewer.id, "run_job_now", detail={"job": "db_backup"})
-    return RedirectResponse("/settings?group=sistema#backups", status_code=303)
+    return RedirectResponse("/settings?group=backup", status_code=303)
 
 
 @router.get("/settings/backups/{name}")
@@ -523,7 +525,7 @@ def save_digest(
         n = get_settings().digest_lookahead_days
     settings_store.set_value(session, "digest_lookahead_days", str(n))
     audit.record(session, viewer.id, "settings_digest", detail={"lookahead_days": n})
-    return RedirectResponse("/settings?group=utenti", status_code=303)
+    return RedirectResponse("/settings?group=promemoria", status_code=303)
 
 
 @router.post("/settings/notification-retention")
@@ -544,7 +546,7 @@ def save_notification_retention(
     audit.record(
         session, viewer.id, "settings_notification_retention", detail={"days": n}
     )
-    return RedirectResponse("/settings?group=notifiche", status_code=303)
+    return RedirectResponse("/settings?group=storico", status_code=303)
 
 
 # ---- Notification templates (per-channel, per-locale; admin-overridable) ----
@@ -552,6 +554,7 @@ def save_notification_retention(
 def _templates_ctx(session: Session, viewer: AppUser, locale: str, **extra) -> dict:
     ctx = {
         "current_user": viewer,
+        "group": "modelli",
         "entries": notification_templates.editor_entries(session, locale),
         "tpl_locale": locale,
         "common_vars": notification_templates.COMMON_VARS,
@@ -663,7 +666,7 @@ def save_public_url(
             request,
             "settings.html",
             _context(
-                session, viewer, group="sistema",
+                session, viewer, group="indirizzo",
                 error=_("That doesn't look like a valid URL: %s") % raw,
             ),
             status_code=400,
@@ -680,7 +683,7 @@ def save_public_url(
             request,
             "settings.html",
             _context(
-                session, viewer, group="sistema",
+                session, viewer, group="indirizzo",
                 error=_("Open AccessFlow over https before saving an https address, "
                         "or you will be signed out and unable to sign back in."),
             ),
@@ -689,7 +692,7 @@ def save_public_url(
     # Blank clears the override and falls back to the PUBLIC_BASE_URL env var.
     settings_store.set_value(session, "public_base_url", url)
     audit.record(session, viewer.id, "settings_public_url", detail={"url": url})
-    return RedirectResponse("/settings?group=sistema", status_code=303)
+    return RedirectResponse("/settings?group=indirizzo", status_code=303)
 
 
 # ---- Overseerr ----
@@ -718,7 +721,7 @@ def save_overseerr(
     if overseerr_api_key:  # blank keeps existing key
         settings_store.set_value(session, "overseerr_api_key", overseerr_api_key)
     audit.record(session, viewer.id, "settings_overseerr")
-    return RedirectResponse("/settings?group=plex", status_code=303)
+    return RedirectResponse("/settings?group=richieste", status_code=303)
 
 
 # ---- Encryption key rotation ----
@@ -740,7 +743,7 @@ def rotate_key(
             request,
             "settings.html",
             _context(
-                session, viewer, group="sistema",
+                session, viewer, group="chiave",
                 error=_("New secret must be at least 32 characters."),
             ),
         )
@@ -749,7 +752,7 @@ def rotate_key(
             request,
             "settings.html",
             _context(
-                session, viewer, group="sistema",
+                session, viewer, group="chiave",
                 error=_("New secret is identical to the current one."),
             ),
         )
@@ -760,7 +763,7 @@ def rotate_key(
             request,
             "settings.html",
             _context(
-                session, viewer, group="sistema",
+                session, viewer, group="chiave",
                 error=_("Key rotation failed: %s") % exc,
             ),
         )
@@ -800,5 +803,5 @@ def test_overseerr(
         result = {"ok": False, "text": _("Overseerr test failed: %s") % exc}
     return templates.TemplateResponse(
         request, "settings.html",
-        _context(session, viewer, group="plex", overseerr_test=result),
+        _context(session, viewer, group="richieste", overseerr_test=result),
     )

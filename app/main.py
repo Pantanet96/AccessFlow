@@ -87,7 +87,7 @@ async def lifespan(app: FastAPI):
 
         logging.getLogger("pum.startup").warning(
             "ALLOW_INSECURE_SECRET is on with an https PUBLIC_BASE_URL: cookies and "
-            "stored secrets rest on a weak key. Rotate it from Settings > System, "
+            "stored secrets rest on a weak key. Rotate it from Settings > Encryption key, "
             "set APP_SECRET_KEY to the new key and remove ALLOW_INSECURE_SECRET."
         )
     app.state.telegram_bot = None  # exposed to /healthz; stays None if bot is off

@@ -1,0 +1,41 @@
+{#- The pieces a settings section is made of. A card holds rows: name and
+   explanation on the left, the field on the right (stacked on the phone). -#}
+{% macro card(title, text='', danger=false) %}
+<section class="set-card{% if danger %} set-card--danger{% endif %}">
+  <header class="set-card__head">
+    <h3>{{ title }}</h3>
+    {% if text %}<p>{{ text }}</p>{% endif %}
+  </header>
+  {{ caller() }}
+</section>
+{% endmacro %}
+
+{#- tag="div" when the right side holds more than one field. -#}
+{% macro row(title, text='', tag='label') %}
+<{{ tag }} class="set-row">
+  <span class="set-row__text"><strong>{{ title }}</strong>{% if text %}<small>{{ text }}</small>{% endif %}</span>
+  <span class="set-row__field">{{ caller() }}</span>
+</{{ tag }}>
+{% endmacro %}
+
+{% macro toggle(name, checked, title, text='', autosave=false) %}
+<label class="set-row set-row--toggle">
+  <span class="set-row__text"><strong>{{ title }}</strong>{% if text %}<small>{{ text }}</small>{% endif %}</span>
+  <span class="toggle-switch">
+    <input type="checkbox" name="{{ name }}" class="toggle-switch__input peer"{% if checked %} checked{% endif %}{% if autosave %} onchange="this.form.requestSubmit()"{% endif %}>
+    <span class="toggle-switch__track"></span>
+    <span class="toggle-switch__thumb"></span>
+  </span>
+</label>
+{% endmacro %}
+
+{% macro warning(name='') %}
+<div class="set-warn"{% if name %} data-warn="{{ name }}"{% endif %}>
+  <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+  <p class="m-0">{{ caller() }}</p>
+</div>
+{% endmacro %}
+
+{% macro result(test) %}
+{% if test %}<p class="set-msg {{ 'set-msg--ok' if test.ok else 'set-msg--bad' }}" role="status">{{ '✓' if test.ok else '✗' }} {{ test.text }}</p>{% endif %}
+{% endmacro %}
