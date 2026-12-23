@@ -1,23 +1,23 @@
-"""Lapsed trials still on the Plex server.
+"""People to take off the Plex server.
 
 Expiry already hides the libraries (reconcile_all -> suspend), but the user
-stays a Plex friend. TRIAL_REMOVAL_AFTER_DAYS after a trial ends without being
-renewed, converted or extended, staff are asked to remove them from the server
-(the reminder in notifications.run_trial_removal_reminders and the worklist
-both read lapsed_trials, so they always agree).
+stays a Plex friend. Nobody is ever removed automatically: the staff reminder
+(notifications.run_removal_reminders) and the home page both read `due`, so
+they always agree.
 """
 from sqlmodel import Session, select
 
 from app.models import AppUser, Plan, local_date, utcnow
-from app.services.subscriptions import get_current_subscription
+from app.services.subscriptions import get_current_subscription, has_pending_renewal
 
-TRIAL_REMOVAL_AFTER_DAYS = 15
+REMOVAL_AFTER_DAYS = 15
 
 
-def lapsed_trials(session: Session, users, today=None) -> list[dict]:
-    """[{user, sub, plan, days_over}] for the given users whose current sub is a
-    trial that ended >= TRIAL_REMOVAL_AFTER_DAYS ago, who are still active, on
-    Plex and not removed yet. Most overdue first."""
+def due(session: Session, users, today=None) -> list[dict]:
+    """[{user, sub, plan, days_over}] for the given users still on Plex whose
+    trial or paid plan ended: the day after for who said they won't renew,
+    REMOVAL_AFTER_DAYS later (and past the grace) for the others. Not while a
+    renewal waits for its payment. Most overdue first."""
     today = local_date(today or utcnow())
     rows = []
     for u in users:
@@ -29,16 +29,17 @@ def lapsed_trials(session: Session, users, today=None) -> list[dict]:
         if sub is None or sub.expiry_at is None:
             continue
         plan = session.get(Plan, sub.plan_id)
-        if plan is None or not plan.is_trial:
+        if plan is None or has_pending_renewal(session, sub.id):
             continue
         days_over = (today - local_date(sub.expiry_at)).days
-        if days_over < TRIAL_REMOVAL_AFTER_DAYS:
+        wait = 1 if sub.wont_renew else max(REMOVAL_AFTER_DAYS, u.grace_days + 1)
+        if days_over < wait:
             continue
         rows.append({"user": u, "sub": sub, "plan": plan, "days_over": days_over})
     rows.sort(key=lambda r: r["days_over"], reverse=True)
     return rows
 
 
-def all_lapsed_trials(session: Session, today=None) -> list[dict]:
+def all_due(session: Session, today=None) -> list[dict]:
     users = session.exec(select(AppUser).where(AppUser.is_active.is_(True))).all()
-    return lapsed_trials(session, users, today=today)
+    return due(session, users, today=today)

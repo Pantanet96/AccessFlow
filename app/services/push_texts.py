@@ -23,8 +23,10 @@ _TEXTS = {
                              "{titles}: ultimo giorno il {expiry}."),
         "manager_renewal_request": ("Richiesta di rinnovo", "{user_name} ha chiesto un rinnovo."),
         "manager_digest": ("Riepilogo incassi", "Utenti da incassare: {count}."),
-        "manager_trial_removal": ("Prova scaduta", "La prova di {user_name} è scaduta: "
-                                                   "è ancora sul server Plex."),
+        "manager_trial_removal": ("Da togliere dal server",
+                                  "{user_name}: abbonamento scaduto, ancora sul server Plex."),
+        "trial_ending": ("Prova in scadenza", "La tua prova finisce il {expiry}."),
+        "trial_over": ("Prova finita", "La tua prova è finita il {expiry}."),
         "job_failed": ("Lavoro automatico non riuscito", "{job}: non riuscito."),
         "job_partial": ("Lavoro automatico con problemi", "{job}: completato con problemi."),
         "broadcast": ("Comunicazione", "{message}"),
@@ -43,8 +45,10 @@ _TEXTS = {
                              "{titles}: last day {expiry}."),
         "manager_renewal_request": ("Renewal request", "{user_name} asked for a renewal."),
         "manager_digest": ("Collection digest", "Users to collect from: {count}."),
-        "manager_trial_removal": ("Trial expired", "{user_name}'s trial has expired: "
-                                                   "still on the Plex server."),
+        "manager_trial_removal": ("Remove from the server",
+                                  "{user_name}: subscription expired, still on the Plex server."),
+        "trial_ending": ("Trial ending", "Your trial ends on {expiry}."),
+        "trial_over": ("Trial over", "Your trial ended on {expiry}."),
         "job_failed": ("Background job failed", "{job}: failed."),
         "job_partial": ("Background job with problems", "{job}: finished with problems."),
         "broadcast": ("Announcement", "{message}"),
@@ -66,8 +70,10 @@ _TEXTS = {
                                     "{user_name} a demandé un renouvellement."),
         "manager_digest": ("Récapitulatif des encaissements",
                            "Utilisateurs à encaisser : {count}."),
-        "manager_trial_removal": ("Essai expiré", "L'essai de {user_name} a expiré : "
-                                                  "toujours sur le serveur Plex."),
+        "manager_trial_removal": ("À retirer du serveur",
+                                  "{user_name} : abonnement expiré, toujours sur le serveur Plex."),
+        "trial_ending": ("Fin de l'essai", "Votre essai se termine le {expiry}."),
+        "trial_over": ("Essai terminé", "Votre essai s'est terminé le {expiry}."),
         "job_failed": ("Échec d'une tâche automatique", "{job} : échec."),
         "job_partial": ("Problème dans une tâche automatique",
                         "{job} : terminé avec des problèmes."),
@@ -88,8 +94,10 @@ _TEXTS = {
         "manager_renewal_request": ("Verlängerungsanfrage",
                                     "{user_name} möchte das Abo verlängern."),
         "manager_digest": ("Zahlungsübersicht", "Benutzer, bei denen zu kassieren ist: {count}."),
-        "manager_trial_removal": ("Test abgelaufen", "Der Test von {user_name} ist abgelaufen: "
-                                                     "noch auf dem Plex-Server."),
+        "manager_trial_removal": ("Vom Server entfernen",
+                                  "{user_name}: Abo abgelaufen, noch auf dem Plex-Server."),
+        "trial_ending": ("Test endet bald", "Dein Testzugang endet am {expiry}."),
+        "trial_over": ("Test beendet", "Dein Testzugang ist am {expiry} abgelaufen."),
         "job_failed": ("Automatische Aufgabe fehlgeschlagen", "{job}: fehlgeschlagen."),
         "job_partial": ("Automatische Aufgabe mit Problemen", "{job}: mit Problemen beendet."),
         "broadcast": ("Mitteilung", "{message}"),
@@ -109,8 +117,10 @@ _TEXTS = {
         "manager_renewal_request": ("Solicitud de renovación",
                                     "{user_name} ha solicitado una renovación."),
         "manager_digest": ("Resumen de cobros", "Usuarios por cobrar: {count}."),
-        "manager_trial_removal": ("Prueba caducada", "La prueba de {user_name} ha caducado: "
-                                                     "sigue en el servidor de Plex."),
+        "manager_trial_removal": ("Quitar del servidor",
+                                  "{user_name}: suscripción caducada, sigue en el servidor de Plex."),
+        "trial_ending": ("Prueba a punto de terminar", "Tu prueba termina el {expiry}."),
+        "trial_over": ("Prueba terminada", "Tu prueba terminó el {expiry}."),
         "job_failed": ("Tarea automática fallida", "{job}: ha fallado."),
         "job_partial": ("Tarea automática con problemas", "{job}: terminada con problemas."),
         "broadcast": ("Aviso", "{message}"),
@@ -129,9 +139,10 @@ _TEXTS = {
                              "{titles}: último dia em {expiry}."),
         "manager_renewal_request": ("Pedido de renovação", "{user_name} pediu uma renovação."),
         "manager_digest": ("Resumo de cobranças", "Utilizadores a cobrar: {count}."),
-        "manager_trial_removal": ("Período experimental expirado",
-                                  "O período experimental de {user_name} expirou: "
-                                  "continua no servidor Plex."),
+        "manager_trial_removal": ("Remover do servidor",
+                                  "{user_name}: subscrição expirada, continua no servidor Plex."),
+        "trial_ending": ("Experiência a terminar", "O seu período experimental termina em {expiry}."),
+        "trial_over": ("Experiência terminada", "O seu período experimental terminou em {expiry}."),
         "job_failed": ("Tarefa automática falhada", "{job}: falhou."),
         "job_partial": ("Tarefa automática com problemas", "{job}: concluída com problemas."),
         "broadcast": ("Comunicado", "{message}"),
@@ -148,6 +159,8 @@ _URLS = {
 
 
 def _variant(type_: str, ctx: dict) -> str:
+    if type_ in ("user_trial_expiry", "user_trial_overdue"):
+        return "trial_over" if ctx["days"] < 0 else "trial_ending"
     if type_ not in ("user_expiry", "user_overdue"):
         return type_
     if ctx["days"] < 0:

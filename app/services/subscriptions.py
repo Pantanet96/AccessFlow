@@ -175,6 +175,7 @@ def change_plan(
         if pending is not None:
             session.delete(pending)
     sub.plan_id = new_plan.id
+    sub.wont_renew = False
     upfront_charge = False
     if new_plan.is_unlimited:
         sub.expiry_at = None
@@ -222,6 +223,7 @@ def extend_trial(session: Session, sub: Subscription, days: int) -> Subscription
     now = utcnow()
     base = max(now, sub.expiry_at) if sub.expiry_at else now
     sub.expiry_at = base + timedelta(days=days)
+    sub.wont_renew = False
     sub.status = SubscriptionStatus.active
     session.add(sub)
     session.commit()
@@ -285,9 +287,25 @@ def create_renewal(
         collected_by=collected_by,
     )
     session.add(renewal)
+    sub.wont_renew = False  # changed their mind
+    session.add(sub)
     session.commit()
     session.refresh(renewal)
     return renewal
+
+
+def set_wont_renew(session: Session, sub: Subscription, value: bool) -> None:
+    """The user said they won't renew (or changed their mind). Their access
+    stays until the expiry; an open renewal nobody will pay goes away."""
+    if value:
+        if sub.expiry_at is None:
+            raise ValueError("Only a subscription with an expiry can end")
+        pending = get_pending_renewal(session, sub.id)
+        if pending is not None:
+            session.delete(pending)
+    sub.wont_renew = value
+    session.add(sub)
+    session.commit()
 
 
 def mark_renewal_paid(

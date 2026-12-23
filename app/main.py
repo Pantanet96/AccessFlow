@@ -13,7 +13,7 @@ from app.auth.deps import get_current_user
 from app.config import get_settings
 from app.db import get_session
 from app.i18n import detect_locale, set_current_locale
-from app.models import AppUser
+from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
 from app.routers import access as access_router
 from app.routers import auth as auth_router
@@ -451,6 +451,12 @@ def create_app() -> FastAPI:
             from app.services.worklist import build_worklist
 
             ctx["worklist"] = build_worklist(session, current_user)
+            ctx["can_remove"] = current_user.role in (Role.superadmin, Role.admin)
+            if ctx["can_remove"]:  # back from "Remove from the server"
+                ctx["removed"], ctx["left"] = (
+                    int(v) if v.isdigit() else 0
+                    for v in (request.query_params.get(k, "") for k in ("removed", "left"))
+                )
             ctx["can_add_friends"] = (
                 has_capability(current_user, Capability.change_plan_any)
                 and sub_svc.friends_plan(session) is not None

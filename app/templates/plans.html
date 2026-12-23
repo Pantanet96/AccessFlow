@@ -52,9 +52,13 @@
                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </label>
     </div>
+    <label data-pum="paid" class="flex items-start gap-2 text-sm text-on-surface cursor-pointer">
+      <input type="checkbox" name="offer_after_trial" value="true" class="mt-0.5 h-4 w-4 flex-none accent-primary">
+      <span>{{ _("Show its price in the end-of-trial messages") }}</span>
+    </label>
     {% if sections %}
     <details>
-      <summary class="lib-sum">{{ _("Libraries for this plan (optional — default if none)") }}</summary>
+      <summary class="lib-sum whitespace-normal">{{ _("Libraries for this plan (optional — default if none)") }}</summary>
       <div class="custom-scrollbar mt-2 flex max-h-[220px] flex-col gap-1 overflow-y-auto rounded-lg border border-outline-variant p-2">
         {% for s in sections %}
         <label class="m-0 flex items-center gap-2 whitespace-nowrap rounded px-1.5 py-1 text-sm text-on-surface cursor-pointer hover:bg-surface-container-high/60">
@@ -99,9 +103,15 @@
         {% else %}<span class="badge badge--active">{{ pgettext("plan type", "Paid") }}</span>{% endif %}
       </td>
       <td data-label="{{ _('Price') }}{% if currency_code() %} ({{ currency_code() }}){% endif %}" class="px-3 py-2 align-middle">
-        <input form="edit-{{ p.id }}" name="price" type="number" step="0.01" min="0"
+        <div class="min-w-0"><input form="edit-{{ p.id }}" name="price" type="number" step="0.01" min="0"
                  value="{{ '%.2f' % (p.price_cents / 100) }}" {% if not is_paid %}readonly{% endif %}
                  class="w-full rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if not is_paid %}cursor-not-allowed opacity-50{% endif %}">
+        {% if is_paid %}
+        <label class="mt-1.5 flex items-center gap-1.5 text-xs text-on-surface-variant cursor-pointer" title="{{ _('Show its price in the end-of-trial messages') }}">
+          <input form="edit-{{ p.id }}" type="checkbox" name="offer_after_trial" value="true" {% if p.offer_after_trial %}checked{% endif %} class="h-4 w-4 flex-none accent-primary"> {{ _("In end-of-trial messages") }}
+        </label>
+        {% endif %}
+        </div>
       </td>
       <td data-label="{{ _('Months') }}" class="px-3 py-2 align-middle plan-extra">
         <input form="edit-{{ p.id }}" name="duration_months" type="number" min="0"
@@ -135,7 +145,7 @@
           <span class="toggle-switch__thumb"></span>
         </label>
       </td>
-      <td data-label="" class="row-actions px-3 py-2 align-middle plan-extra">
+      <td data-label="" class="px-3 py-2 align-middle plan-extra"><div class="row-actions">
         <button form="edit-{{ p.id }}" type="submit" class="btn-sm inline-flex items-center gap-1 rounded-lg bg-primary-container font-semibold text-on-primary transition-colors hover:bg-primary">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
           {{ _("Save") }}
@@ -149,6 +159,7 @@
           </button>
         </form>
         {% else %}<span class="text-xs italic text-on-surface-variant">{{ _("in use") }}</span>{% endif %}
+        </div>
       </td>
       <td class="row-toggle-cell" data-label="">
         <details class="row-toggle">

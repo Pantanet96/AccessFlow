@@ -41,6 +41,8 @@ _ACTION_LABELS = {
     "suspend_access": N_("suspended access"),
     "reactivate_access": N_("reactivated access"),
     "remove_from_plex": N_("removed from Plex"),
+    "wont_renew": N_("noted that they won't renew"),
+    "wont_renew_undo": N_("noted that they may renew after all"),
     "set_libraries": N_("changed shared libraries"),
     "temp_libraries": N_("gave a library until a date"),
     "temp_libraries_end": N_("ended a temporary library"),

@@ -2,6 +2,7 @@
 import time
 
 from plexapi import utils
+from plexapi.exceptions import NotFound
 from plexapi.myplex import MyPlexAccount, MyPlexInvite
 from plexapi.server import PlexServer
 
@@ -307,8 +308,11 @@ def cancel_invite(email: str) -> None:
 
 
 def remove_friend(email: str) -> None:
-    """Revoke a user's access to the Plex server."""
-    _account().removeFriend(email)
+    """Revoke a user's access to the Plex server. Already gone is fine."""
+    try:
+        _account().removeFriend(email)
+    except NotFound:
+        pass
 
 
 def list_shared_users() -> list[dict]:

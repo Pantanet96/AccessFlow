@@ -7,8 +7,10 @@ from sqlmodel import Session
 
 from app.auth.deps import require_role
 from app.db import get_session
-from app.models import AppUser, Role, local_date, utcnow
-from app.services import access_service, audit, notifications, plex_service, temp_access
+from app.models import AppUser, Role, SubscriptionStatus, local_date, utcnow
+from app.services import (
+    access_service, audit, notifications, plex_service, removals, subscriptions, temp_access,
+)
 from app.services import users as users_svc
 
 router = APIRouter()
@@ -55,6 +57,9 @@ def reactivate(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
+    sub = subscriptions.get_current_subscription(session, target.id)
+    if sub is not None and sub.wont_renew and sub.status == SubscriptionStatus.expired:
+        subscriptions.set_wont_renew(session, sub, False)  # back: collect again
     access_service.reactivate(session, target)
     audit.record(session, viewer.id, "reactivate_access", "app_user", user_id)
     return _redirect(user_id)
@@ -85,9 +90,41 @@ def remove_plex(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
-    access_service.remove_from_plex(session, target)
+    if not access_service.remove_from_plex(session, target):
+        return RedirectResponse(
+            f"/users/{target.id}/subscription?remove_failed=1",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
     audit.record(session, viewer.id, "remove_from_plex", "app_user", user_id)
     return _redirect(user_id)
+
+
+@router.post("/users/remove-from-server")
+def remove_from_server(
+    ids: list[int] = Form(default=[]),
+    viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
+    session: Session = Depends(get_session),
+):
+    """The ticked people of the home list. Only who is still due: somebody may
+    have paid since the page was opened."""
+    wanted = set(ids)
+    targets = [
+        r["user"] for r in removals.due(session, users_svc.list_users_for(session, viewer))
+        if r["user"].id in wanted and users_svc.can_manage_user(viewer, r["user"])
+    ]
+    removed = failed = 0
+    for u in targets:
+        if access_service.remove_from_plex(session, u):
+            removed += 1
+            audit.record(session, viewer.id, "remove_from_plex", "app_user", u.id)
+        else:
+            failed += 1
+            if failed == 2:
+                break  # Plex is down: don't hold the page a timeout per person
+    return RedirectResponse(
+        f"/?removed={removed}&left={len(targets) - removed}",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
 
 
 @router.post("/users/{user_id}/libraries")

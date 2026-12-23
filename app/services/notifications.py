@@ -200,10 +200,42 @@ def _send_push(session, *, recipient, sub_id, ntype, dedup_key, type_, ctx) -> b
 _CHANNELS = (("email", _send_email), ("telegram", _send_telegram), ("push", _send_push))
 
 
-def _expiry_ctx(user: AppUser, plan: Plan, exp: str, days: int) -> dict:
-    """Context shared by user_expiry / user_overdue (send + content preview)."""
+def _expiry_type(plan: Plan, days: int) -> str:
+    kind = "user_trial" if plan.is_trial else "user"
+    return f"{kind}_overdue" if days <= 0 else f"{kind}_expiry"
+
+
+def _duration(plan: Plan, locale: str) -> str:
+    parts = []
+    for n, one, many in ((plan.duration_months, N_("1 month"), N_("%(n)d months")),
+                         (plan.duration_days, N_("1 day"), N_("%(n)d days"))):
+        if n:
+            parts.append(translate(one if n == 1 else many, locale) % {"n": n})
+    return " + ".join(parts)
+
+
+def _offers(session: Session, locale: str) -> list[dict]:
+    """The plans to go on with after a trial: only the ones chosen for it."""
+    out = []
+    for p in session.exec(
+        select(Plan).where(Plan.offer_after_trial.is_(True)).where(Plan.active.is_(True))
+        .where(Plan.is_paid.is_(True)).order_by(Plan.price_cents)
+    ).all():
+        duration = _duration(p, locale)
+        out.append({
+            # A plan called "1 month" does not need its duration again.
+            "name": p.name if duration.lower() in p.name.lower() else f"{p.name} ({duration})",
+            "amount_eur": _amount_eur(p),
+        })
+    return out
+
+
+def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int) -> dict:
+    """Context shared by the expiry messages of plans and trials (send + content
+    preview)."""
     grace_left = user.grace_days + days    # days <= 0 when overdue
     return {
+        **({"offers": _offers(session, user.locale)} if plan.is_trial else {}),
         "name": user.real_name,
         "plan_name": plan.name,
         "expiry_date": exp,
@@ -228,8 +260,8 @@ def notify_expiry(
     exp = local_date(sub.expiry_at).isoformat()
     tag = "ovd" if overdue else "exp"      # dedup namespace per phase
 
-    user_type = "user_overdue" if overdue else "user_expiry"
-    uctx = _expiry_ctx(user, plan, exp, days)
+    user_type = _expiry_type(plan, days)
+    uctx = _expiry_ctx(session, user, plan, exp, days)
     _send_email(
         session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,
         dedup_key=f"{tag}:{sub.id}:{step}:{exp}:user:email", ctx=uctx,
@@ -270,6 +302,9 @@ def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
             if sub.expiry_at is None:          # unlimited / F&F -> never dunned
                 continue
             days_left = (local_date(sub.expiry_at) - local_date(now)).days
+            user = session.get(AppUser, sub.user_id)
+            # They said they won't renew, or are off the server: nothing to ask.
+            gone = sub.wont_renew or (user is not None and user.plex_removed_at is not None)
             # Latest step already reached, not only an exact hit: an exact match
             # lost a reminder for good when its send failed (SMTP down) or the app
             # was off that day. The per-step dedup key keeps each one once-only.
@@ -279,7 +314,7 @@ def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
                 b for b in fire_days
                 if days_left <= b <= days_left + CATCH_UP_DAYS and (b > 0) == (days_left > 0)
             ]
-            if reached:
+            if reached and not gone:
                 notify_expiry(session, sub, days_left, bucket=min(reached))
                 counts["notified"] += 1
             # Flip to expired once; expired subs stay scanned so overdue buckets fire.
@@ -295,7 +330,7 @@ def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
 
 def collectables(session, *, manager_id=None, lookahead, today=None):
     """Rows of paid subs expiring within `lookahead` days (overdue included) with
-    NO pending renewal yet. manager_id=None -> all managed users (admin dashboard);
+    NO pending renewal yet, but not of who won't renew or is off the server. manager_id=None -> all managed users (admin dashboard);
     set -> only that manager's users (digest + moderator dashboard). Sorted by
     days_left asc (most urgent / most overdue first)."""
     from app.services.subscriptions import get_current_subscription, has_pending_renewal
@@ -313,6 +348,8 @@ def collectables(session, *, manager_id=None, lookahead, today=None):
         sub = get_current_subscription(session, u.id)
         if sub is None or sub.expiry_at is None:
             continue
+        if sub.wont_renew or u.plex_removed_at is not None:
+            continue
         plan = session.get(Plan, sub.plan_id)
         if plan is None or not plan.is_paid:
             continue
@@ -323,6 +360,7 @@ def collectables(session, *, manager_id=None, lookahead, today=None):
             continue
         rows.append({
             "user_id": u.id,
+            "sub_id": sub.id,
             "user_name": u.real_name,
             "plan_name": plan.name,
             "expiry_date": local_date(sub.expiry_at).isoformat(),
@@ -386,7 +424,7 @@ def run_manager_digests(session, today=None) -> int:
     return sent
 
 
-# ---- Lapsed trial still on the server: ask staff to remove the user ----
+# ---- Trial or plan over, still on the server: ask staff to remove the user ----
 
 def _trial_removal_ctx(recipient: AppUser, row: dict) -> dict:
     """Context for manager_trial_removal (send + content preview)."""
@@ -416,16 +454,19 @@ def _trial_removal_recipients(session: Session, user: AppUser) -> list[AppUser]:
     return list(out.values())
 
 
-def run_trial_removal_reminders(session: Session, today: datetime | None = None) -> int:
-    """Once per lapsed trial period (dedup on sub + its expiry date): tell the
-    manager and admins that the user is still on the Plex server. A trial that
-    is extended and lapses again has a new expiry, so it is reminded again."""
-    from app.services.trial_cleanup import all_lapsed_trials
+def run_removal_reminders(session: Session, today: datetime | None = None) -> int:
+    """Once per expiry (dedup on sub + its date): tell the manager and admins
+    that the user is still on the Plex server. More time that runs out again is
+    a new expiry, so it is reminded again."""
+    from app.services.removals import REMOVAL_AFTER_DAYS, all_due
 
     sent = 0
     with mail_service.bulk_session():
-        for row in all_lapsed_trials(session, today=today):
+        for row in all_due(session, today=today):
             sub = row["sub"]
+            if (not row["plan"].is_trial
+                    and row["days_over"] > REMOVAL_AFTER_DAYS + CATCH_UP_DAYS):
+                continue  # long gone: listed on the home page, no flood of messages
             exp = local_date(sub.expiry_at).isoformat()
             for rcpt in _trial_removal_recipients(session, row["user"]):
                 ctx = _trial_removal_ctx(rcpt, row)
@@ -684,9 +725,9 @@ def notify_expiry_manual(session: Session, sub: Subscription) -> int:
     ntype = _ntype_for(days)
     exp = local_date(sub.expiry_at).isoformat()
     tag = "ovd" if overdue else "exp"
-    user_type = "user_overdue" if overdue else "user_expiry"
+    user_type = _expiry_type(plan, days)
     stamp = uuid.uuid4().hex  # unique per click -> every manual send fires, none deduped
-    ctx = _expiry_ctx(user, plan, exp, days)
+    ctx = _expiry_ctx(session, user, plan, exp, days)
     sent = 0
     sent += _send_email(
         session, recipient=user, sub_id=sub.id, ntype=ntype, type_=user_type,

@@ -120,6 +120,8 @@ class Plan(SQLModel, table=True):
     is_trial: bool = False
     active: bool = True
     libraries: str | None = None  # JSON list of section titles; null = global default
+    # Name, duration and price in the messages about the end of a trial.
+    offer_after_trial: bool = Field(default=False)
 
 
 class Subscription(SQLModel, table=True):
@@ -133,6 +135,9 @@ class Subscription(SQLModel, table=True):
     status: SubscriptionStatus = Field(
         default=SubscriptionStatus.active, index=True
     )
+    # They said so: no reminders, nothing to collect, no grace after the expiry.
+    # Any new time (renewal, plan change, new date) clears it.
+    wont_renew: bool = Field(default=False)
     created_at: NaiveDatetime = Field(default_factory=utcnow)
 
 

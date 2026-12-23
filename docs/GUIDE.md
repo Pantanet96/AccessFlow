@@ -74,10 +74,24 @@ needed from the Plans page — there are no predefined ones.
        their own users.
      - **Extend the trial** by 1–30 days (admins only), counted from today if it has
        already expired. Access is restored.
-   - At expiry the libraries are hidden, but the user stays on the Plex server. If
-     the trial isn't renewed within **15 days**, the manager and the admins get one
-     reminder (email/Telegram) and the user appears in the home page to-do list until
-     an admin uses **Remove from Plex**.
+   - The trial has its own reminders. To show prices in them, tick **Show its price in
+     the end-of-trial messages** on the paid plans you offer (Plans page).
+
+**2c. Someone doesn't renew**
+   - At expiry (plus the grace days) the libraries are hidden, but the user stays on the
+     Plex server until an admin removes them.
+   - If they tell you they are leaving, press **Won't renew** on their page or in Collect.
+     Access stays until the expiry date, with no more reminders; the grace days don't
+     apply. A renewal waiting for payment is cancelled. The same place on their page lets
+     you undo it.
+   - The home page lists who is **to remove from the server**: from the day after expiry
+     for who won't renew, after **15 days** for everyone else. Admins tick one or more
+     people and remove them. For the ones after 15 days, the manager and the admins also
+     get one reminder (email/Telegram).
+   - Removing someone keeps their page, payments and history in AccessFlow. If Overseerr
+     is connected, their Overseerr user is deleted, with their requests.
+   - To bring someone back, renew from their page: when it is marked as paid, access is
+     restored and Plex sends them a new invite to accept.
 
 **3. Expiration reminders (automatic)**
    - A daily job checks who's about to expire and sends reminders via **email** and

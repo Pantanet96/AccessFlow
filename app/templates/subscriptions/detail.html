@@ -54,6 +54,12 @@
 </p>
 {% endif %}
 
+{% if remove_failed %}
+<p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
+  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+  {{ _("Plex could not be reached: not removed. Try again later.") }}
+</p>
+{% endif %}
 {% if no_library %}
 <p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
@@ -93,7 +99,12 @@
   </div>
   {% if can_remind or can_manage or can_renew or can_renew_trial %}
   <div class="flex flex-wrap gap-gap-sm w-full sm:w-auto">
-    {% if can_remind %}
+    {% if can_remind and not sub.wont_renew %}
+    <form method="post" action="/subscriptions/{{ sub.id }}/wont-renew" class="m-0 flex-1 sm:flex-none"
+          onsubmit='return confirm({{ (_("%(name)s won't renew? No more reminders and nothing to collect; access stays until the expiry. You can undo it.") % {"name": target.real_name})|tojson }});'>
+      <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-outline-variant text-on-surface whitespace-nowrap hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">event_busy</span>{{ _("Won't renew") }}</button>
+    </form>
     <form method="post" action="/subscriptions/{{ sub.id }}/remind" class="m-0 flex-1 sm:flex-none">
       <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>{{ _("Send reminder") }}</button>
@@ -119,6 +130,20 @@
   </div>
   {% endif %}
 </section>
+
+{% if can_remind and sub.wont_renew %}
+<section class="flex flex-wrap items-center gap-3 rounded-xl border-l-4 border-status-suspended bg-surface-container-low p-4 mb-gap-md text-sm" aria-label="{{ _("Won't renew") }}">
+  <span class="material-symbols-outlined text-status-suspended" aria-hidden="true">event_busy</span>
+  <p class="m-0 flex-[1_1_16rem] min-w-0 text-on-surface"><strong>{{ _("Won't renew") }}.</strong>
+    {% if target.plex_removed_at %}{{ _("Already removed from the Plex server.") }}
+    {% elif info.cat == 'expired' %}{{ _("On the home page, among the people to remove from the server.") }}
+    {% else %}{{ _("Access stays until %(d)s, without reminders. Then the person is on the home page, among those to remove from the server.") % {'d': sub.expiry_at | date} }}{% endif %}</p>
+  <form method="post" action="/subscriptions/{{ sub.id }}/wont-renew" class="m-0">
+    <input type="hidden" name="value" value="0">
+    <button type="submit" class="btn-outline">{{ _("Changed their mind") }}</button>
+  </form>
+</section>
+{% endif %}
 
 {#- Stats row. -#}
 <section aria-label="{{ _('Summary') }}" class="grid grid-cols-2 {{ 'lg:grid-cols-4' if lib_count else 'lg:grid-cols-3' }} gap-gap-sm mb-gap-md">

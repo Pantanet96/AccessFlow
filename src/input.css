@@ -927,6 +927,10 @@
   @media (min-width: 640px) {
     .no-plan li { @apply grid items-center gap-x-6; grid-template-columns: minmax(0, 22rem) auto; justify-content: start; }
   }
+  /* Home, people to take off the server: a box, a name, why. */
+  .remove-row { @apply flex items-start gap-3 py-2 text-sm text-on-surface; }
+  .remove-row input { @apply mt-0.5 h-5 w-5 flex-none accent-primary cursor-pointer; }
+  label.remove-row { @apply cursor-pointer; }
   .edit-name {
     @apply w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant no-underline
            hover:bg-surface-container-high hover:text-on-surface focus:outline-none

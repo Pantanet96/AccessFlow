@@ -103,9 +103,8 @@ def _expiry(session: Session, log: NotificationLog) -> Preview | None:
     else:
         return None
     days = (date.fromisoformat(exp) - local_date(log.sent_at)).days
-    type_ = "user_overdue" if days <= 0 else "user_expiry"
-    return _render(session, log, type_, user.locale,
-                   notifications._expiry_ctx(user, plan, exp, days))
+    return _render(session, log, notifications._expiry_type(plan, days), user.locale,
+                   notifications._expiry_ctx(session, user, plan, exp, days))
 
 
 def _welcome(session: Session, log: NotificationLog) -> Preview | None:

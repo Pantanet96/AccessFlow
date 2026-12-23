@@ -80,6 +80,7 @@
   <span class="block h-1 rounded-full bg-surface-container-highest overflow-hidden" aria-hidden="true">
     <span class="block h-1 rounded-full {{ _BAR[cat] }}" style="width: {{ info.pct }}%"></span>
   </span>
+  {% if info.wont_renew %}<span class="text-xs text-on-surface-variant">{{ _("Won't renew") }}</span>{% endif %}
 </span>
 {%- endif %}
 {%- endmacro %}

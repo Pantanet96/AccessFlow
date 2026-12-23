@@ -28,6 +28,8 @@ _ACTIONS = {
     "suspend_access": (ACCESS, "block"),
     "reactivate_access": (ACCESS, "lock_open"),
     "remove_from_plex": (ACCESS, "person_remove"),
+    "wont_renew": (ACCESS, "event_busy"),
+    "wont_renew_undo": (ACCESS, "event_available"),
     "set_libraries": (ACCESS, "video_library"),
     "temp_libraries": (ACCESS, "more_time"),
     "temp_libraries_end": (ACCESS, "timer_off"),

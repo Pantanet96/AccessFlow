@@ -94,6 +94,7 @@ def create_plan(
     duration_months: int | None = None,
     duration_days: int | None = None,
     libraries: list[str] | None = None,
+    offer_after_trial: bool = False,
 ) -> Plan:
     if plan_type not in PLAN_TYPES:
         plan_type = "paid"
@@ -104,6 +105,7 @@ def create_plan(
         libraries=_libs_json(libraries),
     )
     _apply_type(plan, plan_type, price_cents, duration_months, duration_days)
+    plan.offer_after_trial = offer_after_trial and plan.is_paid
     session.add(plan)
     session.commit()
     session.refresh(plan)
@@ -128,6 +130,7 @@ def update_plan(
     duration_days: int | None,
     active: bool,
     libraries: list[str] | None = None,
+    offer_after_trial: bool = False,
 ) -> Plan:
     if _current_type(plan) == "paid" and not (duration_months or duration_days):
         raise PlanNoDuration()  # before touching the session-bound plan
@@ -137,6 +140,7 @@ def update_plan(
     plan.libraries = _libs_json(libraries)
     # Type is fixed after creation; re-apply type-specific fields.
     _apply_type(plan, _current_type(plan), price_cents, duration_months, duration_days)
+    plan.offer_after_trial = offer_after_trial and plan.is_paid
     session.add(plan)
     session.commit()
     session.refresh(plan)
