@@ -230,12 +230,29 @@ def _offers(session: Session, locale: str) -> list[dict]:
     return out
 
 
+def _active_manager(session: Session, user: AppUser) -> AppUser | None:
+    """Never the user themselves: staff can have a subscription too."""
+    mgr = session.get(AppUser, user.manager_id) if user.manager_id else None
+    if mgr is not None and mgr.is_active and mgr.role != Role.user and mgr.id != user.id:
+        return mgr
+    return None
+
+
+def _contact(session: Session, user: AppUser) -> AppUser | None:
+    """Who a message tells the user to write to."""
+    return _active_manager(session, user) or session.exec(
+        select(AppUser).where(AppUser.role == Role.superadmin)
+        .where(AppUser.is_active.is_(True)).order_by(AppUser.id)
+    ).first()
+
+
 def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int) -> dict:
     """Context shared by the expiry messages of plans and trials (send + content
     preview)."""
     # Days of access left, today included: reconcile_all suspends the day after
     # the last one. Never 0 in a message that doesn't say "suspended".
     grace_left = user.grace_days + days + 1    # days <= 0 when overdue
+    contact = _contact(session, user)
     return {
         **({"offers": _offers(session, user.locale)} if plan.is_trial else {}),
         "name": user.real_name,
@@ -244,6 +261,7 @@ def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int
         "days": days,
         "grace_left": grace_left,
         "suspended": days <= 0 and grace_left <= 0,
+        "contact_name": contact.real_name if contact else branding.app_name(),
     }
 
 
@@ -622,9 +640,9 @@ def _renewal_ctx(recipient: AppUser, user: AppUser, plan: Plan, sub: Subscriptio
 
 def _renewal_request_recipients(session: Session, user: AppUser) -> list[AppUser]:
     """The user's manager; without an active one, every admin (or nobody would
-    know). Never the user themselves: staff can have a subscription too."""
-    mgr = session.get(AppUser, user.manager_id) if user.manager_id else None
-    if mgr is not None and mgr.is_active and mgr.role != Role.user and mgr.id != user.id:
+    know)."""
+    mgr = _active_manager(session, user)
+    if mgr is not None:
         return [mgr]
     return [
         u for u in session.exec(
