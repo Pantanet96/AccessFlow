@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.9] - 2026-12-23
+
+### Changed
+
+- Clearer messages in all six languages. Expiry and end-of-trial messages say who to write to, by name: the user's manager or, without one, the superadmin. The reminder also gives the date in the first line, and the day before it says "tomorrow". Texts you customized in Settings stay as they are; the name is available there as `contact_name`.
+- The welcome email's subject says that access to Plex is active, instead of welcoming people to the name of the plan.
+- The last step of the invite says to come back to the email and press the button.
+
+### Fixed
+
+- "1 days left" and similar in the reminders.
+- Trial messages on Telegram ran their lines together: each price is now on its own line.
+
 ## [1.9.8] - 2026-12-23
 
 ### Changed
