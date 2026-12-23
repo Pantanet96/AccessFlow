@@ -383,7 +383,7 @@ def test_which_messages_reach_a_person(client, db_session, key):
     assert ways() == []  # nothing is set up on the server
     settings_store.set_value(db_session, "smtp_host", "mail.example.com")
     settings_store.set_value(db_session, "telegram_bot_token", "1:x")
-    assert ways() == ["email", "telegram"]
+    assert ways() == ["telegram", "email"]
     db_session.add(PushDevice(user_id=person.id, endpoint="https://x", p256dh="", auth="",
                               key_id=push._key_id(push.public_key(db_session))))
     person.notify_via_email = False

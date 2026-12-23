@@ -64,6 +64,9 @@ class Overview(BaseModel):
     currency: str | None
 
 
+Channel = Literal["email", "telegram", "push"]
+
+
 class User(BaseModel):
     id: int
     name: str
@@ -85,9 +88,9 @@ class User(BaseModel):
         "Access goes on for grace_days more, unless wont_renew"))
     days_left: int | None = Field(description="Negative once expired")
     wont_renew: bool
-    access_suspended: bool
+    access_suspended: bool = Field(description="true = no library any more, but maybe still a member of the server")
     grace_days: int = Field(description="Days of access after the expiry")
-    removed_from_plex_at: Moment | None
+    removed_from_plex_at: Moment | None = Field(description="null = never taken off the Plex server from here")
     created_at: Moment
 
 
@@ -122,7 +125,7 @@ class UserDetail(User):
     libraries: list[str]
     temporary_libraries: list[TempLibrary]
     notes: list[Note]
-    reachable_by: list[Literal["email", "telegram", "push"]] = Field(
+    reachable_by: list[Channel] = Field(
         description="Where this person can get messages (receipts, reminders) now; empty = nothing reaches them")
     renewals: list[Renewal]
     currency: str | None
@@ -303,9 +306,14 @@ class Withdrawn(BaseModel):
         "false = withdrawn here, but Plex did not confirm: check on plex.tv"))
 
 
+class Reached(Ref):
+    reachable_by: list[Channel] = Field(description="Empty = they only see it on the site")
+
+
 class BroadcastDone(BaseModel):
     dry_run: bool
     recipients: int
-    people: list[Ref]
+    unreachable: int = Field(description="Recipients that no message reaches: they only see it on the site")
+    people: list[Reached]
     sent: int = Field(0, description="Messages sent: one person may get it on more channels")
     failed: int = 0

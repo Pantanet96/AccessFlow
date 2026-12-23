@@ -471,6 +471,12 @@ def test_broadcast(client, db_session, keys, monkeypatch):
 
     everybody = send().json()
     assert everybody["dry_run"] is True and everybody["recipients"] >= 2
+    # An address is not enough: no mail server is set up here.
+    assert everybody["unreachable"] == everybody["recipients"]
+    settings_store.set_value(db_session, "smtp_host", "mail.example.com")
+    _person(db_session, "Cid", days=30, plex_email="cid@example.com")
+    reached = {p["name"]: p["reachable_by"] for p in send(states=["active", "soon"]).json()["people"]}
+    assert reached == {"Ann": [], "Bob": [], "Cid": ["email"]}
     dry = send(states=["soon"]).json()
     assert [p["name"] for p in dry["people"]] == ["Ann"]
     # A label nobody has would leave the filter empty, i.e. everybody.

@@ -17,6 +17,7 @@ from app.models import (
 )
 from app.services import access_service, audit, invites, labels, notifications
 from app.services import plex_service, push, removals, reports, user_status, worklist
+from app.services import broadcast as broadcast_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
 
@@ -173,6 +174,13 @@ def get_user(user_id: Annotated[int, Path(**_ID)], session: Db) -> s.UserDetail:
     return user_detail(session, person)
 
 
+def ways(person: AppUser, push_ids: set[int]) -> list[str]:
+    """Where a message reaches this person now: their channels, if the server can use them."""
+    off = {name for name, on in (("email", runtime_config.smtp_config()["host"]),
+                                 ("telegram", runtime_config.telegram_config()["token"])) if not on}
+    return [c.value for c in broadcast_svc.channels(person, push_ids) if c.value not in off]
+
+
 def user_detail(session: Session, person: AppUser) -> s.UserDetail:
     info, _plans = users_svc.subscription_info(session, [person.id])
     tags = labels.by_user(session, [person.id])
@@ -182,12 +190,6 @@ def user_detail(session: Session, person: AppUser) -> s.UserDetail:
     notes = session.exec(
         select(UserNote).where(UserNote.user_id == person.id).order_by(UserNote.id.desc())
     ).all()
-    # What the senders in notifications.py check before writing to someone.
-    ways = {
-        "email": person.notify_via_email and person.effective_notify_email and runtime_config.smtp_config()["host"],
-        "telegram": person.notify_via_telegram and person.telegram_id and runtime_config.telegram_config()["token"],
-        "push": person.id in push.reachable(session),
-    }
     return s.UserDetail(
         **_user(person, info.get(person.id), tags.get(person.id, []), names),
         subscription_id=sub.id if sub else None,
@@ -196,7 +198,7 @@ def user_detail(session: Session, person: AppUser) -> s.UserDetail:
             {"id": t.id, "title": t.title, "until": t.until}
             for t in access_service.temporary(session, person.id)
         ],
-        reachable_by=[way for way, ok in ways.items() if ok],
+        reachable_by=ways(person, push.reachable(session)),
         notes=[
             {"id": n.id, "text": n.text, "author": names.get(n.author_id), "created_at": n.created_at}
             for n in notes

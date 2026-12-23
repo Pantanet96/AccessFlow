@@ -15,12 +15,12 @@ from app import runtime_config
 from app.api import schemas as s
 from app.api.errors import ApiError, not_found
 from app.api.once import Writer, dangerous, once, writer
-from app.api.read import _ID, STATES, user_detail
+from app.api.read import _ID, STATES, user_detail, ways
 from app.models import (
     AppUser, Invite, InviteStatus, Plan, Renewal, RenewalStatus, Role, Subscription, TempLibrary,
     UserNote, local_date, local_noon, utcnow,
 )
-from app.services import actions, invites, job_runs, labels, notifications, plex_service, temp_access
+from app.services import actions, invites, job_runs, labels, notifications, plex_service, push, temp_access
 from app.services import broadcast as broadcast_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -574,6 +574,10 @@ def remove_from_plex(user_id: Id, w: W) -> s.UserDetail:
 
 @danger.delete("/users/{user_id}", summary="Remove a person from AccessFlow")
 def delete_user(user_id: Id, w: W) -> s.UserDetail:
+    """Closes the subscription and drops the renewals still to be paid. Payments
+    and notes stay, and the person is still found, with the state `off`. It does
+    not take them off the Plex server, where they keep the libraries they have:
+    to do that too, call remove-from-plex first, afterwards it is refused."""
     def do():
         person = _person(w.session, user_id)
         try:
@@ -603,7 +607,9 @@ class BroadcastBody(Body):
              openapi_extra={"x-idempotency-key": "to send"})
 def send_broadcast(body: BroadcastBody, w: W) -> s.BroadcastDone:
     """First with `dry_run` (the default), then with `dry_run: false` and the
-    number of recipients it gave: if it changed meanwhile, nothing is sent."""
+    number of recipients it gave: if it changed meanwhile, nothing is sent.
+    `reachable_by` says where each one gets it: empty, or counted in
+    `unreachable`, they only see it on the site."""
     if not body.dry_run and w.idempotency_key is None:
         raise ApiError(422, "idempotency_key_required",
                        "Send an Idempotency-Key header, so that a repeated request can't send it twice")
@@ -619,9 +625,11 @@ def send_broadcast(body: BroadcastBody, w: W) -> s.BroadcastDone:
             roles=body.roles, states=body.states, plans=body.plan_ids, managers=body.manager_ids,
             labels=[row.id for row in found.values()])
         people = broadcast_svc.recipients(w.session, audience)
-        who = [s.Ref(id=p.id, name=p.real_name) for p in people]
+        push_ids = push.reachable(w.session)
+        who = [s.Reached(id=p.id, name=p.real_name, reachable_by=ways(p, push_ids)) for p in people]
+        lost = sum(not p.reachable_by for p in who)
         if body.dry_run:
-            return s.BroadcastDone(dry_run=True, recipients=len(who), people=who)
+            return s.BroadcastDone(dry_run=True, recipients=len(who), unreachable=lost, people=who)
         if len(who) != body.expected_recipients:
             raise ApiError(409, "recipients_changed",
                            f"It would reach {len(who)} people, not {body.expected_recipients}: nothing was sent")
@@ -632,6 +640,6 @@ def send_broadcast(body: BroadcastBody, w: W) -> s.BroadcastDone:
         except IntegrityError:
             w.session.rollback()
             raise ApiError(409, "already_sent", "Already sent with this Idempotency-Key") from None
-        return s.BroadcastDone(dry_run=False, people=who, **result)
+        return s.BroadcastDone(dry_run=False, unreachable=lost, people=who, **result)
 
     return once(w, "broadcast", do)
