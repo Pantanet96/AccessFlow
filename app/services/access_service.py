@@ -168,14 +168,22 @@ def suspend(session: Session, user: AppUser) -> bool:
     return True
 
 
-def reactivate(session: Session, user: AppUser) -> None:
+def reactivate(session: Session, user: AppUser) -> bool:
+    """Give access back. False if Plex could not be reached: a suspended user
+    then stays suspended, so the pages keep saying it and it can be tried again
+    (flagging first left them "active" without a single library)."""
+    if user.plex_email and not _safe(
+        plex_service.share, user.plex_email, libraries_for(session, user)
+    ):
+        if not user.access_suspended:
+            _ov_enable(session, user)
+        return False
     user.access_suspended = False
-    user.plex_removed_at = None  # share() re-invites a removed user
+    user.plex_removed_at = None  # share() re-invited a removed user
     session.add(user)
     session.commit()
-    if user.plex_email:
-        _safe(plex_service.share, user.plex_email, libraries_for(session, user))
     _ov_enable(session, user)
+    return True
 
 
 def sync_overseerr_permissions(session: Session, user: AppUser) -> None:
@@ -405,7 +413,9 @@ def reconcile_all(session: Session, now: datetime | None = None) -> int:
             continue
         # The grace is time to pay: none for who said they won't renew.
         grace = 0 if sub.wont_renew else user.grace_days
-        if now > sub.expiry_at + timedelta(days=grace):
+        # Whole days: access lasts through the expiry day (plus the grace),
+        # whatever the hour stored with it.
+        if local_date(now) > local_date(sub.expiry_at) + timedelta(days=grace):
             if suspend(session, user):
                 suspended += 1
                 audit.record(session, None, "suspend_access", "app_user", user.id)

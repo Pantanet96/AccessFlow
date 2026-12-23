@@ -26,6 +26,7 @@ from app.models.tables import (
     UserNote,
     from_local,
     local_date,
+    local_noon,
     to_local,
     utcnow,
 )
@@ -47,6 +48,7 @@ __all__ = [
     "UserNote",
     "from_local",
     "local_date",
+    "local_noon",
     "to_local",
     "utcnow",
     "Role",

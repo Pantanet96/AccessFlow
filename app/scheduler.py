@@ -21,6 +21,7 @@ from app.config import get_settings
 from app.i18n import N_
 
 _scheduler: BackgroundScheduler | None = None
+MISFIRE_GRACE_SECONDS = 6 * 3600
 
 
 def _run_expiry_scan() -> str | None:
@@ -177,7 +178,12 @@ def _trigger_for(job: dict):
 def start_scheduler() -> BackgroundScheduler:
     global _scheduler
     settings = get_settings()
-    _scheduler = BackgroundScheduler(timezone=settings.tz)
+    # APScheduler's default drops a run that starts over a second late (busy
+    # machine, container resumed from a pause): a whole day without the scan.
+    _scheduler = BackgroundScheduler(
+        timezone=settings.tz,
+        job_defaults={"misfire_grace_time": MISFIRE_GRACE_SECONDS, "coalesce": True},
+    )
     for job in JOBS:
         _scheduler.add_job(
             _run_exclusive, _trigger_for(job), args=[job["id"]], id=job["id"],

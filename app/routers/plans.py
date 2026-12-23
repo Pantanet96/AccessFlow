@@ -17,7 +17,7 @@ router = APIRouter()
 def _euros_to_cents(value: str) -> int:
     try:
         return int(round(float(value.replace(",", ".")) * 100))
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, OverflowError):
         return 0
 
 

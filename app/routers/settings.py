@@ -5,6 +5,7 @@ from sqlmodel import Session
 
 import anyio
 import json
+import logging
 import secrets
 from urllib.parse import urlparse
 
@@ -29,6 +30,7 @@ from app.services import (
 )
 from app.templating import SETTINGS_SECTIONS, templates
 
+log = logging.getLogger("pum.settings")
 router = APIRouter()
 
 _PIN_COOKIE = "plex_setup_pin"
@@ -260,9 +262,25 @@ def test_telegram(
 
 # ---- Plex connect (OAuth PIN) ----
 
+def _plex_down(request: Request, session: Session, viewer: AppUser, exc: Exception):
+    log.warning("plex.tv sign-in failed: %s", type(exc).__name__)
+    return templates.TemplateResponse(
+        request, "settings.html",
+        _context(session, viewer, error=_("Plex did not respond. Try again in a few minutes.")),
+        status_code=503,
+    )
+
+
 @router.get("/settings/plex/connect")
-def plex_connect(viewer: AppUser = Depends(_admin)):
-    pin = plex_oauth.create_pin()
+def plex_connect(
+    request: Request,
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    try:
+        pin = plex_oauth.create_pin()
+    except Exception as exc:  # noqa: BLE001 - plex.tv down or unreachable
+        return _plex_down(request, session, viewer, exc)
     forward = runtime_config.public_base_url() + "/settings/plex/callback"
     url = plex_oauth.build_auth_url(pin["code"], forward)
     response = RedirectResponse(url, status_code=303)
@@ -281,7 +299,11 @@ def plex_callback(
     if not state:
         return RedirectResponse("/settings", status_code=303)
 
-    token = plex_oauth.wait_for_pin(state["id"])
+    try:
+        token = plex_oauth.wait_for_pin(state["id"])
+        email, servers = plex_oauth.list_servers(token) if token else (None, [])
+    except Exception as exc:  # noqa: BLE001 - as above; plexapi has its own errors
+        return _plex_down(request, session, viewer, exc)
     if not token:
         return templates.TemplateResponse(
             request,
@@ -289,7 +311,6 @@ def plex_callback(
             _context(session, viewer, error=_("Plex sign-in was not completed.")),
         )
 
-    email, servers = plex_oauth.list_servers(token)
     settings_store.set_value(session, "plex_token", token)
     settings_store.set_value(session, "plex_account_email", email or "")
     # The old server belongs to the previous login: kept, share/unshare hit its

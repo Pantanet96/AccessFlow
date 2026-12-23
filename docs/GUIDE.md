@@ -78,8 +78,8 @@ needed from the Plans page — there are no predefined ones.
      the end-of-trial messages** on the paid plans you offer (Plans page).
 
 **2c. Someone doesn't renew**
-   - At expiry (plus the grace days) the libraries are hidden, but the user stays on the
-     Plex server until an admin removes them.
+   - Access lasts through the whole expiry day (plus the grace days). The day after, the
+     libraries are hidden, but the user stays on the Plex server until an admin removes them.
    - If they tell you they are leaving, press **Won't renew** on their page or in Collect.
      Access stays until the expiry date, with no more reminders; the grace days don't
      apply. A renewal waiting for payment is cancelled. The same place on their page lets
@@ -97,7 +97,8 @@ needed from the Plans page — there are no predefined ones.
    - A daily job checks who's about to expire and sends reminders via **email** and
      **Telegram** (default: 7/3/1 days before, and 0/3 days after for overdue follow-ups).
    - Reminders are deduplicated (they don't repeat on the same day).
-   - The manager receives a "to be collected" notice.
+   - Once a week the manager receives the list of who to collect from; the superadmin gets
+     the one of the people without a manager. Day and on/off are in the profile.
 
 **4. Reports**
    - User count per plan + revenue summary: previous month / collected this

@@ -60,7 +60,11 @@ def reactivate(
     sub = subscriptions.get_current_subscription(session, target.id)
     if sub is not None and sub.wont_renew and sub.status == SubscriptionStatus.expired:
         subscriptions.set_wont_renew(session, sub, False)  # back: collect again
-    access_service.reactivate(session, target)
+    if not access_service.reactivate(session, target):
+        return RedirectResponse(
+            f"/users/{target.id}/subscription?reactivate_failed=1",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
     audit.record(session, viewer.id, "reactivate_access", "app_user", user_id)
     return _redirect(user_id)
 

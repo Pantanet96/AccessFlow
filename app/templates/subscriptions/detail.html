@@ -60,6 +60,12 @@
   {{ _("Plex could not be reached: not removed. Try again later.") }}
 </p>
 {% endif %}
+{% if reactivate_failed %}
+<p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
+  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+  {{ _("Plex could not be reached: access not restored. Try again later.") }}
+</p>
+{% endif %}
 {% if no_library %}
 <p class="flex items-center gap-2 text-status-suspended bg-status-suspended/10 rounded-lg py-2 px-3 mb-gap-md text-sm" role="alert">
   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
@@ -259,6 +265,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-gap-md">
         <label class="field">{{ _("Trial days (only for Trial plan, max 30)") }}
           <input type="number" name="trial_days" min="1" max="30">
+          <small>{{ _("If empty: the days set on the Trial plan, or %(n)d.") % {'n': trial_default_days} }}</small>
         </label>
         <label class="field">{{ _("Periods (paid plans — pay several up-front)") }}
           <input type="number" name="periods" min="1" max="60" step="1" value="1">

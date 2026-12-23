@@ -39,6 +39,14 @@ def from_local(dt: datetime) -> datetime:
     return dt.replace(tzinfo=_tz()).astimezone(timezone.utc).replace(tzinfo=None)
 
 
+def local_noon(day: date) -> datetime:
+    """The naive-UTC instant to store for a day somebody typed.
+
+    Noon, not midnight: local midnight is the day before in UTC, and adding
+    months to that lands a day early at a month's end or across a clock change."""
+    return from_local(datetime(day.year, day.month, day.day, 12))
+
+
 def local_date(dt: datetime) -> date:
     """Calendar day of a naive-UTC datetime in the app's timezone (settings.tz).
 

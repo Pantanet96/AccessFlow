@@ -1,7 +1,7 @@
 """User administration routes (list, manager, role, soft-delete)."""
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from app.auth.deps import require_capability, require_role, require_user
 from app.db import get_session

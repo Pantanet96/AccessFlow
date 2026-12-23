@@ -379,14 +379,20 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
     ),
     # ---- user_overdue (grace vs suspended via {% if %}) ----
     ("user_overdue", "email_subject"): _d(
-        "{% if suspended %}Accesso {{ plan_name }} sospeso"
+        "{% if days == 0 %}Il tuo {{ plan_name }} scade oggi"
+        "{% elif suspended %}Accesso {{ plan_name }} sospeso"
         "{% else %}Il tuo {{ plan_name }} è scaduto{% endif %}",
-        "{% if suspended %}Your {{ plan_name }} access is suspended"
+        "{% if days == 0 %}Your {{ plan_name }} subscription expires today"
+        "{% elif suspended %}Your {{ plan_name }} access is suspended"
         "{% else %}Your {{ plan_name }} subscription is overdue{% endif %}",
     ),
     ("user_overdue", "email_html"): _d(
         "<p>Ciao {{ name|e }},</p>"
-        "{% if suspended %}"
+        "{% if days == 0 %}"
+        '{{ notice("Il tuo abbonamento scade oggi.", "warn") }}'
+        '{{ facts("Piano", plan_name, "Scade il", expiry_date|longdate) }}'
+        "<p>Rinnova ora con il tuo referente per non perdere l'accesso.</p>"
+        "{% elif suspended %}"
         '{{ notice("Il tuo accesso è sospeso: l\'abbonamento è scaduto.", "stop") }}'
         '{{ facts("Piano", plan_name, "Scaduto il", expiry_date|longdate) }}'
         "<p>Rinnova con il tuo referente per riattivarlo.</p>"
@@ -398,7 +404,11 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "{% endif %}"
         '{{ button(site_url, "Vedi il tuo abbonamento") }}',
         "<p>Hello {{ name|e }},</p>"
-        "{% if suspended %}"
+        "{% if days == 0 %}"
+        '{{ notice("Your subscription expires today.", "warn") }}'
+        '{{ facts("Plan", plan_name, "Expires on", expiry_date|longdate) }}'
+        "<p>Renew now with your manager to keep your access.</p>"
+        "{% elif suspended %}"
         '{{ notice("Your access is suspended: the subscription has expired.", "stop") }}'
         '{{ facts("Plan", plan_name, "Expired on", expiry_date|longdate) }}'
         "<p>Renew with your manager to restore it.</p>"
@@ -411,11 +421,15 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         '{{ button(site_url, "View your subscription") }}',
     ),
     ("user_overdue", "telegram"): _d(
-        "{% if suspended %}🚫 Ciao {{ name|tg }}, il tuo *{{ plan_name|tg }}* è "
+        "{% if days == 0 %}⏳ Ciao {{ name|tg }}, il tuo *{{ plan_name|tg }}* scade oggi\\. "
+        "Rinnova ora\\."
+        "{% elif suspended %}🚫 Ciao {{ name|tg }}, il tuo *{{ plan_name|tg }}* è "
         "scaduto e l'accesso è sospeso\\. Rinnova per riattivare\\."
         "{% else %}⚠️ Ciao {{ name|tg }}, *{{ plan_name|tg }}* scaduto il "
         "{{ expiry_date|tg }}\\. Tolleranza: {{ grace_left }}g\\. Rinnova ora\\.{% endif %}",
-        "{% if suspended %}🚫 Hi {{ name|tg }}, your *{{ plan_name|tg }}* expired and "
+        "{% if days == 0 %}⏳ Hi {{ name|tg }}, your *{{ plan_name|tg }}* expires today\\. "
+        "Renew now\\."
+        "{% elif suspended %}🚫 Hi {{ name|tg }}, your *{{ plan_name|tg }}* expired and "
         "access is suspended\\. Renew to restore\\."
         "{% else %}⚠️ Hi {{ name|tg }}, *{{ plan_name|tg }}* expired {{ expiry_date|tg }}\\. "
         "Grace: {{ grace_left }}d\\. Renew now\\.{% endif %}",

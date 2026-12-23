@@ -22,10 +22,13 @@ from app.models import (
     RenewalStatus,
     Subscription,
     SubscriptionStatus,
+    from_local,
+    to_local,
     utcnow,
 )
 
 TRIAL_MAX_DAYS = 30
+TRIAL_DEFAULT_DAYS = 7  # when neither the form nor the plan says how many
 MAX_PERIODS = 60  # matches the UI cap; guards against absurd values (e.g. 1e9)
                   # that would overflow relativedelta -> 500 on "confirm paid".
 
@@ -41,15 +44,17 @@ def compute_expiry(
     if plan.is_trial:
         # trial length: explicit override, else the plan's own configured days
         # (periods doesn't apply to trials — they're not renewable)
-        days = min(trial_days or plan.duration_days or 0, TRIAL_MAX_DAYS)
-        return base + timedelta(days=days)
+        days = min(trial_days or plan.duration_days or TRIAL_DEFAULT_DAYS, TRIAL_MAX_DAYS)
+        return from_local(to_local(base) + timedelta(days=days))
     periods = max(1, min(MAX_PERIODS, periods))
     delta = relativedelta()
     if plan.duration_months:
         delta += relativedelta(months=plan.duration_months * periods)
     if plan.duration_days:
         delta += relativedelta(days=plan.duration_days * periods)
-    return base + delta
+    # On the wall clock: 1 March 00:30 in Rome is still February in UTC, and a
+    # month from there ended on 28 March.
+    return from_local(to_local(base) + delta)
 
 
 def get_active_subscription(

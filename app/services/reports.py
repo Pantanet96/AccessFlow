@@ -10,7 +10,7 @@ Every read takes an optional `manager_id`: it scopes by who *owns* the user
 (AppUser.manager_id), not by who collected the money — the reports page asks
 "how is this manager's book doing", not "who cashed the note".
 """
-from datetime import datetime
+from datetime import datetime, time
 
 from dateutil.relativedelta import relativedelta
 from sqlmodel import Session, select
@@ -344,7 +344,7 @@ def upcoming_expiries(
         select(Subscription)
         .where(Subscription.status == SubscriptionStatus.active)
         .where(Subscription.expiry_at.is_not(None))
-        .where(Subscription.expiry_at >= ref)
+        .where(Subscription.expiry_at >= from_local(datetime.combine(local_date(ref), time.min)))
         .where(Subscription.expiry_at < horizon)
         .order_by(Subscription.expiry_at)
     )
