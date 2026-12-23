@@ -13,9 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - API for automations, scripts and AI assistants (Settings > API, off by default): people, subscriptions, who has to pay, who to remove, invites, plans, libraries, reports, payments, activity log and jobs, read only for now. Each program gets its own key, with a name and an optional expiry, shown once and revocable at any time. See the [API page](docs/API.md).
 
+## [1.9.5] - 2026-12-23
+
 ### Security
 
-- The automatic description of the site's internal addresses (`/docs`, `/redoc`, `/openapi.json`) is no longer public. It showed no data.
+- The automatic description of the site's internal addresses (`/docs`, `/redoc`, `/openapi.json`) is no longer public. It listed the addresses to anyone who could reach the site; it showed no data and gave no access.
 
 ## [1.9.4] - 2026-12-23
 
