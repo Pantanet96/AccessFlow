@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-23
+
 ### Changed
 
 - Activity log: more compact. Entries are grouped by day, each line shows only the time, and the same action repeated in a row (sign-ins, for example) is one line with how many times and between which hours; open it to see every time. Nothing is removed from the log. Sent notifications are grouped by day too.
