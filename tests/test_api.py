@@ -196,7 +196,7 @@ def test_users_with_filters_and_pages(client, db_session, key, boss):
     assert row["manager"] == {"id": mod.id, "name": "Mod"} and row["labels"] == ["Gym"]
     assert row["plan"]["name"] == "Bronze" and row["days_left"] == 3
     assert row["expires_on"] == (local_date(utcnow()) + timedelta(days=3)).isoformat()
-    assert row["expires_at"].endswith("Z")
+    assert "expires_at" not in row and row["created_at"].endswith("Z")
 
 
 def test_one_person_in_detail(client, db_session, key, boss):

@@ -107,7 +107,6 @@ def _user(user: AppUser, info: dict | None, tags: list, names: dict[int, str]) -
         "labels": [label.name for label in tags],
         "plan": s.Ref(id=info["plan_id"], name=info["plan"]) if info else None,
         "expires_on": local_date(expiry) if expiry else None,
-        "expires_at": expiry,
         "days_left": info["days_left"] if info else None,
         "wont_renew": bool(info and info["wont_renew"]),
         "access_suspended": user.access_suspended,

@@ -77,8 +77,11 @@ class User(BaseModel):
     manager: Ref | None = Field(description="null = the superadmin's own")
     labels: list[str]
     plan: Ref | None
-    expires_on: date | None = Field(description="Last day of access; null = never, or no plan")
-    expires_at: Moment | None
+    # No time next to it: access lasts the whole day, and the stored instant, in
+    # UTC, can fall on the day before.
+    expires_on: date | None = Field(description=(
+        "Last day of the subscription, included; null = never, or no plan. "
+        "Access goes on for grace_days more, unless wont_renew"))
     days_left: int | None = Field(description="Negative once expired")
     wont_renew: bool
     access_suspended: bool
