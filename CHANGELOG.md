@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Deleting a user left them on the Plex server with their libraries, and nothing said so. The confirmation now asks whether to remove them from Plex too, and does it unless you untick it. If Plex does not respond nobody is deleted, so you can try again. People deleted before this version may still be on Plex: find them in Users with the status "Off", open them and choose Remove from Plex.
+
+### Removed
+
+- The `PLEX_REVOKE_ON_DELETE` variable: the choice is now made each time. If it is still in your configuration it is ignored.
+
 ## [1.9.6] - 2026-12-23
 
 ### Fixed

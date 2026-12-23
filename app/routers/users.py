@@ -8,7 +8,6 @@ from app.db import get_session
 from app.i18n import gettext as _
 from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
-from app.config import get_settings
 from app.services import (
     access_service, audit, labels, notifications, plex_import, plex_service, push,
     subscriptions, users as users_svc,
@@ -323,6 +322,7 @@ def delete_user(
     request: Request,
     user_id: int,
     next: str = Form("/users"),
+    remove_plex: bool = Form(False),
     actor: AppUser = Depends(require_capability(Capability.delete_user)),
     session: Session = Depends(get_session),
 ):
@@ -336,7 +336,19 @@ def delete_user(
         or not users_svc.can_manage_user(actor, target)
     ):
         return _next_redirect(next)
+    # Off Plex first: once deleted nobody sees any more that they are still there.
+    off_plex = False
     try:
+        users_svc.check_not_managing(session, target)
+        if remove_plex and target.on_plex:
+            if not access_service.remove_from_plex(session, target):
+                return _render_list(
+                    request, actor, session, status_code=503,
+                    error=_("Plex did not respond, so %(name)s was not deleted. Try again, or delete "
+                            "without removing from Plex.") % {"name": target.real_name},
+                )
+            audit.record(session, actor.id, "remove_from_plex", "app_user", user_id)
+            off_plex = True
         users_svc.soft_delete(session, target)
     except users_svc.OrphanError:
         return _render_list(
@@ -348,12 +360,8 @@ def delete_user(
             ),
             status_code=400,
         )
-    if get_settings().plex_revoke_on_delete and target.plex_email:
-        try:
-            plex_service.remove_friend(target.plex_email)
-        except Exception:  # noqa: BLE001 - revocation is best-effort
-            pass
     # Always revoke Overseerr access on removal (best-effort, no-op if off).
-    access_service.remove_from_overseerr(target)
+    if not off_plex:  # that one did it already
+        access_service.remove_from_overseerr(target)
     audit.record(session, actor.id, "delete_user", "app_user", user_id)
     return _next_redirect(next)

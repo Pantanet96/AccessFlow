@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 09:24+0100\n"
+"POT-Creation-Date: 2026-12-23 17:39+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -323,7 +323,7 @@ msgstr ""
 "Convite enviado no Plex, mas não foi enviado nenhum e-mail: verifique as "
 "definições de SMTP."
 
-#: app/routers/invites.py:178 app/routers/users.py:184 app/routers/users.py:215
+#: app/routers/invites.py:178 app/routers/users.py:183 app/routers/users.py:214
 msgid "Plex is not connected."
 msgstr "O Plex não está ligado."
 
@@ -331,7 +331,7 @@ msgstr "O Plex não está ligado."
 msgid "No pending invite has been accepted yet."
 msgstr "Ainda não foi aceite nenhum convite pendente."
 
-#: app/routers/invites.py:187 app/routers/users.py:192
+#: app/routers/invites.py:187 app/routers/users.py:191
 #, python-format
 msgid "Activated %(a)d pending invite(s)."
 msgstr "%(a)d convite(s) pendente(s) ativado(s)."
@@ -506,8 +506,8 @@ msgstr "Cobrado por"
 #: app/templates/subscriptions/detail.html:177
 #: app/templates/subscriptions/detail.html:550
 #: app/templates/users/list.html:133 app/templates/users/list.html:178
-#: app/templates/users/list.html:207 app/templates/users/list.html:375
-#: app/templates/users/list.html:432
+#: app/templates/users/list.html:207 app/templates/users/list.html:373
+#: app/templates/users/list.html:430
 msgid "Manager"
 msgstr "Responsável"
 
@@ -635,7 +635,7 @@ msgstr "URL correto, mas a chave API foi rejeitada: verifique-a. (%s)"
 msgid "Overseerr test failed: %s"
 msgstr "O teste do Overseerr falhou: %s"
 
-#: app/routers/users.py:110
+#: app/routers/users.py:109
 #, python-format
 msgid ""
 "Reminders on their way (users: %(n)d). The outcome is in the sent "
@@ -644,27 +644,27 @@ msgstr ""
 "Lembretes a caminho (utilizadores: %(n)d). O resultado está nas "
 "notificações enviadas."
 
-#: app/routers/users.py:112
+#: app/routers/users.py:111
 #, python-format
 msgid "Manager updated (users: %(n)d)."
 msgstr "Responsável alterado (utilizadores: %(n)d)."
 
-#: app/routers/users.py:113
+#: app/routers/users.py:112
 #, python-format
 msgid "Label updated (users: %(n)d)."
 msgstr "Etiqueta atualizada (utilizadores: %(n)d)."
 
-#: app/routers/users.py:114
+#: app/routers/users.py:113
 #, python-format
 msgid "Now in Friends and family (users: %(n)d)."
 msgstr "Agora em Família e amigos (utilizadores: %(n)d)."
 
-#: app/routers/users.py:187
+#: app/routers/users.py:186
 #, python-format
 msgid "Imported %(c)d user(s), skipped %(s)d existing."
 msgstr "%(c)d utilizador(es) importado(s), %(s)d já existente(s) ignorado(s)."
 
-#: app/routers/users.py:223
+#: app/routers/users.py:222
 #, python-format
 msgid ""
 "Libraries synced: %(u)d updated, %(s)d unchanged, %(p)d stale refs "
@@ -673,13 +673,22 @@ msgstr ""
 "Bibliotecas sincronizadas: %(u)d atualizadas, %(s)d sem alterações, %(p)d"
 " referências obsoletas removidas."
 
-#: app/routers/users.py:311
+#: app/routers/users.py:310
 msgid "Cannot demote a manager with assigned users. Reassign them first."
 msgstr ""
 "Não é possível despromover um responsável com utilizadores atribuídos. "
 "Reatribua-os primeiro."
 
 #: app/routers/users.py:347
+#, python-format
+msgid ""
+"Plex did not respond, so %(name)s was not deleted. Try again, or delete "
+"without removing from Plex."
+msgstr ""
+"O Plex não respondeu, por isso %(name)s não foi eliminado. Tente "
+"novamente ou elimine sem remover do Plex."
+
+#: app/routers/users.py:359
 msgid "Cannot delete a manager with assigned users. Reassign them first."
 msgstr ""
 "Não é possível eliminar um responsável com utilizadores atribuídos. "
@@ -1255,6 +1264,35 @@ msgstr ""
 #: app/services/telegram_service.py:16
 msgid "Telegram refused the message (bot blocked, network or token)"
 msgstr "O Telegram recusou a mensagem (bot bloqueado, rede ou token)"
+
+#: app/templates/_delete_user.html:5
+#, python-brace-format
+msgid "Delete {name}?"
+msgstr "Eliminar {name}?"
+
+#: app/templates/_delete_user.html:6
+msgid "The subscription is closed. Payments and notes stay."
+msgstr "A subscrição é encerrada. Os pagamentos e as notas mantêm-se."
+
+#: app/templates/_delete_user.html:9
+msgid "Also remove from Plex"
+msgstr "Remover também do Plex"
+
+#: app/templates/_delete_user.html:10
+msgid "Otherwise they stay on the server and keep the libraries they have."
+msgstr "Caso contrário, continua no servidor e mantém as bibliotecas que tem."
+
+#: app/templates/_delete_user.html:13 app/templates/libraries.html:75
+#: app/templates/profile_mfa.html:52 app/templates/users/list.html:396
+#: app/templates/users/list.html:408 app/templates/users/list.html:420
+#: app/templates/users/list.html:436
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: app/templates/_delete_user.html:14 app/templates/plans.html:158
+#: app/templates/requests.html:100 app/templates/users/list.html:285
+msgid "Delete"
+msgstr "Eliminar"
 
 #: app/templates/_notif_preview.html:2
 msgid "Notification content"
@@ -2115,7 +2153,7 @@ msgstr "Todos os planos"
 #: app/templates/libraries.html:30 app/templates/libraries.html:55
 #: app/templates/subscriptions/detail.html:158 app/templates/users/_ui.html:41
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
-#: app/templates/users/list.html:328
+#: app/templates/users/list.html:326
 msgid "No plan"
 msgstr "Sem plano"
 
@@ -2161,7 +2199,7 @@ msgstr "Voltar às bibliotecas predefinidas"
 msgid "until %(date)s"
 msgstr "até %(date)s"
 
-#: app/templates/libraries.html:68 app/templates/users/list.html:363
+#: app/templates/libraries.html:68 app/templates/users/list.html:361
 msgid "No users match your filters."
 msgstr "Nenhum utilizador corresponde aos seus filtros."
 
@@ -2180,18 +2218,12 @@ msgstr ""
 msgid "Given: {g} · taken away: {t}"
 msgstr "Dadas: {g} · retiradas: {t}"
 
-#: app/templates/libraries.html:75 app/templates/profile_mfa.html:52
-#: app/templates/users/list.html:398 app/templates/users/list.html:410
-#: app/templates/users/list.html:422 app/templates/users/list.html:438
-msgid "Cancel"
-msgstr "Cancelar"
-
 #: app/templates/libraries.html:76 app/templates/plans.html:151
 #: app/templates/profile.html:55 app/templates/profile.html:146
 #: app/templates/settings/jobs.html:52 app/templates/settings/jobs.html:60
 #: app/templates/settings_templates.html:63
 #: app/templates/subscriptions/detail.html:533
-#: app/templates/users/list.html:399 app/templates/users/list.html:439
+#: app/templates/users/list.html:397 app/templates/users/list.html:437
 msgid "Save"
 msgstr "Guardar"
 
@@ -2320,11 +2352,6 @@ msgstr "Sem bibliotecas"
 #: app/templates/plans.html:155
 msgid "Delete this plan?"
 msgstr "Eliminar este plano?"
-
-#: app/templates/plans.html:158 app/templates/requests.html:100
-#: app/templates/users/list.html:286
-msgid "Delete"
-msgstr "Eliminar"
 
 #: app/templates/plans.html:161
 msgid "in use"
@@ -2634,7 +2661,7 @@ msgstr "Em pausa: abra o AccessFlow nesse dispositivo para retomar"
 msgid "Since"
 msgstr "Desde"
 
-#: app/templates/profile.html:189 app/templates/users/list.html:392
+#: app/templates/profile.html:189 app/templates/users/list.html:390
 msgid "Remove"
 msgstr "Remover"
 
@@ -3283,7 +3310,7 @@ msgstr ""
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67
 #: app/templates/subscriptions/detail.html:553
 #: app/templates/users/list.html:174 app/templates/users/list.html:179
-#: app/templates/users/list.html:435
+#: app/templates/users/list.html:433
 msgid "— none —"
 msgstr "— nenhum —"
 
@@ -3610,7 +3637,7 @@ msgstr "Enviar e-mail de teste"
 msgid "test recipient email"
 msgstr "e-mail do destinatário de teste"
 
-#: app/templates/settings/email.html:38 app/templates/users/list.html:423
+#: app/templates/settings/email.html:38 app/templates/users/list.html:421
 msgid "Send"
 msgstr "Enviar"
 
@@ -4008,12 +4035,12 @@ msgid "Add a label"
 msgstr "Adicionar etiqueta"
 
 #: app/templates/subscriptions/detail.html:100
-#: app/templates/users/list.html:391
+#: app/templates/users/list.html:389
 msgid "Add"
 msgstr "Adicionar"
 
 #: app/templates/subscriptions/detail.html:116
-#: app/templates/users/list.html:418
+#: app/templates/users/list.html:416
 msgid "Send reminder"
 msgstr "Enviar lembrete"
 
@@ -4331,7 +4358,7 @@ msgid "Show"
 msgstr "Mostrar"
 
 #: app/templates/subscriptions/detail.html:509 app/templates/users/list.html:98
-#: app/templates/users/list.html:346
+#: app/templates/users/list.html:344
 msgid "All"
 msgstr "Todos"
 
@@ -4395,12 +4422,7 @@ msgstr "Telegram não associado"
 msgid "Browser or installed app"
 msgstr "Navegador ou aplicação instalada"
 
-#: app/templates/subscriptions/detail.html:589
-#: app/templates/users/list.html:284
-msgid "Delete this user?"
-msgstr "Eliminar este utilizador?"
-
-#: app/templates/subscriptions/detail.html:592
+#: app/templates/subscriptions/detail.html:590
 msgid "Delete user"
 msgstr "Eliminar utilizador"
 
@@ -4411,8 +4433,8 @@ msgstr ""
 "Colocar %(name)s em Família e amigos? Terá acesso gratuito sem data de "
 "fim."
 
-#: app/templates/users/_no_plan.html:9 app/templates/users/list.html:381
-#: app/templates/users/list.html:406
+#: app/templates/users/_no_plan.html:9 app/templates/users/list.html:379
+#: app/templates/users/list.html:404
 msgid "Friends and family?"
 msgstr "Família e amigos?"
 
@@ -4554,7 +4576,7 @@ msgid "Filters"
 msgstr "Filtros"
 
 #: app/templates/users/list.html:110 app/templates/users/list.html:233
-#: app/templates/users/list.html:314
+#: app/templates/users/list.html:312
 msgid "Select"
 msgstr "Selecionar"
 
@@ -4604,7 +4626,7 @@ msgstr "Canais"
 msgid "Actions"
 msgstr "Ações"
 
-#: app/templates/users/list.html:255 app/templates/users/list.html:322
+#: app/templates/users/list.html:255 app/templates/users/list.html:320
 msgid "Email off"
 msgstr "E-mail desativado"
 
@@ -4614,94 +4636,94 @@ msgstr ""
 "Este utilizador desativou as notificações por e-mail: os avisos de fim de"
 " prazo não lhe chegam por e-mail."
 
-#: app/templates/users/list.html:339 app/templates/users/list.html:340
+#: app/templates/users/list.html:337 app/templates/users/list.html:338
 msgid "Rows per page"
 msgstr "Linhas por página"
 
-#: app/templates/users/list.html:351
+#: app/templates/users/list.html:349
 msgid "Previous page"
 msgstr "Página anterior"
 
-#: app/templates/users/list.html:357
+#: app/templates/users/list.html:355
 msgid "Next page"
 msgstr "Página seguinte"
 
-#: app/templates/users/list.html:367
+#: app/templates/users/list.html:365
 msgid "Selected users"
 msgstr "Utilizadores selecionados"
 
-#: app/templates/users/list.html:368
+#: app/templates/users/list.html:366
 #, python-brace-format
 msgid "{n} selected"
 msgstr "{n} selecionados"
 
-#: app/templates/users/list.html:369
+#: app/templates/users/list.html:367
 #, python-brace-format
 msgid "Select all {n}"
 msgstr "Selecionar todos ({n})"
 
-#: app/templates/users/list.html:369
+#: app/templates/users/list.html:367
 msgid "Deselect all"
 msgstr "Anular seleção"
 
-#: app/templates/users/list.html:372
+#: app/templates/users/list.html:370
 msgid "Reminder"
 msgstr "Lembrete"
 
-#: app/templates/users/list.html:378 app/templates/users/list.html:388
-#: app/templates/users/list.html:395
+#: app/templates/users/list.html:376 app/templates/users/list.html:386
+#: app/templates/users/list.html:393
 msgid "Label"
 msgstr "Etiqueta"
 
-#: app/templates/users/list.html:389
+#: app/templates/users/list.html:387
 #, python-brace-format
 msgid "Users selected: {n}."
 msgstr "Utilizadores selecionados: {n}."
 
-#: app/templates/users/list.html:395
+#: app/templates/users/list.html:393
 msgid "e.g. colleagues, gym"
 msgstr "p. ex. colegas, ginásio"
 
-#: app/templates/users/list.html:407
+#: app/templates/users/list.html:405
 #, python-brace-format
 msgid "Users who will get free access with no expiry: {n}."
 msgstr "Utilizadores que terão acesso gratuito sem data de fim: {n}."
 
-#: app/templates/users/list.html:408
+#: app/templates/users/list.html:406
 #, python-brace-format
 msgid "Skipped, they already have a plan: {n}."
 msgstr "Ignorados, já têm um plano: {n}."
 
-#: app/templates/users/list.html:411
+#: app/templates/users/list.html:409
 msgid "Confirm"
 msgstr "Confirmar"
 
-#: app/templates/users/list.html:419
+#: app/templates/users/list.html:417
 #, python-brace-format
 msgid "Users who will get a message about their own expiry date: {n}."
 msgstr ""
 "Utilizadores que vão receber uma mensagem sobre a sua própria data de "
 "fim: {n}."
 
-#: app/templates/users/list.html:420
+#: app/templates/users/list.html:418
 #, python-brace-format
 msgid "Skipped, with no expiry date or no linked channel: {n}."
 msgstr "Ignorados, sem data de fim ou sem canal associado: {n}."
 
-#: app/templates/users/list.html:430
+#: app/templates/users/list.html:428
 msgid "Change manager"
 msgstr "Mudar responsável"
 
-#: app/templates/users/list.html:431
+#: app/templates/users/list.html:429
 #, python-brace-format
 msgid "Users selected: {n}. New manager:"
 msgstr "Utilizadores selecionados: {n}. Novo responsável:"
 
-#: app/templates/users/list.html:433
+#: app/templates/users/list.html:431
 msgid "Choose…"
 msgstr "Escolher…"
 
-#: app/templates/users/list.html:514
+#: app/templates/users/list.html:512
 msgid "Remove filter"
 msgstr "Remover filtro"
 
