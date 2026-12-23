@@ -95,7 +95,7 @@ All `GET`, under `/api/v1`. The full description, for tools that import OpenAPI,
 | `/users/{id}` | One person, with libraries, notes, renewals | |
 | `/collect` | Who has to pay, most overdue first | `days`, `limit`, `offset` |
 | `/renewals/pending` | Renewals waiting for their payment | `limit`, `offset` |
-| `/removals` | Subscription over, still on Plex | |
+| `/removals` | Subscription over, still member of the Plex server. `access_suspended` = already without libraries | |
 | `/invites` | Invites not accepted yet | |
 | `/plans` | Plans, retired ones included | |
 | `/libraries` | Libraries on the Plex server | |

@@ -254,13 +254,13 @@ def pending_renewals(
 
 
 @router.get("/removals", tags=["to do"],
-            summary="Subscription over and still on Plex, longest first")
+            summary="Subscription over and still member of the Plex server, longest first")
 def who_to_remove(session: Db) -> s.Listing[s.ToRemove]:
     return s.Listing(items=[
         s.ToRemove(
             user_id=r["user"].id, name=r["user"].real_name, plan=r["plan"].name,
             expired_on=local_date(r["sub"].expiry_at), days_over=r["days_over"],
-            wont_renew=r["sub"].wont_renew,
+            wont_renew=r["sub"].wont_renew, access_suspended=r["user"].access_suspended,
         )
         for r in removals.all_due(session)
     ])

@@ -93,6 +93,13 @@ def test_each_key_sees_what_it_can_do(client, keys):  # noqa: F811
         assert set(schema["required"]) <= set(schema["properties"]) and schema["additionalProperties"] is False
 
 
+def test_answers_are_explained(client, keys):  # noqa: F811
+    """An assistant took "to remove" for people who still have access."""
+    tools = {t["name"]: t["description"] for t in _old(client, keys["ro"], "tools/list").json()["result"]["tools"]}
+    assert "to_remove: Subscription over, still members" in tools["overview"]
+    assert "access_suspended: true = no library any more" in tools["who_to_remove"]
+
+
 def test_calls_follow_the_rules_of_the_api(client, db_session, keys, plex, told, boss):  # noqa: F811
     ann = _person(db_session, "Ann & Co", days=3)
     failed, page = _tool(client, keys["ro"], "list_users", q="Ann &", state=["soon", "expired"], limit=5)

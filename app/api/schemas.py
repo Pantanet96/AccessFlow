@@ -55,7 +55,7 @@ class Overview(BaseModel):
     to_collect_cents: int
     pending_renewals: int = Field(description="Renewals waiting for their payment")
     pending_renewals_cents: int
-    to_remove: int = Field(description="Subscription over, still on Plex: see /removals")
+    to_remove: int = Field(description="Subscription over, still members of the Plex server, usually with no library any more: see /removals")
     paid_but_suspended: int = Field(description="Subscription valid but access is off")
     without_subscription: int
     pending_invites: int
@@ -156,6 +156,7 @@ class ToRemove(BaseModel):
     expired_on: date
     days_over: int
     wont_renew: bool
+    access_suspended: bool = Field(description="true = no library any more, only still a member of the server")
 
 
 class Plan(BaseModel):

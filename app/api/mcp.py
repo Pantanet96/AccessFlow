@@ -62,6 +62,23 @@ def _plain(node, models: dict):
     return out
 
 
+def _explained(node, models: dict, seen: dict[str, str]) -> dict[str, str]:
+    """{field: what it means} of an answer, for the fields that say it. The model
+    sees only their names otherwise, and guesses."""
+    if isinstance(node, list):
+        for n in node:
+            _explained(n, models, seen)
+    elif isinstance(node, dict):
+        if "$ref" in node:
+            _explained(models[node["$ref"].rsplit("/", 1)[1]], models, seen)
+        for name, field in node.get("properties", {}).items():
+            if "description" in field:
+                seen.setdefault(name, field["description"])
+            _explained(field, models, seen)
+        _explained([node.get("items"), node.get("anyOf")], models, seen)
+    return seen
+
+
 @lru_cache(maxsize=1)
 def _tools(api: FastAPI) -> dict[str, dict]:
     """{name: {tool, method, path, where: {argument: path | query | header | body}}}"""
@@ -89,7 +106,11 @@ def _tools(api: FastAPI) -> dict[str, dict]:
                 where |= dict.fromkeys(body["properties"], "body")
                 required += body.get("required", [])
             danger = "can't be undone" in op["tags"]
-            text = "\n".join(filter(None, (op["summary"], op.get("description"))))
+            answer = op["responses"]["200"]["content"]["application/json"]["schema"]
+            text = "\n".join(filter(None, (
+                op["summary"], op.get("description"),
+                # A change answers with the person: get_user explains it once.
+                *(f"{k}: {v}" for k, v in _explained(answer, models, {}).items() if method == "get"))))
             found[op["operationId"]] = {
                 "method": method.upper(), "path": path, "where": where,
                 "access": "ro" if method == "get" else "danger" if danger else "rw",
