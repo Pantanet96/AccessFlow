@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 00:29+0100\n"
+"POT-Creation-Date: 2026-12-23 09:03+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/i18n.py:130 app/templates/plans.html:88 app/templates/plans.html:140
+#: app/i18n.py:130 app/templates/plans.html:88 app/templates/plans.html:141
 #: app/templates/subscriptions/detail.html:389 app/templates/users/_ui.html:35
 #: app/templates/users/list.html:40 app/templates/users/list.html:159
 #: app/templates/users/list.html:162
@@ -82,145 +82,145 @@ msgstr "Esta contraseña es demasiado común."
 #: app/templates/base.html:253 app/templates/base.html:259
 #: app/templates/base.html:266 app/templates/subscriptions/detail.html:31
 #: app/templates/users/list.html:3 app/templates/users/list.html:9
-#: app/templating.py:116
+#: app/templating.py:121
 msgid "Users"
 msgstr "Usuarios"
 
 #: app/templates/base.html:253 app/templates/base.html:259
 #: app/templates/base.html:266 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:50
-#: app/templating.py:117
+#: app/templating.py:122
 msgid "Collect"
 msgstr "Cobrar"
 
 #: app/templates/libraries.html:3 app/templates/libraries.html:6
-#: app/templates/plans.html:88 app/templates/plans.html:125
-#: app/templates/subscriptions/detail.html:165 app/templating.py:120
+#: app/templates/plans.html:88 app/templates/plans.html:126
+#: app/templates/subscriptions/detail.html:165 app/templating.py:125
 msgid "Libraries"
 msgstr "Bibliotecas"
 
 #: app/templates/base.html:260 app/templates/base.html:267
-#: app/templates/invites/list.html:2 app/templating.py:121
+#: app/templates/invites/list.html:2 app/templating.py:126
 msgid "Invites"
 msgstr "Invitaciones"
 
 #: app/templates/base.html:260 app/templates/base.html:267
-#: app/templates/broadcast.html:3 app/templating.py:122
+#: app/templates/broadcast.html:3 app/templating.py:127
 msgid "Broadcast"
 msgstr "Aviso"
 
 #: app/templates/base.html:261 app/templates/base.html:268
 #: app/templates/reports.html:2 app/templates/reports.html:7
-#: app/templating.py:123
+#: app/templating.py:128
 msgid "Reports"
 msgstr "Informes"
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
 #: app/templates/base.html:261 app/templates/base.html:268
-#: app/templating.py:124
+#: app/templating.py:129
 msgid "Audit log"
 msgstr "Registro de actividad"
 
 #: app/templates/base.html:269 app/templates/plans.html:2
-#: app/templates/plans.html:6 app/templating.py:127
+#: app/templates/plans.html:6 app/templating.py:132
 msgid "Plans"
 msgstr "Planes"
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:254 app/templating.py:129
+#: app/templates/base.html:254 app/templating.py:134
 msgid "Sent notifications"
 msgstr "Notificaciones enviadas"
 
-#: app/templates/base.html:248 app/templating.py:131
+#: app/templates/base.html:248 app/templating.py:136
 msgid "My subscription"
 msgstr "Mi suscripción"
 
 #: app/templates/base.html:185 app/templates/base.html:249
 #: app/templates/base.html:255 app/templates/base.html:262
-#: app/templates/base.html:270 app/templating.py:132
+#: app/templates/base.html:270 app/templating.py:137
 msgid "Profile"
 msgstr "Perfil"
 
 #: app/templates/base.html:270 app/templates/settings_base.html:5
 #: app/templates/settings_base.html:10 app/templates/settings_base.html:13
-#: app/templating.py:134
+#: app/templating.py:139
 msgid "Settings"
 msgstr "Ajustes"
 
-#: app/templating.py:151
+#: app/templating.py:156
 msgid "Management"
 msgstr "Gestión"
 
-#: app/templates/audit.html:14 app/templating.py:152
+#: app/templates/audit.html:14 app/templating.py:157
 msgid "Activity"
 msgstr "Actividad"
 
-#: app/templating.py:153
+#: app/templating.py:158
 msgid "System"
 msgstr "Sistema"
 
-#: app/templating.py:175
+#: app/templating.py:180
 msgid "General"
 msgstr "General"
 
-#: app/templating.py:176
+#: app/templating.py:181
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: app/templates/settings/valuta.html:4 app/templating.py:177
+#: app/templates/settings/valuta.html:4 app/templating.py:182
 msgid "Currency"
 msgstr "Moneda"
 
-#: app/templates/settings/indirizzo.html:2 app/templating.py:178
+#: app/templates/settings/indirizzo.html:2 app/templating.py:183
 msgid "Public address"
 msgstr "Dirección pública"
 
-#: app/templating.py:180
+#: app/templating.py:185
 msgid "Servers"
 msgstr "Servidores"
 
-#: app/templating.py:182
+#: app/templating.py:187
 msgid "Requests (Seerr)"
 msgstr "Peticiones (Seerr)"
 
-#: app/templates/profile.html:15 app/templating.py:184
+#: app/templates/profile.html:15 app/templating.py:189
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: app/templating.py:187
+#: app/templating.py:192
 msgid "Templates"
 msgstr "Plantillas"
 
-#: app/templating.py:188
+#: app/templating.py:193
 msgid "Reminders and digest"
 msgstr "Recordatorios y resumen"
 
-#: app/templates/profile.html:16 app/templating.py:190
+#: app/templates/profile.html:16 app/templating.py:195
 msgid "Security"
 msgstr "Seguridad"
 
 #: app/templates/login_local.html:2 app/templates/login_local.html:12
-#: app/templating.py:191
+#: app/templating.py:196
 msgid "Local login"
 msgstr "Acceso local"
 
-#: app/templating.py:192
+#: app/templating.py:197
 msgid "Encryption key"
 msgstr "Clave de cifrado"
 
-#: app/templating.py:194
+#: app/templating.py:199
 msgid "Data"
 msgstr "Datos"
 
-#: app/templating.py:195
+#: app/templating.py:200
 msgid "Backup and restore"
 msgstr "Copia y restauración"
 
-#: app/templating.py:196
+#: app/templating.py:201
 msgid "History retention"
 msgstr "Conservación del historial"
 
-#: app/templating.py:198
+#: app/templating.py:203
 msgid "Automation"
 msgstr "Automatización"
 
@@ -469,7 +469,7 @@ msgstr "Fecha de pago"
 msgid "User"
 msgstr "Usuario"
 
-#: app/routers/reports.py:103 app/templates/audit.html:60
+#: app/routers/reports.py:103 app/templates/audit.html:62
 #: app/templates/broadcast.html:116 app/templates/invites/list.html:64
 #: app/templates/libraries.html:27 app/templates/reports.html:151
 #: app/templates/reports.html:165 app/templates/reports.html:189
@@ -681,368 +681,376 @@ msgstr ""
 "No se puede eliminar a un responsable con usuarios asignados. Reasígnalos"
 " primero."
 
-#: app/services/audit.py:23
+#: app/services/audit.py:25
 msgid "signed in"
 msgstr "inició sesión"
 
-#: app/services/audit.py:24
+#: app/services/audit.py:26
 msgid "login locked out (too many failed attempts)"
 msgstr "acceso bloqueado (demasiados intentos fallidos)"
 
-#: app/services/audit.py:25
+#: app/services/audit.py:27
 msgid "manually sent an expiry reminder"
 msgstr "envió manualmente un recordatorio de vencimiento"
 
-#: app/services/audit.py:26
+#: app/services/audit.py:28
 msgid "updated their profile"
 msgstr "actualizó su perfil"
 
-#: app/services/audit.py:27
+#: app/services/audit.py:29
 msgid "turned on push notifications on a device"
 msgstr "activó las notificaciones push en un dispositivo"
 
-#: app/services/audit.py:28
+#: app/services/audit.py:30
 msgid "turned off push notifications on a device"
 msgstr "desactivó las notificaciones push en un dispositivo"
 
-#: app/services/audit.py:29
+#: app/services/audit.py:31
 msgid "turned off email notifications from an email link"
 msgstr "desactivó las notificaciones por correo desde el enlace de un correo"
 
-#: app/services/audit.py:30
+#: app/services/audit.py:32
 msgid "changed their password"
 msgstr "cambió su contraseña"
 
-#: app/services/audit.py:31
+#: app/services/audit.py:33
 msgid "turned on two-step verification"
 msgstr "activó la verificación en dos pasos"
 
-#: app/services/audit.py:32
+#: app/services/audit.py:34
 msgid "turned off two-step verification"
 msgstr "desactivó la verificación en dos pasos"
 
-#: app/services/audit.py:33
+#: app/services/audit.py:35
 msgid "synced Telegram ID with Overseerr"
 msgstr "sincronizó el ID de Telegram con Overseerr"
 
-#: app/services/audit.py:34
+#: app/services/audit.py:36
 msgid "assigned a plan"
 msgstr "asignó un plan"
 
-#: app/services/audit.py:35
+#: app/services/audit.py:37
 msgid "changed the plan"
 msgstr "cambió el plan"
 
-#: app/services/audit.py:36
+#: app/services/audit.py:38
 msgid "created a renewal"
 msgstr "creó una renovación"
 
-#: app/services/audit.py:37
+#: app/services/audit.py:39
 msgid "extended the trial"
 msgstr "amplió la prueba"
 
-#: app/services/audit.py:38
+#: app/services/audit.py:40
 msgid "confirmed a payment / renewal"
 msgstr "confirmó un pago / renovación"
 
-#: app/services/audit.py:39
+#: app/services/audit.py:41
 msgid "requested a renewal"
 msgstr "solicitó una renovación"
 
-#: app/services/audit.py:40
+#: app/services/audit.py:42
 msgid "deleted a renewal request"
 msgstr "eliminó una solicitud de renovación"
 
-#: app/services/audit.py:41
+#: app/services/audit.py:43
 msgid "suspended access"
 msgstr "suspendió el acceso"
 
-#: app/services/audit.py:42
+#: app/services/audit.py:44
 msgid "reactivated access"
 msgstr "reactivó el acceso"
 
-#: app/services/audit.py:43
+#: app/services/audit.py:45
 msgid "removed from Plex"
 msgstr "quitó de Plex"
 
-#: app/services/audit.py:44
+#: app/services/audit.py:46
 msgid "noted that they won't renew"
 msgstr "anotó que no renovará"
 
-#: app/services/audit.py:45
+#: app/services/audit.py:47
 msgid "noted that they may renew after all"
 msgstr "anotó que quizá renueve"
 
-#: app/services/audit.py:46
+#: app/services/audit.py:48
 msgid "changed shared libraries"
 msgstr "cambió las bibliotecas compartidas"
 
-#: app/services/audit.py:47
+#: app/services/audit.py:49
 msgid "gave a library until a date"
 msgstr "dio una biblioteca hasta una fecha"
 
-#: app/services/audit.py:48
+#: app/services/audit.py:50
 msgid "ended a temporary library"
 msgstr "terminó una biblioteca temporal"
 
-#: app/services/audit.py:49
+#: app/services/audit.py:51
 msgid "changed grace days"
 msgstr "cambió los días de margen"
 
-#: app/services/audit.py:50
+#: app/services/audit.py:52
 msgid "assigned a manager"
 msgstr "asignó un responsable"
 
-#: app/services/audit.py:51
+#: app/services/audit.py:53
 msgid "changed the role"
 msgstr "cambió el rol"
 
-#: app/services/audit.py:52
+#: app/services/audit.py:54
 msgid "deleted a user"
 msgstr "eliminó un usuario"
 
-#: app/services/audit.py:53
+#: app/services/audit.py:55
 msgid "created an invite"
 msgstr "creó una invitación"
 
-#: app/services/audit.py:54
+#: app/services/audit.py:56
 msgid "withdrew an invite"
 msgstr "retiró una invitación"
 
-#: app/services/audit.py:55
+#: app/services/audit.py:57
 msgid "resent an invite email"
 msgstr "reenvió un correo de invitación"
 
-#: app/services/audit.py:56
+#: app/services/audit.py:58
 msgid "extended an invite"
 msgstr "amplió una invitación"
 
-#: app/services/audit.py:57
+#: app/services/audit.py:59
 msgid "invite expired"
 msgstr "invitación caducada"
 
-#: app/services/audit.py:58
+#: app/services/audit.py:60
 msgid "imported users from Plex"
 msgstr "importó usuarios de Plex"
 
-#: app/services/audit.py:59
+#: app/services/audit.py:61
 msgid "created a plan"
 msgstr "creó un plan"
 
-#: app/services/audit.py:60
+#: app/services/audit.py:62
 msgid "edited a plan"
 msgstr "modificó un plan"
 
-#: app/services/audit.py:61
+#: app/services/audit.py:63
 msgid "deleted a plan"
 msgstr "eliminó un plan"
 
-#: app/services/audit.py:62
+#: app/services/audit.py:64
 msgid "sent a broadcast"
 msgstr "envió un aviso"
 
-#: app/services/audit.py:63
+#: app/services/audit.py:65
 msgid "updated SMTP settings"
 msgstr "actualizó los ajustes SMTP"
 
-#: app/services/audit.py:64
+#: app/services/audit.py:66
 msgid "updated Telegram settings"
 msgstr "actualizó los ajustes de Telegram"
 
-#: app/services/audit.py:65
+#: app/services/audit.py:67
 msgid "updated Overseerr settings"
 msgstr "actualizó los ajustes de Overseerr"
 
-#: app/services/audit.py:66
+#: app/services/audit.py:68
 msgid "updated the public address"
 msgstr "actualizó la dirección pública"
 
-#: app/services/audit.py:67
+#: app/services/audit.py:69
 msgid "updated the reminder schedule"
 msgstr "actualizó el calendario de recordatorios"
 
-#: app/services/audit.py:68
+#: app/services/audit.py:70
 msgid "updated the manager digest window"
 msgstr "actualizó el periodo del resumen de responsables"
 
-#: app/services/audit.py:69
+#: app/services/audit.py:71
 msgid "changed a background job's run interval"
 msgstr "cambió la frecuencia de una tarea automática"
 
-#: app/services/audit.py:70
+#: app/services/audit.py:72
 msgid "ran a background job manually"
 msgstr "ejecutó manualmente una tarea automática"
 
-#: app/services/audit.py:71
+#: app/services/audit.py:73
 msgid "restored a database backup"
 msgstr "restauró una copia de seguridad de la base de datos"
 
-#: app/services/audit.py:72
+#: app/services/audit.py:74
 msgid "downloaded a database backup"
 msgstr "descargó una copia de seguridad de la base de datos"
 
-#: app/services/audit.py:73
+#: app/services/audit.py:75
 msgid "updated the notification retention window"
 msgstr "actualizó el tiempo de conservación de las notificaciones"
 
-#: app/services/audit.py:74
+#: app/services/audit.py:76
 msgid "changed the name or logo"
 msgstr "cambió el nombre o el logotipo"
 
-#: app/services/audit.py:75
+#: app/services/audit.py:77
 msgid "changed the color theme"
 msgstr "cambió el tema de color"
 
-#: app/services/audit.py:76
+#: app/services/audit.py:78
 msgid "edited a notification template"
 msgstr "modificó una plantilla de notificación"
 
-#: app/services/audit.py:77
+#: app/services/audit.py:79
 msgid "rotated the encryption key"
 msgstr "cambió la clave de cifrado"
 
-#: app/services/audit.py:78
+#: app/services/audit.py:80
 msgid "renamed a user"
 msgstr "cambió el nombre de un usuario"
 
-#: app/services/audit.py:79
+#: app/services/audit.py:81
 msgid "added a note"
 msgstr "añadió una nota"
 
-#: app/services/audit.py:80
+#: app/services/audit.py:82
 msgid "deleted a note"
 msgstr "eliminó una nota"
 
-#: app/services/audit.py:81
+#: app/services/audit.py:83
 msgid "added a label"
 msgstr "añadió una etiqueta"
 
-#: app/services/audit.py:82
+#: app/services/audit.py:84
 msgid "removed a label"
 msgstr "quitó una etiqueta"
 
-#: app/services/audit.py:83
+#: app/services/audit.py:85
 msgid "connected Plex"
 msgstr "conectó Plex"
 
-#: app/services/audit.py:84
+#: app/services/audit.py:86
 msgid "selected the Plex server"
 msgstr "eligió el servidor de Plex"
 
-#: app/services/audit.py:85
+#: app/services/audit.py:87
 msgid "disconnected Plex"
 msgstr "desconectó Plex"
 
-#: app/services/audit.py:86
+#: app/services/audit.py:88
 msgid "set the default libraries"
 msgstr "definió las bibliotecas predeterminadas"
 
-#: app/services/audit.py:87
+#: app/services/audit.py:89
 msgid "re-applied the shared libraries on Plex"
 msgstr "volvió a aplicar las bibliotecas compartidas en Plex"
 
-#: app/services/audit.py:88
+#: app/services/audit.py:90
 msgid "changed the expiry date"
 msgstr "cambió la fecha de vencimiento"
 
-#: app/services/audit.py:89
+#: app/services/audit.py:91
 msgid "changed the currency"
 msgstr "cambió la moneda"
 
-#: app/services/audit.py:90
+#: app/services/audit.py:92
 msgid "changed the visibility of the local sign-in"
 msgstr "cambió la visibilidad del acceso local"
 
-#: app/services/audit.py:122
+#: app/services/audit.py:124
 #, python-format
 msgid "sent %(n)s message(s)"
 msgstr "%(n)s mensaje(s) enviado(s)"
 
-#: app/services/audit.py:130
+#: app/services/audit.py:132
 #, python-format
 msgid "+%(n)s days"
 msgstr "+%(n)s días"
 
-#: app/services/audit.py:152
+#: app/services/audit.py:154
 #, python-format
 msgid "%(job)s: daily at %(h)s:00"
 msgstr "%(job)s: cada día a las %(h)s:00"
 
-#: app/services/audit.py:155
+#: app/services/audit.py:157
 #, python-format
 msgid "%(job)s: every %(h)sh"
 msgstr "%(job)s: cada %(h)s h"
 
-#: app/services/audit.py:161
+#: app/services/audit.py:163
 #, python-format
 msgid "created %(c)s, skipped %(s)s"
 msgstr "%(c)s creados, %(s)s omitidos"
 
-#: app/services/audit.py:165
+#: app/services/audit.py:167
 #, python-format
 msgid "activated %(a)s"
 msgstr "%(a)s activada(s)"
 
-#: app/services/audit.py:283 app/templates/audit.html:94
+#: app/services/audit.py:227
+msgid "Today"
+msgstr "Hoy"
+
+#: app/services/audit.py:227
+msgid "Yesterday"
+msgstr "Ayer"
+
+#: app/services/audit.py:315 app/templates/audit.html:97
 msgid "system"
 msgstr "sistema"
 
-#: app/services/audit.py:308 app/services/audit.py:321
-#: app/services/audit.py:322 app/services/audit.py:323
-#: app/services/audit.py:324
+#: app/services/audit.py:341 app/services/audit.py:354
+#: app/services/audit.py:355 app/services/audit.py:356
+#: app/services/audit.py:357
 msgid "expiry reminder"
 msgstr "recordatorio de vencimiento"
 
-#: app/services/audit.py:309 app/services/audit.py:325
-#: app/services/audit.py:326
+#: app/services/audit.py:342 app/services/audit.py:358
+#: app/services/audit.py:359
 msgid "overdue notice"
 msgstr "aviso de caducidad"
 
-#: app/services/audit.py:310
+#: app/services/audit.py:343
 msgid "welcome"
 msgstr "bienvenida"
 
-#: app/services/audit.py:311
+#: app/services/audit.py:344
 msgid "manager digest"
 msgstr "resumen del responsable"
 
-#: app/services/audit.py:312
+#: app/services/audit.py:345
 msgid "manager collect"
 msgstr "cobro (responsable)"
 
-#: app/services/audit.py:313
-msgid "lapsed trial: remove from server"
-msgstr "prueba caducada: quitar del servidor"
+#: app/services/audit.py:346
+msgid "not renewed: remove from the server"
+msgstr "no renovado: quitar del servidor"
 
-#: app/services/audit.py:314
+#: app/services/audit.py:347
 msgid "renewal request"
 msgstr "solicitud de renovación"
 
-#: app/services/audit.py:315
+#: app/services/audit.py:348
 msgid "payment confirmation"
 msgstr "confirmación de pago"
 
-#: app/services/audit.py:316
+#: app/services/audit.py:349
 msgid "temporary library given"
 msgstr "biblioteca temporal concedida"
 
-#: app/services/audit.py:317
+#: app/services/audit.py:350
 msgid "temporary library about to end"
 msgstr "biblioteca temporal a punto de terminar"
 
-#: app/services/audit.py:318
+#: app/services/audit.py:351
 msgid "broadcast"
 msgstr "aviso"
 
-#: app/services/audit.py:319
+#: app/services/audit.py:352
 msgid "invite"
 msgstr "invitación"
 
-#: app/services/audit.py:320
+#: app/services/audit.py:353
 msgid "background job problem"
 msgstr "problema en una tarea automática"
 
-#: app/services/audit.py:390
+#: app/services/audit.py:423
 msgid "invite no longer pending"
 msgstr "la invitación ya no está pendiente"
 
@@ -1267,7 +1275,7 @@ msgstr ""
 "Notificaciones enviadas por el sistema (las más recientes primero). Los "
 "envíos fallidos están marcados."
 
-#: app/templates/audit.html:24 app/templates/audit.html:57
+#: app/templates/audit.html:24 app/templates/audit.html:59
 #: app/templates/settings/email.html:36
 msgid "Recipient"
 msgstr "Destinatario"
@@ -1276,7 +1284,7 @@ msgstr "Destinatario"
 msgid "All recipients"
 msgstr "Todos los destinatarios"
 
-#: app/templates/audit.html:30 app/templates/audit.html:58
+#: app/templates/audit.html:30 app/templates/audit.html:60
 #: app/templates/plans.html:29 app/templates/plans.html:86
 #: app/templates/plans.html:100
 msgid "Type"
@@ -1286,7 +1294,7 @@ msgstr "Tipo"
 msgid "All types"
 msgstr "Todos los tipos"
 
-#: app/templates/audit.html:36 app/templates/audit.html:62
+#: app/templates/audit.html:36 app/templates/audit.html:64
 #: app/templates/invites/list.html:157 app/templates/invites/list.html:165
 msgid "Outcome"
 msgstr "Resultado"
@@ -1295,103 +1303,108 @@ msgstr "Resultado"
 msgid "All outcomes"
 msgstr "Todos los resultados"
 
-#: app/templates/audit.html:38 app/templates/audit.html:62
+#: app/templates/audit.html:38 app/templates/audit.html:64
 #: app/templates/invites/list.html:116 app/templates/invites/list.html:124
 #: app/templates/invites/list.html:157 app/templates/invites/list.html:164
 msgid "Sent"
 msgstr "Enviada"
 
-#: app/templates/audit.html:39 app/templates/audit.html:50
-#: app/templates/audit.html:62 app/templates/settings/jobs.html:23
+#: app/templates/audit.html:39 app/templates/audit.html:53
+#: app/templates/audit.html:64 app/templates/settings/jobs.html:23
 msgid "Failed"
 msgstr "Fallida"
 
-#: app/templates/audit.html:59
+#: app/templates/audit.html:61
 msgid "Channel"
 msgstr "Canal"
 
-#: app/templates/audit.html:61 app/templates/audit.html:126
+#: app/templates/audit.html:63 app/templates/audit.html:132
 msgid "When"
 msgstr "Cuándo"
 
-#: app/templates/audit.html:63
+#: app/templates/audit.html:65
 msgid "Error"
 msgstr "Error"
 
-#: app/templates/audit.html:67 app/templates/subscriptions/detail.html:9
+#: app/templates/audit.html:69 app/templates/subscriptions/detail.html:9
 msgid "View content"
 msgstr "Ver contenido"
 
-#: app/templates/audit.html:77
+#: app/templates/audit.html:80
 msgid "No notifications recorded yet."
 msgstr "Todavía no hay notificaciones registradas."
 
-#: app/templates/audit.html:86
+#: app/templates/audit.html:89
 msgid "Recent actions performed in the system (newest first)."
 msgstr "Acciones recientes realizadas en el sistema (las más recientes primero)."
 
-#: app/templates/audit.html:92
+#: app/templates/audit.html:95
 msgid "Person"
 msgstr "Persona"
 
-#: app/templates/audit.html:93
+#: app/templates/audit.html:96
 msgid "All people"
 msgstr "Todas las personas"
 
-#: app/templates/audit.html:99 app/templates/audit.html:125
+#: app/templates/audit.html:102 app/templates/audit.html:131
 msgid "Action"
 msgstr "Acción"
 
-#: app/templates/audit.html:100
+#: app/templates/audit.html:103
 msgid "All actions"
 msgstr "Todas las acciones"
 
-#: app/templates/audit.html:105
+#: app/templates/audit.html:108
 msgid "From"
 msgstr "Desde"
 
-#: app/templates/audit.html:107
+#: app/templates/audit.html:110
 msgid "To"
 msgstr "Hasta"
 
-#: app/templates/audit.html:109
+#: app/templates/audit.html:112
 msgid "Apply"
 msgstr "Aplicar"
 
-#: app/templates/audit.html:110 app/templates/reports.html:30
+#: app/templates/audit.html:113 app/templates/reports.html:30
 #: app/templates/users/list.html:187
 msgid "Reset"
 msgstr "Restablecer"
 
-#: app/templates/audit.html:127
+#: app/templates/audit.html:128
+#, python-format
+msgid "%(n)d times"
+msgstr "%(n)d veces"
+
+#: app/templates/audit.html:133
 msgid "Target"
 msgstr "Objeto"
 
-#: app/templates/audit.html:129
+#: app/templates/audit.html:135
 msgid "Details"
 msgstr "Detalles"
 
-#: app/templates/audit.html:134
+#: app/templates/audit.html:140
 msgid "No extra details recorded."
 msgstr "No hay más detalles registrados."
 
-#: app/templates/audit.html:143
+#: app/templates/audit.html:150
 msgid "No activity matches these filters."
 msgstr "Ninguna actividad coincide con estos filtros."
 
-#: app/templates/audit.html:143
+#: app/templates/audit.html:150
 msgid "No activity recorded yet."
 msgstr "Todavía no hay actividad registrada."
 
-#: app/templates/audit.html:149
+#: app/templates/audit.html:156
 msgid "Pages"
 msgstr "Páginas"
 
-#: app/templates/audit.html:150
+#: app/templates/audit.html:157
 msgid "Back to the newest"
 msgstr "Volver a las más recientes"
 
-#: app/templates/audit.html:151
+#: app/templates/audit.html:158
 msgid "Older"
 msgstr "Más antiguas"
 
@@ -2165,7 +2178,7 @@ msgstr "Dadas: {g} · quitadas: {t}"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: app/templates/libraries.html:76 app/templates/plans.html:150
+#: app/templates/libraries.html:76 app/templates/plans.html:151
 #: app/templates/profile.html:55 app/templates/profile.html:146
 #: app/templates/settings/jobs.html:52 app/templates/settings/jobs.html:60
 #: app/templates/settings_templates.html:63
@@ -2278,11 +2291,11 @@ msgstr "Crear plan"
 msgid "Existing plans"
 msgstr "Planes existentes"
 
-#: app/templates/plans.html:87 app/templates/plans.html:115
+#: app/templates/plans.html:87 app/templates/plans.html:116
 msgid "Months"
 msgstr "Meses"
 
-#: app/templates/plans.html:87 app/templates/plans.html:120
+#: app/templates/plans.html:87 app/templates/plans.html:121
 msgid "Days"
 msgstr "Días"
 
@@ -2290,28 +2303,28 @@ msgstr "Días"
 msgid "In end-of-trial messages"
 msgstr "En los mensajes de fin de prueba"
 
-#: app/templates/plans.html:128
+#: app/templates/plans.html:129
 msgid "libraries"
 msgstr "bibliotecas"
 
-#: app/templates/plans.html:128
+#: app/templates/plans.html:129
 msgid "No libraries"
 msgstr "Sin bibliotecas"
 
-#: app/templates/plans.html:154
+#: app/templates/plans.html:155
 msgid "Delete this plan?"
 msgstr "¿Eliminar este plan?"
 
-#: app/templates/plans.html:157 app/templates/requests.html:100
+#: app/templates/plans.html:158 app/templates/requests.html:100
 #: app/templates/users/list.html:286
 msgid "Delete"
 msgstr "Eliminar"
 
-#: app/templates/plans.html:160
+#: app/templates/plans.html:161
 msgid "in use"
 msgstr "en uso"
 
-#: app/templates/plans.html:164
+#: app/templates/plans.html:166
 msgid "More fields"
 msgstr "Más campos"
 

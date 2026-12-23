@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Activity log: more compact. Entries are grouped by day, each line shows only the time, and the same action repeated in a row (sign-ins, for example) is one line with how many times and between which hours; open it to see every time. Nothing is removed from the log. Sent notifications are grouped by day too.
+
+### Fixed
+
+- Sent notifications: the reminder to remove someone from the server no longer says "lapsed trial" for people on a paid plan.
+
 ## [1.9.3] - 2026-12-23
 
 > **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `9f1a3b527da4`), and 1.9.2 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.

@@ -1,6 +1,6 @@
 """Append-only audit trail for sensitive actions."""
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import and_, or_
 from sqlmodel import Session, select
@@ -16,6 +16,8 @@ from app.models import (
     Plan,
     Renewal,
     Subscription,
+    local_date,
+    utcnow,
 )
 
 # Human-readable templates (English source strings; translated at render time).
@@ -202,6 +204,36 @@ def list_recent(
     return _enrich_audit(session, session.exec(stmt).all())
 
 
+def merge_repeats(entries: list[dict]) -> list[dict]:
+    """The same action repeated with nothing in between, on the same day ->
+    one entry (the newest) with every time in "times". Nothing is lost: only
+    entries that would read exactly the same are put together."""
+    same = ("actor_id", "action_key", "target_type", "target_id", "raw")
+    out: list[dict] = []
+    for e in entries:
+        last = out[-1] if out else None
+        if (last and all(last[k] == e[k] for k in same)
+                and local_date(last["when"]) == local_date(e["when"])):
+            last["times"].append(e["when"])
+        else:
+            out.append({**e, "times": [e["when"]]})
+    return out
+
+
+def by_day(rows: list[dict]) -> list[dict]:
+    """[{day, label, rows}] in the order given, by day in the app's timezone.
+    label: "Today" / "Yesterday" / None."""
+    today = local_date(utcnow())
+    labels = {today: _("Today"), today - timedelta(days=1): _("Yesterday")}
+    days: list[dict] = []
+    for r in rows:
+        day = local_date(r["when"])
+        if not days or days[-1]["day"] != day:
+            days.append({"day": day, "label": labels.get(day), "rows": []})
+        days[-1]["rows"].append(r)
+    return days
+
+
 def action_options(session: Session) -> list[tuple[str, str]]:
     """[(action, label)] for the actions that appear in the log, by label."""
     keys = session.exec(select(AuditLog.action).distinct()).all()
@@ -288,6 +320,7 @@ def _enrich_audit(session: Session, rows) -> list[dict]:
         out.append({
             "id": r.id,
             "when": r.created_at,
+            "actor_id": r.actor_id,
             "actor": actor,
             "action": _(_ACTION_LABELS.get(r.action, r.action)),
             "action_key": r.action,
@@ -310,7 +343,7 @@ _NTYPE_LABELS = {
     "welcome": N_("welcome"),
     "manager_digest": N_("manager digest"),
     "manager_collect": N_("manager collect"),
-    "trial_removal": N_("lapsed trial: remove from server"),
+    "trial_removal": N_("not renewed: remove from the server"),
     "renewal_request": N_("renewal request"),
     "renewal_paid": N_("payment confirmation"),
     "library_given": N_("temporary library given"),

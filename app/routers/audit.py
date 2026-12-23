@@ -54,7 +54,7 @@ def _activity(session: Session, person: str, action: str,
     active = {k: v for k, v in filters.items() if v}
     base = "/audit?" + urlencode({"tab": "activity", **active})
     return {
-        "entries": entries,
+        "days": audit.by_day(audit.merge_repeats(entries)),
         "people": audit.people_options(session),
         "actions": audit.action_options(session),
         "f": filters,
@@ -104,10 +104,10 @@ def audit_page(
             except ValueError:
                 user_id = None  # unknown value -> ignore the recipient filter
         ctx.update({
-            "notifications": audit.list_notifications(
+            "days": audit.by_day(audit.list_notifications(
                 session, for_manager_id=for_manager_id,
                 user_id=user_id, ntype=ntype, status=status,
-            ),
+            )),
             "recipients": audit.notification_recipients(session, for_manager_id),
             "ntypes": audit.notification_type_options(),
             "f_user": user_id,
