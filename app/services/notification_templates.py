@@ -27,14 +27,16 @@ PARTS = ("email_subject", "email_html", "telegram")
 # type -> variables available to that template (shown in the editor)
 TYPES: dict[str, list[str]] = {
     # notify_expiry passes one context to both user_* types.
-    "user_expiry": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended"],
+    "user_expiry": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended",
+                    "contact_name"],
     "manager_collect": ["name", "user_name", "plan_name", "expiry_date", "days", "amount_eur"],
-    "user_overdue": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended"],
+    "user_overdue": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended",
+                     "contact_name"],
     # Trials have their own words, and the prices of the plans chosen for it.
     "user_trial_expiry": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended",
-                          "offers"],
+                          "contact_name", "offers"],
     "user_trial_overdue": ["name", "plan_name", "expiry_date", "days", "grace_left", "suspended",
-                           "offers"],
+                           "contact_name", "offers"],
     "manager_overdue": ["name", "user_name", "plan_name", "expiry_date", "amount_eur"],
     "manager_digest": ["name", "items", "count", "window_days", "total_eur"],
     "manager_trial_removal": ["name", "user_name", "plan_name", "expiry_date", "days"],
@@ -94,6 +96,7 @@ SAMPLE_CTX = {
     "note": "PayPal 15/07",
     "grace_left": 2,
     "suspended": False,
+    "contact_name": "Lucia Bianchi",
     "public_url": "https://seerr.example.com",
     "telegram_link": "https://t.me/mybot?start=abc123",
     "items": [
@@ -337,30 +340,36 @@ def _d(it: str, en: str) -> dict:
 DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
     # ---- user_expiry ----
     ("user_expiry", "email_subject"): _d(
-        "Il tuo abbonamento {{ plan_name }} scade tra {{ days }} giorni",
-        "Your {{ plan_name }} subscription expires in {{ days }} day(s)",
+        "Il tuo abbonamento {{ plan_name }} scade "
+        "{% if days == 1 %}domani{% else %}tra {{ days }} giorni{% endif %}",
+        "Your {{ plan_name }} subscription expires "
+        "{% if days == 1 %}tomorrow{% else %}in {{ days }} days{% endif %}",
     ),
     ("user_expiry", "email_html"): _d(
         "<p>Ciao {{ name|e }},</p>"
         "<p>il tuo abbonamento <strong>{{ plan_name|e }}</strong> scade "
-        "fra {{ days }} giorni.</p>"
+        "{% if days == 1 %}domani{% else %}tra {{ days }} giorni{% endif %}, "
+        "il {{ expiry_date|longdate }}.</p>"
         '{{ facts("Piano", plan_name, "Scade il", expiry_date|longdate,'
         ' "Giorni rimasti", days) }}'
-        "<p>Per non restare senza accesso, contatta il tuo referente e rinnova.</p>"
+        "<p>Se vuoi continuare, scrivi a {{ contact_name|e }}.</p>"
         '{{ button(site_url, "Vedi il tuo abbonamento") }}',
         "<p>Hello {{ name|e }},</p>"
         "<p>your <strong>{{ plan_name|e }}</strong> subscription expires "
-        "in {{ days }} day(s).</p>"
+        "{% if days == 1 %}tomorrow{% else %}in {{ days }} days{% endif %}, "
+        "on {{ expiry_date|longdate }}.</p>"
         '{{ facts("Plan", plan_name, "Expires on", expiry_date|longdate,'
         ' "Days left", days) }}'
-        "<p>Contact your manager to renew and keep your access.</p>"
+        "<p>If you want to go on, write to {{ contact_name|e }}.</p>"
         '{{ button(site_url, "View your subscription") }}',
     ),
     ("user_expiry", "telegram"): _d(
         "⏳ Ciao {{ name|tg }}\\! Il tuo *{{ plan_name|tg }}* scade il "
-        "{{ expiry_date|tg }} \\(tra {{ days }}g\\)\\. Rinnova col tuo referente\\.",
+        "{{ expiry_date|tg }} \\({% if days == 1 %}domani{% else %}tra {{ days }} giorni{% endif %}\\)\\. "
+        "Se vuoi continuare, scrivi a {{ contact_name|tg }}\\.",
         "⏳ Hi {{ name|tg }}\\! Your *{{ plan_name|tg }}* expires on "
-        "{{ expiry_date|tg }} \\(in {{ days }}d\\)\\. Renew with your manager\\.",
+        "{{ expiry_date|tg }} \\({% if days == 1 %}tomorrow{% else %}in {{ days }} days{% endif %}\\)\\. "
+        "If you want to go on, write to {{ contact_name|tg }}\\.",
     ),
     # ---- manager_collect ----
     ("manager_collect", "email_subject"): _d(
@@ -399,32 +408,32 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "{% if days == 0 %}"
         '{{ notice("Il tuo abbonamento scade oggi.", "warn") }}'
         '{{ facts("Piano", plan_name, "Scade il", expiry_date|longdate) }}'
-        "<p>Rinnova ora con il tuo referente per non perdere l'accesso.</p>"
+        "<p>Per non perdere l'accesso, scrivi a {{ contact_name|e }}.</p>"
         "{% elif suspended %}"
         '{{ notice("Il tuo accesso è sospeso: l\'abbonamento è scaduto.", "stop") }}'
         '{{ facts("Piano", plan_name, "Scaduto il", expiry_date|longdate) }}'
-        "<p>Rinnova con il tuo referente per riattivarlo.</p>"
+        "<p>Per riattivarlo, scrivi a {{ contact_name|e }}.</p>"
         "{% else %}"
         '{{ notice("Abbonamento scaduto. Hai ancora " ~ grace_left ~'
-        ' " giorni prima della sospensione.", "warn") }}'
+        ' (" giorno" if grace_left == 1 else " giorni") ~ " prima della sospensione.", "warn") }}'
         '{{ facts("Piano", plan_name, "Scaduto il", expiry_date|longdate) }}'
-        "<p>Rinnova ora con il tuo referente per non perdere l'accesso.</p>"
+        "<p>Per non perdere l'accesso, scrivi a {{ contact_name|e }}.</p>"
         "{% endif %}"
         '{{ button(site_url, "Vedi il tuo abbonamento") }}',
         "<p>Hello {{ name|e }},</p>"
         "{% if days == 0 %}"
         '{{ notice("Your subscription expires today.", "warn") }}'
         '{{ facts("Plan", plan_name, "Expires on", expiry_date|longdate) }}'
-        "<p>Renew now with your manager to keep your access.</p>"
+        "<p>To keep your access, write to {{ contact_name|e }}.</p>"
         "{% elif suspended %}"
         '{{ notice("Your access is suspended: the subscription has expired.", "stop") }}'
         '{{ facts("Plan", plan_name, "Expired on", expiry_date|longdate) }}'
-        "<p>Renew with your manager to restore it.</p>"
+        "<p>To restore it, write to {{ contact_name|e }}.</p>"
         "{% else %}"
         '{{ notice("Subscription expired. You have " ~ grace_left ~'
-        ' " days left before access is suspended.", "warn") }}'
+        ' (" day" if grace_left == 1 else " days") ~ " left before access is suspended.", "warn") }}'
         '{{ facts("Plan", plan_name, "Expired on", expiry_date|longdate) }}'
-        "<p>Renew now with your manager to keep your access.</p>"
+        "<p>To keep your access, write to {{ contact_name|e }}.</p>"
         "{% endif %}"
         '{{ button(site_url, "View your subscription") }}',
     ),
@@ -502,30 +511,30 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
     ),
     # ---- user_trial_expiry (the trial is about to end) ----
     ("user_trial_expiry", "email_subject"): _d(
-        "La tua prova finisce tra {{ days }} giorni",
-        "Your trial ends in {{ days }} day(s)",
+        "La tua prova finisce {% if days == 1 %}domani{% else %}tra {{ days }} giorni{% endif %}",
+        "Your trial ends {% if days == 1 %}tomorrow{% else %}in {{ days }} days{% endif %}",
     ),
     ("user_trial_expiry", "email_html"): _d(
         "<p>Ciao {{ name|e }},</p><p>la tua prova finisce il <strong>"
         "{{ expiry_date|longdate }}</strong>.</p>{% if offers %}<p>Questi sono i prezzi:"
         "{% for o in offers %}<br>• {{ o.name|e }}: <strong>{{ o.amount_eur|money }}"
-        "</strong>{% endfor %}</p>{% endif %}<p>Se vuoi continuare, scrivi al tuo "
-        'referente.</p>{{ button(site_url, "Apri " ~ brand) }}',
+        "</strong>{% endfor %}</p>{% endif %}<p>Se vuoi continuare, scrivi a "
+        '{{ contact_name|e }}.</p>{{ button(site_url, "Apri " ~ brand) }}',
         "<p>Hello {{ name|e }},</p><p>your trial ends on <strong>{{ expiry_date|longdate }}"
         "</strong>.</p>{% if offers %}<p>These are the prices:{% for o in offers %}<br>• "
         "{{ o.name|e }}: <strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>"
-        "{% endif %}<p>If you want to go on, write to your manager.</p>"
+        "{% endif %}<p>If you want to go on, write to {{ contact_name|e }}.</p>"
         '{{ button(site_url, "Open " ~ brand) }}',
     ),
     ("user_trial_expiry", "telegram"): _d(
         "⏳ Ciao {{ name|tg }}, la tua prova finisce il {{ expiry_date|tg }}\\."
-        "{% if offers %}\nQuesti sono i prezzi:{% for o in offers %}\n• {{ o.name|tg }}: *"
-        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif %}\nSe vuoi continuare, scrivi al "
-        "tuo referente\\.",
-        "⏳ Hi {{ name|tg }}, your trial ends on {{ expiry_date|tg }}\\.{% if offers %}\n"
-        "These are the prices:{% for o in offers %}\n• {{ o.name|tg }}: *"
-        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif %}\nIf you want to go on, write "
-        "to your manager\\.",
+        "{% if offers +%}\nQuesti sono i prezzi:{% for o in offers +%}\n• {{ o.name|tg }}: *"
+        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\nSe vuoi continuare, scrivi a "
+        "{{ contact_name|tg }}\\.",
+        "⏳ Hi {{ name|tg }}, your trial ends on {{ expiry_date|tg }}\\.{% if offers +%}\n"
+        "These are the prices:{% for o in offers +%}\n• {{ o.name|tg }}: *"
+        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\nIf you want to go on, write "
+        "to {{ contact_name|tg }}\\.",
     ),
     # ---- user_trial_overdue (last day / over, with grace or suspended) ----
     ("user_trial_overdue", "email_subject"): _d(
@@ -537,34 +546,34 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "<p>Ciao {{ name|e }},</p>{% if days == 0 %}<p>la tua prova finisce oggi.</p>"
         "{% elif suspended %}"
         "{{ notice(\"La tua prova è finita e l'accesso è sospeso.\", \"stop\") }}{% else %}"
-        '{{ notice("La tua prova è finita. Hai ancora " ~ grace_left ~ " giorni prima della sospensione.", "warn") }}'
+        '{{ notice("La tua prova è finita. Hai ancora " ~ grace_left ~ (" giorno" if grace_left == 1 else " giorni") ~ " prima della sospensione.", "warn") }}'
         "{% endif %}{% if offers %}<p>Questi sono i prezzi:{% for o in offers %}<br>• "
         "{{ o.name|e }}: <strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>"
-        "{% endif %}<p>Se vuoi continuare, scrivi al tuo referente.</p>"
+        "{% endif %}<p>Se vuoi continuare, scrivi a {{ contact_name|e }}.</p>"
         '{{ button(site_url, "Apri " ~ brand) }}',
         "<p>Hello {{ name|e }},</p>{% if days == 0 %}<p>your trial ends today.</p>"
         "{% elif suspended %}"
         '{{ notice("Your trial is over and access is suspended.", "stop") }}{% else %}'
-        '{{ notice("Your trial is over. You have " ~ grace_left ~ " day(s) left before access is suspended.", "warn") }}'
+        '{{ notice("Your trial is over. You have " ~ grace_left ~ (" day" if grace_left == 1 else " days") ~ " left before access is suspended.", "warn") }}'
         "{% endif %}{% if offers %}<p>These are the prices:{% for o in offers %}<br>• "
         "{{ o.name|e }}: <strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>"
-        "{% endif %}<p>If you want to go on, write to your manager.</p>"
+        "{% endif %}<p>If you want to go on, write to {{ contact_name|e }}.</p>"
         '{{ button(site_url, "Open " ~ brand) }}',
     ),
     ("user_trial_overdue", "telegram"): _d(
         "{% if days == 0 %}⏳ Ciao {{ name|tg }}, la tua prova finisce oggi\\."
         "{% elif suspended %}🚫 Ciao {{ name|tg }}, la tua prova è finita e l'accesso è "
         "sospeso\\.{% else %}⚠️ Ciao {{ name|tg }}, la tua prova è finita\\. Hai ancora "
-        "{{ grace_left }} giorni prima della sospensione\\.{% endif %}{% if offers %}\n"
-        "Questi sono i prezzi:{% for o in offers %}\n• {{ o.name|tg }}: *"
-        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif %}\nSe vuoi continuare, scrivi al "
-        "tuo referente\\.",
+        "{{ grace_left }} giorn{{ 'o' if grace_left == 1 else 'i' }} prima della sospensione\\.{% endif %}{% if offers +%}\n"
+        "Questi sono i prezzi:{% for o in offers +%}\n• {{ o.name|tg }}: *"
+        "{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\nSe vuoi continuare, scrivi a "
+        "{{ contact_name|tg }}\\.",
         "{% if days == 0 %}⏳ Hi {{ name|tg }}, your trial ends today\\.{% elif suspended %}"
         "🚫 Hi {{ name|tg }}, your trial is over and access is suspended\\.{% else %}⚠️ Hi "
-        "{{ name|tg }}, your trial is over\\. You have {{ grace_left }} day\\(s\\) left "
-        "before access is suspended\\.{% endif %}{% if offers %}\nThese are the prices:"
-        "{% for o in offers %}\n• {{ o.name|tg }}: *{{ o.amount_eur|tgmoney }}*{% endfor %}"
-        "{% endif %}\nIf you want to go on, write to your manager\\.",
+        "{{ name|tg }}, your trial is over\\. You have {{ grace_left }} day{{ '' if grace_left == 1 else 's' }} left "
+        "before access is suspended\\.{% endif %}{% if offers +%}\nThese are the prices:"
+        "{% for o in offers +%}\n• {{ o.name|tg }}: *{{ o.amount_eur|tgmoney }}*{% endfor %}"
+        "{% endif +%}\nIf you want to go on, write to {{ contact_name|tg }}\\.",
     ),
     # ---- manager_trial_removal (plan or trial over, still on the Plex server) ----
     ("manager_trial_removal", "email_subject"): _d(
@@ -696,8 +705,8 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
     ),
     # ---- welcome ----
     ("welcome", "email_subject"): _d(
-        "Benvenuto in {{ plan_name }}",
-        "Welcome to {{ plan_name }}",
+        "Il tuo accesso a Plex è attivo",
+        "Your Plex access is active",
     ),
     ("welcome", "email_html"): _d(
         "<p>Ciao {{ name|e }},</p>"
@@ -739,14 +748,14 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "<ol>"
         "<li>Apri la mail di Plex e accetta la condivisione "
         "(oppure vai su <a href=\"https://app.plex.tv\">app.plex.tv</a>).</li>"
-        "<li>Torna qui e accedi con il tuo account Plex.</li>"
+        "<li>Poi torna a questa email e premi \"Accedi con Plex\".</li>"
         "</ol>"
         "<p><strong>Se non hai ancora un account Plex</strong></p>"
         "<ol>"
         "<li>Crea un account gratuito su <a href=\"https://www.plex.tv\">plex.tv</a> "
         "con l'indirizzo {{ email|e }}.</li>"
         "<li>Apri la mail di Plex e accetta la condivisione.</li>"
-        "<li>Torna qui e accedi con il tuo account Plex.</li>"
+        "<li>Poi torna a questa email e premi \"Accedi con Plex\".</li>"
         "</ol>"
         '{{ button(login_url, "Accedi con Plex") }}',
         "<p>Hello {{ name|e }},</p>"
@@ -761,14 +770,14 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "<ol>"
         "<li>Open the email from Plex and accept the share "
         "(or go to <a href=\"https://app.plex.tv\">app.plex.tv</a>).</li>"
-        "<li>Come back here and sign in with your Plex account.</li>"
+        "<li>Then come back to this email and press \"Sign in with Plex\".</li>"
         "</ol>"
         "<p><strong>If you do not have a Plex account yet</strong></p>"
         "<ol>"
         "<li>Create a free account at <a href=\"https://www.plex.tv\">plex.tv</a> "
         "using the address {{ email|e }}.</li>"
         "<li>Open the email from Plex and accept the share.</li>"
-        "<li>Come back here and sign in with your Plex account.</li>"
+        "<li>Then come back to this email and press \"Sign in with Plex\".</li>"
         "</ol>"
         '{{ button(login_url, "Sign in with Plex") }}',
     ),
