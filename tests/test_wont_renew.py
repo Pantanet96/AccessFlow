@@ -218,8 +218,8 @@ def test_trial_messages_with_the_chosen_prices(db_session, mails):
     notif.notify_expiry(db_session, paid, 3)
     (_, before, text), (_, over, text2), (_, other, text3) = mails
     assert before == "La tua prova finisce tra 3 giorni" and over == "La tua prova è finita"
-    assert "Base (1 mese): 5.00 €" in text and "Base (1 mese): 5.00 €" in text2
-    assert "Il tuo abbonamento" in other and "5.00" not in text3
+    assert "Base (1 mese): 5,00 €" in text and "Base (1 mese): 5,00 €" in text2
+    assert "Il tuo abbonamento" in other and "5,00" not in text3
     plan.offer_after_trial = False
     db_session.commit()
     mails.clear()

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Amounts are written the way each language does, on the pages and in the messages: "5,00 €" instead of "5.00 €", except in English.
+
+### Fixed
+
+- Invites ignored the libraries of the chosen plan: the default ones were ticked, or all of them were shared if none was. Choosing a plan now ticks its libraries, and you can still change them. If they are the plan's, they also follow it when you change it later. For people already invited, the Libraries page shows who differs from their plan and puts them back with one click.
+
 ## [1.9.7] - 2026-12-23
 
 ### Fixed

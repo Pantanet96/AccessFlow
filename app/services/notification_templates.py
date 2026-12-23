@@ -19,7 +19,7 @@ from jinja2.sandbox import SandboxedEnvironment
 from sqlmodel import Session
 
 from app.config import get_settings
-from app.i18n import LOCALES, localize_iso
+from app.i18n import LOCALES, decimal, localize_iso
 from app.services import email_blocks, notification_texts, settings_store
 
 PARTS = ("email_subject", "email_html", "telegram")
@@ -144,25 +144,32 @@ _env = SandboxedEnvironment(  # Fix #5: admin-editable templates run in a sandbo
 )
 
 
-def _money(amount) -> str:
+def _fmt_money(amount, locale: str) -> str:
     """Format an amount (major units) with the configured display currency.
-    EUR -> '5.00 €', USD -> '$5.00', 'none' -> '5.00'. Never converts."""
+    EUR -> '5,00 €' ('5.00 €' in English), USD -> '$5.00', 'none' -> '5.00'.
+    Never converts."""
     from app import runtime_config  # lazy: avoid import cycle at module load
     try:
         value = float(amount)
     except (TypeError, ValueError):
         return str(amount)
     c = runtime_config.currency()
-    n = f"{value:.2f}"
+    n = decimal(value, locale)
     sym, pos = c["symbol"], c["position"]
     if not sym:
         return n
     return f"{sym}{n}" if pos == "prefix" else f"{n} {sym}"
 
 
-def _tgmoney(amount) -> str:
+@pass_context
+def _money(ctx, amount) -> str:
+    return _fmt_money(amount, ctx.get("_locale"))
+
+
+@pass_context
+def _tgmoney(ctx, amount) -> str:
     """Like _money but MarkdownV2-escaped for Telegram (escapes the '.' etc.)."""
-    return _tg(_money(amount))
+    return _tg(_money(ctx, amount))
 
 
 log = logging.getLogger("pum.templates")
@@ -242,6 +249,7 @@ def _rows(ctx, items) -> str:
     return email_blocks.rows(
         items,
         fmt_date=lambda d: _fmt_date(d, locale),
+        fmt_money=lambda a: _fmt_money(a, locale),
         more_label=strings["more_rows"],
     )
 
