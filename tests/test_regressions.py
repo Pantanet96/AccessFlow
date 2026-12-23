@@ -285,3 +285,8 @@ def test_profile_ignores_a_blank_name_and_a_bad_address(client, db_session, logi
     db_session.expire_all()
     assert (u.real_name, u.notify_email) == ("Named", "ok@ex.com")
     assert not db_session.exec(select(AuditLog).where(AuditLog.action == "update_profile")).all()
+
+
+def test_the_site_does_not_describe_itself(client):
+    for path in ("/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"):
+        assert client.get(path).status_code == 404

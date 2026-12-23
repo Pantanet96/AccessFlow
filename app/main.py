@@ -157,7 +157,10 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="AccessFlow", lifespan=lifespan)
+    # No public description of the site's own routes: it listed every internal
+    # address to whoever asked.
+    app = FastAPI(title="AccessFlow", lifespan=lifespan,
+                  docs_url=None, redoc_url=None, openapi_url=None)
 
     app.mount(
         "/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static"
