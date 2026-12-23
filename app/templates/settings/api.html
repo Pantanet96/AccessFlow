@@ -1,0 +1,82 @@
+{% import "settings/_ui.html" as ui %}
+{% if new_key %}
+<section class="set-card" id="new-key">
+  <header class="set-card__head">
+    <h3>{{ _("Key \"%(name)s\" created") % {'name': new_key.name} }}</h3>
+    <p>{{ _("Copy it now and keep it somewhere safe: it can't be shown again.") }}</p>
+  </header>
+  <div class="set-card__body flex flex-wrap items-center gap-3">
+    <input id="new-key-value" type="text" readonly value="{{ new_key.secret }}" onfocus="this.select()"
+           aria-label="{{ _('API key') }}" class="form-input mt-0 flex-1 min-w-0 font-mono text-sm">
+    <button type="button" id="new-key-copy" class="btn-primary" data-done="{{ _('Copied') }}">{{ _("Copy") }}</button>
+  </div>
+</section>
+<script>
+document.getElementById('new-key-copy').addEventListener('click', function () {
+  var field = document.getElementById('new-key-value'), button = this;
+  field.focus();
+  field.select();
+  function done() { button.textContent = button.dataset.done; }
+  // navigator.clipboard is missing on plain http (a LAN address).
+  if (navigator.clipboard) navigator.clipboard.writeText(field.value).then(done);
+  else if (document.execCommand('copy')) done();
+});
+</script>
+{% endif %}
+{% call ui.card("API", _("Lets other programs (automations, scripts, AI assistants) read AccessFlow's data with a key.")) %}
+<form method="post" action="/settings/api">
+  {{ ui.toggle("api_enabled", api_enabled, _("Turn on the API"),
+               _("When off, no key works. The keys are kept."), autosave=true) }}
+</form>
+<div class="border-t border-outline-variant">
+{% call ui.row(_("Address"), tag='div') %}
+<code class="set-value break-all">{{ (public_base_url or request.base_url|string).rstrip('/') }}/api/v1</code>
+{% endcall %}
+</div>
+{% endcall %}
+{% call ui.card(_("Keys"), _("One for each program, so you can revoke one without touching the others.")) %}
+{% if api_keys %}
+<ul class="set-list">
+  {% for row in api_keys %}
+  {% set k = row.key %}
+  <li>
+    <span class="min-w-0 text-on-surface">
+      <strong class="break-words">{{ k.name }}</strong>
+      <span class="badge badge--{{ 'expired' if row.expired else 'active' }}">{{ _("Expired") if row.expired else _("Read only") }}</span>
+      <small class="block text-on-surface-variant">
+        <code>{{ k.prefix }}…</code> ·
+        {% if k.last_used_at %}{{ _("last used %(when)s from %(ip)s") % {'when': k.last_used_at | datetime, 'ip': k.last_used_ip} }}{% else %}{{ _("never used") }}{% endif %} ·
+        {% if k.expires_at %}{{ _("until %(day)s") % {'day': k.expires_at | datetime} }}{% else %}{{ _("no expiry") }}{% endif %}
+      </small>
+    </span>
+    <form method="post" action="/settings/api/keys/{{ k.id }}/revoke" class="m-0"
+          onsubmit='return confirm({{ (_("Revoke \"%(name)s\"? The program using it stops working at once.") % {"name": k.name})|tojson }});'>
+      <button type="submit" class="btn-sm" aria-label="{{ _('Revoke %(name)s') % {'name': k.name} }}">{{ _("Revoke") }}</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="set-card__body m-0 text-on-surface-variant">{{ _("No keys yet.") }}</p>
+{% endif %}
+{% endcall %}
+{% call ui.card(_("New key"), _("It reads everything a superadmin sees: names, email addresses, payments, notes, activity log. It can't change anything, and never gives out passwords or the other keys.")) %}
+<form method="post" action="/settings/api/keys" autocomplete="off">
+  {% call ui.row(_("Name"), _("What will use it. It appears in the activity log.")) %}
+  <input name="name" type="text" required maxlength="{{ api_name_max }}" value="{{ api_form.name if api_form else '' }}" placeholder="Home Assistant" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Lasts")) %}
+  <select name="days" class="form-input">
+    <option value="0">{{ _("Until I revoke it") }}</option>
+    {% for d in api_expiry_days %}
+    <option value="{{ d }}"{% if api_form and api_form.days == d|string %} selected{% endif %}>{{ _("%(n)d days") % {'n': d} }}</option>
+    {% endfor %}
+  </select>
+  {% endcall %}
+  {% call ui.row(_("Your current password")) %}
+  <input name="current_password" type="password" required autocomplete="current-password" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot"><button type="submit" class="btn-primary">{{ _("Create key") }}</button></footer>
+</form>
+{% endcall %}
+<p class="m-0 text-sm text-on-surface-variant">{{ _("Send the key in the header Authorization: Bearer. With a key, /api/v1/openapi.json lists everything the API offers.") }}</p>

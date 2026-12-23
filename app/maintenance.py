@@ -65,8 +65,13 @@ class MaintenanceGate:
     @staticmethod
     async def _refuse(scope, receive, send):
         from starlette.requests import Request
-        from starlette.responses import HTMLResponse
+        from starlette.responses import HTMLResponse, JSONResponse
 
+        if scope["path"].startswith("/api/"):
+            return await JSONResponse(
+                {"error": {"code": "maintenance", "message": "A backup is being restored, try again shortly"}},
+                status_code=503, headers={"Retry-After": "5", "Cache-Control": "no-store"},
+            )(scope, receive, send)
         locale = detect_locale(Request(scope))
         text = translate(_TEXT, locale)
         await HTMLResponse(

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 09:24+0100\n"
+"POT-Creation-Date: 2026-12-23 11:21+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -28,6 +28,7 @@ msgid "Suspended"
 msgstr "Suspenso"
 
 #: app/i18n.py:132 app/templates/invites/list.html:166
+#: app/templates/settings/api.html:43
 #: app/templates/subscriptions/detail.html:160 app/templates/users/_ui.html:38
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 msgid "Expired"
@@ -224,6 +225,22 @@ msgstr "Conservação do histórico"
 msgid "Automation"
 msgstr "Automatização"
 
+#: app/auth/confirm.py:16 app/routers/auth.py:183 app/routers/auth.py:214
+#: app/routers/profile.py:198 app/routers/profile.py:234
+#, python-format
+msgid "Too many attempts. Try again in about %(minutes)d minute(s)."
+msgstr ""
+"Demasiadas tentativas. Tente novamente dentro de cerca de %(minutes)d "
+"minuto(s)."
+
+#: app/auth/confirm.py:19 app/routers/profile.py:201
+msgid "This account has no password (Plex login only)."
+msgstr "Esta conta não tem palavra-passe (apenas início de sessão com o Plex)."
+
+#: app/auth/confirm.py:22 app/routers/profile.py:204 app/routers/profile.py:276
+msgid "Current password is incorrect."
+msgstr "A palavra-passe atual está incorreta."
+
 #: app/bot/handlers.py:38
 #, python-format
 msgid "✅ Connected as %s."
@@ -257,19 +274,11 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr "Nome de utilizador ou palavra-passe incorretos"
 
-#: app/routers/auth.py:183 app/routers/auth.py:214 app/routers/profile.py:198
-#: app/routers/profile.py:234 app/routers/restore.py:83
-#, python-format
-msgid "Too many attempts. Try again in about %(minutes)d minute(s)."
-msgstr ""
-"Demasiadas tentativas. Tente novamente dentro de cerca de %(minutes)d "
-"minuto(s)."
-
 #: app/routers/auth.py:189
 msgid "Invalid code."
 msgstr "Código inválido."
 
-#: app/routers/auth.py:227 app/routers/settings.py:269
+#: app/routers/auth.py:227 app/routers/settings.py:277
 msgid "Plex did not respond. Try again in a few minutes."
 msgstr "O Plex não respondeu. Tente novamente dentro de alguns minutos."
 
@@ -420,15 +429,6 @@ msgstr "ID do Telegram importado do Overseerr."
 msgid "No Telegram ID found on Overseerr."
 msgstr "Não foi encontrado nenhum ID do Telegram no Overseerr."
 
-#: app/routers/profile.py:201 app/routers/restore.py:87
-msgid "This account has no password (Plex login only)."
-msgstr "Esta conta não tem palavra-passe (apenas início de sessão com o Plex)."
-
-#: app/routers/profile.py:204 app/routers/profile.py:276
-#: app/routers/restore.py:90
-msgid "Current password is incorrect."
-msgstr "A palavra-passe atual está incorreta."
-
 #: app/routers/profile.py:208
 msgid "The new passwords do not match."
 msgstr "As novas palavras-passe não coincidem."
@@ -516,85 +516,93 @@ msgstr "Responsável"
 msgid "Superadmin"
 msgstr "Superadmin"
 
-#: app/routers/restore.py:97
+#: app/routers/restore.py:84
 msgid "uploaded file"
 msgstr "ficheiro carregado"
 
-#: app/routers/settings.py:146
+#: app/routers/settings.py:154
 msgid "SMTP port must be a number between 1 and 65535."
 msgstr "A porta SMTP deve ser um número entre 1 e 65535."
 
-#: app/routers/settings.py:152
+#: app/routers/settings.py:160
 msgid "Line breaks are not allowed in the SMTP fields."
 msgstr "Não são permitidas quebras de linha nos campos de SMTP."
 
-#: app/routers/settings.py:156
+#: app/routers/settings.py:164
 msgid "Reply-To must be an email address."
 msgstr "Reply-To deve ser um endereço de e-mail."
 
-#: app/routers/settings.py:201
+#: app/routers/settings.py:209
 msgid "AccessFlow — test email"
 msgstr "AccessFlow — e-mail de teste"
 
-#: app/routers/settings.py:201
+#: app/routers/settings.py:209
 msgid "SMTP is configured correctly."
 msgstr "O SMTP está configurado corretamente."
 
-#: app/routers/settings.py:204
+#: app/routers/settings.py:212
 #, python-format
 msgid "Test email sent to %s"
 msgstr "E-mail de teste enviado para %s"
 
-#: app/routers/settings.py:206
+#: app/routers/settings.py:214
 msgid "SMTP not configured (no host)."
 msgstr "SMTP não configurado (sem servidor)."
 
-#: app/routers/settings.py:209
+#: app/routers/settings.py:217
 #, python-format
 msgid "Send failed: %s"
 msgstr "O envio falhou: %s"
 
-#: app/routers/settings.py:245
+#: app/routers/settings.py:253
 #, python-format
 msgid "Bot OK: @%s"
 msgstr "Bot OK: @%s"
 
-#: app/routers/settings.py:250
+#: app/routers/settings.py:258
 msgid "AccessFlow — test message."
 msgstr "AccessFlow — mensagem de teste."
 
-#: app/routers/settings.py:252
+#: app/routers/settings.py:260
 msgid "(test message sent to your Telegram)"
 msgstr "(mensagem de teste enviada para o seu Telegram)"
 
-#: app/routers/settings.py:253
+#: app/routers/settings.py:261
 msgid "(test message to your Telegram could not be sent)"
 msgstr "(não foi possível enviar a mensagem de teste para o seu Telegram)"
 
-#: app/routers/settings.py:256
+#: app/routers/settings.py:264
 #, python-format
 msgid "Bot test failed: %s"
 msgstr "O teste do bot falhou: %s"
 
-#: app/routers/settings.py:311
+#: app/routers/settings.py:319
 msgid "Plex sign-in was not completed."
 msgstr "O início de sessão com o Plex não foi concluído."
 
-#: app/routers/settings.py:623
+#: app/routers/settings.py:438
+msgid "Choose how long the key lasts."
+msgstr "Escolha a duração da chave."
+
+#: app/routers/settings.py:445
+msgid "Give the key a name no other key has."
+msgstr "Dê à chave um nome que nenhuma outra tenha."
+
+#: app/routers/settings.py:686
 #, python-format
 msgid "Template error: %s"
 msgstr "Erro no modelo: %s"
 
-#: app/routers/settings.py:633
+#: app/routers/settings.py:696
 msgid "Template saved."
 msgstr "Modelo guardado."
 
-#: app/routers/settings.py:691
+#: app/routers/settings.py:754
 #, python-format
 msgid "That doesn't look like a valid URL: %s"
 msgstr "Este URL não parece válido: %s"
 
-#: app/routers/settings.py:708
+#: app/routers/settings.py:771
 msgid ""
 "Open AccessFlow over https before saving an https address, or you will be"
 " signed out and unable to sign back in."
@@ -602,35 +610,35 @@ msgstr ""
 "Abra o AccessFlow por https antes de guardar um endereço https; caso "
 "contrário, a sua sessão termina e não conseguirá voltar a entrar."
 
-#: app/routers/settings.py:768
+#: app/routers/settings.py:831
 msgid "New secret must be at least 32 characters."
 msgstr "A nova chave deve ter pelo menos 32 caracteres."
 
-#: app/routers/settings.py:777
+#: app/routers/settings.py:840
 msgid "New secret is identical to the current one."
 msgstr "A nova chave é igual à atual."
 
-#: app/routers/settings.py:788
+#: app/routers/settings.py:851
 #, python-format
 msgid "Key rotation failed: %s"
 msgstr "A mudança de chave falhou: %s"
 
-#: app/routers/settings.py:809
+#: app/routers/settings.py:872
 #, python-format
 msgid "Connection OK and API key valid — Overseerr version %s"
 msgstr "Ligação OK e chave API válida — Overseerr versão %s"
 
-#: app/routers/settings.py:815
+#: app/routers/settings.py:878
 #, python-format
 msgid "URL unreachable — check the Base URL. (%s)"
 msgstr "URL inacessível: verifique o URL base. (%s)"
 
-#: app/routers/settings.py:820
+#: app/routers/settings.py:883
 #, python-format
 msgid "URL OK but the API key was rejected — check the API key. (%s)"
 msgstr "URL correto, mas a chave API foi rejeitada: verifique-a. (%s)"
 
-#: app/routers/settings.py:824
+#: app/routers/settings.py:887
 #, python-format
 msgid "Overseerr test failed: %s"
 msgstr "O teste do Overseerr falhou: %s"
@@ -957,104 +965,133 @@ msgstr "alterou a moeda"
 msgid "changed the visibility of the local sign-in"
 msgstr "alterou a visibilidade do acesso local"
 
-#: app/services/audit.py:124
+#: app/services/audit.py:93
+msgid "turned the API on or off"
+msgstr "ativou ou desativou a API"
+
+#: app/services/audit.py:94
+msgid "created an API key"
+msgstr "criou uma chave de API"
+
+#: app/services/audit.py:95
+msgid "revoked an API key"
+msgstr "revogou uma chave de API"
+
+#: app/services/audit.py:96
+msgid "too many attempts with a wrong API key"
+msgstr "demasiadas tentativas com uma chave de API errada"
+
+#: app/services/audit.py:128
 #, python-format
 msgid "sent %(n)s message(s)"
 msgstr "%(n)s mensagem(ns) enviada(s)"
 
-#: app/services/audit.py:132
+#: app/services/audit.py:136
 #, python-format
 msgid "+%(n)s days"
 msgstr "+%(n)s dias"
 
-#: app/services/audit.py:154
+#: app/services/audit.py:158
 #, python-format
 msgid "%(job)s: daily at %(h)s:00"
 msgstr "%(job)s: todos os dias às %(h)s:00"
 
-#: app/services/audit.py:157
+#: app/services/audit.py:161
 #, python-format
 msgid "%(job)s: every %(h)sh"
 msgstr "%(job)s: a cada %(h)s h"
 
-#: app/services/audit.py:163
+#: app/services/audit.py:165 app/templates/subscriptions/detail.html:569
+#: app/templates/subscriptions/detail.html:575
+#: app/templates/subscriptions/detail.html:581
+msgid "On"
+msgstr "Ativado"
+
+#: app/services/audit.py:165 app/templates/subscriptions/detail.html:570
+#: app/templates/subscriptions/detail.html:576
+#: app/templates/subscriptions/detail.html:582 app/templates/users/_ui.html:39
+#: app/templates/users/list.html:159
+msgid "Off"
+msgstr "Desativado"
+
+#: app/services/audit.py:173
 #, python-format
 msgid "created %(c)s, skipped %(s)s"
 msgstr "%(c)s criados, %(s)s ignorados"
 
-#: app/services/audit.py:167
+#: app/services/audit.py:177
 #, python-format
 msgid "activated %(a)s"
 msgstr "%(a)s ativado(s)"
 
-#: app/services/audit.py:227
+#: app/services/audit.py:237
 msgid "Today"
 msgstr "Hoje"
 
-#: app/services/audit.py:227
+#: app/services/audit.py:237
 msgid "Yesterday"
 msgstr "Ontem"
 
-#: app/services/audit.py:315 app/templates/audit.html:97
+#: app/services/audit.py:325 app/templates/audit.html:97
 msgid "system"
 msgstr "sistema"
 
-#: app/services/audit.py:341 app/services/audit.py:354
-#: app/services/audit.py:355 app/services/audit.py:356
-#: app/services/audit.py:357
+#: app/services/audit.py:351 app/services/audit.py:364
+#: app/services/audit.py:365 app/services/audit.py:366
+#: app/services/audit.py:367
 msgid "expiry reminder"
 msgstr "lembrete de fim de prazo"
 
-#: app/services/audit.py:342 app/services/audit.py:358
-#: app/services/audit.py:359
+#: app/services/audit.py:352 app/services/audit.py:368
+#: app/services/audit.py:369
 msgid "overdue notice"
 msgstr "aviso de subscrição expirada"
 
-#: app/services/audit.py:343
+#: app/services/audit.py:353
 msgid "welcome"
 msgstr "boas-vindas"
 
-#: app/services/audit.py:344
+#: app/services/audit.py:354
 msgid "manager digest"
 msgstr "resumo do responsável"
 
-#: app/services/audit.py:345
+#: app/services/audit.py:355
 msgid "manager collect"
 msgstr "cobrança (responsável)"
 
-#: app/services/audit.py:346
+#: app/services/audit.py:356
 msgid "not renewed: remove from the server"
 msgstr "não renovado: remover do servidor"
 
-#: app/services/audit.py:347
+#: app/services/audit.py:357
 msgid "renewal request"
 msgstr "pedido de renovação"
 
-#: app/services/audit.py:348
+#: app/services/audit.py:358
 msgid "payment confirmation"
 msgstr "confirmação de pagamento"
 
-#: app/services/audit.py:349
+#: app/services/audit.py:359
 msgid "temporary library given"
 msgstr "biblioteca temporária dada"
 
-#: app/services/audit.py:350
+#: app/services/audit.py:360
 msgid "temporary library about to end"
 msgstr "biblioteca temporária prestes a terminar"
 
-#: app/services/audit.py:351
+#: app/services/audit.py:361
 msgid "broadcast"
 msgstr "comunicado"
 
-#: app/services/audit.py:352
+#: app/services/audit.py:362
 msgid "invite"
 msgstr "convite"
 
-#: app/services/audit.py:353
+#: app/services/audit.py:363
 msgid "background job problem"
 msgstr "problema numa tarefa automática"
 
-#: app/services/audit.py:423
+#: app/services/audit.py:433
 msgid "invite no longer pending"
 msgstr "o convite já não está pendente"
 
@@ -1192,7 +1229,7 @@ msgstr "%(n)d meses"
 msgid "1 day"
 msgstr "1 dia"
 
-#: app/services/notifications.py:211
+#: app/services/notifications.py:211 app/templates/settings/api.html:70
 #: app/templates/subscriptions/detail.html:161
 #, python-format
 msgid "%(n)d days"
@@ -2258,8 +2295,8 @@ msgid "New plan"
 msgstr "Novo plano"
 
 #: app/templates/plans.html:24 app/templates/plans.html:86
-#: app/templates/plans.html:96 app/templates/settings/aspetto.html:4
-#: app/templates/users/list.html:132
+#: app/templates/plans.html:96 app/templates/settings/api.html:63
+#: app/templates/settings/aspetto.html:4 app/templates/users/list.html:132
 msgid "Name"
 msgstr "Nome"
 
@@ -3087,7 +3124,7 @@ msgstr ""
 msgid "Reminders sent after this backup may go out a second time."
 msgstr "Os lembretes enviados depois desta cópia podem sair uma segunda vez."
 
-#: app/templates/settings_restore.html:37
+#: app/templates/settings/api.html:74 app/templates/settings_restore.html:37
 msgid "Your current password"
 msgstr "A sua palavra-passe atual"
 
@@ -3361,6 +3398,133 @@ msgstr ""
 "Mostrar a ligação de acesso local na página de início de sessão. "
 "Normalmente só é necessária na primeira configuração: a página continua "
 "disponível em /login/local em qualquer caso."
+
+#: app/templates/settings/api.html:5
+#, python-format
+msgid "Key \"%(name)s\" created"
+msgstr "Chave \"%(name)s\" criada"
+
+#: app/templates/settings/api.html:6
+msgid "Copy it now and keep it somewhere safe: it can't be shown again."
+msgstr "Copie-a agora e guarde-a em segurança: não pode voltar a ser mostrada."
+
+#: app/templates/settings/api.html:10 app/templates/settings/richieste.html:11
+msgid "API key"
+msgstr "Chave API"
+
+#: app/templates/settings/api.html:11
+msgid "Copied"
+msgstr "Copiada"
+
+#: app/templates/settings/api.html:11
+msgid "Copy"
+msgstr "Copiar"
+
+#: app/templates/settings/api.html:26
+msgid ""
+"Lets other programs (automations, scripts, AI assistants) read "
+"AccessFlow's data with a key."
+msgstr ""
+"Permite que outros programas (automatizações, scripts, assistentes de IA)"
+" leiam os dados do AccessFlow com uma chave."
+
+#: app/templates/settings/api.html:28
+msgid "Turn on the API"
+msgstr "Ativar a API"
+
+#: app/templates/settings/api.html:29
+msgid "When off, no key works. The keys are kept."
+msgstr "Desativada, nenhuma chave funciona. As chaves são mantidas."
+
+#: app/templates/settings/api.html:31
+msgid "Address"
+msgstr "Endereço"
+
+#: app/templates/settings/api.html:35
+msgid "Keys"
+msgstr "Chaves"
+
+#: app/templates/settings/api.html:35
+msgid "One for each program, so you can revoke one without touching the others."
+msgstr "Uma para cada programa, para poder revogar uma sem mexer nas outras."
+
+#: app/templates/settings/api.html:43
+msgid "Read only"
+msgstr "Só leitura"
+
+#: app/templates/settings/api.html:46
+#, python-format
+msgid "last used %(when)s from %(ip)s"
+msgstr "última utilização %(when)s de %(ip)s"
+
+#: app/templates/settings/api.html:46
+msgid "never used"
+msgstr "nunca usada"
+
+#: app/templates/settings/api.html:47
+#, python-format
+msgid "until %(day)s"
+msgstr "até %(day)s"
+
+#: app/templates/settings/api.html:47
+msgid "no expiry"
+msgstr "sem expiração"
+
+#: app/templates/settings/api.html:51
+#, python-format
+msgid "Revoke \"%(name)s\"? The program using it stops working at once."
+msgstr "Revogar \"%(name)s\"? O programa que a usa deixa logo de funcionar."
+
+#: app/templates/settings/api.html:52
+#, python-format
+msgid "Revoke %(name)s"
+msgstr "Revogar %(name)s"
+
+#: app/templates/settings/api.html:52
+msgid "Revoke"
+msgstr "Revogar"
+
+#: app/templates/settings/api.html:58
+msgid "No keys yet."
+msgstr "Ainda não há chaves."
+
+#: app/templates/settings/api.html:61
+msgid "New key"
+msgstr "Nova chave"
+
+#: app/templates/settings/api.html:61
+msgid ""
+"It reads everything a superadmin sees: names, email addresses, payments, "
+"notes, activity log. It can't change anything, and never gives out "
+"passwords or the other keys."
+msgstr ""
+"Lê tudo o que um superadmin vê: nomes, endereços de email, pagamentos, "
+"notas, registo de atividade. Não pode alterar nada e nunca mostra as "
+"palavras-passe nem as outras chaves."
+
+#: app/templates/settings/api.html:63
+msgid "What will use it. It appears in the activity log."
+msgstr "O que a vai usar. Aparece no registo de atividade."
+
+#: app/templates/settings/api.html:66
+msgid "Lasts"
+msgstr "Duração"
+
+#: app/templates/settings/api.html:68
+msgid "Until I revoke it"
+msgstr "Até eu a revogar"
+
+#: app/templates/settings/api.html:77
+msgid "Create key"
+msgstr "Criar chave"
+
+#: app/templates/settings/api.html:80
+msgid ""
+"Send the key in the header Authorization: Bearer. With a key, "
+"/api/v1/openapi.json lists everything the API offers."
+msgstr ""
+"Envie a chave no cabeçalho Authorization: Bearer. Com uma chave, "
+"/api/v1/openapi.json lista tudo o que a API oferece."
 
 #: app/templates/settings/aspetto.html:2
 msgid "Name and logo"
@@ -3822,10 +3986,6 @@ msgid "Link shown to users on the home page. Defaults to Base URL."
 msgstr ""
 "Ligação mostrada aos utilizadores na página inicial. Por predefinição, o "
 "URL base."
-
-#: app/templates/settings/richieste.html:11
-msgid "API key"
-msgstr "Chave API"
 
 #: app/templates/settings/richieste.html:14
 msgid "Default permissions (bitmask for re-enable)"
@@ -4367,19 +4527,6 @@ msgstr "Canais de notificação"
 #: app/templates/users/list.html:262
 msgid "No email"
 msgstr "Sem e-mail"
-
-#: app/templates/subscriptions/detail.html:569
-#: app/templates/subscriptions/detail.html:575
-#: app/templates/subscriptions/detail.html:581
-msgid "On"
-msgstr "Ativado"
-
-#: app/templates/subscriptions/detail.html:570
-#: app/templates/subscriptions/detail.html:576
-#: app/templates/subscriptions/detail.html:582 app/templates/users/_ui.html:39
-#: app/templates/users/list.html:159
-msgid "Off"
-msgstr "Desativado"
 
 #: app/templates/subscriptions/detail.html:574
 #: app/templates/users/list.html:266

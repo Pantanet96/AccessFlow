@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Back up the database before updating**: this version changes it, and older versions don't start on it afterwards.
+
+### Added
+
+- API for automations, scripts and AI assistants (Settings > API, off by default): people, subscriptions, who has to pay, who to remove, invites, plans, libraries, reports, payments, activity log and jobs, read only for now. Each program gets its own key, with a name and an optional expiry, shown once and revocable at any time. See the [API page](docs/API.md).
+
+### Security
+
+- The automatic description of the site's internal addresses (`/docs`, `/redoc`, `/openapi.json`) is no longer public. It showed no data.
+
 ## [1.9.4] - 2026-12-23
 
 ### Changed

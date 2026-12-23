@@ -10,6 +10,7 @@ from app.models.enums import (
     SubscriptionStatus,
 )
 from app.models.tables import (
+    ApiKey,
     AppSetting,
     AppUser,
     AuditLog,
@@ -32,6 +33,7 @@ from app.models.tables import (
 )
 
 __all__ = [
+    "ApiKey",
     "AppSetting",
     "AppUser",
     "AuditLog",

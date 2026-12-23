@@ -90,6 +90,10 @@ _ACTION_LABELS = {
     "set_expiry": N_("changed the expiry date"),
     "settings_currency": N_("changed the currency"),
     "settings_local_login_visible": N_("changed the visibility of the local sign-in"),
+    "settings_api": N_("turned the API on or off"),
+    "create_api_key": N_("created an API key"),
+    "revoke_api_key": N_("revoked an API key"),
+    "api_lockout": N_("too many attempts with a wrong API key"),
 }
 
 
@@ -157,6 +161,12 @@ def _detail_summary(action: str, detail: dict | None) -> str:
         return _("%(job)s: every %(h)sh") % {
             "job": detail.get("job", "?"), "h": detail.get("hours", "?")
         }
+    if action == "settings_api":
+        return _("On") if detail.get("enabled") else _("Off")
+    if action in ("create_api_key", "revoke_api_key"):
+        return detail.get("name", "")
+    if action == "api_lockout":
+        return detail.get("ip", "")
     if action == "run_job_now":
         return detail.get("job", "")
     if action == "import_plex_users":

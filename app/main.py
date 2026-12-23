@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
 from app import branding, runtime_config
+from app.api import API_PREFIX, create_api
 from app.auth.deps import get_current_user
 from app.config import get_settings
 from app.db import get_session
@@ -37,7 +38,7 @@ from app.maintenance import MaintenanceGate
 from app.templating import BASE_DIR, templates
 
 
-# The only path the CSRF check lets through: /unsubscribe/<signed token>.
+# Besides the API, the only path the CSRF check lets through: /unsubscribe/<signed token>.
 _UNSUBSCRIBE_PATH = re.compile(r"/unsubscribe/[A-Za-z0-9_.\-]+")
 
 
@@ -157,7 +158,10 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="AccessFlow", lifespan=lifespan)
+    # No public description of the site's own routes: it listed every internal
+    # address to whoever asked. The API has one, for who holds a key.
+    app = FastAPI(title="AccessFlow", lifespan=lifespan,
+                  docs_url=None, redoc_url=None, openapi_url=None)
 
     app.mount(
         "/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static"
@@ -183,6 +187,8 @@ def create_app() -> FastAPI:
         # real Origin. same-origin still sends nothing to other sites.
         response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("Content-Security-Policy", _CSP)
+        if request.url.path.startswith(f"{API_PREFIX}/"):
+            response.headers.setdefault("Cache-Control", "no-store")
         return response
 
     _SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
@@ -198,7 +204,7 @@ def create_app() -> FastAPI:
         A request carrying neither header is refused: every current browser
         sends Origin on POST (Fetch spec), so only legacy browsers and scripts
         land there. Health probes are GETs and never reach this check."""
-        # The one exemption. RFC 8058 has the mailbox provider POST the
+        # First of the two exemptions. RFC 8058 has the mailbox provider POST the
         # unsubscribe link from its own servers: no browser, so neither
         # Origin nor Sec-Fetch-Site, and the check below would refuse it.
         # It is safe to let through because these routes use no ambient
@@ -212,6 +218,9 @@ def create_app() -> FastAPI:
         # under /unsubscribe/ would be born exempt without anyone deciding.
         exempt = (request.method == "POST"
                   and _UNSUBSCRIBE_PATH.fullmatch(request.url.path) is not None)
+        # The API never reads a cookie (see app/api): its callers are not
+        # browsers and a page elsewhere has no key to send.
+        exempt = exempt or request.url.path.startswith(f"{API_PREFIX}/")
         if request.method not in _SAFE_METHODS and not exempt:
             sfs = request.headers.get("sec-fetch-site")
             if sfs is not None:
@@ -259,6 +268,7 @@ def create_app() -> FastAPI:
     app.include_router(unsubscribe_router.router)
     app.include_router(audit_router.router)
     app.include_router(tutorial_router.router)
+    app.mount(API_PREFIX, create_api(), name="api")
 
     # Web app manifest: lets phones and desktop browsers install the site as
     # an app (home-screen icon, opens standalone, no browser bars). A route

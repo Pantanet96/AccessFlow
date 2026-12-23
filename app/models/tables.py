@@ -298,6 +298,24 @@ class TempLibrary(SQLModel, table=True):
     until: date
 
 
+class ApiKey(SQLModel, table=True):
+    """A key for /api/v1. Revoking one deletes the row: the activity log keeps
+    the trace. Only the hash is stored, so a lost key can't be shown again."""
+    __tablename__ = "api_key"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(unique=True)
+    scope: str = Field(default="ro")  # "ro" | "rw"
+    prefix: str  # first characters of the key, to tell which one it is
+    key_hash: str = Field(unique=True, index=True)  # sha256: the key is random, not a password
+    # The key works as long as this account is an active superadmin.
+    created_by: int = Field(foreign_key="app_user.id")
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+    expires_at: NaiveDatetime | None = None  # None = no expiry
+    last_used_at: NaiveDatetime | None = None
+    last_used_ip: str | None = None
+
+
 class AuditLog(SQLModel, table=True):
     __tablename__ = "audit_log"
 

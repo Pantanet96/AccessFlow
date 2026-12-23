@@ -6,14 +6,13 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlmodel import Session
 
-from app.auth import throttle
+from app.auth.confirm import password_problem
 from app.auth.deps import require_role
 from app.auth.session import clear_session_cookie
 from app.config import get_settings
 from app.db import get_session
 from app.i18n import gettext as _
 from app.models import AppUser, Role
-from app.security import verify_password
 from app.services import backup, restore
 from app.templating import templates
 
@@ -75,20 +74,8 @@ def run(
     path = restore.source_path(name)
     if path is None:
         raise HTTPException(status_code=404)
-    # Same budget of guesses as the password change in the profile.
-    keys = (f"pwchange:{viewer.id}",
-            f"pw:{request.client.host if request.client else 'unknown'}")
-    if (locked := throttle.check_locked(*keys)) is not None:
-        return _page(request, viewer, name, _(
-            "Too many attempts. Try again in about %(minutes)d minute(s)."
-        ) % {"minutes": (locked + 59) // 60}, 429)
-    if not viewer.password_hash:
-        return _page(request, viewer, name,
-                     _("This account has no password (Plex login only)."), 400)
-    if not verify_password(current_password, viewer.password_hash):
-        throttle.register_failure(*keys)
-        return _page(request, viewer, name, _("Current password is incorrect."), 400)
-    throttle.reset(*keys)
+    if (problem := password_problem(request, viewer, current_password)) is not None:
+        return _page(request, viewer, name, *problem)
     viewer_id = viewer.id
     session.expunge_all()
     session.close()  # no transaction of ours on the database being replaced

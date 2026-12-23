@@ -132,6 +132,15 @@ def _load_local_login_visible() -> bool:
     return v != "false"  # default visible
 
 
+def api_enabled() -> bool:
+    return _cached("api_enabled", _load_api_enabled)
+
+
+def _load_api_enabled() -> bool:
+    with Session(engine) as session:
+        return settings_store.get_value(session, "api_enabled") == "true"  # default off
+
+
 def public_base_url() -> str:
     """External URL the app is reached at, without a trailing slash.
 

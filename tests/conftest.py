@@ -29,6 +29,7 @@ def _fresh_throttle():
 
     throttle._BUCKETS.clear()
     throttle._PLEX.clear()
+    throttle._API.clear()
 
 
 @pytest.fixture

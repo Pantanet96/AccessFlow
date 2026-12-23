@@ -202,6 +202,7 @@ _SETTINGS_NAV = (
     )),
     (N_("Automation"), (
         ("jobs", "schedule", "Jobs"),
+        ("api", "api", "API"),
     )),
 )
 # "modelli" has a page of its own, with a language in the address.

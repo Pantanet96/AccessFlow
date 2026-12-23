@@ -238,6 +238,11 @@ part of the backups. The bot's own name and photo are set in Telegram, with
 Phones and computers that already have the app installed may keep the old name
 and icon until it is installed again.
 
+### API for other programs
+
+Settings → API gives automations, scripts and AI assistants read access with a key, off by
+default → [API.md](API.md).
+
 ### Identity shown to Plex
 
 Every request the app makes to Plex carries `AccessFlow` as product, device and
@@ -332,7 +337,8 @@ is lost. Without a migration in between, changing the tag is enough.
 ### After a restore
 
 Once everything looks right, delete `before-restore` (manual restore only). Changes made on Plex after the backup are
-not undone: check the users' access, then run the jobs from Settings → Jobs.
+not undone: check the users' access, then run the jobs from Settings → Jobs. API keys made after
+the backup are gone (make new ones); revoked ones stay revoked, except with a manual restore.
 
 ## Notification emails
 

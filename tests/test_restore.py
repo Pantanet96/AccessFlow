@@ -190,7 +190,7 @@ def test_only_listed_files(client, login_as, boss, name):
 
 
 def test_backup_of_an_older_version_is_migrated(client, db_session, login_as, boss, tmp_path):
-    path = _variant(tmp_path, "DROP TABLE push_device", "DROP TABLE user_note", "DROP TABLE temp_library",
+    path = _variant(tmp_path, "DROP TABLE api_key", "DROP TABLE push_device", "DROP TABLE user_note", "DROP TABLE temp_library",
                     "ALTER TABLE broadcast DROP COLUMN subject",
                     "ALTER TABLE subscription DROP COLUMN wont_renew",
                     "ALTER TABLE plan DROP COLUMN offer_after_trial",

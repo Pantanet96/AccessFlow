@@ -305,17 +305,18 @@ def paid_renewals(
     if sub_ids is not None:
         stmt = stmt.where(Renewal.subscription_id.in_(sub_ids))
 
+    # Loaded once: a query per row took seconds on a few years of payments.
+    subs, users, plans = (
+        {row.id: row for row in session.exec(select(model)).all()}
+        for model in (Subscription, AppUser, Plan)
+    )
     out = []
     for r in session.exec(stmt).all():
-        sub = session.get(Subscription, r.subscription_id)
-        user = session.get(AppUser, sub.user_id) if sub else None
-        plan = session.get(Plan, r.plan_id)
-        collector = session.get(AppUser, r.collected_by) if r.collected_by else None
-        manager = (
-            session.get(AppUser, user.manager_id)
-            if user and user.manager_id
-            else None
-        )
+        sub = subs.get(r.subscription_id)
+        user = users.get(sub.user_id) if sub else None
+        plan = plans.get(r.plan_id)
+        collector = users.get(r.collected_by)
+        manager = users.get(user.manager_id) if user else None
         out.append({
             "paid_at": r.paid_at,
             "user": user.real_name if user else "?",

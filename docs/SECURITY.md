@@ -36,6 +36,10 @@ A sign-in lasts 14 days; activity does not extend it. Signing out, or changing t
 
 Every form submission must come from the app's own pages: the browser's `Sec-Fetch-Site` header (https) or `Origin` header (plain http) is checked, and a request carrying neither is refused. Every current browser sends them; a browser extension that strips `Origin` will see "CSRF check failed".
 
+## API
+
+Off by default; see [API.md](API.md). Keys are 256 random bits, stored only as a hash, and making one asks for the password again. The API never reads the session cookie, so a page elsewhere can't use your sign-in to call it. A key works only while the superadmin who made it is active; changing the password does not revoke it, so revoke the keys too if you think somebody got into your account. Restoring a backup removes the keys that are no longer valid and does not turn the API back on.
+
 ## Reverse proxy / IP spoofing
 
 `FORWARDED_ALLOW_IPS` tells uvicorn which source IPs are allowed to set `X-Forwarded-*` headers. Set it to your reverse proxy's IP or subnet (e.g. `172.18.0.0/16`).

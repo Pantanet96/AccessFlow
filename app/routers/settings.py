@@ -10,14 +10,16 @@ import secrets
 from urllib.parse import urlparse
 
 from app import branding, runtime_config
+from app.auth.confirm import password_problem
 from app.auth.deps import require_role
 from app.auth.session import delete_cookie, get_cookie, read_value, set_cookie, sign_value
 from app.config import get_settings, is_weak_secret
 from app.db import get_session
 from app.i18n import LOCALES, get_current_locale
 from app.i18n import gettext as _
-from app.models import AppUser, Role
+from app.models import ApiKey, AppUser, Role
 from app.services import (
+    api_keys,
     audit,
     backup,
     mail_service,
@@ -72,6 +74,12 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "currency_setting": runtime_config.currency()["setting"],
         "currencies": list(runtime_config.CURRENCIES),
         "local_login_visible": runtime_config.local_login_visible(),
+        "api_enabled": runtime_config.api_enabled(),
+        "api_keys": [
+            {"key": k, "expired": api_keys.is_expired(k)} for k in api_keys.list_all(session)
+        ] if group == "api" else [],
+        "api_expiry_days": api_keys.EXPIRY_DAYS,
+        "api_name_max": api_keys.NAME_MAX,
         "public_base_url": runtime_config.public_base_url(),
         "color_theme_setting": runtime_config.color_theme(),
         "color_themes": list(runtime_config.COLOR_THEMES),
@@ -393,6 +401,61 @@ def save_local_login_visible(
     )
     audit.record(session, viewer.id, "settings_local_login_visible")
     return RedirectResponse("/settings?group=accesso", status_code=303)
+
+
+# ---- API ----
+
+@router.post("/settings/api")
+def save_api_enabled(
+    api_enabled: str = Form("false"),
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    enabled = api_enabled == "on"
+    settings_store.set_value(session, "api_enabled", "true" if enabled else "false")
+    audit.record(session, viewer.id, "settings_api", detail={"enabled": enabled})
+    return RedirectResponse("/settings?group=api", status_code=303)
+
+
+@router.post("/settings/api/keys", response_class=HTMLResponse)
+def create_api_key(
+    request: Request,
+    name: str = Form(""),
+    days: str = Form("0"),
+    current_password: str = Form(""),
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    def page(status_code: int = 200, **extra):
+        # The key is on this page and nowhere else: keep it out of any cache.
+        return templates.TemplateResponse(
+            request, "settings.html", _context(session, viewer, group="api", **extra),
+            status_code=status_code, headers={"Cache-Control": "no-store"},
+        )
+
+    typed = {"api_form": {"name": name, "days": days}}
+    if days not in {"0", *map(str, api_keys.EXPIRY_DAYS)}:
+        return page(400, error=_("Choose how long the key lasts."), **typed)
+    # A key outlives the session: whoever finds this page open can't make one.
+    if (problem := password_problem(request, viewer, current_password)) is not None:
+        return page(problem[1], error=problem[0], **typed)
+    try:
+        key, secret = api_keys.create(session, viewer, name, int(days))
+    except api_keys.KeyNameError:
+        return page(400, error=_("Give the key a name no other key has."), **typed)
+    return page(new_key={"name": key.name, "secret": secret})
+
+
+@router.post("/settings/api/keys/{key_id}/revoke")
+def revoke_api_key(
+    key_id: int,
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    key = session.get(ApiKey, key_id)
+    if key is not None:  # already gone: same result
+        api_keys.revoke(session, viewer, key)
+    return RedirectResponse("/settings?group=api", status_code=303)
 
 
 # ---- Color theme ----
