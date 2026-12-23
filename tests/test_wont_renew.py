@@ -154,7 +154,8 @@ def test_remove_the_ticked_ones_and_come_back(client, db_session, boss, login_as
     db_session.expire_all()
     assert _names(removals.all_due(db_session)) == ["Ben"]
     assert db_session.get(AppUser, a.id).is_active  # page and history stay
-    assert notif.collectables(db_session, lookahead=30) == []
+    # Not Ann (removed) nor Ben (to remove): only who is a customer again.
+    assert [r["user_name"] for r in notif.collectables(db_session, lookahead=30)] == ["Cid"]
     # Back: a renewal, paid, and the libraries are shared again.
     client.post(f"/subscriptions/{sa.id}/renew", data={"periods": "1"})
     ren = sub_svc.get_pending_renewal(db_session, sa.id)

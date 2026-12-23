@@ -1,5 +1,5 @@
 """Subscription detail + plan change + two-step renewal routes."""
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -10,7 +10,7 @@ from app.auth.deps import require_capability, require_user
 from app.db import get_session
 from app.models import (
     AppUser, Plan, Renewal, RenewalStatus, Role, Subscription, SubscriptionStatus, UserNote,
-    local_date, utcnow,
+    local_date, local_noon, utcnow,
 )
 from app.permissions import Capability, has_capability
 from app.services import audit, history, labels, notifications, push
@@ -20,6 +20,15 @@ from app.services import users as users_svc
 from app.templating import templates
 
 router = APIRouter()
+
+
+def _typed_day(text: str) -> datetime:
+    """A date field. ValueError if it isn't one, or if it is a slip of the
+    keyboard (year 0002 or 20026): adding months to those overflows."""
+    day = date.fromisoformat(text)
+    if not 2000 <= day.year <= 2100:
+        raise ValueError(text)
+    return local_noon(day)
 
 
 def _load_target(session: Session, viewer: AppUser, user_id: int) -> AppUser:
@@ -83,6 +92,8 @@ def subscription_detail(
     reminder_sent = request.query_params.get("sent")
     suspend_failed = bool(request.query_params.get("suspend_failed"))
     remove_failed = bool(request.query_params.get("remove_failed"))
+    reactivate_failed = (
+        bool(request.query_params.get("reactivate_failed")) and target.access_suspended)
     can_change_paid = can_manage and has_capability(viewer, Capability.change_plan_paid)
     can_change_any = can_manage and has_capability(viewer, Capability.change_plan_any)
     plans = sub_svc.list_plans(session) if (can_change_paid or can_change_any) else []
@@ -161,6 +172,7 @@ def subscription_detail(
             "can_convert_trial": can_convert_trial,
             "can_extend_trial": can_extend_trial,
             "trial_max_days": sub_svc.TRIAL_MAX_DAYS,
+            "trial_default_days": sub_svc.TRIAL_DEFAULT_DAYS,
             "paid_plans": [
                 p for p in plans if p.is_paid and not p.is_trial and not p.is_unlimited
             ],
@@ -168,6 +180,7 @@ def subscription_detail(
             "reminder_sent": reminder_sent,
             "suspend_failed": suspend_failed,
             "remove_failed": remove_failed,
+            "reactivate_failed": reactivate_failed,
             "temp_refused": bool(request.query_params.get("temp_refused")),
             "today": local_date(utcnow()).isoformat(),
             "no_library": bool(request.query_params.get("no_library")),
@@ -222,7 +235,7 @@ def change_or_create_plan(
     start = None
     if start_date:
         try:
-            start = datetime.strptime(start_date, "%Y-%m-%d")
+            start = _typed_day(start_date)
         except ValueError:
             start = None
     existing = sub_svc.get_current_subscription(session, target.id)
@@ -276,7 +289,7 @@ def set_expiry(
     if sub is None:
         raise HTTPException(status_code=404)
     try:
-        sub.expiry_at = datetime.strptime(expiry_date, "%Y-%m-%d")
+        sub.expiry_at = _typed_day(expiry_date)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date")
     sub.wont_renew = False  # a new date is a new period
@@ -517,12 +530,14 @@ def extend_trial(
     audit.record(
         session, viewer.id, "extend_trial", "subscription", sub_id, {"days": days}
     )
+    query = ""
     if target.access_suspended:
         from app.services import access_service
 
-        access_service.reactivate(session, target)
+        if not access_service.reactivate(session, target):
+            query = "?reactivate_failed=1"
     return RedirectResponse(
-        f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
+        f"/users/{sub.user_id}/subscription{query}", status_code=status.HTTP_303_SEE_OTHER
     )
 
 
@@ -563,14 +578,17 @@ def pay_renewal(
         raise HTTPException(status_code=400, detail=str(exc))
     # Payment received -> ensure access is (re)granted on Plex + Overseerr.
     target = session.get(AppUser, sub.user_id)
+    query = ""
     if target is not None:
         from app.services import access_service
 
-        access_service.reactivate(session, target)
+        # Someone who never lost access is synced again by the daily job.
+        if not access_service.reactivate(session, target) and target.access_suspended:
+            query = "?reactivate_failed=1"
     audit.record(
         session, viewer.id, "pay_renewal", "renewal", renewal_id, {"causale": causale}
     )
     background.add_task(notifications.send_renewal_notice, renewal_id, paid=True)
     return RedirectResponse(
-        f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
+        f"/users/{sub.user_id}/subscription{query}", status_code=status.HTTP_303_SEE_OTHER
     )

@@ -38,12 +38,18 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Dû : *{{ amount_eur|tgmoney }}*\\. Encaissez et renouvelez\\."
         ),
         ("user_overdue", "email_subject"): (
-            "{% if suspended %}Accès {{ plan_name }} suspendu"
+            "{% if days == 0 %}Votre abonnement {{ plan_name }} expire aujourd'hui"
+            "{% elif suspended %}Accès {{ plan_name }} suspendu"
             "{% else %}Votre abonnement {{ plan_name }} a expiré{% endif %}"
         ),
         ("user_overdue", "email_html"): (
             "<p>Bonjour {{ name|e }},</p>"
-            "{% if suspended %}"
+            "{% if days == 0 %}"
+            '{{ notice("Votre abonnement expire aujourd\'hui.", "warn") }}'
+            '{{ facts("Formule", plan_name, "Expire le", expiry_date|longdate) }}'
+            "<p>Renouvelez dès maintenant auprès de votre responsable pour garder votre "
+            "accès.</p>"
+            "{% elif suspended %}"
             '{{ notice("Votre accès est suspendu : l\'abonnement a expiré.", "stop") }}'
             '{{ facts("Formule", plan_name, "Expiré le", expiry_date|longdate) }}'
             "<p>Renouvelez auprès de votre responsable pour le rétablir.</p>"
@@ -57,7 +63,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Voir votre abonnement") }}'
         ),
         ("user_overdue", "telegram"): (
-            "{% if suspended %}🚫 Bonjour {{ name|tg }}, votre *{{ plan_name|tg }}* a "
+            "{% if days == 0 %}⏳ Bonjour {{ name|tg }}, votre *{{ plan_name|tg }}* expire "
+            "aujourd'hui\\. Renouvelez maintenant\\."
+            "{% elif suspended %}🚫 Bonjour {{ name|tg }}, votre *{{ plan_name|tg }}* a "
             "expiré et l'accès est suspendu\\. Renouvelez pour le rétablir\\."
             "{% else %}⚠️ Bonjour {{ name|tg }}, *{{ plan_name|tg }}* a expiré le "
             "{{ expiry_date|tg }}\\. Tolérance : {{ grace_left }} j\\. "
@@ -285,12 +293,17 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Kassieren und verlängern\\."
         ),
         ("user_overdue", "email_subject"): (
-            "{% if suspended %}Zugang {{ plan_name }} gesperrt"
+            "{% if days == 0 %}Dein Abo {{ plan_name }} läuft heute ab"
+            "{% elif suspended %}Zugang {{ plan_name }} gesperrt"
             "{% else %}Dein Abo {{ plan_name }} ist abgelaufen{% endif %}"
         ),
         ("user_overdue", "email_html"): (
             "<p>Hallo {{ name|e }},</p>"
-            "{% if suspended %}"
+            "{% if days == 0 %}"
+            '{{ notice("Dein Abo läuft heute ab.", "warn") }}'
+            '{{ facts("Tarif", plan_name, "Läuft ab am", expiry_date|longdate) }}'
+            "<p>Verlängere jetzt bei deinem Ansprechpartner, um den Zugang zu behalten.</p>"
+            "{% elif suspended %}"
             '{{ notice("Dein Zugang ist gesperrt: Das Abo ist abgelaufen.", "stop") }}'
             '{{ facts("Tarif", plan_name, "Abgelaufen am", expiry_date|longdate) }}'
             "<p>Verlängere bei deinem Ansprechpartner, um ihn wieder freizuschalten.</p>"
@@ -303,7 +316,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abo ansehen") }}'
         ),
         ("user_overdue", "telegram"): (
-            "{% if suspended %}🚫 Hallo {{ name|tg }}, dein *{{ plan_name|tg }}* ist "
+            "{% if days == 0 %}⏳ Hallo {{ name|tg }}, dein *{{ plan_name|tg }}* läuft heute ab\\."
+            " Verlängere jetzt\\."
+            "{% elif suspended %}🚫 Hallo {{ name|tg }}, dein *{{ plan_name|tg }}* ist "
             "abgelaufen und der Zugang ist gesperrt\\. Verlängere, um ihn wieder "
             "freizuschalten\\."
             "{% else %}⚠️ Hallo {{ name|tg }}, *{{ plan_name|tg }}* ist am "
@@ -529,12 +544,17 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "\\(en {{ days }} d\\)\\. A cobrar: *{{ amount_eur|tgmoney }}*\\. Cobra y renueva\\."
         ),
         ("user_overdue", "email_subject"): (
-            "{% if suspended %}Acceso {{ plan_name }} suspendido"
+            "{% if days == 0 %}Tu suscripción {{ plan_name }} vence hoy"
+            "{% elif suspended %}Acceso {{ plan_name }} suspendido"
             "{% else %}Tu suscripción {{ plan_name }} ha caducado{% endif %}"
         ),
         ("user_overdue", "email_html"): (
             "<p>Hola, {{ name|e }},</p>"
-            "{% if suspended %}"
+            "{% if days == 0 %}"
+            '{{ notice("Tu suscripción vence hoy.", "warn") }}'
+            '{{ facts("Plan", plan_name, "Vence el", expiry_date|longdate) }}'
+            "<p>Renueva ahora con tu responsable para no perder el acceso.</p>"
+            "{% elif suspended %}"
             '{{ notice("Tu acceso está suspendido: la suscripción ha caducado.", "stop") }}'
             '{{ facts("Plan", plan_name, "Caducó el", expiry_date|longdate) }}'
             "<p>Renueva con tu responsable para recuperarlo.</p>"
@@ -547,7 +567,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Ver tu suscripción") }}'
         ),
         ("user_overdue", "telegram"): (
-            "{% if suspended %}🚫 Hola, {{ name|tg }}: tu *{{ plan_name|tg }}* ha caducado y "
+            "{% if days == 0 %}⏳ Hola, {{ name|tg }}: tu *{{ plan_name|tg }}* vence hoy\\. "
+            "Renueva ahora\\."
+            "{% elif suspended %}🚫 Hola, {{ name|tg }}: tu *{{ plan_name|tg }}* ha caducado y "
             "el acceso está suspendido\\. Renueva para recuperarlo\\."
             "{% else %}⚠️ Hola, {{ name|tg }}: *{{ plan_name|tg }}* caducó el "
             "{{ expiry_date|tg }}\\. Margen: {{ grace_left }} d\\. "
@@ -774,12 +796,17 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Cobre e renove\\."
         ),
         ("user_overdue", "email_subject"): (
-            "{% if suspended %}Acesso {{ plan_name }} suspenso"
+            "{% if days == 0 %}A sua subscrição {{ plan_name }} expira hoje"
+            "{% elif suspended %}Acesso {{ plan_name }} suspenso"
             "{% else %}A sua subscrição {{ plan_name }} expirou{% endif %}"
         ),
         ("user_overdue", "email_html"): (
             "<p>Olá {{ name|e }},</p>"
-            "{% if suspended %}"
+            "{% if days == 0 %}"
+            '{{ notice("A sua subscrição expira hoje.", "warn") }}'
+            '{{ facts("Plano", plan_name, "Expira em", expiry_date|longdate) }}'
+            "<p>Renove já com o seu responsável para não perder o acesso.</p>"
+            "{% elif suspended %}"
             '{{ notice("O seu acesso está suspenso: a subscrição expirou.", "stop") }}'
             '{{ facts("Plano", plan_name, "Expirou em", expiry_date|longdate) }}'
             "<p>Renove com o seu responsável para o recuperar.</p>"
@@ -792,7 +819,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Ver a sua subscrição") }}'
         ),
         ("user_overdue", "telegram"): (
-            "{% if suspended %}🚫 Olá {{ name|tg }}, o seu *{{ plan_name|tg }}* expirou e o "
+            "{% if days == 0 %}⏳ Olá {{ name|tg }}, o seu *{{ plan_name|tg }}* expira hoje\\. "
+            "Renove agora\\."
+            "{% elif suspended %}🚫 Olá {{ name|tg }}, o seu *{{ plan_name|tg }}* expirou e o "
             "acesso está suspenso\\. Renove para o recuperar\\."
             "{% else %}⚠️ Olá {{ name|tg }}, *{{ plan_name|tg }}* expirou em "
             "{{ expiry_date|tg }}\\. Tolerância: {{ grace_left }} d\\. "

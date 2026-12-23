@@ -358,6 +358,9 @@ def profile_save(
 
     # Capture what the user actually changed, for the audit trail.
     changed = []
+    real_name = real_name.strip()
+    if notify_email.strip() and not users_svc.valid_notify_email(notify_email.strip()):
+        notify_email = user.notify_email or ""  # refused below: not a change
     if real_name and real_name != user.real_name:
         changed.append("real_name")
     if (notify_email or None) != (user.notify_email or None):

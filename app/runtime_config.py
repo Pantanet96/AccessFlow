@@ -312,12 +312,8 @@ DEFAULT_NOTIFICATION_RETENTION_DAYS = 30
 def clamp_retention_days(n: int) -> int:
     """0 = keep forever; anything else is clamped to 1..3650 days.
 
-    There is no 30-day floor any more. Every dedup_key that could resurrect a
-    duplicate send already carries a date: reminders embed the day offset and the
-    expiry date, and the manager digest embeds the ISO week *and* only fires on
-    the manager's own digest_weekday. A pruned row therefore cannot regenerate the
-    same key on a later day. The one time-invariant key is `welcome:{user_id}`,
-    which prune_old_notifications() keeps regardless of age.
+    No floor: prune_old_notifications() itself keeps the rows that still stop a
+    duplicate send.
     """
     return 0 if n <= 0 else max(1, min(3650, n))
 

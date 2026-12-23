@@ -8,7 +8,7 @@ import logging
 import uuid
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import delete
+from sqlalchemy import delete, or_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
@@ -233,7 +233,9 @@ def _offers(session: Session, locale: str) -> list[dict]:
 def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int) -> dict:
     """Context shared by the expiry messages of plans and trials (send + content
     preview)."""
-    grace_left = user.grace_days + days    # days <= 0 when overdue
+    # Days of access left, today included: reconcile_all suspends the day after
+    # the last one. Never 0 in a message that doesn't say "suspended".
+    grace_left = user.grace_days + days + 1    # days <= 0 when overdue
     return {
         **({"offers": _offers(session, user.locale)} if plan.is_trial else {}),
         "name": user.real_name,
@@ -280,6 +282,7 @@ def notify_expiry(
 
 
 CATCH_UP_DAYS = 7
+UNASSIGNED = 0  # collectables: users without a manager (same as in reports)
 
 
 def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
@@ -330,19 +333,27 @@ def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
 
 def collectables(session, *, manager_id=None, lookahead, today=None):
     """Rows of paid subs expiring within `lookahead` days (overdue included) with
-    NO pending renewal yet, but not of who won't renew or is off the server. manager_id=None -> all managed users (admin dashboard);
-    set -> only that manager's users (digest + moderator dashboard). Sorted by
-    days_left asc (most urgent / most overdue first)."""
+    NO pending renewal yet, but not of who won't renew, is off the server or is
+    listed to be removed from it.
+    manager_id=None -> everybody (admins' Collect page); UNASSIGNED -> users
+    without a manager, who are the superadmin's own; any other -> that manager's
+    users (digest + moderator page). Most overdue first."""
+    from app.services import removals
     from app.services.subscriptions import get_current_subscription, has_pending_renewal
 
-    today = local_date(today or utcnow())
+    now = today or utcnow()
+    today = local_date(now)
     stmt = select(AppUser).where(AppUser.is_active.is_(True))
-    if manager_id is not None:
+    if manager_id == UNASSIGNED:
+        stmt = stmt.where(AppUser.manager_id.is_(None))
+    elif manager_id is not None:
         stmt = stmt.where(AppUser.manager_id == manager_id)
-    else:
-        stmt = stmt.where(AppUser.manager_id.is_not(None))
+    users = session.exec(stmt).all()
+    leaving = {r["user"].id for r in removals.due(session, users, today=now)}
     rows = []
-    for u in session.exec(stmt).all():
+    for u in users:
+        if u.id in leaving:
+            continue
         # active OR expired: overdue subs are flipped to `expired` by the daily
         # scan; they are the MOST important to collect, so must not be dropped.
         sub = get_current_subscription(session, u.id)
@@ -372,8 +383,14 @@ def collectables(session, *, manager_id=None, lookahead, today=None):
     return rows
 
 
+def digest_scope(user: AppUser) -> int:
+    """Whose users `user`'s digest is about (collectables' manager_id)."""
+    return UNASSIGNED if user.role == Role.superadmin else user.id
+
+
 def run_manager_digests(session, today=None) -> int:
-    """Weekly per-manager collect digest. For each manager with digest_enabled and
+    """Weekly per-manager collect digest; the superadmin's is about the users
+    without a manager. For each one with digest_enabled and
     digest_weekday == today's weekday, send ONE email/Telegram listing their
     collectable subs within the lookahead window. Idempotent per ISO week.
     Channels reuse the manager's notify_via_email / notify_via_telegram prefs."""
@@ -386,7 +403,7 @@ def run_manager_digests(session, today=None) -> int:
         u.manager_id for u in session.exec(
             select(AppUser).where(AppUser.manager_id.is_not(None))
         ).all()
-    }
+    } | set(session.exec(select(AppUser.id).where(AppUser.role == Role.superadmin)).all())
     sent = 0
     with mail_service.bulk_session():
         for mid in mgr_ids:
@@ -395,7 +412,8 @@ def run_manager_digests(session, today=None) -> int:
                 continue
             if mgr.digest_weekday != weekday:
                 continue
-            items = collectables(session, manager_id=mid, lookahead=lookahead, today=now)
+            items = collectables(session, manager_id=digest_scope(mgr), lookahead=lookahead,
+                                 today=now)
             if not items:
                 continue
             total_cents = sum(r["amount_cents"] for r in items)
@@ -804,18 +822,27 @@ def prune_old_notifications(session: Session, today: datetime | None = None) -> 
     """Delete notification_log rows older than the configured retention window.
     0 = keep forever (unset defaults to 30 days). Returns the number of rows deleted.
 
-    Welcome rows are never pruned. `welcome:{user_id}` is the only dedup_key with
-    no date in it, so deleting one would let a re-activated user receive a second
-    welcome message. Every other key embeds a day offset, an expiry date, an ISO
-    week or a per-send nonce, which is what makes a 1-day retention safe."""
+    Some rows are also what stops a second send, and outlive the window:
+    - welcome and trial_removal go out once per person / per expiry, however long
+      ago that was: never pruned;
+    - reminders can be sent again for as long as their step is caught up on
+      (CATCH_UP_DAYS), so those rows stay at least that long."""
     days = runtime_config.notification_retention_days()
     if days <= 0:
         return 0
-    cutoff = (today or utcnow()) - timedelta(days=days)
+    now = today or utcnow()
+    cutoff = now - timedelta(days=days)
     result = session.exec(
         delete(NotificationLog)
         .where(NotificationLog.sent_at < cutoff)
-        .where(NotificationLog.type != NotificationType.welcome)
+        .where(NotificationLog.type.not_in(
+            (NotificationType.welcome, NotificationType.trial_removal)))
+        .where(or_(
+            NotificationLog.sent_at < now - timedelta(days=CATCH_UP_DAYS + 2),
+            NotificationLog.type.not_in((
+                NotificationType.expiry_reminder, NotificationType.overdue_reminder,
+                NotificationType.library_end)),
+        ))
     )
     session.commit()
     return result.rowcount or 0

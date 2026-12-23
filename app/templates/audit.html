@@ -42,16 +42,18 @@
 
 <div class="bg-surface-container-low border border-outline-variant rounded-2xl px-gap-md md:px-gap-lg">
   <ul class="audit-feed">
-    {% for n in notifications %}
+    {% for d in days %}
+    <li class="af-day"><h3>{% if d.label %}{{ d.label }} <span>{{ d.day.isoformat() | localize }}</span>{% else %}{{ d.day.isoformat() | localize }}{% endif %}</h3></li>
+    {% for n in d.rows %}
     <li>
       <details class="audit-item {% if n.status == 'failed' %}af-failed{% endif %}">
         <summary>
+          <time class="af-when">{{ n.when | clock }}</time>
           <div class="af-main">
             {% if n.status == 'failed' %}<span class="badge badge--expired">{{ _("Failed") }}</span> {% endif %}
             <strong>{{ n.recipient }}</strong>
             <span class="af-detail">· {{ n.type_label }} · {{ n.channel | capitalize }}{% if n.plan %} · {{ n.plan }}{% endif %}</span>
           </div>
-          <time class="af-when">{{ n.when | datetime }}</time>
         </summary>
         <dl class="af-body">
           <div><strong>{{ _("Recipient") }}:</strong> {{ n.recipient }}</div>
@@ -71,7 +73,8 @@
       </details>
     </li>
     {% endfor %}
-    {% if not notifications %}
+    {% endfor %}
+    {% if not days %}
     <li class="flex flex-col items-center gap-2 py-10 text-center">
       <span class="material-symbols-outlined text-4xl opacity-40" aria-hidden="true">inbox</span>
       <span class="af-main">{{ _("No notifications recorded yet.") }}</span>
@@ -112,18 +115,21 @@
 
 <div class="bg-surface-container-low border border-outline-variant rounded-2xl px-gap-md md:px-gap-lg">
   <ul class="audit-feed">
-    {% for e in entries %}
+    {% for d in days %}
+    <li class="af-day"><h3>{% if d.label %}{{ d.label }} <span>{{ d.day.isoformat() | localize }}</span>{% else %}{{ d.day.isoformat() | localize }}{% endif %}</h3></li>
+    {% for e in d.rows %}
     <li>
       <details class="audit-item">
         <summary>
+          <time class="af-when">{{ e.when | clock }}</time>
           <div class="af-main">
-            <strong>{{ e.actor }}</strong> {{ e.action }}{% if e.target %} → <span class="af-target">{{ e.target }}</span>{% endif %}{% if e.detail %} <span class="af-detail">· {{ e.detail }}</span>{% endif %}
+            <strong>{{ e.actor }}</strong> {{ e.action }}{% if e.target %} → <span class="af-target">{{ e.target }}</span>{% endif %}{% if e.detail %} <span class="af-detail">· {{ e.detail }}</span>{% endif %}{% if e.times | length > 1 %} <span class="af-detail whitespace-nowrap">· {{ e.times[-1] | clock }}–{{ e.times[0] | clock }}</span>{% endif %}
           </div>
-          <time class="af-when">{{ e.when | datetime }}</time>
+          {% if e.times | length > 1 %}<span class="af-count" title="{{ _('%(n)d times') % {'n': e.times | length} }}">×{{ e.times | length }}</span>{% endif %}
         </summary>
         <dl class="af-body">
           <div><strong>{{ _("Action") }}:</strong> {{ e.action_key }}</div>
-          <div><strong>{{ _("When") }}:</strong> {{ e.when | datetime }}</div>
+          <div><strong>{{ _("When") }}:</strong> {% if e.times | length > 1 %}{{ d.day.isoformat() | localize }}, {% for t in e.times %}{{ t | clock }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{ e.when | datetime }}{% endif %}</div>
           {% if e.target_type %}<div><strong>{{ _("Target") }}:</strong> {{ e.target_type }}{% if e.target_id %} #{{ e.target_id }}{% endif %}{% if e.target %} ({{ e.target }}){% endif %}</div>{% endif %}
           {% if e.raw %}
           <div class="mt-[.3rem]"><strong>{{ _("Details") }}:</strong></div>
@@ -137,7 +143,8 @@
       </details>
     </li>
     {% endfor %}
-    {% if not entries %}
+    {% endfor %}
+    {% if not days %}
     <li class="flex flex-col items-center gap-2 py-10 text-center">
       <span class="material-symbols-outlined text-4xl opacity-40" aria-hidden="true">inbox</span>
       <span class="af-main">{% if filtered or newest_url %}{{ _("No activity matches these filters.") }}{% else %}{{ _("No activity recorded yet.") }}{% endif %}</span>

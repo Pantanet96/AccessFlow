@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-23
+
+### Changed
+
+- Activity log: more compact. Entries are grouped by day, each line shows only the time, and the same action repeated in a row (sign-ins, for example) is one line with how many times and between which hours; open it to see every time. Nothing is removed from the log. Sent notifications are grouped by day too.
+
+### Fixed
+
+- Sent notifications: the reminder to remove someone from the server no longer says "lapsed trial" for people on a paid plan.
+- Collect: people without a manager (the superadmin's own) are listed for admins and the superadmin too. Before, they appeared only on the home page.
+- Collect and the weekly digest still listed people who are already in the list to remove from the server.
+- Weekly collect digest: the superadmin now receives it, for the people without a manager. The switch in the profile was there and did nothing; turn it off there if you don't want the message.
+- Expiry day: access always lasts through the whole expiry day (plus the grace days). With a date typed by hand it could end that same morning.
+- Expiry day: the email and Telegram message say that the subscription expires today. Before, without grace days, they already said that access was suspended. A text you customized in Settings stays as you wrote it.
+- Reactivating access or marking a renewal as paid while Plex does not respond: the page says so and the person stays listed as suspended, so you can try again. Before, they were shown as active without any library.
+- The reminder to remove a lapsed trial from the server was sent again every 30 days or so. It is sent once.
+- Notification retention of a few days: expiry reminders are no longer sent again once their entry has been cleaned up.
+- A trial with no number of days, neither in the form nor on the plan, expired at once. It now lasts 7 days.
+- Sign in with Plex, and connecting Plex in Settings: if Plex does not respond there is a message instead of an error page.
+- Automatic jobs that start late (busy machine, container paused) run anyway instead of being skipped for that day.
+- Reports: people who expire today no longer drop out of the upcoming expiries during the day.
+- Dates typed by hand keep their day in every time zone, and a month added to a payment made just after midnight no longer starts from the day before. Impossible years are refused.
+- Profile: a name made only of spaces and an invalid address are no longer logged as changes.
+
 ## [1.9.3] - 2026-12-23
 
 > **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `9f1a3b527da4`), and 1.9.2 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.

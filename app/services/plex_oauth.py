@@ -62,6 +62,8 @@ def poll_pin(pin_id) -> str | None:
     resp = httpx.get(
         f"{PLEX_API}/pins/{pin_id}", headers=_headers(), timeout=_TIMEOUT
     )
+    if resp.status_code == 404:
+        return None  # the PIN ran out (15 minutes)
     resp.raise_for_status()
     return resp.json().get("authToken")
 

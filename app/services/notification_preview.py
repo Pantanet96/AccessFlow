@@ -124,7 +124,7 @@ def _digest(session: Session, log: NotificationLog) -> Preview | None:
     if mgr is None:
         return None
     lookahead = runtime_config.digest_lookahead()
-    items = notifications.collectables(session, manager_id=mgr.id,
+    items = notifications.collectables(session, manager_id=notifications.digest_scope(mgr),
                                        lookahead=lookahead, today=log.sent_at)
     ctx = {
         "name": mgr.real_name,

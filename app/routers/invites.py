@@ -54,6 +54,7 @@ def _render(request, viewer, session, error=None, message=None, status_code=200)
             "candidates": users_svc.manager_candidates(session),
             "plans": sub_svc.list_plans(session),
             "roles": _invitable_roles(viewer),
+            "trial_default_days": sub_svc.TRIAL_DEFAULT_DAYS,
             "sections": plex_service.list_sections_safe(),
             "smtp_configured": bool(runtime_config.smtp_config()["host"]),
             "default_sections": runtime_config.plex_default_sections(),

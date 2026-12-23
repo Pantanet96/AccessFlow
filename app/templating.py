@@ -67,6 +67,11 @@ def _datetime(value) -> str:
     return f"{_date(value)} {to_local(value):%H:%M}" if value else "—"
 
 
+def _clock(value) -> str:
+    """Just the time, where the day is already written above."""
+    return f"{to_local(value):%H:%M}" if value else "—"
+
+
 def _isodate(value) -> str:
     """For <input type="date">, which takes nothing but ISO."""
     return to_local(value).strftime("%Y-%m-%d") if value else ""
@@ -278,6 +283,7 @@ templates.env.filters["euros"] = _euros
 templates.env.filters["money"] = _money
 templates.env.filters["date"] = _date
 templates.env.filters["datetime"] = _datetime
+templates.env.filters["clock"] = _clock
 templates.env.filters["isodate"] = _isodate
 templates.env.filters["localize"] = _localize
 # Currency code (e.g. "USD", "" when none) for labels/chart/CSV headers.

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 00:29+0100\n"
+"POT-Creation-Date: 2026-12-23 09:24+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -14,20 +14,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/i18n.py:130 app/templates/plans.html:88 app/templates/plans.html:140
-#: app/templates/subscriptions/detail.html:389 app/templates/users/_ui.html:35
+#: app/i18n.py:130 app/templates/plans.html:88 app/templates/plans.html:141
+#: app/templates/subscriptions/detail.html:396 app/templates/users/_ui.html:35
 #: app/templates/users/list.html:40 app/templates/users/list.html:159
 #: app/templates/users/list.html:162
 msgid "Active"
 msgstr "Aktiv"
 
-#: app/i18n.py:131 app/templates/subscriptions/detail.html:388
+#: app/i18n.py:131 app/templates/subscriptions/detail.html:395
 #: app/templates/users/_ui.html:37 app/templates/users/list.html:159
 msgid "Suspended"
 msgstr "Gesperrt"
 
-#: app/i18n.py:132 app/templates/invites/list.html:165
-#: app/templates/subscriptions/detail.html:154 app/templates/users/_ui.html:38
+#: app/i18n.py:132 app/templates/invites/list.html:166
+#: app/templates/subscriptions/detail.html:160 app/templates/users/_ui.html:38
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 msgid "Expired"
 msgstr "Abgelaufen"
@@ -41,8 +41,8 @@ msgid "Pending"
 msgstr "Ausstehend"
 
 #: app/i18n.py:135 app/templates/index.html:135 app/templates/index.html:143
-#: app/templates/subscriptions/detail.html:348
-#: app/templates/subscriptions/detail.html:361
+#: app/templates/subscriptions/detail.html:355
+#: app/templates/subscriptions/detail.html:368
 msgid "Paid"
 msgstr "Bezahlt"
 
@@ -50,15 +50,15 @@ msgstr "Bezahlt"
 msgid "Maintenance in progress: the page reloads by itself in a few seconds."
 msgstr "Wartung läuft: Die Seite lädt in wenigen Sekunden von selbst neu."
 
-#: app/scheduler.py:113
+#: app/scheduler.py:114
 msgid "Expiry scan & reminders"
 msgstr "Ablaufprüfung und Erinnerungen"
 
-#: app/scheduler.py:117
+#: app/scheduler.py:118
 msgid "Plex reconciliation"
 msgstr "Abgleich mit Plex"
 
-#: app/scheduler.py:121
+#: app/scheduler.py:122
 msgid "Database backup"
 msgstr "Datenbank-Backup"
 
@@ -81,145 +81,145 @@ msgstr "Dieses Passwort ist zu verbreitet."
 #: app/templates/base.html:253 app/templates/base.html:259
 #: app/templates/base.html:266 app/templates/subscriptions/detail.html:31
 #: app/templates/users/list.html:3 app/templates/users/list.html:9
-#: app/templating.py:116
+#: app/templating.py:121
 msgid "Users"
 msgstr "Benutzer"
 
 #: app/templates/base.html:253 app/templates/base.html:259
 #: app/templates/base.html:266 app/templates/requests.html:2
 #: app/templates/requests.html:6 app/templates/requests.html:50
-#: app/templating.py:117
+#: app/templating.py:122
 msgid "Collect"
 msgstr "Kassieren"
 
 #: app/templates/libraries.html:3 app/templates/libraries.html:6
-#: app/templates/plans.html:88 app/templates/plans.html:125
-#: app/templates/subscriptions/detail.html:165 app/templating.py:120
+#: app/templates/plans.html:88 app/templates/plans.html:126
+#: app/templates/subscriptions/detail.html:171 app/templating.py:125
 msgid "Libraries"
 msgstr "Bibliotheken"
 
 #: app/templates/base.html:260 app/templates/base.html:267
-#: app/templates/invites/list.html:2 app/templating.py:121
+#: app/templates/invites/list.html:2 app/templating.py:126
 msgid "Invites"
 msgstr "Einladungen"
 
 #: app/templates/base.html:260 app/templates/base.html:267
-#: app/templates/broadcast.html:3 app/templating.py:122
+#: app/templates/broadcast.html:3 app/templating.py:127
 msgid "Broadcast"
 msgstr "Mitteilung"
 
 #: app/templates/base.html:261 app/templates/base.html:268
 #: app/templates/reports.html:2 app/templates/reports.html:7
-#: app/templating.py:123
+#: app/templating.py:128
 msgid "Reports"
 msgstr "Berichte"
 
 #: app/templates/audit.html:2 app/templates/audit.html:7
 #: app/templates/base.html:261 app/templates/base.html:268
-#: app/templating.py:124
+#: app/templating.py:129
 msgid "Audit log"
 msgstr "Aktivitätsprotokoll"
 
 #: app/templates/base.html:269 app/templates/plans.html:2
-#: app/templates/plans.html:6 app/templating.py:127
+#: app/templates/plans.html:6 app/templating.py:132
 msgid "Plans"
 msgstr "Tarife"
 
 #: app/templates/audit.html:7 app/templates/audit.html:15
-#: app/templates/base.html:254 app/templating.py:129
+#: app/templates/base.html:254 app/templating.py:134
 msgid "Sent notifications"
 msgstr "Gesendete Benachrichtigungen"
 
-#: app/templates/base.html:248 app/templating.py:131
+#: app/templates/base.html:248 app/templating.py:136
 msgid "My subscription"
 msgstr "Mein Abo"
 
 #: app/templates/base.html:185 app/templates/base.html:249
 #: app/templates/base.html:255 app/templates/base.html:262
-#: app/templates/base.html:270 app/templating.py:132
+#: app/templates/base.html:270 app/templating.py:137
 msgid "Profile"
 msgstr "Profil"
 
 #: app/templates/base.html:270 app/templates/settings_base.html:5
 #: app/templates/settings_base.html:10 app/templates/settings_base.html:13
-#: app/templating.py:134
+#: app/templating.py:139
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: app/templating.py:151
+#: app/templating.py:156
 msgid "Management"
 msgstr "Verwaltung"
 
-#: app/templates/audit.html:14 app/templating.py:152
+#: app/templates/audit.html:14 app/templating.py:157
 msgid "Activity"
 msgstr "Aktivität"
 
-#: app/templating.py:153
+#: app/templating.py:158
 msgid "System"
 msgstr "System"
 
-#: app/templating.py:175
+#: app/templating.py:180
 msgid "General"
 msgstr "Allgemein"
 
-#: app/templating.py:176
+#: app/templating.py:181
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: app/templates/settings/valuta.html:4 app/templating.py:177
+#: app/templates/settings/valuta.html:4 app/templating.py:182
 msgid "Currency"
 msgstr "Währung"
 
-#: app/templates/settings/indirizzo.html:2 app/templating.py:178
+#: app/templates/settings/indirizzo.html:2 app/templating.py:183
 msgid "Public address"
 msgstr "Öffentliche Adresse"
 
-#: app/templating.py:180
+#: app/templating.py:185
 msgid "Servers"
 msgstr "Server"
 
-#: app/templating.py:182
+#: app/templating.py:187
 msgid "Requests (Seerr)"
 msgstr "Anfragen (Seerr)"
 
-#: app/templates/profile.html:15 app/templating.py:184
+#: app/templates/profile.html:15 app/templating.py:189
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
-#: app/templating.py:187
+#: app/templating.py:192
 msgid "Templates"
 msgstr "Vorlagen"
 
-#: app/templating.py:188
+#: app/templating.py:193
 msgid "Reminders and digest"
 msgstr "Erinnerungen und Übersicht"
 
-#: app/templates/profile.html:16 app/templating.py:190
+#: app/templates/profile.html:16 app/templating.py:195
 msgid "Security"
 msgstr "Sicherheit"
 
 #: app/templates/login_local.html:2 app/templates/login_local.html:12
-#: app/templating.py:191
+#: app/templating.py:196
 msgid "Local login"
 msgstr "Lokale Anmeldung"
 
-#: app/templating.py:192
+#: app/templating.py:197
 msgid "Encryption key"
 msgstr "Verschlüsselungsschlüssel"
 
-#: app/templating.py:194
+#: app/templating.py:199
 msgid "Data"
 msgstr "Daten"
 
-#: app/templating.py:195
+#: app/templating.py:200
 msgid "Backup and restore"
 msgstr "Sichern und Wiederherstellen"
 
-#: app/templating.py:196
+#: app/templating.py:201
 msgid "History retention"
 msgstr "Verlauf aufbewahren"
 
-#: app/templating.py:198
+#: app/templating.py:203
 msgid "Automation"
 msgstr "Automatisierung"
 
@@ -245,32 +245,36 @@ msgstr ""
 "Öffne AccessFlow und nutze „Telegram verbinden“ in deinem Profil, um dein"
 " Konto zu verknüpfen."
 
-#: app/routers/auth.py:64
+#: app/routers/auth.py:65
 #, python-format
 msgid "Too many failed attempts. Try again in about %(minutes)d minute(s)."
 msgstr "Zu viele Fehlversuche. Versuche es in etwa %(minutes)d Minute(n) erneut."
 
-#: app/routers/auth.py:105
+#: app/routers/auth.py:106
 msgid "Invalid username or password"
 msgstr "Benutzername oder Passwort falsch"
 
-#: app/routers/auth.py:182 app/routers/auth.py:213 app/routers/profile.py:198
+#: app/routers/auth.py:183 app/routers/auth.py:214 app/routers/profile.py:198
 #: app/routers/profile.py:234 app/routers/restore.py:83
 #, python-format
 msgid "Too many attempts. Try again in about %(minutes)d minute(s)."
 msgstr "Zu viele Versuche. Versuche es in etwa %(minutes)d Minute(n) erneut."
 
-#: app/routers/auth.py:188
+#: app/routers/auth.py:189
 msgid "Invalid code."
 msgstr "Ungültiger Code."
 
-#: app/routers/auth.py:251
+#: app/routers/auth.py:227 app/routers/settings.py:269
+msgid "Plex did not respond. Try again in a few minutes."
+msgstr "Plex hat nicht geantwortet. Versuche es in ein paar Minuten erneut."
+
+#: app/routers/auth.py:268
 msgid "Plex sign-in was not completed. Please try again."
 msgstr ""
 "Die Anmeldung mit Plex wurde nicht abgeschlossen. Bitte versuche es "
 "erneut."
 
-#: app/routers/auth.py:264
+#: app/routers/auth.py:280
 msgid "This Plex account is not invited."
 msgstr "Dieses Plex-Konto ist nicht eingeladen."
 
@@ -304,50 +308,50 @@ msgstr ""
 "Die Empfänger haben sich inzwischen geändert: Prüfe sie und bestätige "
 "erneut."
 
-#: app/routers/invites.py:117
+#: app/routers/invites.py:118
 #, python-format
 msgid "Plex invite failed: %s"
 msgstr "Plex-Einladung fehlgeschlagen: %s"
 
-#: app/routers/invites.py:149
+#: app/routers/invites.py:150
 #, python-format
 msgid "Invited on Plex, but the email could not be sent: %s"
 msgstr "Auf Plex eingeladen, aber die E-Mail konnte nicht gesendet werden: %s"
 
-#: app/routers/invites.py:159
+#: app/routers/invites.py:160
 msgid "Invited on Plex, but no email was sent — check the SMTP settings."
 msgstr ""
 "Auf Plex eingeladen, aber es wurde keine E-Mail gesendet: Prüfe die SMTP-"
 "Einstellungen."
 
-#: app/routers/invites.py:177 app/routers/users.py:184 app/routers/users.py:215
+#: app/routers/invites.py:178 app/routers/users.py:184 app/routers/users.py:215
 msgid "Plex is not connected."
 msgstr "Plex ist nicht verbunden."
 
-#: app/routers/invites.py:182
+#: app/routers/invites.py:183
 msgid "No pending invite has been accepted yet."
 msgstr "Bisher wurde keine ausstehende Einladung angenommen."
 
-#: app/routers/invites.py:186 app/routers/users.py:192
+#: app/routers/invites.py:187 app/routers/users.py:192
 #, python-format
 msgid "Activated %(a)d pending invite(s)."
 msgstr "%(a)d ausstehende Einladung(en) aktiviert."
 
-#: app/routers/invites.py:208
+#: app/routers/invites.py:209
 #, python-format
 msgid "Email could not be sent: %s"
 msgstr "Die E-Mail konnte nicht gesendet werden: %s"
 
-#: app/routers/invites.py:217
+#: app/routers/invites.py:218
 msgid "No email was sent — check the SMTP settings."
 msgstr "Es wurde keine E-Mail gesendet: Prüfe die SMTP-Einstellungen."
 
-#: app/routers/invites.py:221
+#: app/routers/invites.py:222
 #, python-format
 msgid "Invite email sent again to %s."
 msgstr "Einladungs-E-Mail erneut an %s gesendet."
 
-#: app/routers/invites.py:279
+#: app/routers/invites.py:280
 #, python-format
 msgid "Invite withdrawn here, but Plex did not confirm it: %s"
 msgstr "Einladung hier zurückgezogen, aber Plex hat es nicht bestätigt: %s"
@@ -455,8 +459,8 @@ msgstr "Bestätigung in zwei Schritten ausgeschaltet."
 #: app/templates/reports.html:166 app/templates/reports.html:190
 #: app/templates/reports.html:202 app/templates/requests.html:29
 #: app/templates/requests.html:43 app/templates/requests.html:76
-#: app/templates/requests.html:87 app/templates/subscriptions/detail.html:345
-#: app/templates/subscriptions/detail.html:358
+#: app/templates/requests.html:87 app/templates/subscriptions/detail.html:352
+#: app/templates/subscriptions/detail.html:365
 msgid "Amount"
 msgstr "Betrag"
 
@@ -474,17 +478,17 @@ msgstr "Zahlungsdatum"
 msgid "User"
 msgstr "Benutzer"
 
-#: app/routers/reports.py:103 app/templates/audit.html:60
+#: app/routers/reports.py:103 app/templates/audit.html:62
 #: app/templates/broadcast.html:116 app/templates/invites/list.html:64
 #: app/templates/libraries.html:27 app/templates/reports.html:151
 #: app/templates/reports.html:165 app/templates/reports.html:189
 #: app/templates/reports.html:201 app/templates/requests.html:27
 #: app/templates/requests.html:37 app/templates/requests.html:75
-#: app/templates/requests.html:86 app/templates/subscriptions/detail.html:159
-#: app/templates/subscriptions/detail.html:193
-#: app/templates/subscriptions/detail.html:250
-#: app/templates/subscriptions/detail.html:344
-#: app/templates/subscriptions/detail.html:357
+#: app/templates/requests.html:86 app/templates/subscriptions/detail.html:165
+#: app/templates/subscriptions/detail.html:199
+#: app/templates/subscriptions/detail.html:256
+#: app/templates/subscriptions/detail.html:351
+#: app/templates/subscriptions/detail.html:364
 #: app/templates/users/list.html:132 app/templates/users/list.html:168
 #: app/templates/users/list.html:205
 msgid "Plan"
@@ -504,8 +508,8 @@ msgstr "Kassiert von"
 #: app/templates/invites/list.html:54 app/templates/reports.html:21
 #: app/templates/reports.html:110 app/templates/reports.html:121
 #: app/templates/reports.html:153 app/templates/reports.html:167
-#: app/templates/subscriptions/detail.html:171
-#: app/templates/subscriptions/detail.html:543
+#: app/templates/subscriptions/detail.html:177
+#: app/templates/subscriptions/detail.html:550
 #: app/templates/users/list.html:133 app/templates/users/list.html:178
 #: app/templates/users/list.html:207 app/templates/users/list.html:375
 #: app/templates/users/list.html:432
@@ -521,81 +525,81 @@ msgstr "Superadmin"
 msgid "uploaded file"
 msgstr "hochgeladene Datei"
 
-#: app/routers/settings.py:144
+#: app/routers/settings.py:146
 msgid "SMTP port must be a number between 1 and 65535."
 msgstr "Der SMTP-Port muss eine Zahl zwischen 1 und 65535 sein."
 
-#: app/routers/settings.py:150
+#: app/routers/settings.py:152
 msgid "Line breaks are not allowed in the SMTP fields."
 msgstr "Zeilenumbrüche sind in den SMTP-Feldern nicht erlaubt."
 
-#: app/routers/settings.py:154
+#: app/routers/settings.py:156
 msgid "Reply-To must be an email address."
 msgstr "Reply-To muss eine E-Mail-Adresse sein."
 
-#: app/routers/settings.py:199
+#: app/routers/settings.py:201
 msgid "AccessFlow — test email"
 msgstr "AccessFlow — Test-E-Mail"
 
-#: app/routers/settings.py:199
+#: app/routers/settings.py:201
 msgid "SMTP is configured correctly."
 msgstr "SMTP ist richtig eingerichtet."
 
-#: app/routers/settings.py:202
+#: app/routers/settings.py:204
 #, python-format
 msgid "Test email sent to %s"
 msgstr "Test-E-Mail an %s gesendet"
 
-#: app/routers/settings.py:204
+#: app/routers/settings.py:206
 msgid "SMTP not configured (no host)."
 msgstr "SMTP nicht eingerichtet (kein Host)."
 
-#: app/routers/settings.py:207
+#: app/routers/settings.py:209
 #, python-format
 msgid "Send failed: %s"
 msgstr "Senden fehlgeschlagen: %s"
 
-#: app/routers/settings.py:243
+#: app/routers/settings.py:245
 #, python-format
 msgid "Bot OK: @%s"
 msgstr "Bot OK: @%s"
 
-#: app/routers/settings.py:248
+#: app/routers/settings.py:250
 msgid "AccessFlow — test message."
 msgstr "AccessFlow — Testnachricht."
 
-#: app/routers/settings.py:250
+#: app/routers/settings.py:252
 msgid "(test message sent to your Telegram)"
 msgstr "(Testnachricht an dein Telegram gesendet)"
 
-#: app/routers/settings.py:251
+#: app/routers/settings.py:253
 msgid "(test message to your Telegram could not be sent)"
 msgstr "(die Testnachricht an dein Telegram konnte nicht gesendet werden)"
 
-#: app/routers/settings.py:254
+#: app/routers/settings.py:256
 #, python-format
 msgid "Bot test failed: %s"
 msgstr "Bot-Test fehlgeschlagen: %s"
 
-#: app/routers/settings.py:289
+#: app/routers/settings.py:311
 msgid "Plex sign-in was not completed."
 msgstr "Die Anmeldung mit Plex wurde nicht abgeschlossen."
 
-#: app/routers/settings.py:602
+#: app/routers/settings.py:623
 #, python-format
 msgid "Template error: %s"
 msgstr "Fehler in der Vorlage: %s"
 
-#: app/routers/settings.py:612
+#: app/routers/settings.py:633
 msgid "Template saved."
 msgstr "Vorlage gespeichert."
 
-#: app/routers/settings.py:670
+#: app/routers/settings.py:691
 #, python-format
 msgid "That doesn't look like a valid URL: %s"
 msgstr "Das sieht nicht nach einer gültigen URL aus: %s"
 
-#: app/routers/settings.py:687
+#: app/routers/settings.py:708
 msgid ""
 "Open AccessFlow over https before saving an https address, or you will be"
 " signed out and unable to sign back in."
@@ -603,35 +607,35 @@ msgstr ""
 "Öffne AccessFlow über https, bevor du eine https-Adresse speicherst, "
 "sonst wirst du abgemeldet und kannst dich nicht mehr anmelden."
 
-#: app/routers/settings.py:747
+#: app/routers/settings.py:768
 msgid "New secret must be at least 32 characters."
 msgstr "Der neue Schlüssel muss mindestens 32 Zeichen lang sein."
 
-#: app/routers/settings.py:756
+#: app/routers/settings.py:777
 msgid "New secret is identical to the current one."
 msgstr "Der neue Schlüssel ist mit dem aktuellen identisch."
 
-#: app/routers/settings.py:767
+#: app/routers/settings.py:788
 #, python-format
 msgid "Key rotation failed: %s"
 msgstr "Schlüsselwechsel fehlgeschlagen: %s"
 
-#: app/routers/settings.py:788
+#: app/routers/settings.py:809
 #, python-format
 msgid "Connection OK and API key valid — Overseerr version %s"
 msgstr "Verbindung OK und API-Schlüssel gültig — Overseerr Version %s"
 
-#: app/routers/settings.py:794
+#: app/routers/settings.py:815
 #, python-format
 msgid "URL unreachable — check the Base URL. (%s)"
 msgstr "URL nicht erreichbar: Prüfe die Basis-URL. (%s)"
 
-#: app/routers/settings.py:799
+#: app/routers/settings.py:820
 #, python-format
 msgid "URL OK but the API key was rejected — check the API key. (%s)"
 msgstr "URL OK, aber der API-Schlüssel wurde abgelehnt: Prüfe ihn. (%s)"
 
-#: app/routers/settings.py:803
+#: app/routers/settings.py:824
 #, python-format
 msgid "Overseerr test failed: %s"
 msgstr "Overseerr-Test fehlgeschlagen: %s"
@@ -686,370 +690,378 @@ msgstr ""
 "Ein Manager mit zugewiesenen Benutzern kann nicht gelöscht werden. Weise "
 "sie zuerst neu zu."
 
-#: app/services/audit.py:23
+#: app/services/audit.py:25
 msgid "signed in"
 msgstr "hat sich angemeldet"
 
-#: app/services/audit.py:24
+#: app/services/audit.py:26
 msgid "login locked out (too many failed attempts)"
 msgstr "Anmeldung gesperrt (zu viele Fehlversuche)"
 
-#: app/services/audit.py:25
+#: app/services/audit.py:27
 msgid "manually sent an expiry reminder"
 msgstr "hat manuell eine Ablauferinnerung gesendet"
 
-#: app/services/audit.py:26
+#: app/services/audit.py:28
 msgid "updated their profile"
 msgstr "hat das eigene Profil aktualisiert"
 
-#: app/services/audit.py:27
+#: app/services/audit.py:29
 msgid "turned on push notifications on a device"
 msgstr "hat Push-Benachrichtigungen auf einem Gerät eingeschaltet"
 
-#: app/services/audit.py:28
+#: app/services/audit.py:30
 msgid "turned off push notifications on a device"
 msgstr "hat Push-Benachrichtigungen auf einem Gerät ausgeschaltet"
 
-#: app/services/audit.py:29
+#: app/services/audit.py:31
 msgid "turned off email notifications from an email link"
 msgstr ""
 "hat E-Mail-Benachrichtigungen über einen Link in einer E-Mail "
 "ausgeschaltet"
 
-#: app/services/audit.py:30
+#: app/services/audit.py:32
 msgid "changed their password"
 msgstr "hat das eigene Passwort geändert"
 
-#: app/services/audit.py:31
+#: app/services/audit.py:33
 msgid "turned on two-step verification"
 msgstr "hat die Bestätigung in zwei Schritten eingeschaltet"
 
-#: app/services/audit.py:32
+#: app/services/audit.py:34
 msgid "turned off two-step verification"
 msgstr "hat die Bestätigung in zwei Schritten ausgeschaltet"
 
-#: app/services/audit.py:33
+#: app/services/audit.py:35
 msgid "synced Telegram ID with Overseerr"
 msgstr "hat die Telegram-ID mit Overseerr abgeglichen"
 
-#: app/services/audit.py:34
+#: app/services/audit.py:36
 msgid "assigned a plan"
 msgstr "hat einen Tarif zugewiesen"
 
-#: app/services/audit.py:35
+#: app/services/audit.py:37
 msgid "changed the plan"
 msgstr "hat den Tarif geändert"
 
-#: app/services/audit.py:36
+#: app/services/audit.py:38
 msgid "created a renewal"
 msgstr "hat eine Verlängerung angelegt"
 
-#: app/services/audit.py:37
+#: app/services/audit.py:39
 msgid "extended the trial"
 msgstr "hat den Testzeitraum verlängert"
 
-#: app/services/audit.py:38
+#: app/services/audit.py:40
 msgid "confirmed a payment / renewal"
 msgstr "hat eine Zahlung / Verlängerung bestätigt"
 
-#: app/services/audit.py:39
+#: app/services/audit.py:41
 msgid "requested a renewal"
 msgstr "hat eine Verlängerung angefragt"
 
-#: app/services/audit.py:40
+#: app/services/audit.py:42
 msgid "deleted a renewal request"
 msgstr "hat eine Verlängerungsanfrage gelöscht"
 
-#: app/services/audit.py:41
+#: app/services/audit.py:43
 msgid "suspended access"
 msgstr "hat den Zugang gesperrt"
 
-#: app/services/audit.py:42
+#: app/services/audit.py:44
 msgid "reactivated access"
 msgstr "hat den Zugang wieder freigegeben"
 
-#: app/services/audit.py:43
+#: app/services/audit.py:45
 msgid "removed from Plex"
 msgstr "hat von Plex entfernt"
 
-#: app/services/audit.py:44
+#: app/services/audit.py:46
 msgid "noted that they won't renew"
 msgstr "hat vermerkt, dass nicht verlängert wird"
 
-#: app/services/audit.py:45
+#: app/services/audit.py:47
 msgid "noted that they may renew after all"
 msgstr "hat vermerkt, dass doch verlängert werden könnte"
 
-#: app/services/audit.py:46
+#: app/services/audit.py:48
 msgid "changed shared libraries"
 msgstr "hat die freigegebenen Bibliotheken geändert"
 
-#: app/services/audit.py:47
+#: app/services/audit.py:49
 msgid "gave a library until a date"
 msgstr "hat eine Bibliothek befristet freigegeben"
 
-#: app/services/audit.py:48
+#: app/services/audit.py:50
 msgid "ended a temporary library"
 msgstr "hat eine befristete Bibliothek beendet"
 
-#: app/services/audit.py:49
+#: app/services/audit.py:51
 msgid "changed grace days"
 msgstr "hat die Kulanztage geändert"
 
-#: app/services/audit.py:50
+#: app/services/audit.py:52
 msgid "assigned a manager"
 msgstr "hat einen Manager zugewiesen"
 
-#: app/services/audit.py:51
+#: app/services/audit.py:53
 msgid "changed the role"
 msgstr "hat die Rolle geändert"
 
-#: app/services/audit.py:52
+#: app/services/audit.py:54
 msgid "deleted a user"
 msgstr "hat einen Benutzer gelöscht"
 
-#: app/services/audit.py:53
+#: app/services/audit.py:55
 msgid "created an invite"
 msgstr "hat eine Einladung erstellt"
 
-#: app/services/audit.py:54
+#: app/services/audit.py:56
 msgid "withdrew an invite"
 msgstr "hat eine Einladung zurückgezogen"
 
-#: app/services/audit.py:55
+#: app/services/audit.py:57
 msgid "resent an invite email"
 msgstr "hat eine Einladungs-E-Mail erneut gesendet"
 
-#: app/services/audit.py:56
+#: app/services/audit.py:58
 msgid "extended an invite"
 msgstr "hat eine Einladung verlängert"
 
-#: app/services/audit.py:57
+#: app/services/audit.py:59
 msgid "invite expired"
 msgstr "Einladung abgelaufen"
 
-#: app/services/audit.py:58
+#: app/services/audit.py:60
 msgid "imported users from Plex"
 msgstr "hat Benutzer aus Plex importiert"
 
-#: app/services/audit.py:59
+#: app/services/audit.py:61
 msgid "created a plan"
 msgstr "hat einen Tarif erstellt"
 
-#: app/services/audit.py:60
+#: app/services/audit.py:62
 msgid "edited a plan"
 msgstr "hat einen Tarif bearbeitet"
 
-#: app/services/audit.py:61
+#: app/services/audit.py:63
 msgid "deleted a plan"
 msgstr "hat einen Tarif gelöscht"
 
-#: app/services/audit.py:62
+#: app/services/audit.py:64
 msgid "sent a broadcast"
 msgstr "hat eine Mitteilung gesendet"
 
-#: app/services/audit.py:63
+#: app/services/audit.py:65
 msgid "updated SMTP settings"
 msgstr "hat die SMTP-Einstellungen geändert"
 
-#: app/services/audit.py:64
+#: app/services/audit.py:66
 msgid "updated Telegram settings"
 msgstr "hat die Telegram-Einstellungen geändert"
 
-#: app/services/audit.py:65
+#: app/services/audit.py:67
 msgid "updated Overseerr settings"
 msgstr "hat die Overseerr-Einstellungen geändert"
 
-#: app/services/audit.py:66
+#: app/services/audit.py:68
 msgid "updated the public address"
 msgstr "hat die öffentliche Adresse geändert"
 
-#: app/services/audit.py:67
+#: app/services/audit.py:69
 msgid "updated the reminder schedule"
 msgstr "hat den Erinnerungsplan geändert"
 
-#: app/services/audit.py:68
+#: app/services/audit.py:70
 msgid "updated the manager digest window"
 msgstr "hat den Zeitraum der Manager-Übersicht geändert"
 
-#: app/services/audit.py:69
+#: app/services/audit.py:71
 msgid "changed a background job's run interval"
 msgstr "hat das Intervall einer automatischen Aufgabe geändert"
 
-#: app/services/audit.py:70
+#: app/services/audit.py:72
 msgid "ran a background job manually"
 msgstr "hat eine automatische Aufgabe manuell gestartet"
 
-#: app/services/audit.py:71
+#: app/services/audit.py:73
 msgid "restored a database backup"
 msgstr "hat ein Datenbank-Backup wiederhergestellt"
 
-#: app/services/audit.py:72
+#: app/services/audit.py:74
 msgid "downloaded a database backup"
 msgstr "hat ein Datenbank-Backup heruntergeladen"
 
-#: app/services/audit.py:73
+#: app/services/audit.py:75
 msgid "updated the notification retention window"
 msgstr "hat die Aufbewahrungsdauer der Benachrichtigungen geändert"
 
-#: app/services/audit.py:74
+#: app/services/audit.py:76
 msgid "changed the name or logo"
 msgstr "hat Name oder Logo geändert"
 
-#: app/services/audit.py:75
+#: app/services/audit.py:77
 msgid "changed the color theme"
 msgstr "hat das Farbschema geändert"
 
-#: app/services/audit.py:76
+#: app/services/audit.py:78
 msgid "edited a notification template"
 msgstr "hat eine Benachrichtigungsvorlage bearbeitet"
 
-#: app/services/audit.py:77
+#: app/services/audit.py:79
 msgid "rotated the encryption key"
 msgstr "hat den Verschlüsselungsschlüssel gewechselt"
 
-#: app/services/audit.py:78
+#: app/services/audit.py:80
 msgid "renamed a user"
 msgstr "hat einen Benutzer umbenannt"
 
-#: app/services/audit.py:79
+#: app/services/audit.py:81
 msgid "added a note"
 msgstr "hat eine Notiz hinzugefügt"
 
-#: app/services/audit.py:80
+#: app/services/audit.py:82
 msgid "deleted a note"
 msgstr "hat eine Notiz gelöscht"
 
-#: app/services/audit.py:81
+#: app/services/audit.py:83
 msgid "added a label"
 msgstr "hat ein Label hinzugefügt"
 
-#: app/services/audit.py:82
+#: app/services/audit.py:84
 msgid "removed a label"
 msgstr "hat ein Label entfernt"
 
-#: app/services/audit.py:83
+#: app/services/audit.py:85
 msgid "connected Plex"
 msgstr "hat Plex verbunden"
 
-#: app/services/audit.py:84
+#: app/services/audit.py:86
 msgid "selected the Plex server"
 msgstr "hat den Plex-Server ausgewählt"
 
-#: app/services/audit.py:85
+#: app/services/audit.py:87
 msgid "disconnected Plex"
 msgstr "hat Plex getrennt"
 
-#: app/services/audit.py:86
+#: app/services/audit.py:88
 msgid "set the default libraries"
 msgstr "hat die Standardbibliotheken festgelegt"
 
-#: app/services/audit.py:87
+#: app/services/audit.py:89
 msgid "re-applied the shared libraries on Plex"
 msgstr "hat die freigegebenen Bibliotheken erneut auf Plex angewendet"
 
-#: app/services/audit.py:88
+#: app/services/audit.py:90
 msgid "changed the expiry date"
 msgstr "hat das Ablaufdatum geändert"
 
-#: app/services/audit.py:89
+#: app/services/audit.py:91
 msgid "changed the currency"
 msgstr "hat die Währung geändert"
 
-#: app/services/audit.py:90
+#: app/services/audit.py:92
 msgid "changed the visibility of the local sign-in"
 msgstr "hat die Sichtbarkeit der lokalen Anmeldung geändert"
 
-#: app/services/audit.py:122
+#: app/services/audit.py:124
 #, python-format
 msgid "sent %(n)s message(s)"
 msgstr "%(n)s Nachricht(en) gesendet"
 
-#: app/services/audit.py:130
+#: app/services/audit.py:132
 #, python-format
 msgid "+%(n)s days"
 msgstr "+%(n)s Tage"
 
-#: app/services/audit.py:152
+#: app/services/audit.py:154
 #, python-format
 msgid "%(job)s: daily at %(h)s:00"
 msgstr "%(job)s: täglich um %(h)s:00"
 
-#: app/services/audit.py:155
+#: app/services/audit.py:157
 #, python-format
 msgid "%(job)s: every %(h)sh"
 msgstr "%(job)s: alle %(h)s Std."
 
-#: app/services/audit.py:161
+#: app/services/audit.py:163
 #, python-format
 msgid "created %(c)s, skipped %(s)s"
 msgstr "%(c)s erstellt, %(s)s übersprungen"
 
-#: app/services/audit.py:165
+#: app/services/audit.py:167
 #, python-format
 msgid "activated %(a)s"
 msgstr "%(a)s aktiviert"
 
-#: app/services/audit.py:283 app/templates/audit.html:94
+#: app/services/audit.py:227
+msgid "Today"
+msgstr "Heute"
+
+#: app/services/audit.py:227
+msgid "Yesterday"
+msgstr "Gestern"
+
+#: app/services/audit.py:315 app/templates/audit.html:97
 msgid "system"
 msgstr "System"
 
-#: app/services/audit.py:308 app/services/audit.py:321
-#: app/services/audit.py:322 app/services/audit.py:323
-#: app/services/audit.py:324
+#: app/services/audit.py:341 app/services/audit.py:354
+#: app/services/audit.py:355 app/services/audit.py:356
+#: app/services/audit.py:357
 msgid "expiry reminder"
 msgstr "Ablauferinnerung"
 
-#: app/services/audit.py:309 app/services/audit.py:325
-#: app/services/audit.py:326
+#: app/services/audit.py:342 app/services/audit.py:358
+#: app/services/audit.py:359
 msgid "overdue notice"
 msgstr "Hinweis auf abgelaufenes Abo"
 
-#: app/services/audit.py:310
+#: app/services/audit.py:343
 msgid "welcome"
 msgstr "Willkommen"
 
-#: app/services/audit.py:311
+#: app/services/audit.py:344
 msgid "manager digest"
 msgstr "Manager-Übersicht"
 
-#: app/services/audit.py:312
+#: app/services/audit.py:345
 msgid "manager collect"
 msgstr "Kassieren (Manager)"
 
-#: app/services/audit.py:313
-msgid "lapsed trial: remove from server"
-msgstr "abgelaufener Testzugang: vom Server entfernen"
+#: app/services/audit.py:346
+msgid "not renewed: remove from the server"
+msgstr "nicht verlängert: vom Server entfernen"
 
-#: app/services/audit.py:314
+#: app/services/audit.py:347
 msgid "renewal request"
 msgstr "Verlängerungsanfrage"
 
-#: app/services/audit.py:315
+#: app/services/audit.py:348
 msgid "payment confirmation"
 msgstr "Zahlungsbestätigung"
 
-#: app/services/audit.py:316
+#: app/services/audit.py:349
 msgid "temporary library given"
 msgstr "befristete Bibliothek freigegeben"
 
-#: app/services/audit.py:317
+#: app/services/audit.py:350
 msgid "temporary library about to end"
 msgstr "befristete Bibliothek endet bald"
 
-#: app/services/audit.py:318
+#: app/services/audit.py:351
 msgid "broadcast"
 msgstr "Mitteilung"
 
-#: app/services/audit.py:319
+#: app/services/audit.py:352
 msgid "invite"
 msgstr "Einladung"
 
-#: app/services/audit.py:320
+#: app/services/audit.py:353
 msgid "background job problem"
 msgstr "Problem bei einer automatischen Aufgabe"
 
-#: app/services/audit.py:390
+#: app/services/audit.py:423
 msgid "invite no longer pending"
 msgstr "Einladung nicht mehr ausstehend"
 
@@ -1074,7 +1086,7 @@ msgstr "Verlängerung wartet auf Zahlung"
 msgid "No manager"
 msgstr "Kein Manager"
 
-#: app/services/history.py:90 app/templates/subscriptions/detail.html:173
+#: app/services/history.py:90 app/templates/subscriptions/detail.html:179
 #, python-format
 msgid "Grace: %(n)d days"
 msgstr "Kulanz: %(n)d Tage"
@@ -1188,13 +1200,13 @@ msgid "1 day"
 msgstr "1 Tag"
 
 #: app/services/notifications.py:211
-#: app/templates/subscriptions/detail.html:155
+#: app/templates/subscriptions/detail.html:161
 #, python-format
 msgid "%(n)d days"
 msgstr "%(n)d Tage"
 
-#: app/services/notifications.py:680
-#: app/templates/subscriptions/detail.html:153 app/templates/users/_ui.html:73
+#: app/services/notifications.py:698
+#: app/templates/subscriptions/detail.html:159 app/templates/users/_ui.html:73
 #: app/templates/users/list.html:165
 msgid "Unlimited"
 msgstr "Unbegrenzt"
@@ -1276,7 +1288,7 @@ msgstr ""
 "Vom System gesendete Benachrichtigungen (neueste zuerst). Fehlgeschlagene"
 " sind gekennzeichnet."
 
-#: app/templates/audit.html:24 app/templates/audit.html:57
+#: app/templates/audit.html:24 app/templates/audit.html:59
 #: app/templates/settings/email.html:36
 msgid "Recipient"
 msgstr "Empfänger"
@@ -1285,7 +1297,7 @@ msgstr "Empfänger"
 msgid "All recipients"
 msgstr "Alle Empfänger"
 
-#: app/templates/audit.html:30 app/templates/audit.html:58
+#: app/templates/audit.html:30 app/templates/audit.html:60
 #: app/templates/plans.html:29 app/templates/plans.html:86
 #: app/templates/plans.html:100
 msgid "Type"
@@ -1295,8 +1307,8 @@ msgstr "Typ"
 msgid "All types"
 msgstr "Alle Typen"
 
-#: app/templates/audit.html:36 app/templates/audit.html:62
-#: app/templates/invites/list.html:157 app/templates/invites/list.html:165
+#: app/templates/audit.html:36 app/templates/audit.html:64
+#: app/templates/invites/list.html:158 app/templates/invites/list.html:166
 msgid "Outcome"
 msgstr "Ergebnis"
 
@@ -1304,103 +1316,108 @@ msgstr "Ergebnis"
 msgid "All outcomes"
 msgstr "Alle Ergebnisse"
 
-#: app/templates/audit.html:38 app/templates/audit.html:62
-#: app/templates/invites/list.html:116 app/templates/invites/list.html:124
-#: app/templates/invites/list.html:157 app/templates/invites/list.html:164
+#: app/templates/audit.html:38 app/templates/audit.html:64
+#: app/templates/invites/list.html:117 app/templates/invites/list.html:125
+#: app/templates/invites/list.html:158 app/templates/invites/list.html:165
 msgid "Sent"
 msgstr "Gesendet"
 
-#: app/templates/audit.html:39 app/templates/audit.html:50
-#: app/templates/audit.html:62 app/templates/settings/jobs.html:23
+#: app/templates/audit.html:39 app/templates/audit.html:53
+#: app/templates/audit.html:64 app/templates/settings/jobs.html:23
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: app/templates/audit.html:59
+#: app/templates/audit.html:61
 msgid "Channel"
 msgstr "Kanal"
 
-#: app/templates/audit.html:61 app/templates/audit.html:126
+#: app/templates/audit.html:63 app/templates/audit.html:132
 msgid "When"
 msgstr "Wann"
 
-#: app/templates/audit.html:63
+#: app/templates/audit.html:65
 msgid "Error"
 msgstr "Fehler"
 
-#: app/templates/audit.html:67 app/templates/subscriptions/detail.html:9
+#: app/templates/audit.html:69 app/templates/subscriptions/detail.html:9
 msgid "View content"
 msgstr "Inhalt ansehen"
 
-#: app/templates/audit.html:77
+#: app/templates/audit.html:80
 msgid "No notifications recorded yet."
 msgstr "Noch keine Benachrichtigungen vorhanden."
 
-#: app/templates/audit.html:86
+#: app/templates/audit.html:89
 msgid "Recent actions performed in the system (newest first)."
 msgstr "Letzte Aktionen im System (neueste zuerst)."
 
-#: app/templates/audit.html:92
+#: app/templates/audit.html:95
 msgid "Person"
 msgstr "Person"
 
-#: app/templates/audit.html:93
+#: app/templates/audit.html:96
 msgid "All people"
 msgstr "Alle Personen"
 
-#: app/templates/audit.html:99 app/templates/audit.html:125
+#: app/templates/audit.html:102 app/templates/audit.html:131
 msgid "Action"
 msgstr "Aktion"
 
-#: app/templates/audit.html:100
+#: app/templates/audit.html:103
 msgid "All actions"
 msgstr "Alle Aktionen"
 
-#: app/templates/audit.html:105
+#: app/templates/audit.html:108
 msgid "From"
 msgstr "Von"
 
-#: app/templates/audit.html:107
+#: app/templates/audit.html:110
 msgid "To"
 msgstr "Bis"
 
-#: app/templates/audit.html:109
+#: app/templates/audit.html:112
 msgid "Apply"
 msgstr "Anwenden"
 
-#: app/templates/audit.html:110 app/templates/reports.html:30
+#: app/templates/audit.html:113 app/templates/reports.html:30
 #: app/templates/users/list.html:187
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: app/templates/audit.html:127
+#: app/templates/audit.html:128
+#, python-format
+msgid "%(n)d times"
+msgstr "%(n)d-mal"
+
+#: app/templates/audit.html:133
 msgid "Target"
 msgstr "Objekt"
 
-#: app/templates/audit.html:129
+#: app/templates/audit.html:135
 msgid "Details"
 msgstr "Details"
 
-#: app/templates/audit.html:134
+#: app/templates/audit.html:140
 msgid "No extra details recorded."
 msgstr "Keine weiteren Details vorhanden."
 
-#: app/templates/audit.html:143
+#: app/templates/audit.html:150
 msgid "No activity matches these filters."
 msgstr "Keine Aktivität passt zu diesen Filtern."
 
-#: app/templates/audit.html:143
+#: app/templates/audit.html:150
 msgid "No activity recorded yet."
 msgstr "Noch keine Aktivität vorhanden."
 
-#: app/templates/audit.html:149
+#: app/templates/audit.html:156
 msgid "Pages"
 msgstr "Seiten"
 
-#: app/templates/audit.html:150
+#: app/templates/audit.html:157
 msgid "Back to the newest"
 msgstr "Zurück zu den neuesten"
 
-#: app/templates/audit.html:151
+#: app/templates/audit.html:158
 msgid "Older"
 msgstr "Ältere"
 
@@ -1446,7 +1463,7 @@ msgid "Expand menu"
 msgstr "Menü ausklappen"
 
 #: app/templates/base.html:136 app/templates/profile.html:25
-#: app/templates/subscriptions/detail.html:180
+#: app/templates/subscriptions/detail.html:186
 msgid "Sections"
 msgstr "Bereiche"
 
@@ -1456,8 +1473,8 @@ msgstr "Sprache"
 
 #: app/templates/base.html:177 app/templates/profile.html:15
 #: app/templates/settings/plex.html:4
-#: app/templates/subscriptions/detail.html:516
-#: app/templates/subscriptions/detail.html:519
+#: app/templates/subscriptions/detail.html:523
+#: app/templates/subscriptions/detail.html:526
 msgid "Account"
 msgstr "Konto"
 
@@ -1769,8 +1786,8 @@ msgstr "alle, wenn du nichts auswählst"
 
 #: app/templates/broadcast.html:112 app/templates/index.html:135
 #: app/templates/index.html:142 app/templates/reports.html:193
-#: app/templates/reports.html:205 app/templates/subscriptions/detail.html:346
-#: app/templates/subscriptions/detail.html:359
+#: app/templates/reports.html:205 app/templates/subscriptions/detail.html:353
+#: app/templates/subscriptions/detail.html:366
 #: app/templates/users/list.html:132 app/templates/users/list.html:204
 msgid "Status"
 msgstr "Status"
@@ -1780,8 +1797,8 @@ msgid "Labels"
 msgstr "Labels"
 
 #: app/templates/broadcast.html:131 app/templates/invites/list.html:47
-#: app/templates/invites/list.html:116 app/templates/invites/list.html:124
-#: app/templates/subscriptions/detail.html:532
+#: app/templates/invites/list.html:117 app/templates/invites/list.html:125
+#: app/templates/subscriptions/detail.html:539
 #: app/templates/users/list.html:133 app/templates/users/list.html:182
 msgid "Role"
 msgstr "Rolle"
@@ -1907,8 +1924,8 @@ msgstr "Anfrage abbrechen"
 msgid "Request renewal"
 msgstr "Verlängerung anfragen"
 
-#: app/templates/index.html:108 app/templates/subscriptions/detail.html:283
-#: app/templates/subscriptions/detail.html:304
+#: app/templates/index.html:108 app/templates/subscriptions/detail.html:290
+#: app/templates/subscriptions/detail.html:311
 msgid "Periods to renew"
 msgstr "Zeiträume für die Verlängerung"
 
@@ -1939,14 +1956,14 @@ msgid "Payment history"
 msgstr "Zahlungsverlauf"
 
 #: app/templates/index.html:134 app/templates/index.html:140
-#: app/templates/subscriptions/detail.html:343
-#: app/templates/subscriptions/detail.html:356
+#: app/templates/subscriptions/detail.html:350
+#: app/templates/subscriptions/detail.html:363
 msgid "Created"
 msgstr "Erstellt"
 
 #: app/templates/index.html:135 app/templates/index.html:144
-#: app/templates/subscriptions/detail.html:349
-#: app/templates/subscriptions/detail.html:362
+#: app/templates/subscriptions/detail.html:356
+#: app/templates/subscriptions/detail.html:369
 msgid "Causale"
 msgstr "Verwendungszweck"
 
@@ -2013,9 +2030,9 @@ msgid "Select all"
 msgstr "Alle auswählen"
 
 #: app/templates/index.html:258 app/templates/reports.html:207
-#: app/templates/requests.html:48 app/templates/subscriptions/detail.html:106
-#: app/templates/subscriptions/detail.html:135
-#: app/templates/subscriptions/detail.html:137 app/templates/users/_ui.html:83
+#: app/templates/requests.html:48 app/templates/subscriptions/detail.html:112
+#: app/templates/subscriptions/detail.html:141
+#: app/templates/subscriptions/detail.html:143 app/templates/users/_ui.html:83
 msgid "Won't renew"
 msgstr "Verlängert nicht"
 
@@ -2074,7 +2091,7 @@ msgid "Left as they were (users: %(n)d)."
 msgstr "Unverändert gelassen (Benutzer: %(n)d)."
 
 #: app/templates/libraries.html:15 app/templates/libraries.html:73
-#: app/templates/subscriptions/detail.html:66
+#: app/templates/subscriptions/detail.html:72
 msgid "At least one library must stay. To take them all away, suspend the access."
 msgstr ""
 "Mindestens eine Bibliothek muss bleiben. Um alle zu entziehen, sperre den"
@@ -2105,7 +2122,7 @@ msgid "All plans"
 msgstr "Alle Tarife"
 
 #: app/templates/libraries.html:30 app/templates/libraries.html:55
-#: app/templates/subscriptions/detail.html:152 app/templates/users/_ui.html:41
+#: app/templates/subscriptions/detail.html:158 app/templates/users/_ui.html:41
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 #: app/templates/users/list.html:328
 msgid "No plan"
@@ -2179,11 +2196,11 @@ msgstr "Gegeben: {g} · entzogen: {t}"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: app/templates/libraries.html:76 app/templates/plans.html:150
+#: app/templates/libraries.html:76 app/templates/plans.html:151
 #: app/templates/profile.html:55 app/templates/profile.html:146
 #: app/templates/settings/jobs.html:52 app/templates/settings/jobs.html:60
 #: app/templates/settings_templates.html:63
-#: app/templates/subscriptions/detail.html:526
+#: app/templates/subscriptions/detail.html:533
 #: app/templates/users/list.html:399 app/templates/users/list.html:439
 msgid "Save"
 msgstr "Speichern"
@@ -2290,11 +2307,11 @@ msgstr "Tarif erstellen"
 msgid "Existing plans"
 msgstr "Vorhandene Tarife"
 
-#: app/templates/plans.html:87 app/templates/plans.html:115
+#: app/templates/plans.html:87 app/templates/plans.html:116
 msgid "Months"
 msgstr "Monate"
 
-#: app/templates/plans.html:87 app/templates/plans.html:120
+#: app/templates/plans.html:87 app/templates/plans.html:121
 msgid "Days"
 msgstr "Tage"
 
@@ -2302,28 +2319,28 @@ msgstr "Tage"
 msgid "In end-of-trial messages"
 msgstr "In Nachrichten zum Testende"
 
-#: app/templates/plans.html:128
+#: app/templates/plans.html:129
 msgid "libraries"
 msgstr "Bibliotheken"
 
-#: app/templates/plans.html:128
+#: app/templates/plans.html:129
 msgid "No libraries"
 msgstr "Keine Bibliotheken"
 
-#: app/templates/plans.html:154
+#: app/templates/plans.html:155
 msgid "Delete this plan?"
 msgstr "Diesen Tarif löschen?"
 
-#: app/templates/plans.html:157 app/templates/requests.html:100
+#: app/templates/plans.html:158 app/templates/requests.html:100
 #: app/templates/users/list.html:286
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/templates/plans.html:160
+#: app/templates/plans.html:161
 msgid "in use"
 msgstr "in Verwendung"
 
-#: app/templates/plans.html:164
+#: app/templates/plans.html:166
 msgid "More fields"
 msgstr "Weitere Felder"
 
@@ -2343,10 +2360,10 @@ msgstr "Gespeichert."
 msgid "Your details"
 msgstr "Deine Daten"
 
-#: app/templates/invites/list.html:40 app/templates/invites/list.html:116
-#: app/templates/invites/list.html:123 app/templates/invites/list.html:157
-#: app/templates/invites/list.html:163 app/templates/profile.html:37
-#: app/templates/subscriptions/detail.html:522
+#: app/templates/invites/list.html:40 app/templates/invites/list.html:117
+#: app/templates/invites/list.html:124 app/templates/invites/list.html:158
+#: app/templates/invites/list.html:164 app/templates/profile.html:37
+#: app/templates/subscriptions/detail.html:529
 msgid "Real name"
 msgstr "Echter Name"
 
@@ -2387,10 +2404,10 @@ msgstr ""
 msgid "You're using the installed app."
 msgstr "Du verwendest die installierte App."
 
-#: app/templates/invites/list.html:35 app/templates/invites/list.html:116
-#: app/templates/invites/list.html:123 app/templates/invites/list.html:157
-#: app/templates/invites/list.html:163 app/templates/profile.html:81
-#: app/templates/subscriptions/detail.html:560
+#: app/templates/invites/list.html:35 app/templates/invites/list.html:117
+#: app/templates/invites/list.html:124 app/templates/invites/list.html:158
+#: app/templates/invites/list.html:164 app/templates/profile.html:81
+#: app/templates/subscriptions/detail.html:567
 #: app/templates/users/list.html:259
 msgid "Email"
 msgstr "E-Mail"
@@ -2897,7 +2914,7 @@ msgstr "Seit %(d)d T. überfällig"
 msgid "%(d)dd left"
 msgstr "noch %(d)d T."
 
-#: app/templates/requests.html:46 app/templates/subscriptions/detail.html:104
+#: app/templates/requests.html:46 app/templates/subscriptions/detail.html:110
 #, python-format
 msgid ""
 "%(name)s won't renew? No more reminders and nothing to collect; access "
@@ -2927,7 +2944,7 @@ msgstr "Notiz"
 msgid "Validate"
 msgstr "Prüfen"
 
-#: app/templates/requests.html:94 app/templates/subscriptions/detail.html:366
+#: app/templates/requests.html:94 app/templates/subscriptions/detail.html:373
 msgid "Transaction text"
 msgstr "Text der Überweisung"
 
@@ -3289,7 +3306,7 @@ msgstr ""
 "Einstellungen → Benachrichtigungen ein."
 
 #: app/templates/invites/list.html:57 app/templates/invites/list.html:67
-#: app/templates/subscriptions/detail.html:546
+#: app/templates/subscriptions/detail.html:553
 #: app/templates/users/list.html:174 app/templates/users/list.html:179
 #: app/templates/users/list.html:435
 msgid "— none —"
@@ -3299,19 +3316,25 @@ msgstr "— keiner —"
 msgid "Trial days (Trial plan only, max 30)"
 msgstr "Testtage (nur Testtarif, max. 30)"
 
-#: app/templates/invites/list.html:79
+#: app/templates/invites/list.html:75
+#: app/templates/subscriptions/detail.html:268
+#, python-format
+msgid "If empty: the days set on the Trial plan, or %(n)d."
+msgstr "Wenn leer: die im Testtarif festgelegten Tage, sonst %(n)d."
+
+#: app/templates/invites/list.html:80
 msgid "Libraries to share (default if none checked)"
 msgstr "Freizugebende Bibliotheken (Standard, wenn keine ausgewählt ist)"
 
-#: app/templates/invites/list.html:93
+#: app/templates/invites/list.html:94
 msgid "Send Plex invite"
 msgstr "Plex-Einladung senden"
 
-#: app/templates/invites/list.html:101
+#: app/templates/invites/list.html:102
 msgid "Pending invites"
 msgstr "Ausstehende Einladungen"
 
-#: app/templates/invites/list.html:105
+#: app/templates/invites/list.html:106
 msgid ""
 "Check Plex now for invites that have already been accepted, instead of "
 "waiting for the scheduled job."
@@ -3319,37 +3342,37 @@ msgstr ""
 "Jetzt bei Plex prüfen, ob Einladungen bereits angenommen wurden, statt "
 "auf die geplante Aufgabe zu warten."
 
-#: app/templates/invites/list.html:107
+#: app/templates/invites/list.html:108
 msgid "Check now"
 msgstr "Jetzt prüfen"
 
-#: app/templates/invites/list.html:116 app/templates/invites/list.html:125
+#: app/templates/invites/list.html:117 app/templates/invites/list.html:126
 msgid "Expires"
 msgstr "Läuft ab"
 
-#: app/templates/invites/list.html:131
+#: app/templates/invites/list.html:132
 msgid "Send the invite email again. The Plex share is left as it is."
 msgstr "Die Einladungs-E-Mail erneut senden. Die Plex-Freigabe bleibt unverändert."
 
-#: app/templates/invites/list.html:133
+#: app/templates/invites/list.html:134
 msgid "Resend email"
 msgstr "E-Mail erneut senden"
 
-#: app/templates/invites/list.html:137
+#: app/templates/invites/list.html:138
 msgid "Withdraw this pending invite? It will be cancelled on Plex too."
 msgstr ""
 "Diese ausstehende Einladung zurückziehen? Sie wird auch auf Plex "
 "storniert."
 
-#: app/templates/invites/list.html:140
+#: app/templates/invites/list.html:141
 msgid "Withdraw"
 msgstr "Zurückziehen"
 
-#: app/templates/invites/list.html:152
+#: app/templates/invites/list.html:153
 msgid "Invite history"
 msgstr "Einladungsverlauf"
 
-#: app/templates/invites/list.html:165
+#: app/templates/invites/list.html:166
 msgid "Accepted"
 msgstr "Angenommen"
 
@@ -3960,7 +3983,7 @@ msgid "Subscription"
 msgstr "Abo"
 
 #: app/templates/subscriptions/detail.html:26
-#: app/templates/subscriptions/detail.html:502
+#: app/templates/subscriptions/detail.html:509
 #: app/templates/users/list.html:158
 msgid "Access"
 msgstr "Zugang"
@@ -3991,54 +4014,61 @@ msgstr ""
 msgid "Plex could not be reached: not removed. Try again later."
 msgstr "Plex nicht erreichbar: nicht entfernt. Versuche es später erneut."
 
-#: app/templates/subscriptions/detail.html:76
+#: app/templates/subscriptions/detail.html:66
+msgid "Plex could not be reached: access not restored. Try again later."
+msgstr ""
+"Plex war nicht erreichbar: Zugang nicht wieder freigeschaltet. Versuche "
+"es später erneut."
+
+#: app/templates/subscriptions/detail.html:82
 msgid "Edit name"
 msgstr "Namen bearbeiten"
 
-#: app/templates/subscriptions/detail.html:83
+#: app/templates/subscriptions/detail.html:89
 #, python-format
 msgid "Member since %(d)s"
 msgstr "Mitglied seit %(d)s"
 
-#: app/templates/subscriptions/detail.html:89
+#: app/templates/subscriptions/detail.html:95
 msgid "Remove label"
 msgstr "Label entfernen"
 
-#: app/templates/subscriptions/detail.html:93
+#: app/templates/subscriptions/detail.html:99
 msgid "Add a label"
 msgstr "Label hinzufügen"
 
-#: app/templates/subscriptions/detail.html:94 app/templates/users/list.html:391
+#: app/templates/subscriptions/detail.html:100
+#: app/templates/users/list.html:391
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: app/templates/subscriptions/detail.html:110
+#: app/templates/subscriptions/detail.html:116
 #: app/templates/users/list.html:418
 msgid "Send reminder"
 msgstr "Erinnerung senden"
 
-#: app/templates/subscriptions/detail.html:117
+#: app/templates/subscriptions/detail.html:123
 msgid "Reactivate access"
 msgstr "Zugang wieder freigeben"
 
-#: app/templates/subscriptions/detail.html:122
+#: app/templates/subscriptions/detail.html:128
 msgid "Suspend access"
 msgstr "Zugang sperren"
 
-#: app/templates/subscriptions/detail.html:128
-#: app/templates/subscriptions/detail.html:281
+#: app/templates/subscriptions/detail.html:134
+#: app/templates/subscriptions/detail.html:288
 msgid "Renew"
 msgstr "Verlängern"
 
-#: app/templates/subscriptions/detail.html:138
+#: app/templates/subscriptions/detail.html:144
 msgid "Already removed from the Plex server."
 msgstr "Bereits vom Plex-Server entfernt."
 
-#: app/templates/subscriptions/detail.html:139
+#: app/templates/subscriptions/detail.html:145
 msgid "On the home page, among the people to remove from the server."
 msgstr "Auf der Startseite bei den vom Server zu entfernenden Personen."
 
-#: app/templates/subscriptions/detail.html:140
+#: app/templates/subscriptions/detail.html:146
 #, python-format
 msgid ""
 "Access stays until %(d)s, without reminders. Then the person is on the "
@@ -4047,80 +4077,80 @@ msgstr ""
 "Der Zugang bleibt bis %(d)s, ohne Erinnerungen. Danach steht die Person "
 "auf der Startseite bei den zu entfernenden."
 
-#: app/templates/subscriptions/detail.html:143
+#: app/templates/subscriptions/detail.html:149
 msgid "Changed their mind"
 msgstr "Hat es sich anders überlegt"
 
-#: app/templates/subscriptions/detail.html:149 app/templates/users/list.html:37
+#: app/templates/subscriptions/detail.html:155 app/templates/users/list.html:37
 msgid "Summary"
 msgstr "Zusammenfassung"
 
-#: app/templates/subscriptions/detail.html:151
+#: app/templates/subscriptions/detail.html:157
 msgid "Expires in"
 msgstr "Läuft ab in"
 
-#: app/templates/subscriptions/detail.html:161
-#: app/templates/subscriptions/detail.html:199
+#: app/templates/subscriptions/detail.html:167
+#: app/templates/subscriptions/detail.html:205
 msgid "No active subscription."
 msgstr "Kein aktives Abo."
 
-#: app/templates/subscriptions/detail.html:167
+#: app/templates/subscriptions/detail.html:173
 msgid "shared on Plex"
 msgstr "auf Plex freigegeben"
 
-#: app/templates/subscriptions/detail.html:190
+#: app/templates/subscriptions/detail.html:196
 msgid "Current subscription"
 msgstr "Aktuelles Abo"
 
-#: app/templates/subscriptions/detail.html:207
+#: app/templates/subscriptions/detail.html:213
 msgid "Notes"
 msgstr "Notizen"
 
-#: app/templates/subscriptions/detail.html:208
+#: app/templates/subscriptions/detail.html:214
 msgid "Only the people who manage this user can see them."
 msgstr "Nur wer diesen Benutzer verwaltet, sieht sie."
 
-#: app/templates/subscriptions/detail.html:211
+#: app/templates/subscriptions/detail.html:217
 msgid "New note"
 msgstr "Neue Notiz"
 
-#: app/templates/subscriptions/detail.html:211
+#: app/templates/subscriptions/detail.html:217
 msgid "Write a note…"
 msgstr "Notiz schreiben…"
 
-#: app/templates/subscriptions/detail.html:212
+#: app/templates/subscriptions/detail.html:218
 msgid "Add note"
 msgstr "Notiz hinzufügen"
 
-#: app/templates/subscriptions/detail.html:224
+#: app/templates/subscriptions/detail.html:230
 msgid "Delete this note?"
 msgstr "Diese Notiz löschen?"
 
-#: app/templates/subscriptions/detail.html:225
+#: app/templates/subscriptions/detail.html:231
 msgid "Delete note"
 msgstr "Notiz löschen"
 
-#: app/templates/subscriptions/detail.html:236
+#: app/templates/subscriptions/detail.html:242
 msgid "Recent activity"
 msgstr "Letzte Aktivität"
 
-#: app/templates/subscriptions/detail.html:237
+#: app/templates/subscriptions/detail.html:243
 msgid "See all"
 msgstr "Alle ansehen"
 
-#: app/templates/subscriptions/detail.html:248
+#: app/templates/subscriptions/detail.html:254
 msgid "Change / assign plan"
 msgstr "Tarif ändern / zuweisen"
 
-#: app/templates/subscriptions/detail.html:260
+#: app/templates/subscriptions/detail.html:266
 msgid "Trial days (only for Trial plan, max 30)"
 msgstr "Testtage (nur Testtarif, max. 30)"
 
-#: app/templates/subscriptions/detail.html:263
+#: app/templates/subscriptions/detail.html:270
 msgid "Periods (paid plans — pay several up-front)"
 msgstr "Zeiträume (bezahlte Tarife — mehrere im Voraus)"
 
-#: app/templates/subscriptions/detail.html:265
+#: app/templates/subscriptions/detail.html:272
 msgid ""
 "Each period = one plan duration. E.g. a monthly plan with 5 = 5 months. "
 "Ignored for Trial/F&F."
@@ -4128,11 +4158,11 @@ msgstr ""
 "Jeder Zeitraum = eine Tariflaufzeit. Beispiel: Monatstarif mit 5 = 5 "
 "Monate. Gilt nicht für Trial/F&F."
 
-#: app/templates/subscriptions/detail.html:269
+#: app/templates/subscriptions/detail.html:276
 msgid "Start date (optional — for already-paying users)"
 msgstr "Startdatum (optional — für Benutzer, die schon zahlen)"
 
-#: app/templates/subscriptions/detail.html:271
+#: app/templates/subscriptions/detail.html:278
 msgid ""
 "Back-date the subscription start; expiry is computed from it. For first "
 "assignment or when moving from Trial/F&F to a paid plan."
@@ -4141,32 +4171,32 @@ msgstr ""
 " die erste Zuweisung oder den Wechsel von Trial/F&F zu einem bezahlten "
 "Tarif."
 
-#: app/templates/subscriptions/detail.html:274
+#: app/templates/subscriptions/detail.html:281
 msgid "Apply plan"
 msgstr "Tarif anwenden"
 
-#: app/templates/subscriptions/detail.html:286
+#: app/templates/subscriptions/detail.html:293
 msgid "Create renewal (pending)"
 msgstr "Verlängerung anlegen (ausstehend)"
 
-#: app/templates/subscriptions/detail.html:287
+#: app/templates/subscriptions/detail.html:294
 #, python-format
 msgid "Each period = one plan duration; amount = periods × %(p)s."
 msgstr "Jeder Zeitraum = eine Tariflaufzeit; Betrag = Zeiträume × %(p)s."
 
-#: app/templates/subscriptions/detail.html:294
+#: app/templates/subscriptions/detail.html:301
 msgid "Renew trial"
 msgstr "Testzugang verlängern"
 
-#: app/templates/subscriptions/detail.html:297
+#: app/templates/subscriptions/detail.html:304
 msgid "Paid plan"
 msgstr "Bezahlter Tarif"
 
-#: app/templates/subscriptions/detail.html:307
+#: app/templates/subscriptions/detail.html:314
 msgid "Switch plan and create renewal (pending)"
 msgstr "Tarif wechseln und Verlängerung anlegen (ausstehend)"
 
-#: app/templates/subscriptions/detail.html:308
+#: app/templates/subscriptions/detail.html:315
 msgid ""
 "Paid time starts when you mark the renewal as paid; access is restored "
 "then."
@@ -4174,34 +4204,34 @@ msgstr ""
 "Die bezahlte Zeit beginnt, wenn du die Verlängerung als bezahlt "
 "markierst; dann ist auch der Zugang wieder da."
 
-#: app/templates/subscriptions/detail.html:313
+#: app/templates/subscriptions/detail.html:320
 #, python-format
 msgid "Extend trial by (days, max %(n)d)"
 msgstr "Test verlängern um (Tage, max. %(n)d)"
 
-#: app/templates/subscriptions/detail.html:316
+#: app/templates/subscriptions/detail.html:323
 msgid "Extend trial"
 msgstr "Test verlängern"
 
-#: app/templates/subscriptions/detail.html:317
+#: app/templates/subscriptions/detail.html:324
 msgid "Counted from today if the trial has already expired. Access is restored."
 msgstr ""
 "Zählt ab heute, wenn der Test schon abgelaufen ist. Der Zugang wird "
 "wiederhergestellt."
 
-#: app/templates/subscriptions/detail.html:325
+#: app/templates/subscriptions/detail.html:332
 msgid "Expiry date (manual override)"
 msgstr "Ablaufdatum (manuell festlegen)"
 
-#: app/templates/subscriptions/detail.html:327
+#: app/templates/subscriptions/detail.html:334
 msgid "Expiry date"
 msgstr "Ablaufdatum"
 
-#: app/templates/subscriptions/detail.html:330
+#: app/templates/subscriptions/detail.html:337
 msgid "Save expiry"
 msgstr "Ablauf speichern"
 
-#: app/templates/subscriptions/detail.html:331
+#: app/templates/subscriptions/detail.html:338
 msgid ""
 "Force the expiry date for corrections. Access cut/restore still follows "
 "the Suspend/Reactivate buttons and the daily job."
@@ -4209,54 +4239,54 @@ msgstr ""
 "Legt das Ablaufdatum für Korrekturen fest. Sperren und Freigeben laufen "
 "weiterhin über die Schaltflächen und die tägliche Aufgabe."
 
-#: app/templates/subscriptions/detail.html:338
+#: app/templates/subscriptions/detail.html:345
 msgid "Renewals"
 msgstr "Verlängerungen"
 
-#: app/templates/subscriptions/detail.html:347
-#: app/templates/subscriptions/detail.html:360
+#: app/templates/subscriptions/detail.html:354
+#: app/templates/subscriptions/detail.html:367
 msgid "Due"
 msgstr "Fällig"
 
-#: app/templates/subscriptions/detail.html:368
+#: app/templates/subscriptions/detail.html:375
 msgid "Mark paid"
 msgstr "Als bezahlt markieren"
 
-#: app/templates/subscriptions/detail.html:385
-#: app/templates/subscriptions/detail.html:387
+#: app/templates/subscriptions/detail.html:392
+#: app/templates/subscriptions/detail.html:394
 msgid "Plex access"
 msgstr "Plex-Zugang"
 
-#: app/templates/subscriptions/detail.html:392
+#: app/templates/subscriptions/detail.html:399
 msgid "Remove this user from Plex entirely?"
 msgstr "Diesen Benutzer vollständig von Plex entfernen?"
 
-#: app/templates/subscriptions/detail.html:394
+#: app/templates/subscriptions/detail.html:401
 msgid "Remove from Plex"
 msgstr "Von Plex entfernen"
 
-#: app/templates/subscriptions/detail.html:399
+#: app/templates/subscriptions/detail.html:406
 msgid "Grace days after expiry (max 15)"
 msgstr "Kulanztage nach dem Ablauf (max. 15)"
 
-#: app/templates/subscriptions/detail.html:402
+#: app/templates/subscriptions/detail.html:409
 msgid "Save grace"
 msgstr "Kulanz speichern"
 
-#: app/templates/subscriptions/detail.html:408
-#: app/templates/subscriptions/detail.html:411
+#: app/templates/subscriptions/detail.html:415
+#: app/templates/subscriptions/detail.html:418
 msgid "Shared libraries (override)"
 msgstr "Freigegebene Bibliotheken (individuell)"
 
-#: app/templates/subscriptions/detail.html:421
+#: app/templates/subscriptions/detail.html:428
 msgid "Save libraries"
 msgstr "Bibliotheken speichern"
 
-#: app/templates/subscriptions/detail.html:426
+#: app/templates/subscriptions/detail.html:433
 msgid "Temporary access"
 msgstr "Befristeter Zugang"
 
-#: app/templates/subscriptions/detail.html:427
+#: app/templates/subscriptions/detail.html:434
 msgid ""
 "Extra libraries up to a date, on top of the ones above. They are taken "
 "away on their own, and the person is told 3 days before."
@@ -4265,7 +4295,7 @@ msgstr ""
 " werden automatisch entzogen, und die Person wird 3 Tage vorher "
 "informiert."
 
-#: app/templates/subscriptions/detail.html:429
+#: app/templates/subscriptions/detail.html:436
 msgid ""
 "Not given: choose at least one library they don't have yet and a day from"
 " today on."
@@ -4273,88 +4303,88 @@ msgstr ""
 "Nicht freigegeben: Wähle mindestens eine Bibliothek, die die Person noch "
 "nicht hat, und einen Tag ab heute."
 
-#: app/templates/subscriptions/detail.html:436
+#: app/templates/subscriptions/detail.html:443
 #, python-format
 msgid "until %(date)s included"
 msgstr "bis einschließlich %(date)s"
 
-#: app/templates/subscriptions/detail.html:438
+#: app/templates/subscriptions/detail.html:445
 msgid "End now"
 msgstr "Jetzt beenden"
 
-#: app/templates/subscriptions/detail.html:448
+#: app/templates/subscriptions/detail.html:455
 msgid "Libraries to give until a date"
 msgstr "Befristet freizugebende Bibliotheken"
 
-#: app/templates/subscriptions/detail.html:458
+#: app/templates/subscriptions/detail.html:465
 msgid "Last day"
 msgstr "Letzter Tag"
 
-#: app/templates/subscriptions/detail.html:461
+#: app/templates/subscriptions/detail.html:468
 msgid "Give until that day"
 msgstr "Bis zu diesem Tag freigeben"
 
-#: app/templates/subscriptions/detail.html:466
+#: app/templates/subscriptions/detail.html:473
 msgid "Tell them now, with the last day"
 msgstr "Person jetzt informieren, mit dem letzten Tag"
 
-#: app/templates/subscriptions/detail.html:469
+#: app/templates/subscriptions/detail.html:476
 msgid "To move the end of one already given, tick it again with the new day."
 msgstr ""
 "Um das Ende einer bereits freigegebenen zu verschieben, wähle sie mit dem"
 " neuen Tag erneut aus."
 
-#: app/templates/subscriptions/detail.html:472
+#: app/templates/subscriptions/detail.html:479
 msgid "They already have every library."
 msgstr "Diese Person hat bereits alle Bibliotheken."
 
-#: app/templates/subscriptions/detail.html:481
+#: app/templates/subscriptions/detail.html:488
 msgid "Customer since"
 msgstr "Kunde seit"
 
-#: app/templates/subscriptions/detail.html:485
+#: app/templates/subscriptions/detail.html:492
 msgid "Total paid"
 msgstr "Insgesamt bezahlt"
 
-#: app/templates/subscriptions/detail.html:487
+#: app/templates/subscriptions/detail.html:494
 #, python-format
 msgid "Payments: %(n)d"
 msgstr "Zahlungen: %(n)d"
 
-#: app/templates/subscriptions/detail.html:490
+#: app/templates/subscriptions/detail.html:497
 msgid "Last payment"
 msgstr "Letzte Zahlung"
 
-#: app/templates/subscriptions/detail.html:495
+#: app/templates/subscriptions/detail.html:502
 msgid "Last message"
 msgstr "Letzte Nachricht"
 
-#: app/templates/subscriptions/detail.html:501 app/templates/users/list.html:97
+#: app/templates/subscriptions/detail.html:508 app/templates/users/list.html:97
 msgid "Show"
 msgstr "Anzeigen"
 
-#: app/templates/subscriptions/detail.html:502 app/templates/users/list.html:98
+#: app/templates/subscriptions/detail.html:509 app/templates/users/list.html:98
 #: app/templates/users/list.html:346
 msgid "All"
 msgstr "Alle"
 
-#: app/templates/subscriptions/detail.html:502
+#: app/templates/subscriptions/detail.html:509
 msgid "Payments"
 msgstr "Zahlungen"
 
-#: app/templates/subscriptions/detail.html:502
+#: app/templates/subscriptions/detail.html:509
 msgid "Messages"
 msgstr "Nachrichten"
 
-#: app/templates/subscriptions/detail.html:507
+#: app/templates/subscriptions/detail.html:514
 msgid "Nothing here yet."
 msgstr "Hier ist noch nichts."
 
-#: app/templates/subscriptions/detail.html:508
+#: app/templates/subscriptions/detail.html:515
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
-#: app/templates/subscriptions/detail.html:509
+#: app/templates/subscriptions/detail.html:516
 msgid ""
 "Messages are kept for as long as set in Settings, the rest from the "
 "beginning."
@@ -4362,48 +4392,48 @@ msgstr ""
 "Nachrichten bleiben so lange wie in den Einstellungen festgelegt, alles "
 "andere von Anfang an."
 
-#: app/templates/subscriptions/detail.html:558
+#: app/templates/subscriptions/detail.html:565
 msgid "Notification channels"
 msgstr "Benachrichtigungskanäle"
 
-#: app/templates/subscriptions/detail.html:561
+#: app/templates/subscriptions/detail.html:568
 #: app/templates/users/list.html:262
 msgid "No email"
 msgstr "Keine E-Mail"
 
-#: app/templates/subscriptions/detail.html:562
-#: app/templates/subscriptions/detail.html:568
-#: app/templates/subscriptions/detail.html:574
+#: app/templates/subscriptions/detail.html:569
+#: app/templates/subscriptions/detail.html:575
+#: app/templates/subscriptions/detail.html:581
 msgid "On"
 msgstr "An"
 
-#: app/templates/subscriptions/detail.html:563
-#: app/templates/subscriptions/detail.html:569
-#: app/templates/subscriptions/detail.html:575 app/templates/users/_ui.html:39
+#: app/templates/subscriptions/detail.html:570
+#: app/templates/subscriptions/detail.html:576
+#: app/templates/subscriptions/detail.html:582 app/templates/users/_ui.html:39
 #: app/templates/users/list.html:159
 msgid "Off"
 msgstr "Aus"
 
-#: app/templates/subscriptions/detail.html:567
+#: app/templates/subscriptions/detail.html:574
 #: app/templates/users/list.html:266
 msgid "Telegram linked"
 msgstr "Telegram verknüpft"
 
-#: app/templates/subscriptions/detail.html:567
+#: app/templates/subscriptions/detail.html:574
 #: app/templates/users/list.html:269
 msgid "Telegram not linked"
 msgstr "Telegram nicht verknüpft"
 
-#: app/templates/subscriptions/detail.html:573
+#: app/templates/subscriptions/detail.html:580
 msgid "Browser or installed app"
 msgstr "Browser oder installierte App"
 
-#: app/templates/subscriptions/detail.html:582
+#: app/templates/subscriptions/detail.html:589
 #: app/templates/users/list.html:284
 msgid "Delete this user?"
 msgstr "Diesen Benutzer löschen?"
 
-#: app/templates/subscriptions/detail.html:585
+#: app/templates/subscriptions/detail.html:592
 msgid "Delete user"
 msgstr "Benutzer löschen"
 

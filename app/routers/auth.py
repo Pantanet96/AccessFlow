@@ -1,4 +1,5 @@
 """Login / logout routes: local credentials + Plex OAuth (PIN flow)."""
+import httpx
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlmodel import Session
@@ -220,11 +221,23 @@ def _plex_limited(request: Request) -> HTMLResponse | None:
     )
 
 
+def _plex_down(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "login.html",
+        {"error": _("Plex did not respond. Try again in a few minutes."),
+         "local_login_visible": runtime_config.local_login_visible()},
+        status_code=503,
+    )
+
+
 @router.get("/login/plex")
 def plex_start(request: Request):
     if (limited := _plex_limited(request)) is not None:
         return limited
-    pin = plex_oauth.create_pin()
+    try:
+        pin = plex_oauth.create_pin()
+    except httpx.HTTPError:
+        return _plex_down(request)
     forward = runtime_config.public_base_url() + "/login/plex/callback"
     url = plex_oauth.build_auth_url(pin["code"], forward)
     response = RedirectResponse(url, status_code=303)
@@ -241,7 +254,11 @@ def plex_callback(request: Request, session: Session = Depends(get_session)):
     if (limited := _plex_limited(request)) is not None:
         return limited
 
-    auth_token = plex_oauth.wait_for_pin(state["id"])
+    try:
+        auth_token = plex_oauth.wait_for_pin(state["id"])
+        account = plex_oauth.fetch_account(auth_token) if auth_token else None
+    except httpx.HTTPError:
+        return _plex_down(request)
 
     if not auth_token:
         return templates.TemplateResponse(
@@ -254,7 +271,6 @@ def plex_callback(request: Request, session: Session = Depends(get_session)):
             status_code=401,
         )
 
-    account = plex_oauth.fetch_account(auth_token)
     user = resolve_or_activate_user(session, account)
     if user is None:
         return templates.TemplateResponse(
