@@ -264,7 +264,7 @@ def test_subscription_detail_shows_account_panel_for_manager(client, db_session,
     assert f'action="/users/{target.id}/name"' in resp.text
     assert f'action="/users/{target.id}/role"' not in resp.text  # admin, non superadmin: niente select ruolo
     assert f'action="/users/{target.id}/manager"' in resp.text
-    assert f'action="/users/{target.id}/delete"' in resp.text
+    assert f'data-delete-user="{target.id}"' in resp.text
 
 
 def test_subscription_detail_hides_account_panel_for_self_view(client, db_session, login_as):
@@ -274,7 +274,7 @@ def test_subscription_detail_hides_account_panel_for_self_view(client, db_sessio
     assert resp.status_code == 200
     assert f'action="/users/{user.id}/name"' not in resp.text
     assert f'action="/users/{user.id}/manager"' not in resp.text
-    assert f'action="/users/{user.id}/delete"' not in resp.text
+    assert f'data-delete-user="{user.id}"' not in resp.text
 
 
 def test_subscription_detail_superadmin_sees_role_select(client, db_session, login_as):
@@ -295,7 +295,7 @@ def test_subscription_detail_no_delete_for_inactive_target(client, db_session, l
     login_as(client, admin.id)
     resp = client.get(f"/users/{target.id}/subscription")
     assert resp.status_code == 200
-    assert f'action="/users/{target.id}/delete"' not in resp.text
+    assert f'data-delete-user="{target.id}"' not in resp.text
 
 
 def _expired_sub(db_session, user, slug="bronze"):

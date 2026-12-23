@@ -250,6 +250,49 @@ def test_delete_user_redirects_to_next_on_success(client, db_session, login_as):
     assert resp.headers["location"] == "/users/999/subscription"
 
 
+def test_delete_can_take_them_off_plex_too(client, db_session, login_as, monkeypatch):
+    """Once deleted they are in no list: still on the server, nobody would notice."""
+    from app.services import plex_service
+    removed, down = [], []
+
+    def remove_friend(email):
+        if down:
+            raise RuntimeError("no Plex")
+        removed.append(email)
+
+    monkeypatch.setattr(plex_service, "remove_friend", remove_friend)
+    login_as(client, _mk(db_session, Role.admin, "AdminDelPlex").id)
+    people = {}
+    for name, email in (("Ann", "ann@example.com"), ("Bob", "bob@example.com"), ("Cid", None), ("Mod", "mod@example.com")):
+        people[name] = _mk(db_session, Role.moderator if name == "Mod" else Role.user, name)
+        people[name].plex_email = email
+        db_session.add(people[name])
+    db_session.commit()
+    _mk(db_session, Role.user, "Managed", manager_id=people["Mod"].id)
+
+    def delete(name, **data):
+        resp = client.post(f"/users/{people[name].id}/delete", data=data, follow_redirects=False)
+        db_session.expire_all()
+        return resp
+
+    page = client.get("/users").text
+    on_plex = [name for name in ("Ann", "Cid")
+               if "data-on-plex" in page.split(f'data-delete-user="{people[name].id}"')[1].split(">")[0]]
+    assert on_plex == ["Ann"] and page.count('name="remove_plex"') == 1
+
+    down.append(True)
+    resp = delete("Ann", remove_plex="1")
+    assert resp.status_code == 503 and people["Ann"].is_active and people["Ann"].plex_removed_at is None
+    down.clear()
+    # Somebody who still manages people stays, and on Plex too.
+    assert delete("Mod", remove_plex="1").status_code == 400 and removed == []
+    assert delete("Ann", remove_plex="1").status_code == 303
+    assert removed == ["ann@example.com"] and not people["Ann"].is_active and people["Ann"].plex_removed_at
+    assert delete("Bob").status_code == 303 and delete("Cid", remove_plex="1").status_code == 303
+    assert removed == ["ann@example.com"] and not people["Bob"].is_active and people["Bob"].plex_removed_at is None
+    assert not people["Cid"].is_active and people["Cid"].plex_removed_at is None
+
+
 def test_delete_orphan_error_ignores_next(client, db_session, login_as):
     # OrphanError renders the list directly (unchanged) — never a redirect,
     # so `next` must NOT apply here (deleting a manager routes you back to
@@ -487,7 +530,7 @@ def test_users_list_has_no_inline_edit_forms(client, db_session, login_as):
     assert 'name="real_name"' not in page
     # Delete moved into the row's "⋯" menu.
     menu = page.split(f'id="rowMenu-{target.id}"')[1].split("</details>")[0]
-    assert f'action="/users/{target.id}/delete"' in menu
+    assert f'data-delete-user="{target.id}"' in menu
 
 
 def test_users_list_rows_carry_state(client, db_session, login_as):

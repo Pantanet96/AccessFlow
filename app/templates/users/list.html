@@ -280,11 +280,9 @@
             <a href="/users/{{ u.id }}/subscription" class="row-menu__item">
               <span class="material-symbols-outlined text-base" aria-hidden="true">person</span>{{ _("Open") }}</a>
             {% if can_delete and u.id != current_user.id and u.is_active and RANK[u.role.value] < RANK[current_user.role.value] %}
-            <form method="post" action="/users/{{ u.id }}/delete" class="m-0"
-                  onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
-              <button type="submit" class="row-menu__item row-menu__item--danger">
-                <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete") }}</button>
-            </form>
+            <button type="button" class="row-menu__item row-menu__item--danger" data-delete-user="{{ u.id }}"
+                    data-name="{{ u.real_name }}"{% if u.on_plex %} data-on-plex{% endif %}>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete") }}</button>
             {% endif %}
           </div>
         </details>
@@ -820,4 +818,5 @@
   apply();
 })();
 </script>
+{% if can_delete %}{% include "_delete_user.html" %}{% endif %}
 {% endblock %}
