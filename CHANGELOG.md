@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.5] - 2026-12-23
+
+### Security
+
+- The automatic description of the site's internal addresses (`/docs`, `/redoc`, `/openapi.json`) is no longer public. It listed the addresses to anyone who could reach the site; it showed no data and gave no access.
+
 ## [1.9.4] - 2026-12-23
 
 ### Changed
