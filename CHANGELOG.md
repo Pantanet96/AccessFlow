@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.8] - 2026-12-23
+
 ### Changed
 
 - Amounts are written the way each language does, on the pages and in the messages: "5,00 €" instead of "5.00 €", except in English.
