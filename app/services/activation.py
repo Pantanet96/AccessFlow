@@ -1,4 +1,6 @@
 """Provision a subscription when an invited user is activated via Plex login."""
+import json
+
 from sqlmodel import Session
 
 from app.models import AppUser, Invite, Plan
@@ -6,12 +8,16 @@ from app.services import subscriptions as sub_svc
 
 
 def on_user_activated(session: Session, user: AppUser, invite: Invite) -> None:
-    # Carry the invite's chosen libraries onto the user (null = global default).
-    if invite.libraries:
+    from app.services import access_service
+
+    plan = session.get(Plan, invite.plan_id) if invite.plan_id else None
+    # Carry the invite's chosen libraries onto the user. The plan's own (or the
+    # global default) mean no list of theirs: they follow it when it changes.
+    chosen = json.loads(invite.libraries) if invite.libraries else []
+    if chosen and set(chosen) != set(access_service.libraries_of_plan(plan)):
         user.shared_libraries = invite.libraries
         session.add(user)
         session.commit()
-    plan = session.get(Plan, invite.plan_id) if invite.plan_id else None
     if plan is not None:
         sub = sub_svc.create_subscription(
             session, user, plan, trial_days=invite.trial_days
@@ -38,6 +44,4 @@ def on_user_activated(session: Session, user: AppUser, invite: Invite) -> None:
             )
     # Grant Overseerr access reflecting the plan (trial = view-only). Runs even
     # without a plan so any newly activated user can sign in to Overseerr.
-    from app.services import access_service
-
     access_service.grant_overseerr(session, user)

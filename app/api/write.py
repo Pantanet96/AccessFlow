@@ -11,7 +11,6 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, func, select
 
-from app import runtime_config
 from app.api import schemas as s
 from app.api.errors import ApiError, not_found
 from app.api.once import Writer, dangerous, once, writer
@@ -20,7 +19,7 @@ from app.models import (
     AppUser, Invite, InviteStatus, Plan, Renewal, RenewalStatus, Role, Subscription, TempLibrary,
     UserNote, local_date, local_noon, utcnow,
 )
-from app.services import actions, invites, job_runs, labels, notifications, plex_service, push, temp_access
+from app.services import access_service, actions, invites, job_runs, labels, notifications, plex_service, push, temp_access
 from app.services import broadcast as broadcast_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -470,7 +469,7 @@ class InviteBody(Body):
     plan_id: Annotated[int, Field(**_ID)] | None = Field(
         None, description="A paid plan is recorded as paid when they accept")
     trial_days: int | None = Field(None, ge=1, le=sub_svc.TRIAL_MAX_DAYS)
-    libraries: Titles | None = Field(None, description="The default ones if missing")
+    libraries: Titles | None = Field(None, description="If missing: the plan's, or the default ones")
 
 
 def _invited(session: Session, row: Invite, sent: bool) -> s.InviteDone:
@@ -508,7 +507,7 @@ def send_invite(body: InviteBody, w: W) -> s.InviteDone:
         plan = _plan(session, body.plan_id) if body.plan_id else None
         if body.trial_days is not None and not (plan and plan.is_trial):
             raise ApiError(422, "invalid_request", "trial_days: the plan is not a trial")
-        titles = _known(body.libraries) if body.libraries else runtime_config.plex_default_sections()
+        titles = _known(body.libraries) if body.libraries else access_service.libraries_of_plan(plan)
         try:
             row = actions.invite(
                 session, w.owner, email=body.email, real_name=body.name, manager_id=body.manager_id,

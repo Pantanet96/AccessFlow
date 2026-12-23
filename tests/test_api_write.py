@@ -436,6 +436,27 @@ def test_invites(client, db_session, keys, plex, told):
     assert _error(_send(client, keys["rw"], "DELETE", one)) == (404, "not_found")
 
 
+def test_an_invite_gives_the_libraries_of_the_plan(client, db_session, keys, plex, told):
+    """An invite with a plan of two libraries gave all of them."""
+    plan = db_session.exec(select(Plan).where(Plan.slug == "bronze")).one()
+    plan.libraries, plan.active = '["Movies"]', True
+    db_session.add(plan)
+    settings_store.set_value(db_session, "plex_default_sections", '["Movies", "Series"]')
+
+    def given(email, **body):
+        assert _send(client, keys["rw"], "POST", "/invites", {"email": email, "name": "N", **body}).status_code == 200
+        return db_session.exec(select(Invite.libraries).where(Invite.email == email)).one()
+
+    assert given("a@example.com", plan_id=plan.id) == '["Movies"]'
+    assert given("b@example.com") == '["Movies", "Series"]'
+    assert given("c@example.com", plan_id=plan.id, libraries=["Series"]) == '["Series"]'
+
+    # Once in, those of the plan stay the plan's: they follow it when it changes.
+    from app.services.invite_activation import activate_pending_invite
+    own = [activate_pending_invite(db_session, {"email": f"{x}@example.com"}).shared_libraries for x in "abc"]
+    assert own == [None, None, '["Series"]']
+
+
 def test_an_invite_plex_refuses_leaves_nothing(client, db_session, keys, plex, told):
     plex.down = True
     resp = _send(client, keys["rw"], "POST", "/invites", {"email": "a@example.com", "name": "A"}, idem="k")
