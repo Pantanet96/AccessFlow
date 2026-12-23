@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-23
+
+> **Back up the database before updating** (Settings → System → Database backups, or copy `app.db` with the container stopped). This version changes the database at startup (migration `9f1a3b527da4`), and 1.9.2 or older does not start on an updated database. To go back, restore a backup made before the update: [how to](https://github.com/Pantanet96/AccessFlow/blob/main/docs/GUIDE.md#going-back-to-an-older-version). Anything recorded after that backup is lost.
+
 ### Added
 
 - **Won't renew**, on the user page and in Collect: for someone who told you they are leaving. Access stays until the expiry date, reminders stop, and a renewal waiting for payment is cancelled. It can be undone at any time.
