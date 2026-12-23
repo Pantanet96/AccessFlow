@@ -111,10 +111,19 @@ def test_calls_follow_the_rules_of_the_api(client, db_session, keys, plex, told,
     assert _tool(client, keys["rw"], "delete_user", user_id=ann.id)[1].startswith("not_allowed")
     first = _tool(client, keys["rw"], "record_payment", **pay)
     assert first[0] is False and _tool(client, keys["rw"], "record_payment", **pay) == first
+    # The second time it's told that nothing was done: it can't see the header.
+    def said(**arguments):
+        result = _old(client, keys["rw"], "tools/call", {"name": "record_payment", "arguments": arguments})
+        return [c["text"] for c in result.json()["result"]["content"][1:]]
+    assert said(**pay) == [mcp._REPEATED]
     db_session.expire_all()
     assert db_session.exec(select(func.count(Renewal.id))).one() == 1 and len(told) == 1
     entry = db_session.exec(select(AuditLog).where(AuditLog.action == "pay_renewal")).one()
     assert entry.actor_id == boss.id and json.loads(entry.detail)["api_key"] == "key rw"
+
+    assert said(**{**pay, "idempotency_key": "PayPal 2"}) == []  # another payment
+    db_session.expire_all()
+    assert db_session.exec(select(func.count(Renewal.id))).one() == 2
 
     label = _tool(client, keys["rw"], "add_label", user_id=ann.id, label="Città / x")[1]
     assert label["labels"] == ["Città / x"]

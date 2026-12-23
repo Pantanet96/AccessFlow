@@ -75,6 +75,7 @@ curl -X POST -H "Authorization: Bearer af_rw_..." -H "Idempotency-Key: 1AB23456"
 
 - Sent again, even with another key, it gives the first answer back (with the header
   `Idempotent-Replay: true`) and does nothing. It is remembered for 30 days.
+- A different payment needs a different value, even with the same amount on the same day.
 - After an error that did nothing, the same value can be used again.
 - With a different request it is refused (`idempotency_key_reused`).
 - `outcome_unknown`: the first request is still running, or was cut off by a restart. Look at the
@@ -92,7 +93,7 @@ All `GET`, under `/api/v1`. The full description, for tools that import OpenAPI,
 | `/me` | The key in use, version, time zone, currency | |
 | `/overview` | Where things stand, in one call | |
 | `/users` | People | `q`, `state` (repeatable), `role`, `label`, `plan_id`, `manager_id` (0 = none), `expires_within`, `limit`, `offset` |
-| `/users/{id}` | One person, with libraries, notes, renewals | |
+| `/users/{id}` | One person, with libraries, notes, renewals and which messages reach them | |
 | `/collect` | Who has to pay, most overdue first | `days`, `limit`, `offset` |
 | `/renewals/pending` | Renewals waiting for their payment | `limit`, `offset` |
 | `/removals` | Subscription over, still member of the Plex server. `access_suspended` = already without libraries | |
@@ -165,9 +166,10 @@ claude mcp add --transport http accessflow https://accessflow.example.com/api/v1
   --header "Authorization: Bearer af_ro_..."
 ```
 
-Claude (web, desktop, phone): Customize → Connectors → Add custom connector, with that address, no
-sign-in, and the request header `authorization` = `Bearer af_ro_...`. Claude connects from the internet, so
-the site must be reachable from outside, over https on port 443.
+Claude (web, desktop, phone): Customize → Connectors → Add custom connector, with that address, sign-in
+method "API key" and the key sent as `Authorization: Bearer`. (Where the page has "Request headers"
+instead: no sign-in, and the header `authorization` = `Bearer af_ro_...`.) Claude connects from the
+internet, so the site must be reachable from outside, over https on port 443.
 
 Others usually take a JSON like this:
 
@@ -182,6 +184,10 @@ Others usually take a JSON like this:
   }
 }
 ```
+
+Any assistant works if it can use an MCP server over HTTP and send it a key. Some accept only an OAuth
+sign-in, which AccessFlow doesn't have: in December 2026 that is the case of ChatGPT's website and of the
+Gemini app. Programs that can't use MCP can call the addresses above.
 
 ## Home Assistant
 

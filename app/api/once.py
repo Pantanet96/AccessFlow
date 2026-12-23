@@ -57,8 +57,9 @@ def writer(
     fingerprint: Annotated[str, Depends(_fingerprint)],
     idempotency_key: Annotated[str | None, Header(
         min_length=1, max_length=200,
-        description="A value of yours for this operation, e.g. the transaction id. Sending it "
-                    "again gives the first answer back and does nothing")] = None,
+        description="A value of yours for this one operation, e.g. the transaction id. Sending it "
+                    "again gives the first answer back and does nothing, so two different "
+                    "payments need two values, even with the same amount and day")] = None,
 ) -> Writer:
     return Writer(session, caller.owner, idempotency_key, fingerprint)
 

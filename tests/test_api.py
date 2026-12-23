@@ -9,10 +9,10 @@ from app import maintenance, runtime_config
 from app.auth import throttle
 from app.db import engine
 from app.models import (
-    ApiKey, AppUser, AuditLog, Invite, Label, Plan, Renewal, RenewalStatus, Role,
+    ApiKey, AppUser, AuditLog, Invite, Label, Plan, PushDevice, Renewal, RenewalStatus, Role,
     Subscription, UserLabel, UserNote, local_date, local_noon, utcnow,
 )
-from app.services import api_keys, plex_service, settings_store
+from app.services import api_keys, plex_service, push, settings_store
 
 API = "/api/v1"
 
@@ -370,3 +370,23 @@ def test_a_restore_does_not_bring_back_revoked_keys(client, db_session, boss):
     with Session(engine) as session:
         assert [k.name for k in session.exec(select(ApiKey)).all()] == ["kept"]
     assert runtime_config.api_enabled() is False
+
+
+def test_which_messages_reach_a_person(client, db_session, key):
+    """An assistant could only guess whether the receipt had arrived."""
+    person = _person(db_session, "Ann", plex_email="ann@example.com", notify_via_email=True, telegram_id="555",
+                     notify_via_telegram=True)
+
+    def ways():
+        return _get(client, key, f"/users/{person.id}").json()["reachable_by"]
+
+    assert ways() == []  # nothing is set up on the server
+    settings_store.set_value(db_session, "smtp_host", "mail.example.com")
+    settings_store.set_value(db_session, "telegram_bot_token", "1:x")
+    assert ways() == ["email", "telegram"]
+    db_session.add(PushDevice(user_id=person.id, endpoint="https://x", p256dh="", auth="",
+                              key_id=push._key_id(push.public_key(db_session))))
+    person.notify_via_email = False
+    db_session.add(person)
+    db_session.commit()
+    assert ways() == ["telegram", "push"]

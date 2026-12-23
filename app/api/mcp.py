@@ -135,6 +135,12 @@ def _allowed(api: FastAPI, key) -> list[dict]:
     return [t["tool"] for t in _tools(api).values() if t["access"] in may]
 
 
+_REPEATED = (
+    "Nothing was done now: this same request was already made with this idempotency_key, and above is "
+    "the answer it had then. Only if this is a different operation (e.g. a second payment of the same "
+    "amount), send it with another idempotency_key.")
+
+
 def _answer(text: str, error: bool = False) -> dict:
     return {"content": [{"type": "text", "text": text}], "isError": error}
 
@@ -173,7 +179,10 @@ async def _call(request: Request, entry: dict, given: dict) -> dict:
             return _answer("internal_error: see the server log. If it was a change, check whether "
                            "it was made before trying again", error=True)
     if resp.is_success:
-        return _answer(resp.text)
+        answer = _answer(resp.text)
+        if "Idempotent-Replay" in resp.headers:  # a model can't see the header
+            answer["content"].append({"type": "text", "text": _REPEATED})
+        return answer
     error = resp.json()["error"]
     return _answer(f"{error['code']}: {error['message']}", error=True)
 

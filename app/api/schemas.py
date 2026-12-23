@@ -1,7 +1,7 @@
 """What the API returns. Every field is chosen here: a column added to a table
 never comes out by itself (password hashes, invite links, tokens stay in)."""
 from datetime import date, datetime, timezone
-from typing import Annotated, Any, Generic, TypeVar
+from typing import Annotated, Any, Generic, Literal, TypeVar
 
 from pydantic import AfterValidator, BaseModel, Field
 
@@ -122,6 +122,8 @@ class UserDetail(User):
     libraries: list[str]
     temporary_libraries: list[TempLibrary]
     notes: list[Note]
+    reachable_by: list[Literal["email", "telegram", "push"]] = Field(
+        description="Where this person can get messages (receipts, reminders) now; empty = nothing reaches them")
     renewals: list[Renewal]
     currency: str | None
 
