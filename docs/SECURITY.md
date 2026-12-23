@@ -2,6 +2,12 @@
 
 Details behind the summary in the [README](../README.md#security).
 
+## Reporting a vulnerability
+
+Please don't open a public issue. Use [Report a vulnerability](https://github.com/Pantanet96/AccessFlow/security/advisories/new): only the maintainer sees it. Say which version you run, how to reproduce the problem and what somebody could do with it. Leave out real passwords, tokens and people's data.
+
+Fixes are made for the latest release only.
+
 ## Secrets
 
 - `APP_SECRET_KEY` is mandatory: random, ≥32 characters. The app refuses to start with a weak/default key.

@@ -19,9 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Payments: the list opens much faster with thousands of payments.
 
+## [1.9.6] - 2026-12-23
+
 ### Fixed
 
-- Payments: marking a renewal as paid from two windows at the same moment no longer extends the subscription twice.
+- Payments: confirming the same renewal from two windows at the same moment no longer extends the subscription twice.
 
 ## [1.9.5] - 2026-12-23
 

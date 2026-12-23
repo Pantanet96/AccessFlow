@@ -120,6 +120,26 @@ def test_renew_multiple_periods(db_session):
     assert sub.expiry_at.date() == (future + relativedelta(months=3)).date()
 
 
+def test_two_windows_paying_the_same_renewal_extend_once(db_session):
+    from sqlmodel import Session
+
+    from app.db import engine
+    from app.models import Renewal
+
+    sub = svc.create_subscription(db_session, _user(db_session), _plan(db_session, "bronze"))
+    renewal_id = svc.create_renewal(db_session, sub, actor_id=None, collected_by=None).id
+    expected = (sub.expiry_at + relativedelta(months=1)).date()
+    with Session(engine) as one, Session(engine) as two:
+        # Both requests read it while it still waits for the payment.
+        first, second = one.get(Renewal, renewal_id), two.get(Renewal, renewal_id)
+        svc.mark_renewal_paid(one, first, causale="window one")
+        with pytest.raises(ValueError):
+            svc.mark_renewal_paid(two, second, causale="window two")
+    db_session.expire_all()
+    assert sub.expiry_at.date() == expected
+    assert db_session.get(Renewal, renewal_id).causale == "window one"
+
+
 def test_mark_paid_requires_causale(db_session):
     u = _user(db_session)
     bronze = _plan(db_session, "bronze")
