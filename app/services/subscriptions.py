@@ -13,6 +13,7 @@ Rules:
 from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
+from sqlalchemy import update
 from sqlmodel import Session, select
 
 from app.models import (
@@ -325,10 +326,20 @@ def mark_renewal_paid(
     # Only a still-pending renewal may be paid. Without this, a re-POST (double
     # click, browser retry, deliberate replay) would extend expiry by another full
     # period with no new payment and could resurrect a cancelled subscription.
-    if renewal.status != RenewalStatus.pending:
+    # The database decides, not the copy read before: of two requests at the same
+    # moment both would find it pending, and only one can change it.
+    taken = session.execute(
+        update(Renewal).where(Renewal.id == renewal.id)
+        .where(Renewal.status == RenewalStatus.pending)
+        .values(status=RenewalStatus.paid)
+        .execution_options(synchronize_session=False)
+    )
+    if taken.rowcount != 1:
+        session.rollback()
         raise ValueError("renewal is not pending (already paid or cancelled)")
-
-    renewal.status = RenewalStatus.paid
+    # The other request may have moved the expiry since it was read.
+    session.expire_all()
+    renewal = session.get(Renewal, renewal.id)
     renewal.causale = causale.strip()
     renewal.paid_at = paid_at or utcnow()
     session.add(renewal)
