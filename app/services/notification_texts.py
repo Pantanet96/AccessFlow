@@ -64,12 +64,14 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_overdue", "telegram"): (
             "{% if days == 0 %}⏳ Bonjour {{ name|tg }}, votre *{{ plan_name|tg }}* expire "
-            "aujourd'hui\\. Renouvelez maintenant\\."
+            "aujourd'hui\\. Pour garder votre accès, écrivez à {{ contact_name|tg }}\\."
             "{% elif suspended %}🚫 Bonjour {{ name|tg }}, votre *{{ plan_name|tg }}* a "
-            "expiré et l'accès est suspendu\\. Renouvelez pour le rétablir\\."
+            "expiré et l'accès est suspendu\\. Pour le rétablir, "
+            "écrivez à {{ contact_name|tg }}\\."
             "{% else %}⚠️ Bonjour {{ name|tg }}, *{{ plan_name|tg }}* a expiré le "
-            "{{ expiry_date|tg }}\\. Tolérance : {{ grace_left }} j\\. "
-            "Renouvelez maintenant\\.{% endif %}"
+            "{{ expiry_date|tg }}\\. Il vous reste {{ grace_left }} "
+            "{{ 'jour' if grace_left == 1 else 'jours' }} avant la suspension\\. "
+            "Pour garder votre accès, écrivez à {{ contact_name|tg }}\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
             "À encaisser : {{ user_name }} — {{ plan_name }} expiré",
@@ -318,13 +320,15 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_overdue", "telegram"): (
             "{% if days == 0 %}⏳ Hallo {{ name|tg }}, dein *{{ plan_name|tg }}* läuft heute ab\\."
-            " Verlängere jetzt\\."
+            " Um den Zugang zu behalten, schreib {{ contact_name|tg }}\\."
             "{% elif suspended %}🚫 Hallo {{ name|tg }}, dein *{{ plan_name|tg }}* ist "
-            "abgelaufen und der Zugang ist gesperrt\\. Verlängere, um ihn wieder "
-            "freizuschalten\\."
+            "abgelaufen und der Zugang ist gesperrt\\. Um ihn wieder "
+            "freizuschalten, schreib {{ contact_name|tg }}\\."
             "{% else %}⚠️ Hallo {{ name|tg }}, *{{ plan_name|tg }}* ist am "
-            "{{ expiry_date|tg }} abgelaufen\\. Kulanz: {{ grace_left }} T\\. "
-            "Verlängere jetzt\\.{% endif %}"
+            "{{ expiry_date|tg }} abgelaufen\\. Dir "
+            "{{ 'bleibt' if grace_left == 1 else 'bleiben' }} noch {{ grace_left }} "
+            "{{ 'Tag' if grace_left == 1 else 'Tage' }} bis zur Sperrung\\. "
+            "Um den Zugang zu behalten, schreib {{ contact_name|tg }}\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
             "Kassieren: {{ user_name }} — {{ plan_name }} abgelaufen",
@@ -573,12 +577,15 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_overdue", "telegram"): (
             "{% if days == 0 %}⏳ Hola, {{ name|tg }}: tu *{{ plan_name|tg }}* vence hoy\\. "
-            "Renueva ahora\\."
+            "Para no perder el acceso, escribe a {{ contact_name|tg }}\\."
             "{% elif suspended %}🚫 Hola, {{ name|tg }}: tu *{{ plan_name|tg }}* ha caducado y "
-            "el acceso está suspendido\\. Renueva para recuperarlo\\."
+            "el acceso está suspendido\\. Para recuperarlo, "
+            "escribe a {{ contact_name|tg }}\\."
             "{% else %}⚠️ Hola, {{ name|tg }}: *{{ plan_name|tg }}* caducó el "
-            "{{ expiry_date|tg }}\\. Margen: {{ grace_left }} d\\. "
-            "Renueva ahora\\.{% endif %}"
+            "{{ expiry_date|tg }}\\. Te "
+            "{{ 'queda' if grace_left == 1 else 'quedan' }} {{ grace_left }} "
+            "{{ 'día' if grace_left == 1 else 'días' }} antes de la suspensión\\. "
+            "Para no perder el acceso, escribe a {{ contact_name|tg }}\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
             "Por cobrar: {{ user_name }} — {{ plan_name }} caducado",
@@ -828,12 +835,14 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ),
         ("user_overdue", "telegram"): (
             "{% if days == 0 %}⏳ Olá {{ name|tg }}, o seu *{{ plan_name|tg }}* expira hoje\\. "
-            "Renove agora\\."
+            "Para não perder o acesso, escreva a {{ contact_name|tg }}\\."
             "{% elif suspended %}🚫 Olá {{ name|tg }}, o seu *{{ plan_name|tg }}* expirou e o "
-            "acesso está suspenso\\. Renove para o recuperar\\."
+            "acesso está suspenso\\. Para o recuperar, "
+            "escreva a {{ contact_name|tg }}\\."
             "{% else %}⚠️ Olá {{ name|tg }}, *{{ plan_name|tg }}* expirou em "
-            "{{ expiry_date|tg }}\\. Tolerância: {{ grace_left }} d\\. "
-            "Renove agora\\.{% endif %}"
+            "{{ expiry_date|tg }}\\. Ainda tem {{ grace_left }} "
+            "{{ 'dia' if grace_left == 1 else 'dias' }} antes da suspensão\\. "
+            "Para não perder o acesso, escreva a {{ contact_name|tg }}\\.{% endif %}"
         ),
         ("manager_overdue", "email_subject"):
             "A cobrar: {{ user_name }} — {{ plan_name }} expirado",
