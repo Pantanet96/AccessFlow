@@ -11,7 +11,7 @@ from app.i18n import gettext as _
 from app.models import AppUser, Invite, InviteStatus, Role
 from app.permissions import Capability, outranks
 from app import runtime_config
-from app.services import actions, audit, notifications, plex_import, plex_service
+from app.services import access_service, actions, audit, notifications, plex_import, plex_service
 from app.services import invites as invites_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -50,7 +50,8 @@ def _render(request, viewer, session, error=None, message=None, status_code=200)
             "pending": pending,
             "history": history,
             "candidates": users_svc.manager_candidates(session),
-            "plans": sub_svc.list_plans(session),
+            "plans": (plans := sub_svc.list_plans(session)),
+            "plan_libraries": {p.slug: access_service.libraries_of_plan(p) for p in plans},
             "roles": _invitable_roles(viewer),
             "trial_default_days": sub_svc.TRIAL_DEFAULT_DAYS,
             "sections": plex_service.list_sections_safe(),
@@ -103,8 +104,8 @@ def create_invite(
         mid = None
     days = int(trial_days) if (plan and plan.is_trial and trial_days.isdigit()) else None
 
-    # Chosen libraries, else the global default.
-    titles = libraries or runtime_config.plex_default_sections()
+    # Chosen libraries, else the plan's or the global default.
+    titles = libraries or access_service.libraries_of_plan(plan)
 
     try:
         invite = actions.invite(

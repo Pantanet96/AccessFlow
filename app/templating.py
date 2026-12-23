@@ -37,7 +37,7 @@ def _theme_background() -> str:
 
 def _fmt_money(value: float) -> str:
     c = _currency()
-    n = f"{value:.2f}"
+    n = i18n.decimal(value, i18n.get_current_locale())
     sym, pos = c["symbol"], c["position"]
     if not sym:  # "no currency" option: bare number
         return n

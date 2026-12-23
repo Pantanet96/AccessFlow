@@ -62,7 +62,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-gap-md">
       <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
         {{ _("Plan") }}
-        <select name="plan_slug"
+        <select name="plan_slug" id="invitePlan"
                 class="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
           <option value="">{{ _("— none —") }}</option>
           {% for p in plans %}<option value="{{ p.slug }}">{{ p.name }} ({{ p.price_cents | euros }})</option>{% endfor %}
@@ -77,7 +77,7 @@
     </div>
     {% if sections %}
     <fieldset class="border border-outline-variant rounded-lg p-4">
-      <legend class="text-sm font-semibold text-on-surface-variant px-1">{{ _("Libraries to share (default if none checked)") }}</legend>
+      <legend class="text-sm font-semibold text-on-surface-variant px-1">{{ _("Libraries to share (if none is ticked: those of the plan, or the default ones)") }}</legend>
       <div class="flex flex-wrap gap-gap-sm mt-2">
         {% for s in sections %}
         <label class="inline-flex items-center gap-2 text-sm text-on-surface bg-surface-container-low border border-outline-variant rounded-full px-3 py-1.5 cursor-pointer hover:border-primary-container">
@@ -88,6 +88,17 @@
         {% endfor %}
       </div>
     </fieldset>
+    <script>
+    // Choosing a plan ticks its libraries; they can still be changed.
+    (function () {
+      const ofPlan = {{ plan_libraries | tojson }}, normal = {{ default_sections | tojson }};
+      const plan = document.getElementById('invitePlan');
+      plan.addEventListener('change', () => {
+        const libs = ofPlan[plan.value] || normal;
+        plan.form.querySelectorAll('[name="libraries"]').forEach(b => { b.checked = libs.includes(b.value); });
+      });
+    })();
+    </script>
     {% endif %}
     <button type="submit" class="btn-brand md:w-auto">
       <span class="material-symbols-outlined" aria-hidden="true">send</span>

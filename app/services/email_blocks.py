@@ -142,7 +142,7 @@ def facts(*pairs) -> str:
 MAX_ROWS = 60
 
 
-def rows(items, fmt_date=None, more_label=None) -> str:
+def rows(items, fmt_date=None, more_label=None, fmt_money=str) -> str:
     """The digest, one block per subscription.
 
     Two stacked lines per entry instead of one long one: at phone width a
@@ -154,8 +154,6 @@ def rows(items, fmt_date=None, more_label=None) -> str:
     repeated down a few hundred rows, that one declaration was most of the
     message.
     """
-    from app.services.notification_templates import _money  # lazy: cycle
-
     try:
         seq = list(items)
     except TypeError:
@@ -191,7 +189,7 @@ def rows(items, fmt_date=None, more_label=None) -> str:
             '<td align="right" class="af-strong" style="font-size:15px;'
             ' line-height:21px; mso-line-height-rule:exactly; font-weight:600;'
             ' white-space:nowrap; padding-left:10px; color:#1F1C16;">'
-            f'{_esc(_money(get("amount_eur", "")))}</td>'
+            f'{_esc(fmt_money(get("amount_eur", "")))}</td>'
             '</tr><tr>'
             f'<td colspan="2" class="{"af-late" if overdue else "af-dim"}"'
             ' style="font-size:13px; line-height:19px;'

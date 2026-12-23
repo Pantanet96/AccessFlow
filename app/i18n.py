@@ -92,6 +92,12 @@ def format_day(day, locale: str) -> str:
     return day.strftime(_DAY_FORMATS.get(locale, "%Y-%m-%d"))
 
 
+def decimal(value: float, locale: str) -> str:
+    """5.0 -> "5,00", or "5.00" in English."""
+    text = f"{value:.2f}"
+    return text if locale == "en" else text.replace(".", ",")
+
+
 def localize_iso(value, locale: str) -> str:
     """"2026-07-22" (or the month "2026-07") as people write it in `locale`.
     Anything else comes back unchanged, so it is safe on any text."""

@@ -51,7 +51,7 @@ def test_request_alerts_the_manager_on_both_channels(client, db_session, login_a
     assert [o[0] for o in outbox] == ["mgr@ex.com", "777"]
     email, telegram = outbox
     assert email[1] == "Payer ha chiesto il rinnovo"
-    assert "PayPal 12/06" in email[2] and "10.00" in email[2]
+    assert "PayPal 12/06" in email[2] and "10,00 €" in email[2]
     assert "per 2 periodi" in telegram[2]
 
 

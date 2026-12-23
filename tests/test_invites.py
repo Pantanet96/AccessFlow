@@ -352,3 +352,37 @@ def test_activation_trial_no_renewal_but_expiry(client, db_session, monkeypatch)
     assert not db_session.exec(
         select(Renewal).where(Renewal.subscription_id == sub.id)
     ).all()
+
+
+def test_an_invite_gives_the_libraries_of_the_plan(client, db_session, login_as, monkeypatch):
+    """The form ticked the default ones whatever the plan, and they stuck as the
+    person's own list."""
+    from app.services import settings_store
+    from app.services.invite_activation import activate_pending_invite
+
+    shared = {}
+    monkeypatch.setattr(plex_service, "invite_friend",
+                        lambda email, sections=None: shared.update({email: sections}))
+    monkeypatch.setattr(plex_service, "list_sections_safe",
+                        lambda: [{"key": t, "title": t} for t in ("Movies", "Series", "Kids")])
+    settings_store.set_value(db_session, "plex_default_sections", '["Movies", "Series"]')
+    plan = _plan(db_session, "bronze")
+    plan.libraries = '["Movies"]'
+    db_session.add(plan)
+    db_session.commit()
+    login_as(client, _mk(db_session, Role.admin, "LibAdmin").id)
+    page = client.get("/invites").text
+    assert '"bronze": ["Movies"]' in page and '"trial": ["Movies", "Series"]' in page
+
+    def invite(name, **data):
+        email = f"{name}@example.com"
+        client.post("/invites", data={"email": email, "real_name": name, **data}, follow_redirects=False)
+        db_session.expire_all()
+        user = activate_pending_invite(db_session, {"email": email})
+        return shared[email], user.shared_libraries
+
+    # The plan's (or the default ones) are nobody's own: they follow the plan.
+    assert invite("a", plan_slug="bronze") == (["Movies"], None)
+    assert invite("b", plan_slug="bronze", libraries=["Movies"]) == (["Movies"], None)
+    assert invite("c") == (["Movies", "Series"], None)
+    assert invite("d", plan_slug="bronze", libraries=["Movies", "Kids"]) == (["Movies", "Kids"], '["Movies", "Kids"]')

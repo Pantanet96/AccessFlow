@@ -38,7 +38,8 @@ def test_validate_catches_syntax_error():
 def test_render_manager_digest_lists_items(db_session):
     subj, html, text = nt.render_email(db_session, "manager_digest", "it", CTX)
     assert "Mario Rossi" in html and "Lucia Bianchi" in html  # iterates items
-    assert "55.00" in html                                    # total
+    assert "55,00 €" in html and "55.00" not in html          # total, as Italian writes it
+    assert "55.00 €" in nt.render_email(db_session, "manager_digest", "en", CTX)[1]
     tg = nt.render_telegram(db_session, "manager_digest", "en", CTX)
     assert "Mario Rossi" in tg and "Lucia Bianchi" in tg
 
