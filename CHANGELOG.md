@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Telegram messages for expired subscriptions say who to write to, by name, and how many days are left before access is suspended, like the emails.
+
 ## [1.9.9] - 2026-12-23
 
 ### Changed

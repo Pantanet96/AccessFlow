@@ -58,6 +58,7 @@ def test_messages_name_who_to_write_to(db_session, locale, type_, days):
     ctx = _ctx(db_session, u, days, trial="trial" in type_)
     _, html, text = nt.render_email(db_session, type_, locale, ctx)
     assert "Matteo" in html and "Matteo" in text
+    assert "Matteo" in nt.render_telegram(db_session, type_, locale, ctx)
 
 
 @pytest.mark.parametrize("locale", LOCALES)
@@ -77,10 +78,11 @@ def test_the_last_day_of_grace_is_singular(db_session, locale, type_):
     u = _user(db_session, "Anna", grace_days=2)
     ctx = _ctx(db_session, u, -2, trial="trial" in type_)
     assert ctx["grace_left"] == 1
-    _, _, text = nt.render_email(db_session, type_, locale, ctx)
-    assert ONE_DAY[locale] in text
-    assert ONE_DAY[locale] not in nt.render_email(
-        db_session, type_, locale, {**ctx, "grace_left": 2})[2]
+    two = {**ctx, "grace_left": 2}
+    assert ONE_DAY[locale] in nt.render_email(db_session, type_, locale, ctx)[2]
+    assert ONE_DAY[locale] not in nt.render_email(db_session, type_, locale, two)[2]
+    assert ONE_DAY[locale] in nt.render_telegram(db_session, type_, locale, ctx)
+    assert ONE_DAY[locale] not in nt.render_telegram(db_session, type_, locale, two)
 
 
 def test_a_name_is_escaped(db_session):

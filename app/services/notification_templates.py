@@ -439,17 +439,21 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
     ),
     ("user_overdue", "telegram"): _d(
         "{% if days == 0 %}⏳ Ciao {{ name|tg }}, il tuo *{{ plan_name|tg }}* scade oggi\\. "
-        "Rinnova ora\\."
+        "Per non perdere l'accesso, scrivi a {{ contact_name|tg }}\\."
         "{% elif suspended %}🚫 Ciao {{ name|tg }}, il tuo *{{ plan_name|tg }}* è "
-        "scaduto e l'accesso è sospeso\\. Rinnova per riattivare\\."
+        "scaduto e l'accesso è sospeso\\. Per riattivarlo, "
+        "scrivi a {{ contact_name|tg }}\\."
         "{% else %}⚠️ Ciao {{ name|tg }}, *{{ plan_name|tg }}* scaduto il "
-        "{{ expiry_date|tg }}\\. Tolleranza: {{ grace_left }}g\\. Rinnova ora\\.{% endif %}",
+        "{{ expiry_date|tg }}\\. Hai ancora {{ grace_left }} {{ 'giorno' if grace_left == 1 else 'giorni' }} "
+        "prima della sospensione\\. Per non perdere l'accesso, scrivi a {{ contact_name|tg }}\\.{% endif %}",
         "{% if days == 0 %}⏳ Hi {{ name|tg }}, your *{{ plan_name|tg }}* expires today\\. "
-        "Renew now\\."
+        "To keep your access, write to {{ contact_name|tg }}\\."
         "{% elif suspended %}🚫 Hi {{ name|tg }}, your *{{ plan_name|tg }}* expired and "
-        "access is suspended\\. Renew to restore\\."
+        "access is suspended\\. To restore it, write to "
+        "{{ contact_name|tg }}\\."
         "{% else %}⚠️ Hi {{ name|tg }}, *{{ plan_name|tg }}* expired {{ expiry_date|tg }}\\. "
-        "Grace: {{ grace_left }}d\\. Renew now\\.{% endif %}",
+        "You have {{ grace_left }} {{ 'day' if grace_left == 1 else 'days' }} left before access is "
+        "suspended\\. To keep your access, write to {{ contact_name|tg }}\\.{% endif %}",
     ),
     # ---- manager_overdue ----
     ("manager_overdue", "email_subject"): _d(
