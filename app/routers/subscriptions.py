@@ -13,7 +13,7 @@ from app.models import (
     local_date, local_noon, utcnow,
 )
 from app.permissions import Capability, has_capability
-from app.services import audit, history, labels, notifications, push
+from app.services import actions, audit, history, labels, notifications, push
 from app.services.user_status import expiry_meta, user_state
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -238,33 +238,7 @@ def change_or_create_plan(
             start = _typed_day(start_date)
         except ValueError:
             start = None
-    existing = sub_svc.get_current_subscription(session, target.id)
-    if existing is None:
-        new_sub = sub_svc.create_subscription(
-            session, target, plan, trial_days=days, start=start, periods=periods
-        )
-        # First paid setup is an up-front payment: log it as a paid renewal so it
-        # shows in earnings/history (no-op for trial/F&F). Without this the
-        # initial payment was invisible in the reports page.
-        sub_svc.record_setup_payment(
-            session, new_sub, plan, actor_id=viewer.id,
-            collected_by=target.manager_id, periods=periods,
-        )
-        action = "create_subscription"
-    else:
-        sub_svc.change_plan(
-            session, existing, plan, trial_days=days, start=start, periods=periods,
-            actor_id=viewer.id, collected_by=target.manager_id,
-        )
-        action = "change_plan"
-    audit.record(
-        session, viewer.id, action, "app_user", user_id, {"plan": plan.slug}
-    )
-    # Plan changed -> re-assert Overseerr permissions (trial = view-only, no
-    # requests; paid/F&F = full). Best-effort, no-op when Overseerr is off.
-    from app.services import access_service
-
-    access_service.sync_overseerr_permissions(session, target)
+    actions.set_plan(session, viewer, target, plan, trial_days=days, start=start, periods=periods)
     return RedirectResponse(
         f"/users/{user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
     )
@@ -289,20 +263,10 @@ def set_expiry(
     if sub is None:
         raise HTTPException(status_code=404)
     try:
-        sub.expiry_at = _typed_day(expiry_date)
+        day = local_date(_typed_day(expiry_date))
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date")
-    sub.wont_renew = False  # a new date is a new period
-    if local_date(sub.expiry_at) >= local_date(utcnow()):
-        # Moved back into the future: no longer overdue. The daily scan flips
-        # it to expired again once the new date passes.
-        sub.status = SubscriptionStatus.active
-    session.add(sub)
-    session.commit()
-    audit.record(
-        session, viewer.id, "set_expiry", "subscription", sub.id,
-        {"expiry": expiry_date},
-    )
+    actions.set_expiry(session, viewer, sub, day)
     return RedirectResponse(
         f"/users/{user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
     )
@@ -462,10 +426,7 @@ def wont_renew(
     _load_sub_for_renew(session, viewer, sub)
     if sub.status == SubscriptionStatus.cancelled or sub.expiry_at is None:
         raise HTTPException(status_code=400)
-    if sub.wont_renew != value:
-        sub_svc.set_wont_renew(session, sub, value)
-        audit.record(session, viewer.id, "wont_renew" if value else "wont_renew_undo",
-                     "app_user", sub.user_id)
+    actions.set_wont_renew(session, viewer, sub, value)
     return RedirectResponse(
         "/requests" if next == "/requests" else f"/users/{sub.user_id}/subscription",
         status_code=status.HTTP_303_SEE_OTHER,
@@ -524,18 +485,10 @@ def extend_trial(
     if not has_capability(viewer, Capability.change_plan_any):
         raise HTTPException(status_code=403)
     try:
-        sub_svc.extend_trial(session, sub, days)
+        ok = actions.extend_trial(session, viewer, target, sub, days)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    audit.record(
-        session, viewer.id, "extend_trial", "subscription", sub_id, {"days": days}
-    )
-    query = ""
-    if target.access_suspended:
-        from app.services import access_service
-
-        if not access_service.reactivate(session, target):
-            query = "?reactivate_failed=1"
+    query = "" if ok else "?reactivate_failed=1"
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription{query}", status_code=status.HTTP_303_SEE_OTHER
     )
@@ -573,21 +526,10 @@ def pay_renewal(
     sub = session.get(Subscription, renewal.subscription_id)
     _load_sub_for_renew(session, viewer, sub)
     try:
-        sub_svc.mark_renewal_paid(session, renewal, causale=causale)
+        ok = actions.pay_renewal(session, viewer, renewal, causale)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    # Payment received -> ensure access is (re)granted on Plex + Overseerr.
-    target = session.get(AppUser, sub.user_id)
-    query = ""
-    if target is not None:
-        from app.services import access_service
-
-        # Someone who never lost access is synced again by the daily job.
-        if not access_service.reactivate(session, target) and target.access_suspended:
-            query = "?reactivate_failed=1"
-    audit.record(
-        session, viewer.id, "pay_renewal", "renewal", renewal_id, {"causale": causale}
-    )
+    query = "" if ok else "?reactivate_failed=1"
     background.add_task(notifications.send_renewal_notice, renewal_id, paid=True)
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription{query}", status_code=status.HTTP_303_SEE_OTHER

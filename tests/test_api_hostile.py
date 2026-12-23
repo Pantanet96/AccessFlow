@@ -11,7 +11,7 @@ from sqlmodel import select
 from app.auth import throttle
 from app.db import engine
 from app.models import ApiKey, Renewal, RenewalStatus, Subscription, from_local, utcnow
-from app.services import api_keys, settings_store
+from app.services import api_keys
 from tests.test_api import _get, _person, boss, key  # noqa: F401 - fixtures
 
 ODD = ["", " ", "0", "-1", "99999999999999999999999999", "1.5", "nan", "null", "true", "à€😀", "%", "_",

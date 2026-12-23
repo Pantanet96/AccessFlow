@@ -8,9 +8,8 @@ from app.db import get_session
 from app.i18n import gettext as _
 from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
-from app.config import get_settings
 from app.services import (
-    access_service, audit, labels, notifications, plex_import, plex_service, push,
+    access_service, actions, audit, labels, notifications, plex_import, plex_service, push,
     subscriptions, users as users_svc,
 )
 from app.services.broadcast import channels
@@ -337,7 +336,7 @@ def delete_user(
     ):
         return _next_redirect(next)
     try:
-        users_svc.soft_delete(session, target)
+        actions.delete_user(session, actor, target)
     except users_svc.OrphanError:
         return _render_list(
             request,
@@ -348,12 +347,4 @@ def delete_user(
             ),
             status_code=400,
         )
-    if get_settings().plex_revoke_on_delete and target.plex_email:
-        try:
-            plex_service.remove_friend(target.plex_email)
-        except Exception:  # noqa: BLE001 - revocation is best-effort
-            pass
-    # Always revoke Overseerr access on removal (best-effort, no-op if off).
-    access_service.remove_from_overseerr(target)
-    audit.record(session, actor.id, "delete_user", "app_user", user_id)
     return _next_redirect(next)

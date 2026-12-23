@@ -7,9 +7,9 @@ from sqlmodel import Session
 
 from app.auth.deps import require_role
 from app.db import get_session
-from app.models import AppUser, Role, SubscriptionStatus, local_date, utcnow
+from app.models import AppUser, Role, local_date, utcnow
 from app.services import (
-    access_service, audit, notifications, plex_service, removals, subscriptions, temp_access,
+    actions, audit, notifications, plex_service, removals, temp_access,
 )
 from app.services import users as users_svc
 
@@ -41,12 +41,11 @@ def suspend(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
-    if not access_service.suspend(session, target):
+    if not actions.suspend(session, viewer, target):
         return RedirectResponse(
             f"/users/{target.id}/subscription?suspend_failed=1",
             status_code=status.HTTP_303_SEE_OTHER,
         )
-    audit.record(session, viewer.id, "suspend_access", "app_user", user_id)
     return _redirect(user_id)
 
 
@@ -57,15 +56,11 @@ def reactivate(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
-    sub = subscriptions.get_current_subscription(session, target.id)
-    if sub is not None and sub.wont_renew and sub.status == SubscriptionStatus.expired:
-        subscriptions.set_wont_renew(session, sub, False)  # back: collect again
-    if not access_service.reactivate(session, target):
+    if not actions.reactivate(session, viewer, target):
         return RedirectResponse(
             f"/users/{target.id}/subscription?reactivate_failed=1",
             status_code=status.HTTP_303_SEE_OTHER,
         )
-    audit.record(session, viewer.id, "reactivate_access", "app_user", user_id)
     return _redirect(user_id)
 
 
@@ -94,12 +89,11 @@ def remove_plex(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
-    if not access_service.remove_from_plex(session, target):
+    if not actions.remove_from_plex(session, viewer, target):
         return RedirectResponse(
             f"/users/{target.id}/subscription?remove_failed=1",
             status_code=status.HTTP_303_SEE_OTHER,
         )
-    audit.record(session, viewer.id, "remove_from_plex", "app_user", user_id)
     return _redirect(user_id)
 
 
@@ -118,9 +112,8 @@ def remove_from_server(
     ]
     removed = failed = 0
     for u in targets:
-        if access_service.remove_from_plex(session, u):
+        if actions.remove_from_plex(session, viewer, u):
             removed += 1
-            audit.record(session, viewer.id, "remove_from_plex", "app_user", u.id)
         else:
             failed += 1
             if failed == 2:
@@ -139,18 +132,12 @@ def set_libraries(
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
-    if not libraries:
-        # An empty list means "all of them" everywhere else (Plex included):
-        # saving it would widen the access instead of taking it away.
+    if not libraries:  # not "all of them": see actions.set_libraries
         return RedirectResponse(
             f"/users/{target.id}/subscription?no_library=1#accesso",
             status_code=status.HTTP_303_SEE_OTHER,
         )
-    before = set(access_service.own_libraries(session, target))
-    access_service.apply_libraries(session, target, libraries)
-    audit.record(session, viewer.id, "set_libraries", "app_user", user_id,
-                 {"given": sorted(set(libraries) - before),
-                  "taken": sorted(before - set(libraries))})
+    actions.set_libraries(session, viewer, target, libraries)
     return _redirect(user_id)
 
 
