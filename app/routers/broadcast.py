@@ -13,8 +13,8 @@ from app.db import get_session
 from app.security import safe_next_url
 from app.i18n import get_current_locale
 from app.i18n import gettext as _
-from app.models import AppUser, Broadcast, NotificationLog, Plan, Role
-from app.services import audit, labels, push
+from app.models import AppUser, Broadcast, Plan, Role
+from app.services import actions, labels, push
 from app.services import broadcast as broadcast_svc
 from app.services import users as users_svc
 from app.services.notification_templates import render_message
@@ -139,32 +139,12 @@ def broadcast_send(
             request, viewer, session, message, subject, audience, users,
             error=_("The recipients changed in the meantime: check them and confirm again."),
         )
-    recipients = len(users)
     try:
-        sent = broadcast_svc.broadcast(session, message, subject=subject, audience=audience,
-                                       token=token)
+        result = actions.send_broadcast(session, viewer, message, subject, audience, token)
     except IntegrityError:  # the other submit got there first
         session.rollback()
         return _page(request, viewer, session, already_sent=True)
-    record = session.exec(used).one()
-    failed = session.exec(
-        select(func.count()).select_from(NotificationLog)
-        .where(NotificationLog.broadcast_id == record.id)
-        .where(NotificationLog.status == "failed")
-    ).one()
-    audit.record(
-        session, viewer.id, "broadcast",
-        detail={
-            "recipients": recipients, "sent": sent, "failed": failed,
-            "roles": [r.value for r in audience.roles], "states": audience.states,
-            "plans": audience.plans, "managers": audience.managers,
-            "labels": audience.labels,
-        },
-    )
-    return _page(
-        request, viewer, session,
-        result={"recipients": recipients, "sent": sent, "failed": failed},
-    )
+    return _page(request, viewer, session, result=result)
 
 
 @router.post("/broadcast/dismiss")

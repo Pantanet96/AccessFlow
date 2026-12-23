@@ -90,7 +90,7 @@ def _detail(row: dict, plans_by_slug: dict, names: dict) -> str:
         return _("Grace: %(n)d days") % {"n": raw.get("grace_days", 0)}
     if action == "push_on":
         return raw.get("device", "")
-    return row["detail"]
+    return row["summary"]
 
 
 def _activity(session, user, plans, names) -> list[dict]:
@@ -99,7 +99,9 @@ def _activity(session, user, plans, names) -> list[dict]:
     for row in audit.list_for_user(session, user.id, actions=list(_ACTIONS)):
         kind, icon = _ACTIONS[row["action_key"]]
         out.append(_entry(row["when"], kind, icon, row["action"],
-                          _detail(row, by_slug, names), actor=row["actor"]))
+                          _detail(row, by_slug, names),
+                          actor=f"{row['actor']} (API: {row['api_key']})" if row["api_key"]
+                          else row["actor"]))
     return out
 
 

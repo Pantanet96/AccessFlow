@@ -23,7 +23,7 @@ document.getElementById('new-key-copy').addEventListener('click', function () {
 });
 </script>
 {% endif %}
-{% call ui.card("API", _("Lets other programs (automations, scripts, AI assistants) read AccessFlow's data with a key.")) %}
+{% call ui.card("API", _("Lets other programs (automations, scripts, AI assistants) use AccessFlow with a key.")) %}
 <form method="post" action="/settings/api">
   {{ ui.toggle("api_enabled", api_enabled, _("Turn on the API"),
                _("When off, no key works. The keys are kept."), autosave=true) }}
@@ -31,6 +31,9 @@ document.getElementById('new-key-copy').addEventListener('click', function () {
 <div class="border-t border-outline-variant">
 {% call ui.row(_("Address"), tag='div') %}
 <code class="set-value break-all">{{ (public_base_url or request.base_url|string).rstrip('/') }}/api/v1</code>
+{% endcall %}
+{% call ui.row(_("Address for AI assistants"), _("As an MCP server, with the same keys."), tag='div') %}
+<code class="set-value break-all">{{ (public_base_url or request.base_url|string).rstrip('/') }}/api/v1/mcp</code>
 {% endcall %}
 </div>
 {% endcall %}
@@ -42,7 +45,8 @@ document.getElementById('new-key-copy').addEventListener('click', function () {
   <li>
     <span class="min-w-0 text-on-surface">
       <strong class="break-words">{{ k.name }}</strong>
-      <span class="badge badge--{{ 'expired' if row.expired else 'active' }}">{{ _("Expired") if row.expired else _("Read only") }}</span>
+      {% if row.expired %}<span class="badge badge--expired">{{ _("Expired") }}</span>{% endif %}
+      <span class="badge badge--{{ 'suspended' if k.allow_danger else 'cancelled' if k.scope == 'ro' else 'active' }}">{{ _("Everything") if k.allow_danger else _("Read only") if k.scope == 'ro' else _("Read and write") }}</span>
       <small class="block text-on-surface-variant">
         <code>{{ k.prefix }}…</code> ·
         {% if k.last_used_at %}{{ _("last used %(when)s from %(ip)s") % {'when': k.last_used_at | datetime, 'ip': k.last_used_ip} }}{% else %}{{ _("never used") }}{% endif %} ·
@@ -60,10 +64,17 @@ document.getElementById('new-key-copy').addEventListener('click', function () {
 <p class="set-card__body m-0 text-on-surface-variant">{{ _("No keys yet.") }}</p>
 {% endif %}
 {% endcall %}
-{% call ui.card(_("New key"), _("It reads everything a superadmin sees: names, email addresses, payments, notes, activity log. It can't change anything, and never gives out passwords or the other keys.")) %}
+{% call ui.card(_("New key"), _("It reads everything a superadmin sees: names, email addresses, payments, notes, activity log. It never gives out passwords or the other keys.")) %}
 <form method="post" action="/settings/api/keys" autocomplete="off">
   {% call ui.row(_("Name"), _("What will use it. It appears in the activity log.")) %}
   <input name="name" type="text" required maxlength="{{ api_name_max }}" value="{{ api_form.name if api_form else '' }}" placeholder="Home Assistant" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("Can do"), _("Read only changes nothing. Read and write also records payments and changes plans, access, libraries, notes and invites. Everything also removes people and sends broadcasts.")) %}
+  <select name="access" class="form-input">
+    {% for value, label in [('ro', _("Read only")), ('rw', _("Read and write")), ('danger', _("Everything"))] %}
+    <option value="{{ value }}"{% if api_form and api_form.access == value %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
   {% endcall %}
   {% call ui.row(_("Lasts")) %}
   <select name="days" class="form-input">

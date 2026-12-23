@@ -105,6 +105,8 @@ def record(
     target_id=None,
     detail: dict | None = None,
 ) -> None:
+    if key := session.info.get("api_key"):  # set by app/api/deps.py
+        detail = {**(detail or {}), "api_key": key}
     session.add(
         AuditLog(
             actor_id=actor_id,
@@ -327,6 +329,8 @@ def _enrich_audit(session: Session, rows) -> list[dict]:
         if r.target_type == "app_user" and r.target_id and r.target_id.isdigit():
             target = names.get(int(r.target_id))
         detail = json.loads(r.detail) if r.detail else None
+        key = (detail or {}).get("api_key")
+        summary = _detail_summary(r.action, {k: v for k, v in (detail or {}).items() if k != "api_key"})
         out.append({
             "id": r.id,
             "when": r.created_at,
@@ -337,7 +341,9 @@ def _enrich_audit(session: Session, rows) -> list[dict]:
             "target": target,
             "target_type": r.target_type,
             "target_id": r.target_id,
-            "detail": _detail_summary(r.action, detail),
+            "detail": " · ".join(t for t in (summary, key and f"API: {key}") if t),
+            "summary": summary,
+            "api_key": key,
             "raw": detail,
         })
     return out

@@ -367,9 +367,7 @@ def delete_renewal(
     )
     if not (is_owner or is_manager):
         raise HTTPException(status_code=403)
-    session.delete(renewal)
-    session.commit()
-    audit.record(session, viewer.id, "delete_renewal", "renewal", renewal_id)
+    actions.delete_renewal(session, viewer, renewal)
     dest = "/" if viewer.role == Role.user else "/requests"
     return RedirectResponse(dest, status_code=status.HTTP_303_SEE_OTHER)
 
@@ -399,16 +397,9 @@ def create_renewal(
     sub = session.get(Subscription, sub_id)
     target = _load_sub_for_renew(session, viewer, sub)
     try:
-        sub_svc.create_renewal(
-            session, sub, actor_id=viewer.id, collected_by=target.manager_id,
-            periods=periods,
-        )
+        actions.create_renewal(session, viewer, target, sub, periods)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    audit.record(
-        session, viewer.id, "create_renewal", "subscription", sub_id,
-        {"periods": max(1, periods)},
-    )
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
     )
@@ -502,10 +493,7 @@ def send_reminder_now(
 ):
     sub = session.get(Subscription, sub_id)
     _load_sub_for_renew(session, viewer, sub)  # reuse renew/collect 404/403 perms
-    sent = notifications.notify_expiry_manual(session, sub)
-    audit.record(
-        session, viewer.id, "send_reminder", "subscription", sub_id, {"sent": sent}
-    )
+    sent = actions.remind(session, viewer, sub)
     return RedirectResponse(
         f"/users/{sub.user_id}/subscription?sent={sent}",
         status_code=status.HTTP_303_SEE_OTHER,

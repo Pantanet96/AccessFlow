@@ -38,7 +38,7 @@ Every form submission must come from the app's own pages: the browser's `Sec-Fet
 
 ## API
 
-Off by default; see [API.md](API.md). Keys are 256 random bits, stored only as a hash, and making one asks for the password again. The API never reads the session cookie, so a page elsewhere can't use your sign-in to call it. A key works only while the superadmin who made it is active; changing the password does not revoke it, so revoke the keys too if you think somebody got into your account. Restoring a backup removes the keys that are no longer valid and does not turn the API back on.
+Off by default; see [API.md](API.md). Keys are 256 random bits, stored only as a hash, and making one asks for the password again. The API never reads the session cookie, so a page elsewhere can't use your sign-in to call it. A key works only while the superadmin who made it is active; changing the password does not revoke it, so revoke the keys too if you think somebody got into your account. Each key is read only unless you choose otherwise, and what can't be undone (removing people, broadcasts) needs a separate choice; no key can touch settings, backups, passwords, roles, other keys or a superadmin. What a key does is in the activity log with the key's name. The [MCP server](API.md#ai-assistants-mcp) is the same API: give an AI assistant a read only key, unless you confirm each of its actions. Restoring a backup removes the keys that are no longer valid and does not turn the API back on.
 
 ## Reverse proxy / IP spoofing
 

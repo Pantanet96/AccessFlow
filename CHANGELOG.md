@@ -11,7 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- API for automations, scripts and AI assistants (Settings > API, off by default): people, subscriptions, who has to pay, who to remove, invites, plans, libraries, reports, payments, activity log and jobs, read only for now. Each program gets its own key, with a name and an optional expiry, shown once and revocable at any time. See the [API page](docs/API.md).
+- API for automations, scripts and AI assistants (Settings > API, off by default): people, subscriptions, who has to pay, who to remove, invites, plans, libraries, reports, payments, activity log and jobs. It also does what the pages do: payments, plans, access, libraries, notes, labels, reminders, invites. Each program gets its own key, with a name and an optional expiry, shown once and revocable at any time. A key is read only unless you choose otherwise; removing people and sending broadcasts need a separate choice. A payment sent twice by a program is recorded once. See the [API page](docs/API.md).
+- MCP server at `/api/v1/mcp`: AI assistants such as Claude can answer questions about your users and, if the key allows it, act for you.
+- Activity log and user history: what was done through the API says with which key.
+
+### Changed
+
+- Payments: the list opens much faster with thousands of payments.
+
+### Fixed
+
+- Payments: marking a renewal as paid from two windows at the same moment no longer extends the subscription twice.
 
 ## [1.9.5] - 2026-12-23
 

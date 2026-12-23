@@ -9,18 +9,22 @@ import logging
 import secrets
 from datetime import date, datetime
 
-from sqlmodel import Session
+from sqlmodel import Session, func, select
 
 from app.config import get_settings
 from app.models import (
-    AppUser, Invite, InviteStatus, Plan, Renewal, Role, Subscription, SubscriptionStatus,
-    local_date, local_noon, utcnow,
+    AppUser, Broadcast, Invite, InviteStatus, Label, NotificationLog, Plan, Renewal, Role,
+    Subscription, SubscriptionStatus, UserNote, local_date, local_noon, utcnow,
 )
-from app.services import access_service, audit, invites, plex_service
+from app.services import (
+    access_service, audit, broadcast, invites, labels, notifications, plex_service,
+)
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
 
 log = logging.getLogger("pum.actions")
+
+NOTE_MAX_LENGTH = 2000
 
 
 # ---- Money and time ----
@@ -96,6 +100,62 @@ def extend_trial(session: Session, actor: AppUser, target: AppUser, sub: Subscri
     sub_svc.extend_trial(session, sub, days)
     audit.record(session, actor.id, "extend_trial", "subscription", sub.id, {"days": days})
     return not target.access_suspended or access_service.reactivate(session, target)
+
+
+def create_renewal(session: Session, actor: AppUser, target: AppUser, sub: Subscription,
+                   periods: int) -> Renewal:
+    renewal = sub_svc.create_renewal(
+        session, sub, actor_id=actor.id, collected_by=target.manager_id, periods=periods)
+    audit.record(session, actor.id, "create_renewal", "subscription", sub.id,
+                 {"periods": max(1, periods)})
+    return renewal
+
+
+def delete_renewal(session: Session, actor: AppUser, renewal: Renewal) -> None:
+    renewal_id = renewal.id
+    session.delete(renewal)
+    session.commit()
+    audit.record(session, actor.id, "delete_renewal", "renewal", renewal_id)
+
+
+def remind(session: Session, actor: AppUser, sub: Subscription) -> int:
+    """Send the expiry reminder now. Returns the messages sent."""
+    sent = notifications.notify_expiry_manual(session, sub)
+    audit.record(session, actor.id, "send_reminder", "subscription", sub.id, {"sent": sent})
+    return sent
+
+
+# ---- Notes and labels ----
+
+def add_note(session: Session, actor: AppUser, target: AppUser, text: str) -> UserNote | None:
+    text = text.replace("\r\n", "\n").strip()[:NOTE_MAX_LENGTH]
+    if not text:
+        return None
+    note = UserNote(user_id=target.id, author_id=actor.id, text=text)
+    session.add(note)
+    session.commit()
+    # What it says stays out of the activity log.
+    audit.record(session, actor.id, "add_note", "app_user", target.id)
+    return note
+
+
+def delete_note(session: Session, actor: AppUser, note: UserNote) -> None:
+    user_id = note.user_id
+    session.delete(note)
+    session.commit()
+    audit.record(session, actor.id, "delete_note", "app_user", user_id)
+
+
+def add_label(session: Session, actor: AppUser, target: AppUser, name: str) -> None:
+    if labels.add(session, [target], name):
+        audit.record(session, actor.id, "add_label", "app_user", target.id,
+                     {"label": labels.clean_name(name)})
+
+
+def remove_label(session: Session, actor: AppUser, target: AppUser, label: Label | None) -> None:
+    name = label.name if label else ""
+    if labels.remove(session, [target], label):
+        audit.record(session, actor.id, "remove_label", "app_user", target.id, {"label": name})
 
 
 # ---- Access ----
@@ -199,3 +259,24 @@ def withdraw_invite(session: Session, actor: AppUser, row: Invite) -> str | None
         detail["plex_error"] = plex_error
     audit.record(session, actor.id, "delete_invite", "invite", invite_id, detail)
     return plex_error
+
+
+# ---- Broadcast ----
+
+def send_broadcast(session: Session, actor: AppUser, message: str, subject: str,
+                   audience: broadcast.Audience, token: str) -> dict:
+    """{recipients, sent, failed}. IntegrityError if `token` was already used."""
+    recipients = len(broadcast.recipients(session, audience))
+    sent = broadcast.broadcast(session, message, subject=subject, audience=audience, token=token)
+    record = session.exec(select(Broadcast).where(Broadcast.token == token)).one()
+    failed = session.exec(
+        select(func.count()).select_from(NotificationLog)
+        .where(NotificationLog.broadcast_id == record.id)
+        .where(NotificationLog.status == "failed")
+    ).one()
+    result = {"recipients": recipients, "sent": sent, "failed": failed}
+    audit.record(session, actor.id, "broadcast", detail={
+        **result, "roles": [r.value for r in audience.roles], "states": audience.states,
+        "plans": audience.plans, "managers": audience.managers, "labels": audience.labels,
+    })
+    return result

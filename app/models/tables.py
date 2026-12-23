@@ -306,6 +306,8 @@ class ApiKey(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str = Field(unique=True)
     scope: str = Field(default="ro")  # "ro" | "rw"
+    # "rw" only: may also do what can't be undone (app/api/write.py).
+    allow_danger: bool = Field(default=False)
     prefix: str  # first characters of the key, to tell which one it is
     key_hash: str = Field(unique=True, index=True)  # sha256: the key is random, not a password
     # The key works as long as this account is an active superadmin.
@@ -314,6 +316,20 @@ class ApiKey(SQLModel, table=True):
     expires_at: NaiveDatetime | None = None  # None = no expiry
     last_used_at: NaiveDatetime | None = None
     last_used_ip: str | None = None
+
+
+class ApiRequest(SQLModel, table=True):
+    """A write sent with an Idempotency-Key: asked again, it answers the same
+    without doing anything. status None = running, or interrupted halfway."""
+    __tablename__ = "api_request"
+
+    id: int | None = Field(default=None, primary_key=True)
+    # One space for all the API keys: a retry after changing key is still a retry.
+    idempotency_key: str = Field(unique=True, index=True)
+    fingerprint: str  # sha256 of method, address and body
+    status: int | None = None
+    response: str | None = None  # JSON
+    created_at: NaiveDatetime = Field(default_factory=utcnow, index=True)
 
 
 class AuditLog(SQLModel, table=True):

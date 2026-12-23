@@ -52,8 +52,10 @@ def require_key(
         raise ApiError(401, "invalid_key", "Unknown, revoked or expired key",
                        {"WWW-Authenticate": "Bearer"})
     key, owner = found
-    if (wait := throttle.api_rate_limited(key.id)) is not None:
+    # What the MCP server asks on behalf of a request was counted with it.
+    if not request.scope.get("from_mcp") and (wait := throttle.api_rate_limited(key.id)) is not None:
         raise _retry(429, "rate_limited",
                      f"Over {throttle.API_MAX_HITS} requests per minute with this key", wait)
     api_keys.touch(session, key, ip)
+    session.info["api_key"] = key.name  # audit.record() writes it next to what was done
     return Caller(key, owner)

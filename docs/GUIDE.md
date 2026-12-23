@@ -240,8 +240,8 @@ and icon until it is installed again.
 
 ### API for other programs
 
-Settings → API gives automations, scripts and AI assistants read access with a key, off by
-default → [API.md](API.md).
+Settings → API gives automations, scripts and AI assistants (MCP) access with a key: read only, read and
+write, or everything. Off by default → [API.md](API.md).
 
 ### Identity shown to Plex
 

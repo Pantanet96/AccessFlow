@@ -1,12 +1,12 @@
 # API
 
-Lets other programs read AccessFlow's data: Home Assistant, n8n, scripts, AI assistants.
-It is **off by default** and, for now, read only.
+Lets other programs use AccessFlow: Home Assistant, n8n, scripts, AI assistants.
+It is **off by default**, and each key can do only what you choose.
 
 ## Turn it on
 
 1. Settings → API → **Turn on the API**.
-2. **New key**: a name (one key for each program), how long it lasts, your password.
+2. **New key**: a name (one key for each program), what it can do, how long it lasts, your password.
 3. Copy the key. It is shown once: only a fingerprint is stored.
 
 ```bash
@@ -16,10 +16,18 @@ curl -H "Authorization: Bearer af_ro_..." https://accessflow.example.com/api/v1/
 Tools that can't send `Authorization` can use the header `X-API-Key`. A key in the address
 (`?api_key=`) is not accepted: addresses end up in logs.
 
-## What a key can see
+## What a key can do
 
-Everything a superadmin sees: names, email addresses, payments, notes, activity log. It can't
-change anything. Passwords, tokens, invite links, settings and other keys never come out.
+| Kind | Can do |
+|---|---|
+| **Read only** (`af_ro_…`) | Read everything a superadmin sees: names, email addresses, payments, notes, activity log |
+| **Read and write** (`af_rw_…`) | Also payments, plans, expiry dates, access, libraries, notes, labels, reminders, invites |
+| **Everything** (`af_rw_…`) | Also what can't be undone: remove from Plex, remove from AccessFlow, broadcasts |
+
+Give each program the least it needs. No key touches passwords, settings, backups, roles, other
+keys or a superadmin's account, and passwords, tokens and invite links never come out.
+
+What a key does is in the activity log, in the name of who made the key and with the key's name.
 
 A key works as long as the superadmin who made it is active. Revoke it from the same page: it
 stops at once.
@@ -37,15 +45,44 @@ stops at once.
 |---|---|---|
 | 401 | `missing_key`, `invalid_key` | No key; or unknown, revoked, expired |
 | 403 | `api_disabled` | The API is off in Settings |
+| 403 | `read_only_key`, `not_allowed` | This key may not do it, or nobody may from here |
 | 404 | `not_found` | No such address or item |
+| 409 | `not_possible`, `no_subscription`, `renewal_pending`, `already_paid`, `amount_mismatch`, `already_invited`, `already_a_user`, `recipients_changed`, `already_sent` | Things are not as the request expects, the message says why |
+| 409 | `busy` | Another change to the same person is running: try again after `Retry-After` |
+| 409 | `outcome_unknown` | See [Repeating a request](#repeating-a-request) |
+| 413 | `too_large` | Over 100,000 bytes |
 | 422 | `invalid_request` | A parameter is wrong, the message says which |
+| 422 | `idempotency_key_required`, `idempotency_key_reused` | See [Repeating a request](#repeating-a-request) |
 | 429 | `rate_limited` | Over 120 requests a minute with one key |
 | 429 | `too_many_attempts` | Five wrong keys from one address: it waits longer each time. Good keys from there keep working |
-| 503 | `plex_unavailable`, `maintenance` | Plex does not respond; a backup is being restored |
+| 502, 503 | `plex_unavailable`, `plex_refused` | Plex does not respond, or said no |
+| 503 | `maintenance` | A backup is being restored |
 
-On 429 (and `maintenance`) wait the seconds given in `Retry-After`.
+On 429, `busy` and `maintenance` wait the seconds given in `Retry-After`. An error on a change means
+that nothing was done, except `outcome_unknown` and 500.
 
-## Endpoints
+## Repeating a request
+
+A program that gets no answer doesn't know whether the payment was recorded. So every change takes
+the header `Idempotency-Key`, a value of yours (up to 200 characters) such as the transaction id:
+
+```bash
+curl -X POST -H "Authorization: Bearer af_rw_..." -H "Idempotency-Key: 1AB23456" \
+  -H "Content-Type: application/json" \
+  -d '{"reference": "PayPal 1AB23456", "amount_cents": 500}' \
+  https://accessflow.example.com/api/v1/users/6/payments
+```
+
+- Sent again, even with another key, it gives the first answer back (with the header
+  `Idempotent-Replay: true`) and does nothing. It is remembered for 30 days.
+- After an error that did nothing, the same value can be used again.
+- With a different request it is refused (`idempotency_key_reused`).
+- `outcome_unknown`: the first request is still running, or was cut off by a restart. Look at the
+  person before sending it with a new value.
+
+Payments and broadcasts require it.
+
+## Reading
 
 All `GET`, under `/api/v1`. The full description, for tools that import OpenAPI, is at
 `/api/v1/openapi.json` (with a key).
@@ -70,6 +107,81 @@ All `GET`, under `/api/v1`. The full description, for tools that import OpenAPI,
 
 `state` is one of `active`, `soon` (expires within 7 days), `expired`, `suspended` (access off),
 `off` (removed from AccessFlow), `none` (no subscription), `staff`.
+
+## Changing
+
+The body is JSON; a field that doesn't exist is refused. Answers give the person as they are
+afterwards, like `GET /users/{id}`.
+
+| Address | What | Body (`?` = optional) |
+|---|---|---|
+| `POST /users/{id}/payments` | Record a payment: pays the waiting renewal, or makes one and pays it. Gives access back and tells the person | `reference`, `amount_cents?`, `periods?`, `paid_on?` |
+| `POST /users/{id}/renewals` | Open a renewal to be paid later | `periods?` |
+| `POST /renewals/{id}/pay` | That renewal was paid | `reference`, `amount_cents?`, `paid_on?` |
+| `DELETE /renewals/{id}` | Delete a renewal not paid yet | |
+| `PUT /users/{id}/plan` | Give or change the plan | `plan_id`, `trial_days?`, `paid_from?`, `periods?` |
+| `PUT /users/{id}/expiry` | Correct the expiry date | `expires_on` |
+| `PUT /users/{id}/wont-renew` | They won't renew, or changed their mind | `wont_renew` |
+| `POST /users/{id}/trial/extend` | More days of trial | `days` |
+| `POST /users/{id}/reminder` | Send the expiry reminder now | |
+| `POST /users/{id}/suspend`, `/reactivate` | Take the libraries away, give them back | |
+| `PUT /users/{id}/libraries` | The whole list of their libraries | `libraries` |
+| `POST /users/{id}/temporary-libraries` | More libraries up to a day | `libraries`, `until`, `notify?` |
+| `DELETE /users/{id}/temporary-libraries/{id}` | End one now | |
+| `POST /users/{id}/notes` | Add a note | `text` |
+| `DELETE /users/{id}/notes/{id}` | Delete it | |
+| `POST /users/{id}/labels` | Add a label | `label` |
+| `DELETE /users/{id}/labels?label=…` | Take it off | |
+| `POST /invites` | Invite somebody, always as a plain user | `email`, `name`, `plan_id?`, `trial_days?`, `libraries?`, `manager_id?` |
+| `POST /invites/{id}/extend`, `/resend` | 30 more days; send the email again | |
+| `DELETE /invites/{id}` | Withdraw it | |
+
+With `amount_cents` a payment is recorded only if it is exactly what is due. Send it when the amount
+comes from a payment service.
+
+Only with a key that can do **everything**:
+
+| Address | What | Body |
+|---|---|---|
+| `POST /users/{id}/remove-from-plex` | Off the Plex server. Their Overseerr account goes too, with its requests | |
+| `DELETE /users/{id}` | Remove from AccessFlow | |
+| `POST /broadcast` | Write to many people | `message`, `subject?`, `roles?`, `states?`, `plan_ids?`, `manager_ids?`, `labels?`, `dry_run?`, `expected_recipients?` |
+
+A broadcast is sent in two steps: without `dry_run: false` it only says who would get it; then send it
+with `dry_run: false` and `expected_recipients` set to that number. If the number has changed,
+nothing is sent.
+
+## AI assistants (MCP)
+
+`/api/v1/mcp` is an [MCP](https://modelcontextprotocol.io) server (Streamable HTTP) with the same
+keys, limits and log. Each address above is a tool, and the assistant sees only the tools its key can
+use. **Start with a read only key.** An assistant can misunderstand, or be misled by a text it reads:
+with a key that writes, keep the confirmation of each action turned on in the assistant.
+
+Claude Code:
+
+```bash
+claude mcp add --transport http accessflow https://accessflow.example.com/api/v1/mcp \
+  --header "Authorization: Bearer af_ro_..."
+```
+
+Claude (web, desktop, phone): Customize → Connectors → Add custom connector, with that address, no
+sign-in, and the request header `authorization` = `Bearer af_ro_...`. Claude connects from the internet, so
+the site must be reachable from outside, over https on port 443.
+
+Others usually take a JSON like this:
+
+```json
+{
+  "mcpServers": {
+    "accessflow": {
+      "type": "http",
+      "url": "https://accessflow.example.com/api/v1/mcp",
+      "headers": {"Authorization": "Bearer af_ro_..."}
+    }
+  }
+}
+```
 
 ## Home Assistant
 

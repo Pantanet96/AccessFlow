@@ -57,10 +57,10 @@ def _ref(id_: int | None, names: dict[int, str]) -> s.Ref | None:
 # ---- The key and the big picture ----
 
 @router.get("/me", tags=["general"], summary="The key in use and the server")
-def me(caller: Annotated[Caller, Depends(require_key)]) -> s.Me:
+def whoami(caller: Annotated[Caller, Depends(require_key)]) -> s.Me:
     return s.Me(
         app=branding.app_name(), version=__version__, key=caller.key.name,
-        scope=caller.key.scope, expires_at=caller.key.expires_at,
+        scope=caller.key.scope, allow_danger=caller.key.allow_danger, expires_at=caller.key.expires_at,
         timezone=get_settings().tz, today=local_date(utcnow()), currency=_currency(),
     )
 
@@ -117,7 +117,7 @@ def _user(user: AppUser, info: dict | None, tags: list, names: dict[int, str]) -
 
 
 @router.get("/users", tags=["people"], summary="People, by name")
-def users(
+def list_users(
     caller: Annotated[Caller, Depends(require_key)],
     session: Db,
     q: Annotated[str, Query(max_length=100, description="Part of the name, email or Plex username")] = "",
@@ -166,10 +166,14 @@ def users(
 
 
 @router.get("/users/{user_id}", tags=["people"], summary="One person, with libraries, notes and renewals")
-def user(user_id: Annotated[int, Path(**_ID)], session: Db) -> s.UserDetail:
+def get_user(user_id: Annotated[int, Path(**_ID)], session: Db) -> s.UserDetail:
     person = session.get(AppUser, user_id)
     if person is None:
         raise not_found("User")
+    return user_detail(session, person)
+
+
+def user_detail(session: Session, person: AppUser) -> s.UserDetail:
     info, _plans = users_svc.subscription_info(session, [person.id])
     tags = labels.by_user(session, [person.id])
     names = _names(session)
@@ -183,7 +187,7 @@ def user(user_id: Annotated[int, Path(**_ID)], session: Db) -> s.UserDetail:
         subscription_id=sub.id if sub else None,
         all_libraries=not own, libraries=own,
         temporary_libraries=[
-            {"title": t.title, "until": t.until}
+            {"id": t.id, "title": t.title, "until": t.until}
             for t in access_service.temporary(session, person.id)
         ],
         notes=[
@@ -207,7 +211,7 @@ def user(user_id: Annotated[int, Path(**_ID)], session: Db) -> s.UserDetail:
 # ---- To do ----
 
 @router.get("/collect", tags=["to do"], summary="Who has to pay, most overdue first")
-def collect(
+def who_has_to_pay(
     session: Db,
     days: Annotated[int | None, Query(
         ge=0, le=365, description="Look this many days ahead; the weekly digest's setting if missing")] = None,
@@ -251,7 +255,7 @@ def pending_renewals(
 
 @router.get("/removals", tags=["to do"],
             summary="Subscription over and still on Plex, longest first")
-def to_remove(session: Db) -> s.Listing[s.ToRemove]:
+def who_to_remove(session: Db) -> s.Listing[s.ToRemove]:
     return s.Listing(items=[
         s.ToRemove(
             user_id=r["user"].id, name=r["user"].real_name, plan=r["plan"].name,
@@ -281,7 +285,7 @@ def pending_invites(
 # ---- Plans and libraries ----
 
 @router.get("/plans", tags=["catalogue"], summary="Plans, retired ones included")
-def plans(session: Db) -> s.Plans:
+def list_plans(session: Db) -> s.Plans:
     return s.Plans(currency=_currency(), items=[
         s.Plan(
             id=p.id, name=p.name, active=p.active,
@@ -295,7 +299,7 @@ def plans(session: Db) -> s.Plans:
 
 
 @router.get("/libraries", tags=["catalogue"], summary="Libraries on the Plex server")
-def libraries() -> s.Listing[s.Library]:
+def list_libraries() -> s.Listing[s.Library]:
     try:
         sections = plex_service.list_sections()
     except Exception:  # noqa: BLE001 - an empty list would read as "no libraries"
@@ -334,7 +338,7 @@ def report_monthly(session: Db, months: Annotated[int, Query(ge=1, le=60)] = 12)
 
 
 @router.get("/payments", tags=["money"], summary="Payments recorded, newest first")
-def payments(
+def list_payments(
     session: Db, day_from: DayFrom = None, day_to: DayTo = None,
     limit: Limit = 50, offset: Offset = 0,
 ) -> s.MoneyPage[s.Payment]:
@@ -353,7 +357,7 @@ def payments(
 # ---- What happened ----
 
 @router.get("/audit", tags=["general"], summary="Activity log, newest first")
-def activity(
+def activity_log(
     session: Db,
     user_id: Annotated[int | None, Query(description="What they did or was done to them", **_ID)] = None,
     action: Annotated[str | None, Query(max_length=60)] = None,
@@ -383,7 +387,7 @@ def activity(
 
 
 @router.get("/jobs", tags=["general"], summary="Automatic jobs: last run and next one")
-def jobs(session: Db) -> s.Listing[s.Job]:
+def list_jobs(session: Db) -> s.Listing[s.Job]:
     from app.scheduler import jobs_status
 
     return s.Listing(items=[

@@ -4,6 +4,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+MAX_BODY = 100_000
+
 _CODES = {404: "not_found", 405: "method_not_allowed"}
 
 
@@ -22,6 +24,14 @@ def not_found(what: str) -> ApiError:
 
 
 def install(api: FastAPI) -> None:
+    @api.middleware("http")
+    async def _size(request: Request, call_next):
+        # The body is read before the key is checked: nobody may fill the memory.
+        length = request.headers.get("content-length", "0")
+        if "transfer-encoding" in request.headers or not length.isdecimal() or int(length) > MAX_BODY:
+            return JSONResponse(body("too_large", f"Send at most {MAX_BODY} bytes, with Content-Length"), 413)
+        return await call_next(request)
+
     @api.exception_handler(ApiError)
     async def _api_error(_request: Request, exc: ApiError):
         return JSONResponse(body(exc.code, exc.message), exc.status, headers=exc.headers)

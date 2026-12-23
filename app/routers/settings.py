@@ -422,6 +422,7 @@ def create_api_key(
     request: Request,
     name: str = Form(""),
     days: str = Form("0"),
+    access: str = Form("ro"),
     current_password: str = Form(""),
     viewer: AppUser = Depends(_admin),
     session: Session = Depends(get_session),
@@ -433,14 +434,16 @@ def create_api_key(
             status_code=status_code, headers={"Cache-Control": "no-store"},
         )
 
-    typed = {"api_form": {"name": name, "days": days}}
+    typed = {"api_form": {"name": name, "days": days, "access": access}}
+    if access not in api_keys.ACCESS:
+        return page(400, error=_("Choose what the key can do."), **typed)
     if days not in {"0", *map(str, api_keys.EXPIRY_DAYS)}:
         return page(400, error=_("Choose how long the key lasts."), **typed)
     # A key outlives the session: whoever finds this page open can't make one.
     if (problem := password_problem(request, viewer, current_password)) is not None:
         return page(problem[1], error=problem[0], **typed)
     try:
-        key, secret = api_keys.create(session, viewer, name, int(days))
+        key, secret = api_keys.create(session, viewer, name, int(days), access)
     except api_keys.KeyNameError:
         return page(400, error=_("Give the key a name no other key has."), **typed)
     return page(new_key={"name": key.name, "secret": secret})

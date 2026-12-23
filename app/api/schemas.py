@@ -41,6 +41,7 @@ class Me(BaseModel):
     version: str
     key: str = Field(description="Name of the key in use")
     scope: str = Field(description="ro = read only, rw = read and write")
+    allow_danger: bool = Field(description="May also do what can't be undone")
     expires_at: Moment | None
     timezone: str
     today: date
@@ -91,6 +92,7 @@ class User(BaseModel):
 
 
 class TempLibrary(BaseModel):
+    id: int
     title: str
     until: date = Field(description="Last day, included")
 
@@ -268,3 +270,39 @@ class Job(BaseModel):
     id: str
     next_run_at: Moment | None
     last_run: JobRun | None
+
+
+# ---- Answers to a write ----
+
+class PaymentDone(BaseModel):
+    renewal_id: int
+    amount_cents: int
+    periods: int
+    access_restored: bool = Field(description=(
+        "false = recorded, but Plex did not respond and they are still suspended: reactivate later"))
+    user: UserDetail
+
+
+class Sent(BaseModel):
+    sent: int = Field(description="Messages sent; 0 = no channel reaches this person")
+
+
+class InviteDone(BaseModel):
+    id: int
+    email: str
+    name: str
+    expires_at: Moment | None
+    email_sent: bool = Field(description="Whether this request sent the email")
+
+
+class Withdrawn(BaseModel):
+    withdrawn_on_plex: bool = Field(description=(
+        "false = withdrawn here, but Plex did not confirm: check on plex.tv"))
+
+
+class BroadcastDone(BaseModel):
+    dry_run: bool
+    recipients: int
+    people: list[Ref]
+    sent: int = Field(0, description="Messages sent: one person may get it on more channels")
+    failed: int = 0

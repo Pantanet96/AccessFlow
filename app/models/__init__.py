@@ -11,6 +11,7 @@ from app.models.enums import (
 )
 from app.models.tables import (
     ApiKey,
+    ApiRequest,
     AppSetting,
     AppUser,
     AuditLog,
@@ -34,6 +35,7 @@ from app.models.tables import (
 
 __all__ = [
     "ApiKey",
+    "ApiRequest",
     "AppSetting",
     "AppUser",
     "AuditLog",

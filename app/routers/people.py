@@ -8,12 +8,10 @@ from app.db import get_session
 from app.models import AppUser, Label, Role, UserNote
 from app.permissions import Capability, has_capability
 from app.security import safe_next_url
-from app.services import access_service, audit, labels
+from app.services import access_service, actions
 from app.services import users as users_svc
 
 router = APIRouter()
-
-NOTE_MAX_LENGTH = 2000
 
 
 def _managed(session: Session, actor: AppUser, user_id: int) -> AppUser:
@@ -38,12 +36,7 @@ def add_note(
     session: Session = Depends(get_session),
 ):
     target = _managed(session, actor, user_id)
-    text = text.replace("\r\n", "\n").strip()[:NOTE_MAX_LENGTH]
-    if text:
-        session.add(UserNote(user_id=target.id, author_id=actor.id, text=text))
-        session.commit()
-        # What it says stays out of the activity log.
-        audit.record(session, actor.id, "add_note", "app_user", user_id)
+    actions.add_note(session, actor, target, text)
     return _back(user_id)
 
 
@@ -59,9 +52,7 @@ def delete_note(
     if note is not None and note.user_id == user_id:
         if actor.role == Role.moderator and note.author_id != actor.id:
             raise HTTPException(status_code=403)
-        session.delete(note)
-        session.commit()
-        audit.record(session, actor.id, "delete_note", "app_user", user_id)
+        actions.delete_note(session, actor, note)
     return _back(user_id)
 
 
@@ -73,9 +64,7 @@ def add_label(
     session: Session = Depends(get_session),
 ):
     target = _managed(session, actor, user_id)
-    if labels.add(session, [target], name):
-        audit.record(session, actor.id, "add_label", "app_user", user_id,
-                     {"label": labels.clean_name(name)})
+    actions.add_label(session, actor, target, name)
     return _back(user_id)
 
 
@@ -87,10 +76,7 @@ def remove_label(
     session: Session = Depends(get_session),
 ):
     target = _managed(session, actor, user_id)
-    label = session.get(Label, label_id)
-    name = label.name if label else ""
-    if labels.remove(session, [target], label):
-        audit.record(session, actor.id, "remove_label", "app_user", user_id, {"label": name})
+    actions.remove_label(session, actor, target, session.get(Label, label_id))
     return _back(user_id)
 
 

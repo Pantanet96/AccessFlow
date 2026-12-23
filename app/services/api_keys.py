@@ -15,6 +15,8 @@ from app.models import ApiKey, AppUser, Role, utcnow
 from app.services import audit
 
 READ, WRITE = "ro", "rw"
+# What the Settings page offers: name -> (scope, allow_danger).
+ACCESS = {"ro": (READ, False), "rw": (WRITE, False), "danger": (WRITE, True)}
 NAME_MAX = 40
 EXPIRY_DAYS = (30, 90, 365)  # offered in Settings; 0 = no expiry
 _TOUCH_EVERY = timedelta(minutes=1)
@@ -34,14 +36,15 @@ def list_all(session: Session) -> list[ApiKey]:
 
 
 def create(session: Session, actor: AppUser, name: str, days: int = 0,
-           scope: str = READ) -> tuple[ApiKey, str]:
+           access: str = "ro") -> tuple[ApiKey, str]:
     """(the key, its secret). The secret can't be read again later."""
+    scope, danger = ACCESS[access]
     name = " ".join((name or "").split())[:NAME_MAX].strip()
     if not name or any(k.name.casefold() == name.casefold() for k in list_all(session)):
         raise KeyNameError(name)  # the name is what tells the keys apart in the log
     token = f"af_{scope}_{secrets.token_urlsafe(32)}"
     key = ApiKey(
-        name=name, scope=scope, prefix=token[:10], key_hash=_hash(token),
+        name=name, scope=scope, allow_danger=danger, prefix=token[:10], key_hash=_hash(token),
         created_by=actor.id,
         expires_at=utcnow() + timedelta(days=days) if days else None,
     )
@@ -53,7 +56,7 @@ def create(session: Session, actor: AppUser, name: str, days: int = 0,
         raise KeyNameError(name) from None
     session.refresh(key)
     audit.record(session, actor.id, "create_api_key", "api_key", key.id,
-                 {"name": name, "scope": scope})
+                 {"name": name, "access": access})
     return key, token
 
 

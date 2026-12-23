@@ -29,7 +29,8 @@ def test_every_parameter_with_odd_values(client, db_session, key, boss, monkeypa
     _person(db_session, "Ann", days=3)
     tried = 0
     for path, methods in _routes(client).items():
-        assert set(methods) == {"get"}  # read only means read only
+        if "get" not in methods:
+            continue  # writes: tests/test_api_write.py
         for param in methods["get"].get("parameters", []):
             for value in ODD:
                 if param["in"] == "path":
@@ -63,8 +64,8 @@ def test_reading_changes_nothing(client, db_session, key, boss):  # noqa: F811
             return {t: c.execute(text(f'SELECT * FROM "{t}"')).fetchall() for t in tables}
 
     before = dump()
-    for path in _routes(client):
-        if path != "/libraries":  # Plex, not the database
+    for path, methods in _routes(client).items():
+        if path != "/libraries" and "get" in methods:  # Plex, not the database
             assert _get(client, key, path.replace("{user_id}", str(boss.id))).status_code == 200
     assert dump() == before
 
