@@ -71,12 +71,13 @@ def plan_libraries(session: Session, user: AppUser) -> list[str]:
     """What the user would have without their own list: current plan's
     libraries -> global default. Empty = never chosen, i.e. all of them."""
     sub = get_current_subscription(session, user.id)
-    if sub is not None:
-        plan = session.get(Plan, sub.plan_id)
-        plan_libs = _parse(plan.libraries) if plan else None
-        if plan_libs is not None:
-            return plan_libs
-    return runtime_config.plex_default_sections()
+    return libraries_of_plan(session.get(Plan, sub.plan_id) if sub is not None else None)
+
+
+def libraries_of_plan(plan: Plan | None) -> list[str]:
+    """The plan's own list, else the global default. Empty = all of them."""
+    libs = _parse(plan.libraries) if plan else None
+    return libs if libs is not None else runtime_config.plex_default_sections()
 
 
 def _safe(fn, *args, **kwargs):

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 17:39+0100\n"
+"POT-Creation-Date: 2026-12-23 22:14+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -15,33 +15,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/i18n.py:130 app/templates/plans.html:88 app/templates/plans.html:141
+#: app/i18n.py:136 app/templates/plans.html:88 app/templates/plans.html:141
 #: app/templates/subscriptions/detail.html:396 app/templates/users/_ui.html:35
 #: app/templates/users/list.html:40 app/templates/users/list.html:159
 #: app/templates/users/list.html:162
 msgid "Active"
 msgstr "Activo"
 
-#: app/i18n.py:131 app/templates/subscriptions/detail.html:395
+#: app/i18n.py:137 app/templates/subscriptions/detail.html:395
 #: app/templates/users/_ui.html:37 app/templates/users/list.html:159
 msgid "Suspended"
 msgstr "Suspendido"
 
-#: app/i18n.py:132 app/templates/invites/list.html:166
+#: app/i18n.py:138 app/templates/invites/list.html:177
 #: app/templates/subscriptions/detail.html:160 app/templates/users/_ui.html:38
 #: app/templates/users/list.html:162 app/templates/users/list.html:165
 msgid "Expired"
 msgstr "Caducado"
 
-#: app/i18n.py:133
+#: app/i18n.py:139
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: app/i18n.py:134
+#: app/i18n.py:140
 msgid "Pending"
 msgstr "Pendiente"
 
-#: app/i18n.py:135 app/templates/index.html:135 app/templates/index.html:143
+#: app/i18n.py:141 app/templates/index.html:135 app/templates/index.html:143
 #: app/templates/subscriptions/detail.html:355
 #: app/templates/subscriptions/detail.html:368
 msgid "Paid"
@@ -307,50 +307,50 @@ msgstr ""
 "Los destinatarios han cambiado mientras tanto: revísalos y confirma de "
 "nuevo."
 
-#: app/routers/invites.py:118
+#: app/routers/invites.py:119
 #, python-format
 msgid "Plex invite failed: %s"
 msgstr "Error al invitar en Plex: %s"
 
-#: app/routers/invites.py:150
+#: app/routers/invites.py:151
 #, python-format
 msgid "Invited on Plex, but the email could not be sent: %s"
 msgstr "Invitación enviada en Plex, pero no se pudo enviar el correo: %s"
 
-#: app/routers/invites.py:160
+#: app/routers/invites.py:161
 msgid "Invited on Plex, but no email was sent — check the SMTP settings."
 msgstr ""
 "Invitación enviada en Plex, pero no se envió ningún correo: revisa los "
 "ajustes SMTP."
 
-#: app/routers/invites.py:178 app/routers/users.py:183 app/routers/users.py:214
+#: app/routers/invites.py:179 app/routers/users.py:183 app/routers/users.py:214
 msgid "Plex is not connected."
 msgstr "Plex no está conectado."
 
-#: app/routers/invites.py:183
+#: app/routers/invites.py:184
 msgid "No pending invite has been accepted yet."
 msgstr "Todavía no se ha aceptado ninguna invitación pendiente."
 
-#: app/routers/invites.py:187 app/routers/users.py:191
+#: app/routers/invites.py:188 app/routers/users.py:191
 #, python-format
 msgid "Activated %(a)d pending invite(s)."
 msgstr "%(a)d invitación(es) pendiente(s) activada(s)."
 
-#: app/routers/invites.py:209
+#: app/routers/invites.py:210
 #, python-format
 msgid "Email could not be sent: %s"
 msgstr "No se pudo enviar el correo: %s"
 
-#: app/routers/invites.py:218
+#: app/routers/invites.py:219
 msgid "No email was sent — check the SMTP settings."
 msgstr "No se envió ningún correo: revisa los ajustes SMTP."
 
-#: app/routers/invites.py:222
+#: app/routers/invites.py:223
 #, python-format
 msgid "Invite email sent again to %s."
 msgstr "Correo de invitación enviado de nuevo a %s."
 
-#: app/routers/invites.py:280
+#: app/routers/invites.py:281
 #, python-format
 msgid "Invite withdrawn here, but Plex did not confirm it: %s"
 msgstr "Invitación retirada aquí, pero Plex no lo confirmó: %s"
@@ -1337,7 +1337,7 @@ msgid "All types"
 msgstr "Todos los tipos"
 
 #: app/templates/audit.html:36 app/templates/audit.html:64
-#: app/templates/invites/list.html:158 app/templates/invites/list.html:166
+#: app/templates/invites/list.html:169 app/templates/invites/list.html:177
 msgid "Outcome"
 msgstr "Resultado"
 
@@ -1346,8 +1346,8 @@ msgid "All outcomes"
 msgstr "Todos los resultados"
 
 #: app/templates/audit.html:38 app/templates/audit.html:64
-#: app/templates/invites/list.html:117 app/templates/invites/list.html:125
-#: app/templates/invites/list.html:158 app/templates/invites/list.html:165
+#: app/templates/invites/list.html:128 app/templates/invites/list.html:136
+#: app/templates/invites/list.html:169 app/templates/invites/list.html:176
 msgid "Sent"
 msgstr "Enviada"
 
@@ -1828,7 +1828,7 @@ msgid "Labels"
 msgstr "Etiquetas"
 
 #: app/templates/broadcast.html:131 app/templates/invites/list.html:47
-#: app/templates/invites/list.html:117 app/templates/invites/list.html:125
+#: app/templates/invites/list.html:128 app/templates/invites/list.html:136
 #: app/templates/subscriptions/detail.html:539
 #: app/templates/users/list.html:133 app/templates/users/list.html:182
 msgid "Role"
@@ -2375,9 +2375,9 @@ msgstr "Guardado."
 msgid "Your details"
 msgstr "Tus datos"
 
-#: app/templates/invites/list.html:40 app/templates/invites/list.html:117
-#: app/templates/invites/list.html:124 app/templates/invites/list.html:158
-#: app/templates/invites/list.html:164 app/templates/profile.html:37
+#: app/templates/invites/list.html:40 app/templates/invites/list.html:128
+#: app/templates/invites/list.html:135 app/templates/invites/list.html:169
+#: app/templates/invites/list.html:175 app/templates/profile.html:37
 #: app/templates/subscriptions/detail.html:529
 msgid "Real name"
 msgstr "Nombre real"
@@ -2418,9 +2418,9 @@ msgstr ""
 msgid "You're using the installed app."
 msgstr "Estás usando la aplicación instalada."
 
-#: app/templates/invites/list.html:35 app/templates/invites/list.html:117
-#: app/templates/invites/list.html:124 app/templates/invites/list.html:158
-#: app/templates/invites/list.html:164 app/templates/profile.html:81
+#: app/templates/invites/list.html:35 app/templates/invites/list.html:128
+#: app/templates/invites/list.html:135 app/templates/invites/list.html:169
+#: app/templates/invites/list.html:175 app/templates/profile.html:81
 #: app/templates/subscriptions/detail.html:567
 #: app/templates/users/list.html:259
 msgid "Email"
@@ -3329,18 +3329,22 @@ msgid "If empty: the days set on the Trial plan, or %(n)d."
 msgstr "Si está vacío: los días definidos en el plan de prueba, o %(n)d."
 
 #: app/templates/invites/list.html:80
-msgid "Libraries to share (default if none checked)"
-msgstr "Bibliotecas a compartir (las predeterminadas si no marcas ninguna)"
+msgid ""
+"Libraries to share (if none is ticked: those of the plan, or the default "
+"ones)"
+msgstr ""
+"Bibliotecas a compartir (si no marcas ninguna: las del plan o las "
+"predeterminadas)"
 
-#: app/templates/invites/list.html:94
+#: app/templates/invites/list.html:105
 msgid "Send Plex invite"
 msgstr "Enviar invitación de Plex"
 
-#: app/templates/invites/list.html:102
+#: app/templates/invites/list.html:113
 msgid "Pending invites"
 msgstr "Invitaciones pendientes"
 
-#: app/templates/invites/list.html:106
+#: app/templates/invites/list.html:117
 msgid ""
 "Check Plex now for invites that have already been accepted, instead of "
 "waiting for the scheduled job."
@@ -3348,35 +3352,35 @@ msgstr ""
 "Comprueba ahora en Plex si ya se han aceptado invitaciones, sin esperar a"
 " la tarea programada."
 
-#: app/templates/invites/list.html:108
+#: app/templates/invites/list.html:119
 msgid "Check now"
 msgstr "Comprobar ahora"
 
-#: app/templates/invites/list.html:117 app/templates/invites/list.html:126
+#: app/templates/invites/list.html:128 app/templates/invites/list.html:137
 msgid "Expires"
 msgstr "Caduca"
 
-#: app/templates/invites/list.html:132
+#: app/templates/invites/list.html:143
 msgid "Send the invite email again. The Plex share is left as it is."
 msgstr "Vuelve a enviar el correo de invitación. Lo compartido en Plex no cambia."
 
-#: app/templates/invites/list.html:134
+#: app/templates/invites/list.html:145
 msgid "Resend email"
 msgstr "Reenviar correo"
 
-#: app/templates/invites/list.html:138
+#: app/templates/invites/list.html:149
 msgid "Withdraw this pending invite? It will be cancelled on Plex too."
 msgstr "¿Retirar esta invitación pendiente? También se cancelará en Plex."
 
-#: app/templates/invites/list.html:141
+#: app/templates/invites/list.html:152
 msgid "Withdraw"
 msgstr "Retirar"
 
-#: app/templates/invites/list.html:153
+#: app/templates/invites/list.html:164
 msgid "Invite history"
 msgstr "Historial de invitaciones"
 
-#: app/templates/invites/list.html:166
+#: app/templates/invites/list.html:177
 msgid "Accepted"
 msgstr "Aceptada"
 
