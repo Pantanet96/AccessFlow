@@ -37,7 +37,6 @@ class Settings(BaseSettings):
     plex_token: str = ""
     plex_server_name: str = ""
     plex_client_id: str = ""  # optional; derived from secret if empty
-    plex_revoke_on_delete: bool = False
     # Optional: connect straight to this Plex baseurl, skipping plex.tv discovery
     # (eliminates the ~8s LAN-probe timeout). Use the plex.direct dashed-host form
     # so the wildcard TLS cert validates, e.g.

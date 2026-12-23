@@ -1,0 +1,39 @@
+{# Deleting a person: opened by any [data-delete-user] button of the page. #}
+<dialog id="deleteUser" class="bulk-dialog" aria-labelledby="deleteUserTitle">
+  <form method="post">
+    <input type="hidden" name="next" value="/users">
+    <h3 id="deleteUserTitle" class="break-words" data-tpl="{{ _('Delete {name}?') }}"></h3>
+    <p>{{ _("The subscription is closed. Payments and notes stay.") }}</p>
+    <label class="mt-4 flex items-start gap-3 cursor-pointer" data-plex-choice>
+      <input type="checkbox" name="remove_plex" value="1" class="mt-1 flex-none">
+      <span>{{ _("Also remove from Plex") }}
+        <small class="block text-on-surface-variant">{{ _("Otherwise they stay on the server and keep the libraries they have.") }}</small></span>
+    </label>
+    <div class="bulk-dialog__foot">
+      <button type="button" data-close class="btn-sm h-11 border border-outline-variant text-on-surface-variant">{{ _("Cancel") }}</button>
+      <button type="submit" class="btn-sm btn-red h-11">{{ _("Delete") }}</button>
+    </div>
+  </form>
+</dialog>
+<script>
+(function () {
+  const dlg = document.getElementById('deleteUser'), form = dlg.querySelector('form');
+  const title = document.getElementById('deleteUserTitle'), choice = form.querySelector('[data-plex-choice]');
+  const box = form.elements.remove_plex, send = form.querySelector('[type="submit"]');
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-user]');
+    if (!btn) return;
+    form.action = '/users/' + btn.dataset.deleteUser + '/delete';
+    title.textContent = title.dataset.tpl.replace('{name}', () => btn.dataset.name);
+    // Nothing to choose for somebody who is not on Plex.
+    box.disabled = !('onPlex' in btn.dataset);
+    choice.classList.toggle('hidden', box.disabled);
+    box.checked = true;
+    send.disabled = false;
+    btn.closest('details')?.removeAttribute('open');
+    dlg.showModal();
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+  form.addEventListener('submit', () => { send.disabled = true; });
+})();
+</script>

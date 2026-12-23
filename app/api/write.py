@@ -573,15 +573,21 @@ def remove_from_plex(user_id: Id, w: W) -> s.UserDetail:
 
 
 @danger.delete("/users/{user_id}", summary="Remove a person from AccessFlow")
-def delete_user(user_id: Id, w: W) -> s.UserDetail:
+def delete_user(
+    user_id: Id, w: W,
+    remove_from_plex: Annotated[bool, Query(description=(
+        "Take them off the Plex server too. false = they stay on it with the libraries they have, and "
+        "it can only be done from the site afterwards: if you were not told, ask"))],
+) -> s.UserDetail:
     """Closes the subscription and drops the renewals still to be paid. Payments
-    and notes stay, and the person is still found, with the state `off`. It does
-    not take them off the Plex server, where they keep the libraries they have:
-    to do that too, call remove-from-plex first, afterwards it is refused."""
+    and notes stay, and the person is still found, with the state `off`. If Plex
+    does not respond nothing is done. Their Overseerr account goes in any case."""
     def do():
         person = _person(w.session, user_id)
         try:
-            actions.delete_user(w.session, w.owner, person)
+            actions.delete_user(w.session, w.owner, person, off_plex=remove_from_plex)
+        except actions.PlexDown:
+            raise _plex_down() from None
         except users_svc.OrphanError:
             raise ApiError(409, "not_possible", "They still manage somebody: reassign those people first") from None
         return _done(w, person)

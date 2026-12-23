@@ -145,7 +145,7 @@ Only with a key that can do **everything**:
 | Address | What | Body |
 |---|---|---|
 | `POST /users/{id}/remove-from-plex` | Off the Plex server. Their Overseerr account goes too, with its requests | |
-| `DELETE /users/{id}` | Remove from AccessFlow. Payments and notes stay, with the state `off`. They stay on the Plex server: to take them off it, do that first | |
+| `DELETE /users/{id}` | Remove from AccessFlow. Payments and notes stay, with the state `off`. `?remove_from_plex=true` takes them off the Plex server too, `false` leaves them on it with their libraries; one of the two is required | |
 | `POST /broadcast` | Write to many people | `message`, `subject?`, `roles?`, `states?`, `plan_ids?`, `manager_ids?`, `labels?`, `dry_run?`, `expected_recipients?` |
 
 A broadcast is sent in two steps: without `dry_run: false` it only says who would get it and where; then send it

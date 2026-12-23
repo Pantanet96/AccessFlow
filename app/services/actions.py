@@ -11,7 +11,6 @@ from datetime import date, datetime
 
 from sqlmodel import Session, func, select
 
-from app.config import get_settings
 from app.models import (
     AppUser, Broadcast, Invite, InviteStatus, Label, NotificationLog, Plan, Renewal, Role,
     Subscription, SubscriptionStatus, UserNote, local_date, local_noon, utcnow,
@@ -195,16 +194,22 @@ def remove_from_plex(session: Session, actor: AppUser, target: AppUser) -> bool:
     return True
 
 
-def delete_user(session: Session, actor: AppUser, target: AppUser) -> None:
-    """Remove from AccessFlow. users.OrphanError if they still manage somebody."""
+class PlexDown(Exception):
+    """Plex refused or did not respond: nothing was done."""
+
+
+def delete_user(session: Session, actor: AppUser, target: AppUser, *, off_plex: bool) -> None:
+    """Remove from AccessFlow, and from the Plex server with `off_plex` (or
+    PlexDown). users.OrphanError if they still manage somebody."""
+    users_svc.check_not_managing(session, target)
+    # Off Plex first: once deleted nobody sees any more that they are still there.
+    off_plex = off_plex and target.on_plex
+    if off_plex and not remove_from_plex(session, actor, target):
+        raise PlexDown()
     users_svc.soft_delete(session, target)
-    if get_settings().plex_revoke_on_delete and target.plex_email:
-        try:
-            plex_service.remove_friend(target.plex_email)
-        except Exception:  # noqa: BLE001 - revocation is best-effort
-            log.warning("Plex removal failed for user %s", target.id, exc_info=True)
     # Always revoke Overseerr access on removal (best-effort, no-op if off).
-    access_service.remove_from_overseerr(target)
+    if not off_plex:  # that one did it already
+        access_service.remove_from_overseerr(target)
     audit.record(session, actor.id, "delete_user", "app_user", target.id)
 
 

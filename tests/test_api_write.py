@@ -104,7 +104,7 @@ def test_a_read_key_writes_nothing_and_a_write_key_not_everything(client, db_ses
 
 def test_the_superadmin_and_who_is_gone_are_left_alone(client, db_session, keys, boss, plex):  # noqa: F811
     gone = _person(db_session, "Gone", days=3, is_active=False)
-    for method, what in (("POST", "/suspend"), ("POST", "/remove-from-plex"), ("DELETE", "")):
+    for method, what in (("POST", "/suspend"), ("POST", "/remove-from-plex"), ("DELETE", "?remove_from_plex=true")):
         assert _error(_send(client, keys["danger"], method, f"/users/{boss.id}{what}")) == (403, "not_allowed")
         assert _error(_send(client, keys["danger"], method, f"/users/{gone.id}{what}")) == (409, "not_possible")
         assert _error(_send(client, keys["danger"], method, f"/users/99999{what}")) == (404, "not_found")
@@ -453,11 +453,30 @@ def test_removing_people(client, db_session, keys, plex):
     ann = _person(db_session, "Ann", days=3, plex_email="ann@example.com", manager_id=chief.id)
     off = _send(client, keys["danger"], "POST", f"/users/{ann.id}/remove-from-plex").json()
     assert off["access_suspended"] is True and ("remove_friend", "ann@example.com") in plex.calls
-    assert _error(_send(client, keys["danger"], "DELETE", f"/users/{chief.id}")) == (409, "not_possible")
-    assert _send(client, keys["danger"], "DELETE", f"/users/{ann.id}").status_code == 200
+    assert _error(_send(client, keys["danger"], "DELETE", f"/users/{chief.id}?remove_from_plex=true")) == (409, "not_possible")
+    assert ("remove_friend", "chief@example.com") not in plex.calls
+    # Whether they stay on Plex has to be said.
+    assert _error(_send(client, keys["danger"], "DELETE", f"/users/{ann.id}")) == (422, "invalid_request")
+    assert _send(client, keys["danger"], "DELETE", f"/users/{ann.id}?remove_from_plex=true").status_code == 200
+    assert plex.calls.count(("remove_friend", "ann@example.com")) == 1  # she was off already
     db_session.expire_all()
     assert db_session.get(AppUser, ann.id).is_active is False
-    assert _error(_send(client, keys["danger"], "DELETE", f"/users/{ann.id}")) == (409, "not_possible")
+    assert _error(_send(client, keys["danger"], "DELETE", f"/users/{ann.id}?remove_from_plex=false")) \
+        == (409, "not_possible")
+
+    bob = _person(db_session, "Bob", days=3, plex_email="bob@example.com")
+    plex.down = True
+    gone = _send(client, keys["danger"], "DELETE", f"/users/{bob.id}?remove_from_plex=true")
+    assert _error(gone) == (502, "plex_unavailable")
+    db_session.expire_all()
+    assert bob.is_active and bob.plex_removed_at is None
+    plex.down = False
+    left = _send(client, keys["danger"], "DELETE", f"/users/{bob.id}?remove_from_plex=true").json()
+    assert left["state"] == "off" and left["removed_from_plex_at"]
+    cid = _person(db_session, "Cid", days=3, plex_email="cid@example.com")
+    left = _send(client, keys["danger"], "DELETE", f"/users/{cid.id}?remove_from_plex=false").json()
+    assert left["state"] == "off" and left["removed_from_plex_at"] is None
+    assert ("remove_friend", "cid@example.com") not in plex.calls
 
 
 def test_broadcast(client, db_session, keys, monkeypatch):

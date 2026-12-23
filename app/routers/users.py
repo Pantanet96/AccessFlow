@@ -322,6 +322,7 @@ def delete_user(
     request: Request,
     user_id: int,
     next: str = Form("/users"),
+    remove_plex: bool = Form(False),
     actor: AppUser = Depends(require_capability(Capability.delete_user)),
     session: Session = Depends(get_session),
 ):
@@ -336,7 +337,13 @@ def delete_user(
     ):
         return _next_redirect(next)
     try:
-        actions.delete_user(session, actor, target)
+        actions.delete_user(session, actor, target, off_plex=remove_plex)
+    except actions.PlexDown:
+        return _render_list(
+            request, actor, session, status_code=503,
+            error=_("Plex did not respond, so %(name)s was not deleted. Try again, or delete "
+                    "without removing from Plex.") % {"name": target.real_name},
+        )
     except users_svc.OrphanError:
         return _render_list(
             request,

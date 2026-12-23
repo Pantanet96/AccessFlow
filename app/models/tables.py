@@ -111,6 +111,11 @@ class AppUser(SQLModel, table=True):
     def effective_notify_email(self) -> str | None:
         return self.notify_email or self.plex_email
 
+    @property
+    def on_plex(self) -> bool:
+        """As far as AccessFlow knows, a member of the server (even without libraries)."""
+        return bool(self.plex_email) and self.plex_removed_at is None
+
 
 class Plan(SQLModel, table=True):
     __tablename__ = "plan"

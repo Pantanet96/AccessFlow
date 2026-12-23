@@ -77,10 +77,15 @@ def assign_manager(
     return user
 
 
-def soft_delete(session: Session, user: AppUser) -> None:
+def check_not_managing(session: Session, user: AppUser) -> None:
+    """OrphanError if somebody would be left without a manager."""
     if user.role in (Role.admin, Role.moderator):
         if assigned_active_count(session, user.id) > 0:
             raise OrphanError()
+
+
+def soft_delete(session: Session, user: AppUser) -> None:
+    check_not_managing(session, user)
     user.is_active = False
     # Revoke live cookies now, not just while inactive: reactivating the row
     # would otherwise make every pre-deletion session valid again.

@@ -585,12 +585,10 @@
   {% endif %}
 
   {% if can_delete %}
-  <form method="post" action="/users/{{ target.id }}/delete" class="m-0"
-        onsubmit='return confirm({{ _("Delete this user?")|tojson }});'>
-    <input type="hidden" name="next" value="/users">
-    <button type="submit" class="w-full btn-sm btn-red h-10 inline-flex items-center justify-center gap-1.5">
-      <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete user") }}</button>
-  </form>
+  <button type="button" class="w-full btn-sm btn-red h-10 inline-flex items-center justify-center gap-1.5"
+          data-delete-user="{{ target.id }}" data-name="{{ target.real_name }}"{% if target.on_plex %} data-on-plex{% endif %}>
+    <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>{{ _("Delete user") }}</button>
+  {% include "_delete_user.html" %}
   {% endif %}
 </aside>
 {% endif %}
