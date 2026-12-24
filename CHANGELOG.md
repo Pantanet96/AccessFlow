@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - API for automations, scripts and AI assistants (Settings > API, off by default): people, subscriptions, who has to pay, who to remove, invites, plans, libraries, reports, payments, activity log and jobs. It also does what the pages do: payments, plans, access, libraries, notes, labels, reminders, invites. Each program gets its own key, with a name and an optional expiry, shown once and revocable at any time. A key is read only unless you choose otherwise; removing people and sending broadcasts need a separate choice. A payment sent twice by a program is recorded once. See the [API page](docs/API.md).
 - MCP server at `/api/v1/mcp`: AI assistants such as Claude can answer questions about your users and, if the key allows it, act for you.
 - Activity log and user history: what was done through the API says with which key.
+- Appreciation: a page that says, from 0 to 100, how much what is on the server is appreciated, in all and by library, with the trend over the last months. It also lists who hasn't been watching for a while, with their plan and whether they pay; nobody is written to or removed because of it. It needs Tautulli or Tracearr (Settings > Viewings): AccessFlow reads them once a day, never changes anything there, and keeps only the results and the date of each person's last viewing. See the [guide](docs/GUIDE.md#appreciation).
+- User page: when they last watched something, if Tautulli or Tracearr is connected.
 
 ### Changed
 

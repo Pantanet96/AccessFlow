@@ -34,6 +34,7 @@ Invite someone from the portal, give them a plan (free, trial or timed), get a r
 - **Automatic reminders** — expiry notices via email and Telegram, on a configurable schedule
 - **Automatic suspension** — past the grace period, libraries are unshared; access comes back when the user is renewed
 - **Overseerr / Jellyseerr** — request permissions follow the plan and the Plex access
+- **Appreciation** — with Tautulli or Tracearr connected, how much your contents are appreciated from 0 to 100, and who has stopped watching
 - **Multiple managers** — several admins or moderators can each look after their own users
 - **Secure login** — optional two-step verification (TOTP), login lockout, password rules
 - **Also** — Telegram bot, reports, audit log, nightly backups, 4 themes, translatable UI

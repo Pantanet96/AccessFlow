@@ -98,6 +98,17 @@ def _run_plex_import() -> str | None:
     return None
 
 
+def _run_viewings() -> str | None:
+    """Last viewings and appreciation, from Tautulli or Tracearr."""
+    from sqlmodel import Session
+
+    from app.db import engine
+    from app.services import appreciation
+
+    with Session(engine) as session:
+        return appreciation.refresh(session)
+
+
 def _run_backup() -> None:
     from app.services import restore
     from app.services.backup import backup_database
@@ -122,6 +133,10 @@ JOBS = (
         "id": "db_backup", "label": N_("Database backup"),
         "fn": _run_backup, "schedule": "interval",
     },
+    {
+        "id": "viewings", "label": N_("Viewings and appreciation"),
+        "fn": _run_viewings, "schedule": "daily",
+    },
 )
 JOB_IDS = tuple(j["id"] for j in JOBS)
 
@@ -145,6 +160,10 @@ def _run_exclusive(job_id: str) -> bool:
     finally:
         lock.release()
     return True
+
+
+def is_running(job_id: str) -> bool:
+    return _locks[job_id].locked()
 
 
 @contextmanager

@@ -166,7 +166,42 @@ test** checks that it works.
 - In the sent notifications, "Sent" means the push service took the message, not
   that it was read.
 
-Other automations: audit log of every action (filter it by person, action and dates), soft-delete with orphan protection,
+### Appreciation
+
+How much what is on the server is appreciated, from 0 to 100, and who has stopped watching. It
+needs [Tautulli](https://tautulli.com) or [Tracearr](https://github.com/connorgallopo/Tracearr)
+(2.7 or later), which already record what gets watched: the superadmin connects one of them in
+**Settings → Viewings** with its address and API key. The page then appears in the menu for
+whoever can see the reports.
+
+The score looks at the last 90 days and is made of four parts, all shown on the page:
+
+| Part | What it measures | Weight |
+|------|------------------|--------|
+| Who watches | Of the people with access, how many watched something | 30 |
+| How often they come back | In how many of the 13 weeks each of them watched something, on average | 20 |
+| They go on with what they start | Of the titles started: films seen to the end, series for at least 3 episodes. What was started in the last 14 days counts only if they went on | 30 |
+| New titles find someone | Of the titles added between 30 and 120 days ago, how many somebody watched since. Left out if fewer than 5 were added | 20 |
+
+- Everybody counts the same, however much they watch. Only people who have access and are known to
+  the source count; the owner of the server doesn't.
+- A score needs at least 5 people who watched something. The same goes for each library, where
+  "Who watches" is shown but not counted: few people having children doesn't make a library worse.
+- It is compared with three months earlier. Fewer than 10 points up or down are shown as stable.
+- **Not watching for a while** lists who has access and hasn't used it for 30, 60, 90 or 180 days.
+  It is only a list: nobody is written to, suspended or removed because of it.
+- Music and photo libraries are not counted.
+
+The viewings are read once a day (Settings → Jobs changes the time; **Read now** on the page does it
+at once). AccessFlow only reads, slowly on purpose, and keeps the daily results and the date of each
+person's last viewing: not who watched what. Choosing **Nothing (off)** deletes both.
+
+If Tracearr watches several Plex servers, the one with the same name as the server connected to
+AccessFlow is used.
+
+### Other automations
+
+Audit log of every action (filter it by person, action and dates), soft-delete with orphan protection,
 automatic backup of the SQLite database, downloadable from Settings → Backup and restore (see
 [Backups](#backups)).
 
@@ -268,7 +303,8 @@ product, and changing it splits your own history in their dashboards.
 
 The web container also runs, in-process: a daily APScheduler job at the `NOTIFY_HOUR`
 hour (expiration scan and reminders, auto-suspension, expired invites, manager digests),
-Plex reconciliation and DB backups every few hours, and the Telegram bot in polling mode.
+Plex reconciliation and DB backups every few hours, the daily reading of the viewings if
+Tautulli or Tracearr is connected, and the Telegram bot in polling mode.
 Dates, reminders and report months follow the `TZ` timezone.
 They're toggled with `ENABLE_SCHEDULER` / `ENABLE_BOT`.
 

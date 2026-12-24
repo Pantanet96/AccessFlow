@@ -15,8 +15,8 @@ from app.db import get_session
 from app.models import (
     AppUser, Plan, Role, UserNote, from_local, local_date, to_local, utcnow,
 )
-from app.services import access_service, audit, invites, labels, notifications
-from app.services import plex_service, push, removals, reports, user_status, worklist
+from app.services import access_service, appreciation, audit, invites, labels, notifications
+from app.services import plex_service, push, removals, reports, user_status, viewings, worklist
 from app.services import broadcast as broadcast_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -114,6 +114,8 @@ def _user(user: AppUser, info: dict | None, tags: list, names: dict[int, str]) -
         "grace_days": user.grace_days,
         "removed_from_plex_at": user.plex_removed_at,
         "created_at": user.created_at,
+        "last_viewed_at": user.last_viewed_at if viewings.enabled() else None,
+        "viewings_known": viewings.enabled() and user.viewings_checked_at is not None,
     }
 
 
@@ -129,6 +131,9 @@ def list_users(
     manager_id: Annotated[int | None, Query(ge=0, le=_ID["le"], description="0 = without a manager")] = None,
     expires_within: Annotated[int | None, Query(
         ge=0, le=3650, description="Days: active plans that end within them, today included")] = None,
+    idle_days: Annotated[int | None, Query(ge=1, le=3650, description=(
+        "Have access and watched nothing for at least this many days, or never. "
+        "Empty without Tautulli or Tracearr"))] = None,
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> s.Page[s.User]:
@@ -141,6 +146,7 @@ def list_users(
     info, _plans = users_svc.subscription_info(session, ids)
     tags = labels.by_user(session, ids)
     names = {u.id: u.real_name for u in people}
+    today = local_date(utcnow())
     needle, wanted = q.strip().casefold(), labels.clean_name(label or "").casefold()
 
     rows = []
@@ -161,6 +167,9 @@ def list_users(
             continue
         if expires_within is not None and (
                 row["days_left"] is None or not 0 <= row["days_left"] <= expires_within):
+            continue
+        if idle_days is not None and not (
+                viewings.enabled() and appreciation.idle_since(u, idle_days, today)):
             continue
         rows.append(row)
     return _page(rows, limit, offset)
@@ -314,6 +323,27 @@ def list_libraries() -> s.Listing[s.Library]:
     except Exception:  # noqa: BLE001 - an empty list would read as "no libraries"
         raise ApiError(503, "plex_unavailable", "Plex is not connected or does not respond") from None
     return s.Listing(items=[s.Library(title=x["title"]) for x in sections])
+
+
+@router.get("/appreciation", tags=["catalogue"],
+            summary="How much the contents are appreciated, 0-100, in all and by library")
+def appreciation_score(session: Db) -> s.Appreciation:
+    result = appreciation.latest(session) if viewings.enabled() else None
+    if result is None:
+        return s.Appreciation(source=viewings.name() or None)
+
+    def of(row, change) -> dict:
+        return {
+            "score": row.score, "change": change, "people": row.people, "watchers": row.watchers,
+            "come_back": row.back, "go_on": row.goon, "new_titles_watched": row.fresh,
+        }
+    return s.Appreciation(
+        source=viewings.name(), day=result["total"].day,
+        total=s.Score(**of(result["total"], result["change"])),
+        libraries=[s.LibraryScore(title=x["row"].title, **of(x["row"], x["change"]))
+                   for x in result["libraries"]],
+        history=[s.ScoreDay(day=r.day, score=r.score) for r in result["history"]],
+    )
 
 
 # ---- Money ----

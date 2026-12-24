@@ -402,6 +402,12 @@
       </form>
       {% endif %}
     </div>
+    {% if viewings_source %}
+    <p class="m-0 text-sm text-on-surface">{{ _("Last viewing") }}:
+      {% if target.last_viewed_at %}<strong>{{ target.last_viewed_at | datetime }}</strong>
+      {% elif target.viewings_checked_at %}<strong>{{ _("Never") }}</strong>
+      {% else %}<span class="text-on-surface-variant">{{ _("not known to %(name)s") % {'name': viewings_source} }}</span>{% endif %}</p>
+    {% endif %}
     <form method="post" action="/users/{{ target.id }}/grace" class="field-row pt-gap-md border-t border-outline-variant">
       <label class="field">{{ _("Grace days after expiry (max 15)") }}
         <input type="number" name="grace_days" min="0" max="15" value="{{ target.grace_days }}" class="sm:w-32">

@@ -39,6 +39,11 @@ KINDS = {
     "send_failed": N_("Messages not sent"),
     "overseerr_failed": N_("Overseerr did not respond"),
     "plex_not_connected": N_("Plex is not connected"),
+    "viewings_unreachable": N_("Viewings not read: no answer from the program that records them"),
+    "viewings_key": N_("Viewings not read: the key was rejected"),
+    "viewings_answer": N_("Viewings not read: unexpected answer from the program that records them"),
+    "viewings_other_server": N_("Viewings not read: they are those of another Plex server"),
+    "viewings_plex": N_("Viewings not read: Plex did not respond"),
 }
 
 MAX_DETAILS = 5  # per kind; the rest is only counted
