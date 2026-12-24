@@ -113,7 +113,7 @@
   <p class="mt-2 mb-0 text-xs text-on-surface-variant">{{ _("Here the number of people who watch is shown but doesn't count: a library for children is judged by those who use it.") }}</p>
 </section>
 
-{% set history = result.history | selectattr('score', 'ne', none) | list %}
+{% set history = result.trend %}
 {% if history | length > 1 %}
 <section class="panel-card mb-gap-lg" aria-labelledby="trendTitle">
   <h2 id="trendTitle" class="panel-card__title">{{ _("Over time") }}</h2>
@@ -182,7 +182,7 @@
       datasets: [{
         label: {{ _("Out of 100") | tojson }}, data: {{ history | map(attribute='score') | list | tojson }},
         borderColor: line, backgroundColor: theme('--color-primary', .15), fill: true, tension: .3,
-        borderWidth: 2, pointBackgroundColor: line, pointRadius: {{ 3 if history | length < 40 else 0 }}, pointHitRadius: 12,
+        borderWidth: 2, pointBackgroundColor: line, pointRadius: 3, pointHitRadius: 12,
       }],
     },
     options: {

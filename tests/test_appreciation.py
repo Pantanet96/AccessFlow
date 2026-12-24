@@ -11,7 +11,7 @@ from sqlmodel import select
 
 from app import runtime_config, scheduler
 from app.models import (
-    Appreciation, AppUser, AuditLog, Plan, Role, Subscription, local_date, local_noon, utcnow,
+    Appreciation, AppUser, AuditLog, Invite, InviteStatus, Plan, Role, Subscription, local_date, local_noon, utcnow,
 )
 from app.services import appreciation as ap
 from app.services import job_runs, plex_service, settings_store, tautulli_service, tracearr_service, viewings
@@ -78,6 +78,27 @@ def test_every_person_counts_the_same():
     plays = [_film(0, 30 + n % 40, n) for n in range(500)]
     plays += [_film(u, 40, 1000 + u, done=False) for u in range(1, 5)]
     assert ap.score(plays, set(range(5)), [], NOW)["goon"] == 20
+
+
+def test_who_just_came_is_not_held_against_the_server():
+    old = [_film(u, w * 7 + 1, 100 + w) for u in range(5) for w in range(13)]
+    came = {8: NOW - 20 * DAY, 9: NOW - 3 * DAY}  # 9 is still looking around
+    new = [_film(8, d, 200 + d) for d in (1, 8, 15)]
+    s = ap.score(old + new, {0, 1, 2, 3, 4, 8, 9}, [], NOW, joined=came)
+    assert (s["people"], s["watch"], s["back"], s["score"]) == (6, 100, 100, 100)
+    # Three weeks earlier neither was there.
+    s = ap.score(old + new, {0, 1, 2, 3, 4, 8, 9}, [], NOW - 21 * DAY, joined=came)
+    assert (s["people"], s["watch"]) == (5, 100)
+    # After two weeks without watching anything, they count.
+    s = ap.score(old + new, {0, 1, 2, 3, 4, 8, 9}, [], NOW + 12 * DAY, joined=came)
+    assert (s["people"], s["watchers"]) == (7, 6)
+
+
+def test_the_trend_has_a_point_a_week_whatever_was_kept():
+    today = local_date(utcnow())
+    rows = [Appreciation(day=today - timedelta(days=d), score=50) for d in (*range(65, 30, -7), *range(29, -1, -1))]
+    days = [(today - r.day).days for r in ap.weekly(rows)]
+    assert days == [65, 58, 51, 44, 37, 28, 21, 14, 7, 0]
 
 
 def test_matching_by_account_then_email_then_name_never_on_a_doubt():
@@ -224,6 +245,20 @@ def test_tracearr_pages_waits_when_told_and_finds_old_viewings(connect, monkeypa
     assert 7 in fake.waits and not any(KEY in url for url, _path in fake.asked)
 
 
+def test_tracearr_two_accounts_of_one_person_stay_two(connect):
+    """Tracearr can join them; here they are two people, with their own access."""
+    both = {"id": "a", "username": "a", "email": "a@example.com", "plex_account_id": None, "accounts": [
+        {"server_id": "s1", "server_user_id": f"su{n}", "external_user_id": n, "username": f"u{n}",
+         "removed_at": None} for n in ("7", "8", "9")]}
+    connect("tracearr", FakeTracearr([both], [
+        _tracearr_row("a", 1, 100) | {"user": {"id": "a", "server_user_id": "su7"}},
+        _tracearr_row("a", 300, 101) | {"user": {"id": "a", "server_user_id": "su8"}}]))
+    got = viewings.read(["1"], int(time.time()) - 100 * DAY)
+    ago = {a.plex_id: a.last_at and round((time.time() - a.last_at) / DAY) for a in got.accounts}
+    assert ago == {"7": 1, "8": 300, "9": None}
+    assert [p.account for p in got.plays] == [a.id for a in got.accounts if a.plex_id == "7"]
+
+
 def test_tracearr_with_more_plex_servers_goes_by_name(connect, db_session, monkeypatch):
     fake = connect("tracearr", FakeTracearr([], []))
     monkeypatch.setattr(fake, "servers", [
@@ -368,6 +403,22 @@ def test_who_has_no_access_or_no_history_is_left_out(connect, db_session, server
     assert [u.real_name for u in ap.unknown(db_session, boss)] == ["Person 5"]
 
 
+def test_who_was_invited_lately_is_not_called_absent(connect, db_session, server):
+    boss = db_session.exec(select(AppUser).where(AppUser.role == Role.superadmin)).one()
+    db_session.add(Invite(email="U8@example.com", real_name="Person 8", token="t8",
+                          status=InviteStatus.accepted, created_by=boss.id))
+    db_session.commit()
+    connect("tautulli", FakeTautulli(_users(), _history()))
+    _run(db_session)
+    names = lambda days: [r["user"].real_name for r in ap.idle(db_session, boss, days)]  # noqa: E731
+    assert names(60) == ["Person 7"] and names(180) == []
+    assert ap.latest(db_session)["total"].people == 7
+    server[7].created_at = utcnow() - timedelta(days=61)
+    db_session.add(server[7])
+    db_session.commit()
+    assert names(60) == ["Person 7", "Person 8"] and names(90) == ["Person 7"]
+
+
 def test_libraries_are_judged_by_who_has_them(connect, db_session, server):
     server[0].shared_libraries = json.dumps(["Serie"])
     db_session.add(server[0])
@@ -484,10 +535,11 @@ def test_who_can_see_it(client, db_session, server, ready, login_as):
     assert "Last viewing" not in _text(client.get(f"/users/{server[6].id}/subscription"))  # not about oneself
 
 
-def test_read_now(client, db_session, ready):
+@pytest.mark.parametrize("button", ["/appreciation/refresh", "/settings/jobs/viewings/run"])
+def test_read_now(client, db_session, ready, button):
     db_session.execute(Appreciation.__table__.delete())
     db_session.commit()
-    resp = client.post("/appreciation/refresh", follow_redirects=False)
+    resp = client.post(button, follow_redirects=False)
     assert resp.headers["location"] == "/appreciation?started=1"
     assert "82 out of 100" in _text(client.get("/appreciation"))
     assert "Reading the viewings from Tautulli" in _text(client.get("/appreciation?started=1"))

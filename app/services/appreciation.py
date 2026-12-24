@@ -20,7 +20,7 @@ from typing import NamedTuple
 
 from sqlmodel import Session, select
 
-from app.models import Appreciation, AppUser, Plan, local_date, utcnow
+from app.models import Appreciation, AppUser, Invite, InviteStatus, Plan, local_date, utcnow
 from app.services import access_service, job_runs, plex_service, viewings
 from app.services import users as users_svc
 
@@ -68,9 +68,16 @@ def _went_on(plays: list[viewings.Play], start: int, end: int) -> list[bool]:
     return out
 
 
+def _weeks(seconds: int) -> int:
+    """Of the 13, those somebody who came `seconds` ago has been here for."""
+    return max(1, min(WEEKS, -(-seconds // (7 * DAY))))
+
+
 def score(plays: list[viewings.Play], people: set[int], added: list[tuple[str, int]], end: int,
-          library: bool = False) -> dict:
-    """The columns of Appreciation as they were at `end`. `plays` are of `people` only."""
+          library: bool = False, joined: dict[int, int] | None = None) -> dict:
+    """The columns of Appreciation as they were at `end`. `plays` are of `people` only.
+    `joined` says when they came, for those of whom it is known."""
+    joined = joined or {}
     start = end - WINDOW * DAY
     by_person = defaultdict(list)
     for p in plays:
@@ -78,14 +85,16 @@ def score(plays: list[viewings.Play], people: set[int], added: list[tuple[str, i
             by_person[p.account].append(p)
     now = {who: [p for p in ps if p.at >= start] for who, ps in by_person.items()}
     now = {who: ps for who, ps in now.items() if ps}
+    # Not there yet, or still looking around.
+    people = {who for who in people if who in now or joined.get(who, 0) < end - JUST_STARTED * DAY}
 
     parts: dict[str, float] = {}
     if people:
         parts["watch"] = len(now) / len(people)
     if now:
         parts["back"] = sum(
-            min(len({(end - p.at - 1) // (7 * DAY) for p in ps}), WEEKS) / WEEKS for ps in now.values()
-        ) / len(now)
+            min(1, len({(end - p.at - 1) // (7 * DAY) for p in ps}) / _weeks(end - joined.get(who, 0)))
+            for who, ps in now.items()) / len(now)
     shares = [sum(v) / len(v) for who in now if (v := _went_on(by_person[who], start, end))]
     if shares:
         parts["goon"] = sum(shares) / len(shares)
@@ -114,6 +123,7 @@ class _Person(NamedTuple):
     username: str
     access: bool
     libraries: frozenset[str]  # titles; empty = all of them
+    joined: int = 0  # 0 = not known: found on Plex, there since who knows when
 
 
 def has_access(user: AppUser) -> bool:
@@ -123,11 +133,23 @@ def has_access(user: AppUser) -> bool:
         and (user.plex_email or user.plex_account_id) and not plex_service.is_owner(user.plex_email))
 
 
+def invited(session: Session) -> set[str]:
+    """Emails of who came with an invite: for them, created_at is when they came."""
+    return {e.strip().lower() for e in session.exec(
+        select(Invite.email).where(Invite.status == InviteStatus.accepted)).all()}
+
+
+def _came_with(user: AppUser, invites: set[str]) -> bool:
+    return (user.plex_email or "").strip().lower() in invites
+
+
 def _everybody(session: Session) -> list[_Person]:
+    invites = invited(session)
     return [
         _Person(u.id, u.plex_account_id or "", (u.plex_email or "").strip().lower(),
                 (u.plex_username or "").strip().lower(), ok := has_access(u),
-                frozenset(access_service.libraries_for(session, u)) if ok else frozenset())
+                frozenset(access_service.libraries_for(session, u)) if ok else frozenset(),
+                int(u.created_at.replace(tzinfo=timezone.utc).timestamp()) if _came_with(u, invites) else 0)
         for u in session.exec(select(AppUser)).all()
     ]
 
@@ -205,6 +227,10 @@ def _store_last(session: Session, accounts: dict[int, viewings.Account]) -> None
 
 def _store_scores(session, sections, plays, people, added, now) -> None:
     whole = {s["title"] for s in sections}
+    joined = {p.id: p.joined for p in people if p.joined}
+    for p in plays:  # they may have had access before the invite
+        if p.at < joined.get(p.account, 0):
+            joined[p.account] = p.at
     views = [("", "", plays, {p.id for p in people}, [t for v in added.values() for t in v])]
     for s in sections:
         # Only who has it now: somebody may have lost it after watching.
@@ -227,7 +253,7 @@ def _store_scores(session, sections, plays, people, added, now) -> None:
                 continue
             session.add(Appreciation(
                 day=day, library=key, title=title,
-                **score(theirs, who, new, now - 7 * week * DAY, library=bool(key))))
+                **score(theirs, who, new, now - 7 * week * DAY, library=bool(key), joined=joined)))
 
 
 # ---- For the pages and the API ----
@@ -242,7 +268,7 @@ def _change(now: Appreciation, rows: list[Appreciation]) -> int | None:
 
 
 def latest(session: Session) -> dict | None:
-    """{total, change, libraries: [{row, change}], history: [rows of the total]}
+    """{total, change, libraries: [{row, change}], history: [rows of the total], trend}
     of the last calculation, or None if there was none."""
     total = session.exec(select(Appreciation).where(Appreciation.library == "")
                          .order_by(Appreciation.day.desc())).first()
@@ -256,23 +282,37 @@ def latest(session: Session) -> dict | None:
                  for key, rows in by_library.items() if key and rows[-1].day == total.day]
     return {
         "total": total, "change": _change(total, by_library[""]), "history": by_library[""],
+        "trend": weekly([r for r in by_library[""] if r.score is not None]),
         "libraries": sorted(libraries, key=lambda x: (x["row"].score is None, -(x["row"].score or 0),
                                                       x["row"].title.casefold())),
     }
 
 
-def idle_since(user: AppUser, days: int, today: date) -> bool:
-    """With access, known to the source, and without a viewing for `days` days."""
-    return (has_access(user) and user.viewings_checked_at is not None
-            and (user.last_viewed_at is None
-                 or (today - local_date(user.last_viewed_at)).days >= days))
+def weekly(rows: list[Appreciation]) -> list[Appreciation]:
+    """A point a week, back from the last one: the past was filled week by week,
+    then there is a row a day, and in a chart they would be equally far apart."""
+    out: list[Appreciation] = []
+    for row in reversed(rows):
+        if not out or (out[-1].day - row.day).days >= 7:
+            out.append(row)
+    return out[::-1]
+
+
+def idle_since(user: AppUser, days: int, today: date, invites: set[str]) -> bool:
+    """With access, known to the source, and without a viewing for `days` days.
+    `invites`: see invited(); who came less than `days` days ago had no time to."""
+    if not has_access(user) or user.viewings_checked_at is None:
+        return False
+    last = user.last_viewed_at or (user.created_at if _came_with(user, invites) else None)
+    return last is None or (today - local_date(last)).days >= days
 
 
 def idle(session: Session, viewer: AppUser, days: int = IDLE_DAYS) -> list[dict]:
     """Who has access and stopped watching, longest first; after them who never
     watched. Only the people `viewer` looks after."""
     today = local_date(utcnow())
-    people = [u for u in users_svc.list_users_for(session, viewer) if idle_since(u, days, today)]
+    invites = invited(session)
+    people = [u for u in users_svc.list_users_for(session, viewer) if idle_since(u, days, today, invites)]
     info, _ = users_svc.subscription_info(session, [u.id for u in people])
     plans = {p.id: p for p in session.exec(select(Plan)).all()}
     return [

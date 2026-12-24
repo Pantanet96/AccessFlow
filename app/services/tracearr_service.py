@@ -70,6 +70,12 @@ def _at(value) -> int:
     return int(moment.replace(tzinfo=moment.tzinfo or timezone.utc).timestamp())
 
 
+def _who(row: dict) -> str:
+    """The account on the server, not the person: Tracearr can join two of them."""
+    user = row.get("user") or {}
+    return str(user.get("server_user_id") or user.get("id") or "")
+
+
 def _play(row: dict, sections: set[str]) -> Play | None:
     episode = row.get("media_type") == "episode"
     if not episode and row.get("media_type") != "movie":
@@ -81,10 +87,10 @@ def _play(row: dict, sections: set[str]) -> Play | None:
     if not done and number(row.get("duration_ms")) < MIN_SECONDS * 1000:
         return None
     title = row.get("grandparent_rating_key") if episode else row.get("rating_key")
-    account, at = (row.get("user") or {}).get("id"), _at(row.get("started_at"))
+    account, at = _who(row), _at(row.get("started_at"))
     if not (account and at and title):
         return None
-    return Play(str(account), at, library, str(title),
+    return Play(account, at, library, str(title),
                 str(row.get("rating_key") or "") if episode else None, done)
 
 
@@ -97,22 +103,22 @@ def read(cfg: dict, sections: list[str], since: int) -> Reading:
                       since=datetime.fromtimestamp(since, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
         last: dict[str, int] = {}
         for row in rows:
-            who = str((row.get("user") or {}).get("id") or "")
+            who = _who(row)
             last[who] = max(last.get(who, 0), _at(row.get("started_at")))
         accounts = []
         for u in _pages(http, cfg, "users"):
-            here = next((a for a in u.get("accounts") or ()
-                         if a.get("server_id") == server and not a.get("removed_at")), None)
-            if here is None:
-                continue
-            uid = str(u["id"])
-            if uid not in last:  # before the window, or never
+            here = [a for a in u.get("accounts") or ()
+                    if a.get("server_id") == server and not a.get("removed_at")]
+            ids = [str(a.get("server_user_id") or u["id"]) for a in here]
+            if any(i not in last for i in ids):  # before the window, or never
                 time.sleep(PAUSE)
-                older = _get(http, cfg, "history", server_id=server, user_id=uid, pageSize=1)["data"]
-                last[uid] = _at(older[0].get("started_at")) if older else 0
-            accounts.append(Account(
-                id=uid, plex_id=str(here.get("external_user_id") or u.get("plex_account_id") or ""),
-                email=str(u.get("email") or ""), username=str(here.get("username") or ""),
-                last_at=last[uid] or None))
+                older = _get(http, cfg, "history", server_id=server, user_id=str(u["id"]),
+                             pageSize=1 if len(ids) == 1 else ROWS)["data"]
+                for row in older:  # newest first
+                    last.setdefault(_who(row), _at(row.get("started_at")))
+            accounts += [Account(
+                id=i, plex_id=str(a.get("external_user_id") or u.get("plex_account_id") or ""),
+                email=str(u.get("email") or ""), username=str(a.get("username") or ""),
+                last_at=last.get(i) or None) for i, a in zip(ids, here)]
         plays = [play for row in rows if (play := _play(row, wanted))]
     return Reading(accounts, plays)

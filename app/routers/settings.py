@@ -1,5 +1,5 @@
 """SuperAdmin settings: connect Plex (OAuth + server pick), SMTP, Telegram."""
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from sqlmodel import Session
 
@@ -560,6 +560,7 @@ def save_job_run_hour(
 @router.post("/settings/jobs/{job_id}/run")
 def run_job_now(
     job_id: str,
+    background: BackgroundTasks,
     viewer: AppUser = Depends(_admin),
     session: Session = Depends(get_session),
 ):
@@ -567,6 +568,10 @@ def run_job_now(
 
     if job_id not in sched_module.JOB_IDS:
         return RedirectResponse("/settings?group=jobs", status_code=303)
+    if job_id == "viewings" and viewings.enabled():  # minutes: a proxy would give up
+        audit.record(session, viewer.id, "run_job_now", detail={"job": job_id})
+        background.add_task(sched_module.run_job_now, job_id)
+        return RedirectResponse("/appreciation?started=1", status_code=303)
     sched_module.run_job_now(job_id)
     audit.record(session, viewer.id, "run_job_now", detail={"job": job_id})
     return RedirectResponse("/settings?group=jobs", status_code=303)
