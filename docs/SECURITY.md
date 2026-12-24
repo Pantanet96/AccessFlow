@@ -16,7 +16,7 @@ Fixes are made for the latest release only.
   python -c "import secrets;print(secrets.token_urlsafe(48))"
   ```
 - Only in dev/test you can bypass the check with `ALLOW_INSECURE_SECRET=true`. Never in production: with an https `PUBLIC_BASE_URL` the app logs a warning at every start. To move off a weak key without losing the stored secrets, rotate it from Settings > System, set `APP_SECRET_KEY` to the new key and remove `ALLOW_INSECURE_SECRET` (a new key set by hand makes the encrypted settings unreadable).
-- Application secrets (Plex token, SMTP password, Telegram token) are encrypted at rest with Fernet, using `APP_SECRET_KEY` as the key material.
+- Application secrets (Plex token, SMTP password, Telegram token, Overseerr and Tautulli or Tracearr keys) are encrypted at rest with Fernet, using `APP_SECRET_KEY` as the key material.
 
 ## SuperAdmin account
 
@@ -56,7 +56,9 @@ The image also honors `X-Forwarded-Proto` (`--proxy-headers`), so behind an HTTP
 
 ## Integrations
 
-Plex and Overseerr URLs are set by the superadmin and trusted as such: private addresses are allowed, because Overseerr usually runs on one (`http://overseerr:5055`).
+Plex, Overseerr and Tautulli or Tracearr URLs are set by the superadmin and trusted as such: private addresses are allowed, because Overseerr usually runs on one (`http://overseerr:5055`).
+
+Tautulli's API key gives full control of Tautulli, and it has no read-only one. AccessFlow uses four of its commands, all of which only read, and refuses any other in the code; the key travels in the body of the request, not in the address, so it doesn't end up in the logs of a proxy. Tracearr's public API only reads. Neither follows redirects, and changing the address asks for the key again, so a saved key can't be sent elsewhere. Who watched what is not stored: only the daily scores and the date of each person's last viewing.
 
 ## Container image
 

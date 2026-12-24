@@ -92,6 +92,10 @@ class User(BaseModel):
     grace_days: int = Field(description="Days of access after the expiry")
     removed_from_plex_at: Moment | None = Field(description="null = never taken off the Plex server from here")
     created_at: Moment
+    last_viewed_at: Moment | None = Field(description=(
+        "Last time they watched something, read once a day; null = never, or not known (see viewings_known)"))
+    viewings_known: bool = Field(description=(
+        "false = nothing is known about what they watch: no Tautulli or Tracearr connected, or they are not in it"))
 
 
 class TempLibrary(BaseModel):
@@ -182,6 +186,37 @@ class Plans(Listing[Plan]):
 
 class Library(BaseModel):
     title: str
+
+
+class Score(BaseModel):
+    score: int | None = Field(description=(
+        "0-100 over the last 90 days: do people watch, come back, go on with what they start, "
+        "find the new titles. null = fewer than 5 people watched something"))
+    change: int | None = Field(description=(
+        "Points since three months earlier; less than 10 is chance. null = nothing to compare with"))
+    people: int = Field(description="With access")
+    watchers: int = Field(description="How many of them watched something in the 90 days")
+    come_back: int | None = Field(description="% of the weeks in which each of them watched something, on average")
+    go_on: int | None = Field(description="% of what they started that they went on with")
+    new_titles_watched: int | None = Field(description=(
+        "% of the titles added one to four months ago that somebody watched; null = fewer than 5 were added"))
+
+
+class LibraryScore(Score):
+    title: str
+
+
+class ScoreDay(BaseModel):
+    day: date
+    score: int | None
+
+
+class Appreciation(BaseModel):
+    source: str | None = Field(description="Tautulli or Tracearr; null = none connected in Settings, and then no result")
+    day: date | None = Field(default=None, description="When it was calculated; null = not yet")
+    total: Score | None = None
+    libraries: list[LibraryScore] = []
+    history: list[ScoreDay] = Field(default=[], description="The total over time, oldest first, one year at most")
 
 
 class Invite(BaseModel):

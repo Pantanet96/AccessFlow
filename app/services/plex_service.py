@@ -92,7 +92,7 @@ def list_sections(force: bool = False) -> list[dict]:
     ):
         return cached["data"]
     _account, server = _account_and_server()
-    data = [{"key": str(s.key), "title": s.title} for s in server.library.sections()]
+    data = [{"key": str(s.key), "title": s.title, "type": s.type} for s in server.library.sections()]
     _sections_cache = {"key": key, "at": time.time(), "data": data}
     return data
 
@@ -103,6 +103,27 @@ def list_sections_safe() -> list[dict]:
         return list_sections()
     except Exception:  # noqa: BLE001
         return []
+
+
+_PAGE, _MAX_PAGES = 500, 40
+
+
+def added_since(section: dict, since: int) -> list[tuple[str, int]]:
+    """[(film or series, when it was added)] of a library, newest first. A series
+    comes once for each of its new episodes."""
+    _acct, server = _account_and_server()
+    kind, field = (4, "grandparentRatingKey") if section["type"] == "show" else (1, "ratingKey")
+    out = []
+    for page in range(_MAX_PAGES):
+        items = list(server.query(
+            f"/library/sections/{section['key']}/all?type={kind}&sort=addedAt:desc",
+            headers={"X-Plex-Container-Start": str(page * _PAGE), "X-Plex-Container-Size": str(_PAGE)},
+            timeout=60))
+        dates = [int(i.get("addedAt") or 0) for i in items]
+        out += [(i.get(field), at) for i, at in zip(items, dates) if i.get(field) and at >= since]
+        if len(items) < _PAGE or dates[-1] < since:
+            break
+    return out
 
 
 def _machine_id(server=None) -> str:

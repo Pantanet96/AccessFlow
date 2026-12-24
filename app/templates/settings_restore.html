@@ -19,7 +19,7 @@
   {% if info.unreadable %}
   <div class="mt-4 rounded-lg border-l-4 border-status-suspended bg-status-suspended/10 px-4 py-3 text-sm text-on-surface">
     <strong>{{ _("It was made with a different APP_SECRET_KEY.") }}</strong>
-    {{ _("The saved settings can't be read (%(n)d of %(tot)d): after the restore, enter again the Plex connection, mail password, Telegram and Overseerr, and turn two-step verification back on. To avoid it, set the old key in the container first.") % {'n': info.unreadable, 'tot': info.secrets} }}
+    {{ _("The saved settings can't be read (%(n)d of %(tot)d): after the restore, enter again the Plex connection, mail password, Telegram, Overseerr and Tautulli or Tracearr, and turn two-step verification back on. To avoid it, set the old key in the container first.") % {'n': info.unreadable, 'tot': info.secrets} }}
   </div>
   {% endif %}
 

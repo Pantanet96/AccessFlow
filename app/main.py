@@ -17,6 +17,7 @@ from app.i18n import detect_locale, set_current_locale
 from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
 from app.routers import access as access_router
+from app.routers import appreciation as appreciation_router
 from app.routers import auth as auth_router
 from app.routers import brand as brand_router
 from app.routers import broadcast as broadcast_router
@@ -259,6 +260,7 @@ def create_app() -> FastAPI:
     app.include_router(subscriptions_router.router)
     app.include_router(broadcast_router.router)
     app.include_router(reports_router.router)
+    app.include_router(appreciation_router.router)
     app.include_router(plans_router.router)
     app.include_router(settings_router.router)
     app.include_router(brand_router.router)

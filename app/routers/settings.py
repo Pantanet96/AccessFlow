@@ -29,6 +29,7 @@ from app.services import (
     plex_service,
     settings_store,
     telegram_service,
+    viewings,
 )
 from app.templating import SETTINGS_SECTIONS, templates
 
@@ -52,6 +53,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
     smtp = runtime_config.smtp_config()
     tg = runtime_config.telegram_config()
     ov = runtime_config.overseerr_config()
+    seen = runtime_config.viewings_config()
     sched = runtime_config.reminder_schedule()
     sections = []
     if group == "plex" and plex["token"] and plex["server_name"]:
@@ -96,6 +98,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "telegram_bot_match": (
             overseerr_service.bot_match() if group == "richieste" and ov["enabled"] else {"checked": False}
         ),
+        "viewings": {"chosen": seen["chosen"], "url": seen["url"], "key_set": bool(seen["api_key"])},
         "message": None,
         "error": None,
     }
@@ -809,6 +812,72 @@ def save_overseerr(
         settings_store.set_value(session, "overseerr_api_key", overseerr_api_key)
     audit.record(session, viewer.id, "settings_overseerr")
     return RedirectResponse("/settings?group=richieste", status_code=303)
+
+
+# ---- Viewings (Tautulli or Tracearr) ----
+
+def _viewings_problem(source: str, url: str, key: str, changed: bool) -> str | None:
+    if source not in viewings.NAMES:
+        return _("Choose where to read the viewings from.")
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.query:
+        return _("The address must start with http:// or https://.")
+    if not key and changed:
+        return _("Enter the API key too.")
+    if not (key.isascii() and key.isprintable()) or " " in key:
+        return _("This is not an API key: check what you pasted.")
+    return None
+
+
+def _viewings_test() -> dict:
+    name = viewings.name()
+    try:
+        server = viewings.test()
+    except viewings.ViewingsError as exc:
+        texts = {
+            "unreachable": _("%(name)s doesn't answer at this address."),
+            "key": _("%(name)s answers, but rejects this key."),
+            "answer": _("There is no %(name)s that can be used at this address (%(detail)s): check the address, "
+                        "and that the program is up to date."),
+            "other_server": _("%(name)s watches another Plex server, not the one connected here (%(detail)s).")
+            if exc.detail else _("%(name)s doesn't watch any Plex server."),
+        }
+        return {"ok": False, "text": texts[exc.kind] % {"name": name, "detail": exc.detail}}
+    return {"ok": True, "text": _("%(name)s answers. Plex server: %(server)s") % {"name": name, "server": server}}
+
+
+@router.post("/settings/viewings", response_class=HTMLResponse)
+def save_viewings(
+    request: Request,
+    source: str = Form(""),
+    url: str = Form(""),
+    api_key: str = Form(""),
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    old = runtime_config.viewings_config()
+    url, api_key = url.strip().rstrip("/"), api_key.strip()
+    if not source:  # off: nothing left behind to be used by mistake
+        for name in ("source", "url", "api_key"):
+            settings_store.delete_value(session, f"viewings_{name}")
+        audit.record(session, viewer.id, "settings_viewings", detail={"source": "off"})
+        return RedirectResponse("/settings?group=visioni", status_code=303)
+    # Another program or another address: the old key is not for them.
+    changed = not old["api_key"] or (source, url) != (old["chosen"], old["url"])
+    if problem := _viewings_problem(source, url, api_key, changed):
+        return templates.TemplateResponse(
+            request, "settings.html",
+            _context(session, viewer, group="visioni", error=problem,
+                     viewings={"chosen": source, "url": url, "key_set": False if changed else True}),
+            status_code=400)
+    settings_store.set_value(session, "viewings_source", source)
+    settings_store.set_value(session, "viewings_url", url)
+    if api_key:
+        settings_store.set_value(session, "viewings_api_key", api_key)
+    audit.record(session, viewer.id, "settings_viewings", detail={"source": source})
+    return templates.TemplateResponse(
+        request, "settings.html",
+        _context(session, viewer, group="visioni", viewings_test=_viewings_test()))
 
 
 # ---- Encryption key rotation ----

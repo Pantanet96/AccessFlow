@@ -65,6 +65,7 @@ _ACTION_LABELS = {
     "settings_smtp": N_("updated SMTP settings"),
     "settings_telegram": N_("updated Telegram settings"),
     "settings_overseerr": N_("updated Overseerr settings"),
+    "settings_viewings": N_("updated the viewings settings"),
     "settings_public_url": N_("updated the public address"),
     "settings_reminders": N_("updated the reminder schedule"),
     "settings_digest": N_("updated the manager digest window"),
@@ -163,6 +164,8 @@ def _detail_summary(action: str, detail: dict | None) -> str:
         return _("%(job)s: every %(h)sh") % {
             "job": detail.get("job", "?"), "h": detail.get("hours", "?")
         }
+    if action == "settings_viewings":
+        return _("Off") if detail.get("source") == "off" else detail.get("source", "").capitalize()
     if action == "settings_api":
         return _("On") if detail.get("enabled") else _("Off")
     if action in ("create_api_key", "revoke_api_key"):

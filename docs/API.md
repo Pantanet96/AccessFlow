@@ -92,7 +92,7 @@ All `GET`, under `/api/v1`. The full description, for tools that import OpenAPI,
 |---|---|---|
 | `/me` | The key in use, version, time zone, currency | |
 | `/overview` | Where things stand, in one call | |
-| `/users` | People | `q`, `state` (repeatable), `role`, `label`, `plan_id`, `manager_id` (0 = none), `expires_within`, `limit`, `offset` |
+| `/users` | People | `q`, `state` (repeatable), `role`, `label`, `plan_id`, `manager_id` (0 = none), `expires_within`, `idle_days`, `limit`, `offset` |
 | `/users/{id}` | One person, with libraries, notes, renewals and which messages reach them | |
 | `/collect` | Who has to pay, most overdue first | `days`, `limit`, `offset` |
 | `/renewals/pending` | Renewals waiting for their payment | `limit`, `offset` |
@@ -100,6 +100,7 @@ All `GET`, under `/api/v1`. The full description, for tools that import OpenAPI,
 | `/invites` | Invites not accepted yet | |
 | `/plans` | Plans, retired ones included | |
 | `/libraries` | Libraries on the Plex server | |
+| `/appreciation` | How much the contents are appreciated, 0-100, in all and by library, with the history. Needs Tautulli or Tracearr | |
 | `/reports/summary` | One month of money | `month` (`YYYY-MM`) |
 | `/reports/monthly` | Collected month by month | `months` (12, at most 60) |
 | `/payments` | Payments recorded | `from`, `to` (`YYYY-MM-DD`), `limit`, `offset` |

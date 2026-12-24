@@ -106,6 +106,10 @@ class AppUser(SQLModel, table=True):
     # Set at each local login from the typed password (the only moment it is
     # in clear): the stored hash can't be checked against the policy.
     password_weak: bool = Field(default=False)
+    # From Tautulli or Tracearr (services/appreciation.py), once a day. checked
+    # without last = known there, and never watched anything.
+    last_viewed_at: NaiveDatetime | None = None
+    viewings_checked_at: NaiveDatetime | None = None
 
     @property
     def effective_notify_email(self) -> str | None:
@@ -335,6 +339,29 @@ class ApiRequest(SQLModel, table=True):
     status: int | None = None
     response: str | None = None  # JSON
     created_at: NaiveDatetime = Field(default_factory=utcnow, index=True)
+
+
+class Appreciation(SQLModel, table=True):
+    """How much the contents were appreciated, 0-100, as calculated on a day over
+    the 90 before it: one row for each library and one for all of them. No row
+    says who watched what: that stays in Tautulli or Tracearr."""
+    __tablename__ = "appreciation"
+    __table_args__ = (UniqueConstraint("day", "library"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    day: date
+    library: str = ""  # key of the Plex section; "" = all of them
+    title: str = ""
+    score: int | None = None  # None = too few people to tell
+    # The four parts, 0-100. None = nothing to calculate it on.
+    watch: int | None = None
+    back: int | None = None
+    goon: int | None = None
+    fresh: int | None = None
+    people: int = 0  # with access
+    watchers: int = 0
+    plays: int = 0
+    new_titles: int = 0
 
 
 class AuditLog(SQLModel, table=True):
