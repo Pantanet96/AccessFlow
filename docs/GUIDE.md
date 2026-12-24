@@ -183,6 +183,8 @@ The score looks at the last 90 days and is made of four parts, all shown on the 
 | They go on with what they start | Of the titles started: films seen to the end, series for at least 3 episodes. What was started in the last 14 days counts only if they went on | 30 |
 | New titles find someone | Of the titles added between 30 and 120 days ago, how many somebody watched since. Left out if fewer than 5 were added | 20 |
 
+- Whoever came with an invite counts from the first viewing or, without one, after two weeks, and
+  only for the weeks since they came.
 - Everybody counts the same, however much they watch. Only people who have access and are known to
   the source count; the owner of the server doesn't.
 - A score needs at least 5 people who watched something. The same goes for each library, where
@@ -194,7 +196,8 @@ The score looks at the last 90 days and is made of four parts, all shown on the 
 
 The viewings are read once a day (Settings → Jobs changes the time; **Read now** on the page does it
 at once). AccessFlow only reads, slowly on purpose, and keeps the daily results and the date of each
-person's last viewing: not who watched what. Choosing **Nothing (off)** deletes both.
+person's last viewing: not who watched what. Choosing **Nothing (off)** forgets the key and hides both; they
+come back if you connect one again.
 
 If Tracearr watches several Plex servers, the one with the same name as the server connected to
 AccessFlow is used.

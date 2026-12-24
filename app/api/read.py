@@ -146,7 +146,7 @@ def list_users(
     info, _plans = users_svc.subscription_info(session, ids)
     tags = labels.by_user(session, ids)
     names = {u.id: u.real_name for u in people}
-    today = local_date(utcnow())
+    today, invites = local_date(utcnow()), appreciation.invited(session)
     needle, wanted = q.strip().casefold(), labels.clean_name(label or "").casefold()
 
     rows = []
@@ -169,7 +169,7 @@ def list_users(
                 row["days_left"] is None or not 0 <= row["days_left"] <= expires_within):
             continue
         if idle_days is not None and not (
-                viewings.enabled() and appreciation.idle_since(u, idle_days, today)):
+                viewings.enabled() and appreciation.idle_since(u, idle_days, today, invites)):
             continue
         rows.append(row)
     return _page(rows, limit, offset)
