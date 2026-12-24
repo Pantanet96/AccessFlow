@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Payments: the list opens much faster with thousands of payments.
+
+## [1.9.10] - 2026-12-24
+
+### Changed
+
 - Telegram messages for expired subscriptions say who to write to, by name, and how many days are left before access is suspended, like the emails.
 
 ## [1.9.9] - 2026-12-23
