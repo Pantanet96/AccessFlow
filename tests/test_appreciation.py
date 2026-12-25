@@ -419,6 +419,61 @@ def test_who_was_invited_lately_is_not_called_absent(connect, db_session, server
     assert names(60) == ["Person 7", "Person 8"] and names(90) == ["Person 7"]
 
 
+def _left_out(session, user, on=True):
+    user.is_automatic = on
+    session.add(user)
+    session.commit()
+
+
+def test_an_automatic_account_is_nowhere_in_the_appreciation(connect, db_session, server):
+    boss = db_session.exec(select(AppUser).where(AppUser.role == Role.superadmin)).one()
+    connect("tautulli", FakeTautulli(_users(), _history()))
+    _run(db_session)
+    before = {r.day: r.people for r in ap.latest(db_session)["history"]}
+    assert set(before.values()) == {8}
+    _left_out(db_session, server[0])  # watches
+    _left_out(db_session, server[7])  # never watched
+    assert [u.real_name for u in ap.idle(db_session, boss, 60) for u in [u["user"]]] == ["Person 7"]
+    assert [u.real_name for u in ap.automatic(db_session, boss)] == ["Person 1", "Person 8"]
+    _run(db_session)
+    total = ap.latest(db_session)["total"]
+    assert (total.people, total.watchers) == (6, 5)
+    # The past too, or the trend would jump because of a tick.
+    assert {r.day: r.people for r in ap.latest(db_session)["history"]} == dict.fromkeys(before, 6)
+    db_session.refresh(server[0])
+    assert server[0].last_viewed_at  # still on their page
+
+
+def test_the_past_is_calculated_again_only_when_who_is_left_out_changes(connect, db_session, server):
+    connect("tautulli", FakeTautulli(_users(), _history()))
+    _run(db_session)
+
+    def spoil():
+        row = ap.latest(db_session)["history"][3]
+        day, row.score = row.day, 1
+        db_session.add(row)
+        db_session.commit()
+        _run(db_session)
+        return next(r.score for r in ap.latest(db_session)["history"] if r.day == day)
+    assert spoil() == 1
+    _left_out(db_session, server[7])
+    assert spoil() > 1
+    assert spoil() == 1
+    _left_out(db_session, server[7], on=False)
+    assert spoil() > 1
+
+
+def test_a_failed_reading_does_not_forget_that_the_past_is_to_be_redone(connect, db_session, server):
+    connect("tautulli", FakeTautulli(_users(), _history()))
+    _run(db_session)
+    _left_out(db_session, server[7])
+    connect("tautulli", FakeTautulli(_users(), _history(), key="other"))
+    assert _run(db_session)["status"] == "failed"
+    connect("tautulli", FakeTautulli(_users(), _history()))
+    _run(db_session)
+    assert {r.people for r in ap.latest(db_session)["history"]} == {7}
+
+
 def test_libraries_are_judged_by_who_has_them(connect, db_session, server):
     server[0].shared_libraries = json.dumps(["Serie"])
     db_session.add(server[0])
@@ -552,6 +607,36 @@ def test_the_person_page(client, server, ready):
 
 
 # ---- Settings ----
+
+def test_marking_an_automatic_account(client, db_session, server, ready, login_as):
+    target = server[7].id
+    url = f"/users/{target}/subscription"
+    page = client.get(url).text
+    assert 'name="automatic"' in page and "used by a program, not by a person" in page.lower()
+    assert "Automatic accounts left out" not in _text(client.get("/appreciation"))
+    for _twice in range(2):
+        assert client.post(f"/users/{target}/automatic", data={"automatic": "1"},
+                           follow_redirects=False).headers["location"] == url
+    assert re.search(r'name="automatic" value="1" checked', client.get(url).text)
+    text = _text(client.get("/appreciation"))
+    assert "Automatic accounts left out: 1" in text and "(1)" in text  # Person 7 is still there
+    client.post(f"/users/{target}/automatic", data={})
+    db_session.expire_all()
+    assert not db_session.get(AppUser, target).is_automatic
+    done = [a.action for a in db_session.exec(select(AuditLog)).all() if a.action.startswith("automatic")]
+    assert done == ["automatic_on", "automatic_off"]
+    assert "marked as an automatic account" in _text(client.get("/audit"))
+    # Not for who can't see the page either.
+    moderator = AppUser(role=Role.moderator, real_name="Mod", plex_email="mod@example.com")
+    db_session.add(moderator)
+    db_session.commit()
+    server[7].manager_id = moderator.id
+    db_session.add(server[7])
+    db_session.commit()
+    login_as(client, moderator.id)
+    assert 'name="automatic"' not in client.get(url).text
+    assert client.post(f"/users/{target}/automatic", data={"automatic": "1"}).status_code == 403
+
 
 def _save(client, **data):
     return client.post("/settings/viewings", data={

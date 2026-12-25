@@ -193,6 +193,7 @@ def test_backup_of_an_older_version_is_migrated(client, db_session, login_as, bo
     path = _variant(tmp_path, "DROP TABLE appreciation",
                     "ALTER TABLE app_user DROP COLUMN last_viewed_at",
                     "ALTER TABLE app_user DROP COLUMN viewings_checked_at",
+                    "ALTER TABLE app_user DROP COLUMN is_automatic",
                     "DROP TABLE api_request", "DROP TABLE api_key",
                     "DROP TABLE push_device", "DROP TABLE user_note", "DROP TABLE temp_library",
                     "ALTER TABLE broadcast DROP COLUMN subject",

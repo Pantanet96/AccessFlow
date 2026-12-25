@@ -25,6 +25,8 @@ _ACTIONS = {
     "extend_trial": (ACCESS, "more_time"),
     "set_expiry": (ACCESS, "event"),
     "set_grace": (ACCESS, "event"),
+    "automatic_on": (ACCESS, "event"),
+    "automatic_off": (ACCESS, "event"),
     "suspend_access": (ACCESS, "block"),
     "reactivate_access": (ACCESS, "lock_open"),
     "remove_from_plex": (ACCESS, "person_remove"),

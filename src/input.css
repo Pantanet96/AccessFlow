@@ -1118,6 +1118,23 @@
   .profile-part { @apply flex flex-col gap-gap-md border-t border-outline-variant pt-5 mt-1; }
   .panel-card__title { @apply text-base font-semibold text-on-surface m-0; }
 
+  /* "?" with an explanation (_help.html). The host, not the button, is what the
+     text is placed under: this way it never leaves a phone's screen. */
+  .help-host { position: relative; }
+  .help { @apply inline-flex flex-none; }
+  .help__btn {
+    @apply inline-flex h-6 w-6 items-center justify-center rounded-full border border-outline-variant bg-transparent
+           p-0 text-xs font-bold leading-none text-on-surface-variant cursor-help
+           hover:text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
+  }
+  .help__box {
+    @apply absolute left-0 top-full z-30 hidden w-full max-w-md flex-col gap-2 rounded-xl border border-outline-variant
+           bg-surface-container-highest p-4 text-left text-sm font-normal text-on-surface shadow-lg;
+  }
+  .help.is-up .help__box { @apply top-auto bottom-full; }
+  .help.is-open .help__box, .help__btn:focus-visible + .help__box { display: flex; }
+  @media (hover: hover) { .help:hover .help__box { display: flex; } }
+
   .field { @apply flex flex-col gap-1.5 text-sm font-medium text-on-surface-variant; }
   .field input:not([type="checkbox"]), .field select, .field textarea {
     @apply w-full rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm font-normal

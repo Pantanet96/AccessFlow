@@ -40,6 +40,7 @@ def appreciation_page(
         "days": picked,
         "day_choices": appreciation.IDLE_CHOICES,
         "idle": appreciation.idle(session, viewer, picked) if source else [],
+        "automatic": appreciation.automatic(session, viewer) if source else [],
         "unknown": appreciation.unknown(session, viewer) if source else [],
     })
 

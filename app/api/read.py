@@ -115,6 +115,7 @@ def _user(user: AppUser, info: dict | None, tags: list, names: dict[int, str]) -
         "removed_from_plex_at": user.plex_removed_at,
         "created_at": user.created_at,
         "last_viewed_at": user.last_viewed_at if viewings.enabled() else None,
+        "automatic": user.is_automatic,
         "viewings_known": viewings.enabled() and user.viewings_checked_at is not None,
     }
 

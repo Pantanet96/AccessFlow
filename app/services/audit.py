@@ -49,6 +49,8 @@ _ACTION_LABELS = {
     "temp_libraries": N_("gave a library until a date"),
     "temp_libraries_end": N_("ended a temporary library"),
     "set_grace": N_("changed grace days"),
+    "automatic_on": N_("marked as an automatic account"),
+    "automatic_off": N_("marked as a person, not an automatic account"),
     "assign_manager": N_("assigned a manager"),
     "change_role": N_("changed the role"),
     "delete_user": N_("deleted a user"),
