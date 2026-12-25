@@ -82,20 +82,20 @@ def set_grace(
     return _redirect(user_id)
 
 
-@router.post("/users/{user_id}/automatic")
-def set_automatic(
+@router.post("/users/{user_id}/appreciation")
+def set_appreciation(
     user_id: int,
-    automatic: str = Form(""),
+    leave_out: str = Form(""),
     viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
     session: Session = Depends(get_session),
 ):
     target = _managed_target(session, viewer, user_id)
-    if target.is_automatic != bool(automatic):
-        target.is_automatic = bool(automatic)
+    if target.out_of_appreciation != bool(leave_out):
+        target.out_of_appreciation = bool(leave_out)
         session.add(target)
         session.commit()
         audit.record(
-            session, viewer.id, "automatic_on" if automatic else "automatic_off", "app_user", user_id
+            session, viewer.id, "appreciation_out" if leave_out else "appreciation_in", "app_user", user_id
         )
     return _redirect(user_id)
 

@@ -94,8 +94,8 @@ class User(BaseModel):
     created_at: Moment
     last_viewed_at: Moment | None = Field(description=(
         "Last time they watched something, read once a day; null = never, or not known (see viewings_known)"))
-    automatic: bool = Field(description=(
-        "Used by a program, not by a person: left out of the appreciation and of idle_days"))
+    out_of_appreciation: bool = Field(description=(
+        "Left out by choice of the appreciation and of idle_days"))
     viewings_known: bool = Field(description=(
         "false = nothing is known about what they watch: no Tautulli or Tracearr connected, or they are not in it"))
 

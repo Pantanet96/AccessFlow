@@ -193,12 +193,11 @@ The score looks at the last 90 days and is made of four parts, all shown on the 
 - **Not watching for a while** lists who has access and hasn't used it for 30, 60, 90 or 180 days.
   It is only a list: nobody is written to, suspended or removed because of it.
 - Music and photo libraries are not counted.
-- **Automatic accounts**: some Plex accounts are used by a program and not by a person, for example
-  one that checks that the server works. They would lower the score if they never watch, or raise it
-  if they play something that nobody is watching. Tick **Automatic account** on their page (**Access**
-  tab, admins only) and they are left out of the score, of the number of people and of the list. The
-  next reading also recalculates the last three months without them, so the trend doesn't jump. Access,
-  libraries, plan, expiry, payments and messages don't change. The bottom of the page says who is left out.
+- **Leave out of Appreciation**, on the person's page (**Access** tab, admins only), is for whoever
+  would only distort the score: an account used by a program, or a relative who rarely watches. They
+  are left out of the score, of the number of people and of the list; nothing else changes. The next
+  reading also recalculates the last three months without them, so the trend doesn't jump. The bottom
+  of the page says who is left out.
 
 The viewings are read once a day (Settings → Jobs changes the time; **Read now** on the page does it
 at once). AccessFlow only reads, slowly on purpose, and keeps the daily results and the date of each

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 09:18+0100\n"
+"POT-Creation-Date: 2026-12-25 20:49+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -861,11 +861,11 @@ msgid "changed grace days"
 msgstr ""
 
 #: app/services/audit.py:52
-msgid "marked as an automatic account"
+msgid "left out of the appreciation"
 msgstr ""
 
 #: app/services/audit.py:53
-msgid "marked as a person, not an automatic account"
+msgid "counted again in the appreciation"
 msgstr ""
 
 #: app/services/audit.py:54
@@ -1411,28 +1411,18 @@ msgid "What does it mean?"
 msgstr ""
 
 #: app/templates/_help.html:12 app/templates/subscriptions/detail.html:415
-msgid "Automatic account"
+msgid "Leave out of Appreciation"
 msgstr ""
 
 #: app/templates/_help.html:13
 msgid ""
-"It is used by a program, not by a person: for example one that checks "
-"that the server works, or that plays something by itself."
+"If ticked, they don't count in the appreciation score and don't appear in"
+" \"Not watching for a while\". Useful for accounts used by a program, or "
+"for somebody who rarely watches, such as a relative."
 msgstr ""
 
 #: app/templates/_help.html:14
-msgid ""
-"In Appreciation it would distort the score: down if it never watches, up "
-"if it plays things that nobody is watching. An automatic account is left "
-"out of the score, of the number of people and of \"Not watching for a "
-"while\"."
-msgstr ""
-
-#: app/templates/_help.html:15
-msgid ""
-"Nothing else changes: access, libraries, plan, expiry, payments and "
-"messages stay as they are. The score changes at the next reading, which "
-"also recalculates the past months without it."
+msgid "Nothing else changes. The score is updated at the next reading."
 msgstr ""
 
 #: app/templates/_notif_preview.html:2
@@ -1680,8 +1670,8 @@ msgstr ""
 
 #: app/templates/appreciation.html:137
 msgid ""
-"Is one of them used by a program? Open their page and tick \"Automatic "
-"account\"."
+"Don't want to count one of them? Open their page and tick \"Leave out of "
+"Appreciation\"."
 msgstr ""
 
 #: app/templates/appreciation.html:144 app/templates/appreciation.html:151
@@ -1734,7 +1724,7 @@ msgstr ""
 
 #: app/templates/appreciation.html:165
 #, python-format
-msgid "Automatic accounts left out: %(n)d"
+msgid "Left out: %(n)d"
 msgstr ""
 
 #: app/templates/appreciation.html:171
@@ -4667,10 +4657,6 @@ msgstr ""
 #: app/templates/subscriptions/detail.html:410
 #, python-format
 msgid "not known to %(name)s"
-msgstr ""
-
-#: app/templates/subscriptions/detail.html:415
-msgid "Used by a program, not by a person"
 msgstr ""
 
 #: app/templates/subscriptions/detail.html:423

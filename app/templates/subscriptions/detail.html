@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "users/_ui.html" import avatar, state_pill, expiry_bar with context %}
-{% from "_help.html" import automatic_help with context %}
+{% from "_help.html" import left_out_help with context %}
 {% macro event(e) %}
 <li class="event" data-kind="{{ e.kind }}">
   <span class="material-symbols-outlined event__icon{{ ' event__icon--failed' if e.failed }}" aria-hidden="true">{{ e.icon }}</span>
@@ -409,12 +409,12 @@
       {% elif target.viewings_checked_at %}<strong>{{ _("Never") }}</strong>
       {% else %}<span class="text-on-surface-variant">{{ _("not known to %(name)s") % {'name': viewings_source} }}</span>{% endif %}</p>
     {% if is_admin %}
-    <form method="post" action="/users/{{ target.id }}/automatic" class="help-host m-0 flex items-center gap-gap-sm">
+    <form method="post" action="/users/{{ target.id }}/appreciation" class="help-host m-0 flex items-center gap-gap-sm">
       <label class="inline-flex items-center gap-gap-sm cursor-pointer text-sm text-on-surface">
-        <input type="checkbox" name="automatic" value="1"{% if target.is_automatic %} checked{% endif %} class="w-4 h-4 flex-none accent-primary" onchange="this.form.requestSubmit()">
-        <span>{{ _("Automatic account") }}<small class="block text-xs text-on-surface-variant">{{ _("Used by a program, not by a person") }}</small></span>
+        <input type="checkbox" name="leave_out" value="1"{% if target.out_of_appreciation %} checked{% endif %} class="w-4 h-4 flex-none accent-primary" onchange="this.form.requestSubmit()">
+        <span>{{ _("Leave out of Appreciation") }}</span>
       </label>
-      {{ automatic_help('automaticHelp') }}
+      {{ left_out_help('leftOutHelp') }}
       <noscript><button type="submit" class="btn-sm">{{ _("Save") }}</button></noscript>
     </form>
     {% endif %}
