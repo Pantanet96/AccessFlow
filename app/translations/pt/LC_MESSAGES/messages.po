@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 09:18+0100\n"
+"POT-Creation-Date: 2026-12-25 20:49+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -884,12 +884,12 @@ msgid "changed grace days"
 msgstr "alterou os dias de tolerância"
 
 #: app/services/audit.py:52
-msgid "marked as an automatic account"
-msgstr "marcou como conta automática"
+msgid "left out of the appreciation"
+msgstr "excluiu da aceitação"
 
 #: app/services/audit.py:53
-msgid "marked as a person, not an automatic account"
-msgstr "marcou como pessoa, não como conta automática"
+msgid "counted again in the appreciation"
+msgstr "voltou a incluir na aceitação"
 
 #: app/services/audit.py:54
 msgid "assigned a manager"
@@ -1442,37 +1442,22 @@ msgid "What does it mean?"
 msgstr "O que significa?"
 
 #: app/templates/_help.html:12 app/templates/subscriptions/detail.html:415
-msgid "Automatic account"
-msgstr "Conta automática"
+msgid "Leave out of Appreciation"
+msgstr "Excluir da Aceitação"
 
 #: app/templates/_help.html:13
 msgid ""
-"It is used by a program, not by a person: for example one that checks "
-"that the server works, or that plays something by itself."
+"If ticked, they don't count in the appreciation score and don't appear in"
+" \"Not watching for a while\". Useful for accounts used by a program, or "
+"for somebody who rarely watches, such as a relative."
 msgstr ""
-"É usada por um programa, não por uma pessoa: por exemplo, um que verifica"
-" se o servidor funciona, ou que reproduz alguma coisa sozinho."
+"Se estiver marcado, não conta no índice de aceitação nem aparece em \"Não"
+" veem há algum tempo\". Útil para contas usadas por um programa, ou para "
+"quem vê pouco, como um familiar."
 
 #: app/templates/_help.html:14
-msgid ""
-"In Appreciation it would distort the score: down if it never watches, up "
-"if it plays things that nobody is watching. An automatic account is left "
-"out of the score, of the number of people and of \"Not watching for a "
-"while\"."
-msgstr ""
-"Em Aceitação falsearia a nota: baixa-a se nunca vê nada, sobe-a se "
-"reproduz coisas que ninguém está a ver. Uma conta automática fica fora da"
-" nota, do número de pessoas e de \"Não veem há algum tempo\"."
-
-#: app/templates/_help.html:15
-msgid ""
-"Nothing else changes: access, libraries, plan, expiry, payments and "
-"messages stay as they are. The score changes at the next reading, which "
-"also recalculates the past months without it."
-msgstr ""
-"Tudo o resto fica igual: acesso, bibliotecas, plano, fim do prazo, "
-"pagamentos e mensagens. A nota muda na próxima leitura, que recalcula "
-"também os meses passados sem esta conta."
+msgid "Nothing else changes. The score is updated at the next reading."
+msgstr "O resto não muda. A nota é atualizada na próxima leitura."
 
 #: app/templates/_notif_preview.html:2
 msgid "Notification content"
@@ -1737,11 +1722,11 @@ msgstr ""
 
 #: app/templates/appreciation.html:137
 msgid ""
-"Is one of them used by a program? Open their page and tick \"Automatic "
-"account\"."
+"Don't want to count one of them? Open their page and tick \"Leave out of "
+"Appreciation\"."
 msgstr ""
-"Alguma delas é usada por um programa? Abra a página dela e marque \"Conta"
-" automática\"."
+"Não quer contar alguém da lista? Abra a página dessa pessoa e marque "
+"\"Excluir da Aceitação\"."
 
 #: app/templates/appreciation.html:144 app/templates/appreciation.html:151
 #: app/templates/subscriptions/detail.html:407
@@ -1793,8 +1778,8 @@ msgstr "Ninguém: todos viram alguma coisa."
 
 #: app/templates/appreciation.html:165
 #, python-format
-msgid "Automatic accounts left out: %(n)d"
-msgstr "Contas automáticas excluídas: %(n)d"
+msgid "Left out: %(n)d"
+msgstr "Excluídos: %(n)d"
 
 #: app/templates/appreciation.html:171
 #, python-format
@@ -4956,10 +4941,6 @@ msgstr "Remover do Plex"
 #, python-format
 msgid "not known to %(name)s"
 msgstr "desconhecido do %(name)s"
-
-#: app/templates/subscriptions/detail.html:415
-msgid "Used by a program, not by a person"
-msgstr "Usada por um programa, não por uma pessoa"
 
 #: app/templates/subscriptions/detail.html:423
 msgid "Grace days after expiry (max 15)"

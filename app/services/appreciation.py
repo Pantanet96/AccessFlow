@@ -40,7 +40,7 @@ HISTORY = PAST_WEEKS * 7 + WINDOW + LOOK_BACK + 4
 IDLE_CHOICES = (30, 60, 90, 180)
 IDLE_DAYS = 60
 CHANGE = 10  # points: less is chance
-LEFT_OUT = "appreciation_left_out"  # setting: ids of the automatic accounts of the last calculation
+LEFT_OUT = "appreciation_left_out"  # setting: ids of who was left out of the last calculation
 
 
 # ---- The calculation (no database, no network) ----
@@ -146,8 +146,8 @@ def _came_with(user: AppUser, invites: set[str]) -> bool:
 
 
 def counts(user: AppUser) -> bool:
-    """Has access and is a person: whose viewings, or lack of them, mean something."""
-    return has_access(user) and not user.is_automatic
+    """Has access, and nobody chose to leave them out."""
+    return has_access(user) and not user.out_of_appreciation
 
 
 def _everybody(session: Session) -> list[_Person]:
@@ -190,7 +190,7 @@ def refresh(session: Session) -> str | None:
     now = int(time.time())
     since = now - HISTORY * DAY
     people = _everybody(session)
-    left_out = json.dumps(sorted(session.exec(select(AppUser.id).where(AppUser.is_automatic)).all()))
+    left_out = json.dumps(sorted(session.exec(select(AppUser.id).where(AppUser.out_of_appreciation)).all()))
     # Reading takes minutes. A transaction left open would hold back the others,
     # and could not write any more once they had written.
     session.rollback()
@@ -343,6 +343,6 @@ def unknown(session: Session, viewer: AppUser) -> list[AppUser]:
             if counts(u) and u.viewings_checked_at is None]
 
 
-def automatic(session: Session, viewer: AppUser) -> list[AppUser]:
-    """With access, and left out because a program uses them."""
-    return [u for u in users_svc.list_users_for(session, viewer) if has_access(u) and u.is_automatic]
+def excluded(session: Session, viewer: AppUser) -> list[AppUser]:
+    """With access, and left out by choice."""
+    return [u for u in users_svc.list_users_for(session, viewer) if has_access(u) and u.out_of_appreciation]

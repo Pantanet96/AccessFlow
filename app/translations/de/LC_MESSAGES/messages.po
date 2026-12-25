@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 09:18+0100\n"
+"POT-Creation-Date: 2026-12-25 20:49+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -891,12 +891,12 @@ msgid "changed grace days"
 msgstr "hat die Kulanztage geändert"
 
 #: app/services/audit.py:52
-msgid "marked as an automatic account"
-msgstr "hat als automatisches Konto markiert"
+msgid "left out of the appreciation"
+msgstr "hat aus der Beliebtheit ausgeschlossen"
 
 #: app/services/audit.py:53
-msgid "marked as a person, not an automatic account"
-msgstr "hat als Person markiert, nicht als automatisches Konto"
+msgid "counted again in the appreciation"
+msgstr "hat wieder in die Beliebtheit aufgenommen"
 
 #: app/services/audit.py:54
 msgid "assigned a manager"
@@ -1455,40 +1455,22 @@ msgid "What does it mean?"
 msgstr "Was bedeutet das?"
 
 #: app/templates/_help.html:12 app/templates/subscriptions/detail.html:415
-msgid "Automatic account"
-msgstr "Automatisches Konto"
+msgid "Leave out of Appreciation"
+msgstr "Aus der Beliebtheit ausschließen"
 
 #: app/templates/_help.html:13
 msgid ""
-"It is used by a program, not by a person: for example one that checks "
-"that the server works, or that plays something by itself."
+"If ticked, they don't count in the appreciation score and don't appear in"
+" \"Not watching for a while\". Useful for accounts used by a program, or "
+"for somebody who rarely watches, such as a relative."
 msgstr ""
-"Es wird von einem Programm genutzt, nicht von einer Person: zum Beispiel "
-"von einem, das prüft, ob der Server funktioniert, oder das von selbst "
-"etwas abspielt."
+"Mit Häkchen zählt dieses Konto nicht im Beliebtheitswert und erscheint "
+"nicht unter „Schauen schon länger nicht mehr“. Nützlich für Konten, die "
+"ein Programm nutzt, oder für jemanden, der selten schaut, etwa Verwandte."
 
 #: app/templates/_help.html:14
-msgid ""
-"In Appreciation it would distort the score: down if it never watches, up "
-"if it plays things that nobody is watching. An automatic account is left "
-"out of the score, of the number of people and of \"Not watching for a "
-"while\"."
-msgstr ""
-"In Beliebtheit würde es den Wert verfälschen: nach unten, wenn es nie "
-"etwas schaut, nach oben, wenn es etwas abspielt, das niemand schaut. Ein "
-"automatisches Konto zählt nicht im Wert, nicht in der Zahl der Personen "
-"und nicht in „Schauen schon länger nicht mehr“."
-
-#: app/templates/_help.html:15
-msgid ""
-"Nothing else changes: access, libraries, plan, expiry, payments and "
-"messages stay as they are. The score changes at the next reading, which "
-"also recalculates the past months without it."
-msgstr ""
-"Sonst ändert sich nichts: Zugang, Bibliotheken, Tarif, Ablauf, Zahlungen "
-"und Nachrichten bleiben, wie sie sind. Der Wert ändert sich beim nächsten"
-" Lesen, bei dem auch die vergangenen Monate ohne dieses Konto neu "
-"berechnet werden."
+msgid "Nothing else changes. The score is updated at the next reading."
+msgstr "Sonst ändert sich nichts. Der Wert wird beim nächsten Lesen aktualisiert."
 
 #: app/templates/_notif_preview.html:2
 msgid "Notification content"
@@ -1755,11 +1737,11 @@ msgstr ""
 
 #: app/templates/appreciation.html:137
 msgid ""
-"Is one of them used by a program? Open their page and tick \"Automatic "
-"account\"."
+"Don't want to count one of them? Open their page and tick \"Leave out of "
+"Appreciation\"."
 msgstr ""
-"Wird eines davon von einem Programm genutzt? Öffne die Seite und setze "
-"das Häkchen bei „Automatisches Konto“."
+"Möchtest du jemanden davon nicht mitzählen? Öffne die Seite der Person "
+"und setze das Häkchen bei „Aus der Beliebtheit ausschließen“."
 
 #: app/templates/appreciation.html:144 app/templates/appreciation.html:151
 #: app/templates/subscriptions/detail.html:407
@@ -1811,8 +1793,8 @@ msgstr "Niemand: Alle haben etwas geschaut."
 
 #: app/templates/appreciation.html:165
 #, python-format
-msgid "Automatic accounts left out: %(n)d"
-msgstr "Nicht mitgezählte automatische Konten: %(n)d"
+msgid "Left out: %(n)d"
+msgstr "Ausgeschlossen: %(n)d"
 
 #: app/templates/appreciation.html:171
 #, python-format
@@ -5002,10 +4984,6 @@ msgstr "Von Plex entfernen"
 #, python-format
 msgid "not known to %(name)s"
 msgstr "%(name)s nicht bekannt"
-
-#: app/templates/subscriptions/detail.html:415
-msgid "Used by a program, not by a person"
-msgstr "Von einem Programm genutzt, nicht von einer Person"
 
 #: app/templates/subscriptions/detail.html:423
 msgid "Grace days after expiry (max 15)"

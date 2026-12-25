@@ -110,8 +110,9 @@ class AppUser(SQLModel, table=True):
     # without last = known there, and never watched anything.
     last_viewed_at: NaiveDatetime | None = None
     viewings_checked_at: NaiveDatetime | None = None
-    # Used by a program, not by a person: left out of the appreciation.
-    is_automatic: bool = Field(default=False)
+    # An account used by a program, a relative who rarely watches: whoever would
+    # only distort the score.
+    out_of_appreciation: bool = Field(default=False)
 
     @property
     def effective_notify_email(self) -> str | None:

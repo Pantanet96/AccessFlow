@@ -420,12 +420,12 @@ def test_who_was_invited_lately_is_not_called_absent(connect, db_session, server
 
 
 def _left_out(session, user, on=True):
-    user.is_automatic = on
+    user.out_of_appreciation = on
     session.add(user)
     session.commit()
 
 
-def test_an_automatic_account_is_nowhere_in_the_appreciation(connect, db_session, server):
+def test_who_is_left_out_is_nowhere_in_the_appreciation(connect, db_session, server):
     boss = db_session.exec(select(AppUser).where(AppUser.role == Role.superadmin)).one()
     connect("tautulli", FakeTautulli(_users(), _history()))
     _run(db_session)
@@ -434,7 +434,7 @@ def test_an_automatic_account_is_nowhere_in_the_appreciation(connect, db_session
     _left_out(db_session, server[0])  # watches
     _left_out(db_session, server[7])  # never watched
     assert [u.real_name for u in ap.idle(db_session, boss, 60) for u in [u["user"]]] == ["Person 7"]
-    assert [u.real_name for u in ap.automatic(db_session, boss)] == ["Person 1", "Person 8"]
+    assert [u.real_name for u in ap.excluded(db_session, boss)] == ["Person 1", "Person 8"]
     _run(db_session)
     total = ap.latest(db_session)["total"]
     assert (total.people, total.watchers) == (6, 5)
@@ -608,24 +608,24 @@ def test_the_person_page(client, server, ready):
 
 # ---- Settings ----
 
-def test_marking_an_automatic_account(client, db_session, server, ready, login_as):
+def test_leaving_somebody_out(client, db_session, server, ready, login_as):
     target = server[7].id
     url = f"/users/{target}/subscription"
     page = client.get(url).text
-    assert 'name="automatic"' in page and "used by a program, not by a person" in page.lower()
-    assert "Automatic accounts left out" not in _text(client.get("/appreciation"))
+    assert 'name="leave_out"' in page and "Leave out of Appreciation" in page
+    assert "Left out" not in _text(client.get("/appreciation"))
     for _twice in range(2):
-        assert client.post(f"/users/{target}/automatic", data={"automatic": "1"},
+        assert client.post(f"/users/{target}/appreciation", data={"leave_out": "1"},
                            follow_redirects=False).headers["location"] == url
-    assert re.search(r'name="automatic" value="1" checked', client.get(url).text)
+    assert re.search(r'name="leave_out" value="1" checked', client.get(url).text)
     text = _text(client.get("/appreciation"))
-    assert "Automatic accounts left out: 1" in text and "(1)" in text  # Person 7 is still there
-    client.post(f"/users/{target}/automatic", data={})
+    assert "Left out: 1" in text and "(1)" in text  # Person 7 is still there
+    client.post(f"/users/{target}/appreciation", data={})
     db_session.expire_all()
-    assert not db_session.get(AppUser, target).is_automatic
-    done = [a.action for a in db_session.exec(select(AuditLog)).all() if a.action.startswith("automatic")]
-    assert done == ["automatic_on", "automatic_off"]
-    assert "marked as an automatic account" in _text(client.get("/audit"))
+    assert not db_session.get(AppUser, target).out_of_appreciation
+    done = [a.action for a in db_session.exec(select(AuditLog)).all() if a.action.startswith("appreciation_")]
+    assert done == ["appreciation_out", "appreciation_in"]
+    assert "left out of the appreciation" in _text(client.get("/audit"))
     # Not for who can't see the page either.
     moderator = AppUser(role=Role.moderator, real_name="Mod", plex_email="mod@example.com")
     db_session.add(moderator)
@@ -634,8 +634,8 @@ def test_marking_an_automatic_account(client, db_session, server, ready, login_a
     db_session.add(server[7])
     db_session.commit()
     login_as(client, moderator.id)
-    assert 'name="automatic"' not in client.get(url).text
-    assert client.post(f"/users/{target}/automatic", data={"automatic": "1"}).status_code == 403
+    assert 'name="leave_out"' not in client.get(url).text
+    assert client.post(f"/users/{target}/appreciation", data={"leave_out": "1"}).status_code == 403
 
 
 def _save(client, **data):

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MCP server at `/api/v1/mcp`: AI assistants such as Claude can answer questions about your users and, if the key allows it, act for you.
 - Activity log and user history: what was done through the API says with which key.
 - Appreciation: a page that says, from 0 to 100, how much what is on the server is appreciated, in all and by library, with the trend over the last months. It also lists who hasn't been watching for a while, with their plan and whether they pay; nobody is written to or removed because of it. It needs Tautulli or Tracearr (Settings > Viewings): AccessFlow reads them once a day, never changes anything there, and keeps only the results and the date of each person's last viewing. See the [guide](docs/GUIDE.md#appreciation).
-- Automatic accounts: Plex accounts used by a program and not by a person can be marked on their page, and are left out of the appreciation.
+- Anyone can be left out of the appreciation from their page: an account used by a program, or a relative who rarely watches.
 - User page: when they last watched something, if Tautulli or Tracearr is connected.
 
 ### Changed

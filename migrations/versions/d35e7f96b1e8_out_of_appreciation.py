@@ -1,4 +1,4 @@
-"""app_user.is_automatic
+"""app_user.out_of_appreciation
 
 Revision ID: d35e7f96b1e8
 Revises: c24d6e85a0d7
@@ -18,8 +18,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     op.add_column('app_user', sa.Column(
-        'is_automatic', sa.Boolean(), nullable=False, server_default=sa.false()))
+        'out_of_appreciation', sa.Boolean(), nullable=False, server_default=sa.false()))
 
 
 def downgrade() -> None:
-    op.drop_column('app_user', 'is_automatic')
+    op.drop_column('app_user', 'out_of_appreciation')
