@@ -82,6 +82,24 @@ def set_grace(
     return _redirect(user_id)
 
 
+@router.post("/users/{user_id}/automatic")
+def set_automatic(
+    user_id: int,
+    automatic: str = Form(""),
+    viewer: AppUser = Depends(require_role(Role.superadmin, Role.admin)),
+    session: Session = Depends(get_session),
+):
+    target = _managed_target(session, viewer, user_id)
+    if target.is_automatic != bool(automatic):
+        target.is_automatic = bool(automatic)
+        session.add(target)
+        session.commit()
+        audit.record(
+            session, viewer.id, "automatic_on" if automatic else "automatic_off", "app_user", user_id
+        )
+    return _redirect(user_id)
+
+
 @router.post("/users/{user_id}/remove-plex")
 def remove_plex(
     user_id: int,

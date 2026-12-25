@@ -12,6 +12,7 @@ The score is a weighted average of four parts, each 0-100, over the last 90 days
 Everybody counts the same, however much they watch. For a single library `watch`
 is only shown: a library for children is not worse because few people have some.
 """
+import json
 import logging
 import time
 from collections import defaultdict
@@ -21,7 +22,7 @@ from typing import NamedTuple
 from sqlmodel import Session, select
 
 from app.models import Appreciation, AppUser, Invite, InviteStatus, Plan, local_date, utcnow
-from app.services import access_service, job_runs, plex_service, viewings
+from app.services import access_service, job_runs, plex_service, settings_store, viewings
 from app.services import users as users_svc
 
 log = logging.getLogger("pum.appreciation")
@@ -39,6 +40,7 @@ HISTORY = PAST_WEEKS * 7 + WINDOW + LOOK_BACK + 4
 IDLE_CHOICES = (30, 60, 90, 180)
 IDLE_DAYS = 60
 CHANGE = 10  # points: less is chance
+LEFT_OUT = "appreciation_left_out"  # setting: ids of the automatic accounts of the last calculation
 
 
 # ---- The calculation (no database, no network) ----
@@ -143,11 +145,16 @@ def _came_with(user: AppUser, invites: set[str]) -> bool:
     return (user.plex_email or "").strip().lower() in invites
 
 
+def counts(user: AppUser) -> bool:
+    """Has access and is a person: whose viewings, or lack of them, mean something."""
+    return has_access(user) and not user.is_automatic
+
+
 def _everybody(session: Session) -> list[_Person]:
     invites = invited(session)
     return [
         _Person(u.id, u.plex_account_id or "", (u.plex_email or "").strip().lower(),
-                (u.plex_username or "").strip().lower(), ok := has_access(u),
+                (u.plex_username or "").strip().lower(), ok := counts(u),
                 frozenset(access_service.libraries_for(session, u)) if ok else frozenset(),
                 int(u.created_at.replace(tzinfo=timezone.utc).timestamp()) if _came_with(u, invites) else 0)
         for u in session.exec(select(AppUser)).all()
@@ -183,6 +190,7 @@ def refresh(session: Session) -> str | None:
     now = int(time.time())
     since = now - HISTORY * DAY
     people = _everybody(session)
+    left_out = json.dumps(sorted(session.exec(select(AppUser.id).where(AppUser.is_automatic)).all()))
     # Reading takes minutes. A transaction left open would hold back the others,
     # and could not write any more once they had written.
     session.rollback()
@@ -209,8 +217,13 @@ def refresh(session: Session) -> str | None:
     plays = [p._replace(account=owner_of[p.account]) for p in reading.plays
              if owner_of.get(p.account) in counted]
     _store_last(session, {uid: a for uid, a in accounts.items() if a.kept})
-    _store_scores(session, sections, plays, [p for p in people if p.id in counted], added, now)
+    # Others left out than last time: the past again too, or the trend would
+    # jump only because of a tick.
+    again = left_out != (settings_store.get_value(session, LEFT_OUT) or "[]")
+    _store_scores(session, sections, plays, [p for p in people if p.id in counted], added, now, again)
     session.commit()
+    if again:
+        settings_store.set_value(session, LEFT_OUT, left_out)
     return None
 
 
@@ -225,7 +238,7 @@ def _store_last(session: Session, accounts: dict[int, viewings.Account]) -> None
         session.add(user)
 
 
-def _store_scores(session, sections, plays, people, added, now) -> None:
+def _store_scores(session, sections, plays, people, added, now, again=False) -> None:
     whole = {s["title"] for s in sections}
     joined = {p.id: p.joined for p in people if p.joined}
     for p in plays:  # they may have had access before the invite
@@ -241,7 +254,7 @@ def _store_scores(session, sections, plays, people, added, now) -> None:
     kept = defaultdict(set)
     for row in session.exec(select(Appreciation).where(
             Appreciation.day >= today - timedelta(days=PAST_WEEKS * 7 + 3))).all():
-        if row.day == today:
+        if again or row.day == today:
             session.delete(row)  # calculated again
         else:
             kept[row.library].add(row.day)
@@ -301,7 +314,7 @@ def weekly(rows: list[Appreciation]) -> list[Appreciation]:
 def idle_since(user: AppUser, days: int, today: date, invites: set[str]) -> bool:
     """With access, known to the source, and without a viewing for `days` days.
     `invites`: see invited(); who came less than `days` days ago had no time to."""
-    if not has_access(user) or user.viewings_checked_at is None:
+    if not counts(user) or user.viewings_checked_at is None:
         return False
     last = user.last_viewed_at or (user.created_at if _came_with(user, invites) else None)
     return last is None or (today - local_date(last)).days >= days
@@ -327,4 +340,9 @@ def idle(session: Session, viewer: AppUser, days: int = IDLE_DAYS) -> list[dict]
 def unknown(session: Session, viewer: AppUser) -> list[AppUser]:
     """With access, but the source doesn't know them or keeps no history of them."""
     return [u for u in users_svc.list_users_for(session, viewer)
-            if has_access(u) and u.viewings_checked_at is None]
+            if counts(u) and u.viewings_checked_at is None]
+
+
+def automatic(session: Session, viewer: AppUser) -> list[AppUser]:
+    """With access, and left out because a program uses them."""
+    return [u for u in users_svc.list_users_for(session, viewer) if has_access(u) and u.is_automatic]

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "users/_ui.html" import state_pill with context %}
+{% from "_help.html" import automatic_help with context %}
 {% block title %}{{ _("Appreciation") }}{% endblock %}
 
 {#- What each part means, in the order of appreciation.WEIGHTS. -#}
@@ -133,6 +133,9 @@
     </form>
   </div>
   <p class="mt-0 mb-gap-sm text-sm text-on-surface-variant">{{ _("They have access and don't use it. Nothing happens by itself: it is up to you whether to write to them.") }}</p>
+  {% if idle %}
+  <p class="help-host mt-0 mb-gap-sm flex flex-wrap items-center gap-gap-sm text-sm text-on-surface-variant"><span>{{ _("Is one of them used by a program? Open their page and tick \"Automatic account\".") }}</span>{{ automatic_help('idleHelp') }}</p>
+  {% endif %}
   <div class="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low">
     <div class="overflow-x-auto">
       <table class="responsive w-full text-left text-sm">
@@ -157,6 +160,12 @@
       </table>
     </div>
   </div>
+  {% if automatic %}
+  <div class="help-host mt-gap-sm flex flex-wrap items-center gap-x-gap-sm text-sm text-on-surface-variant">
+    <span>{{ _("Automatic accounts left out: %(n)d") % {'n': automatic | length} }}</span>{{ automatic_help('automaticHelp') }}
+    <span class="break-words">{% for u in automatic %}<a href="/users/{{ u.id }}/subscription" class="text-primary no-underline hover:underline">{{ u.real_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+  </div>
+  {% endif %}
   {% if unknown %}
   <details class="mt-gap-sm text-sm text-on-surface-variant">
     <summary class="cursor-pointer">{{ _("People %(name)s knows nothing about: %(n)d") % {'name': source, 'n': unknown | length} }}</summary>
