@@ -196,12 +196,12 @@ channels the person accepts. Their own page shows what is left.
 | Stop the video and take the libraries away | The libraries disappear until they pay or you give them more |
 
 **Let them finish what they are watching** waits for the end of that film or episode, and doesn't
-count it. In both cases the subscription is expired, so the person is in Collect as usual.
+count it; for a day and a half at most, so a film left paused doesn't hold the door open. In both cases the subscription is expired, so the person is in Collect as usual.
 
 Good to know:
 
 - **Stopping a video needs Plex Pass** on the server's account. Without it only taking the
-  libraries away works, and Settings → Jobs says so. The message is shown by Plex: some apps don't
+  libraries away works, and the home page and Settings → Jobs say so for a day. The message is shown by Plex: some apps don't
   show it, and the video just stops.
 - People are recognized by their Plex account. Managed users of a Plex Home (without an account of
   their own) can't be counted or stopped.

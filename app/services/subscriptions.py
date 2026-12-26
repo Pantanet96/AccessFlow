@@ -100,6 +100,16 @@ def get_current_subscription(
     return session.exec(stmt).first()
 
 
+def lock(session: Session, sub: Subscription) -> None:
+    """Nobody else writes until the commit, and `sub` is as it is now: a payment,
+    a gift and the minutes watched can come in at the same moment, and each adds
+    to what it read."""
+    session.execute(
+        update(Subscription).where(Subscription.id == sub.id)
+        .values(status=Subscription.status).execution_options(synchronize_session=False))
+    session.refresh(sub)
+
+
 def create_subscription(
     session: Session,
     user: AppUser,
@@ -184,13 +194,15 @@ def change_plan(
 ) -> Subscription:
     """`paid_later`: a pending renewal follows, so an hours or credit plan does
     not start full."""
+    lock(session, sub)
     old_plan = session.get(Plan, sub.plan_id)
     from_non_paid = old_plan is None or old_plan.is_unlimited or old_plan.is_trial
     was_metered = bool(old_plan and old_plan.metering) and not from_non_paid
     used_up = meter.used_up(old_plan, sub)
     keeps_balance = (
         new_plan.metering is not None and sub.balance is not None and old_plan is not None
-        and new_plan.metering == old_plan.metering and (was_metered or paid_later))
+        and new_plan.metering == old_plan.metering and not new_plan.is_trial
+        and (was_metered or paid_later))
     if sub.plan_id != new_plan.id:
         # An open renewal is priced and timed for the old plan: paid after the
         # switch it billed the old price, or put an expiry on an unlimited sub.
@@ -204,6 +216,8 @@ def change_plan(
         # Waiting for the payment: used up stays used up, the rest of a trial by
         # days goes on by days.
         meter.set_balance(sub, 0 if new_plan.metering and used_up else None)
+        if sub.balance == 0:
+            sub.balance_step = meter.OVER  # they already know
         if new_plan.metering and not paid_later:
             meter.set_balance(sub, meter.grant(new_plan, max(1, min(MAX_PERIODS, periods))))
     if new_plan.metering != "credit":
@@ -235,7 +249,8 @@ def change_plan(
         # renew to add time. The last day to use some hours is not paid time.
         sub.expiry_at = utcnow()
     # paid -> paid (or no eligible manual start): keep current expiry untouched.
-    sub.status = (SubscriptionStatus.expired if meter.used_up(new_plan, sub)
+    sub.status = (SubscriptionStatus.expired
+                  if new_plan.metering and meter.over(new_plan, sub, utcnow())
                   else SubscriptionStatus.active)
     session.add(sub)
     session.commit()
@@ -256,11 +271,13 @@ def add_time(plan: Plan, sub: Subscription, *, days: int = 0, units: int = 0) ->
     From today if it is already over: the lapsed days are not owed back. Nobody
     gets a last day who had none. Only the object changes: see give_time."""
     now = utcnow()
-    ended = meter.over(plan, sub, now)
+    ended, used_up = meter.over(plan, sub, now), meter.used_up(plan, sub)
     if units and sub.balance is not None:
         meter.set_balance(sub, sub.balance + units)
     if sub.expiry_at is not None:
-        if days:
+        if units and compute_expiry(now, plan) is None and used_up:
+            sub.expiry_at = None  # it was only when the credit finished
+        elif days:
             sub.expiry_at = max(now, sub.expiry_at) + timedelta(days=days)
         elif ended and not meter.used_up(plan, sub):
             # Hours alone, after the end: they need days to be used in.
@@ -274,6 +291,7 @@ def add_time(plan: Plan, sub: Subscription, *, days: int = 0, units: int = 0) ->
 
 def give_time(session: Session, sub: Subscription, *, days: int = 0, units: int = 0) -> Subscription:
     """add_time on a real one. Saved by the caller."""
+    lock(session, sub)
     add_time(session.get(Plan, sub.plan_id), sub, days=days, units=units)
     session.add(sub)
     return sub

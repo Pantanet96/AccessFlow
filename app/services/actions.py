@@ -74,6 +74,7 @@ def set_plan(session: Session, actor: AppUser, target: AppUser, plan: Plan, *,
 def set_expiry(session: Session, actor: AppUser, sub: Subscription, day: date) -> None:
     """Sets the date only; access is enforced by the daily job and the
     suspend/reactivate buttons."""
+    sub_svc.lock(session, sub)
     sub.expiry_at = local_noon(day)
     sub.wont_renew = False  # a new date is a new period
     # Used up hours stay used up, whatever the date.
@@ -97,6 +98,7 @@ def set_balance(session: Session, actor: AppUser, target: AppUser, sub: Subscrip
     if not meter.counted(plan, sub) or value < 0:
         raise ValueError("This plan does not count hours or credit")
     unit = 1 if plan.metering == "hours" else meter.HOUR
+    sub_svc.lock(session, sub)
     before, wanted = sub.balance // unit, value * unit
     if wanted > sub.balance:
         sub_svc.give_time(session, sub, units=wanted - sub.balance)

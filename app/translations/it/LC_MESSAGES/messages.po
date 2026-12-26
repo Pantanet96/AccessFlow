@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 09:44+0100\n"
+"POT-Creation-Date: 2026-12-26 10:33+0100\n"
 "PO-Revision-Date: 2026-06-19 09:11+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -1272,11 +1272,11 @@ msgstr "con questo piano non c'è niente da aggiungere"
 msgid "finished: this is not enough to start again"
 msgstr "finito: così non basta per ripartire"
 
-#: app/services/gifts.py:56 app/services/notifications.py:219
+#: app/services/gifts.py:59 app/services/notifications.py:219
 msgid "1 day"
 msgstr "1 giorno"
 
-#: app/services/gifts.py:57 app/services/notifications.py:219
+#: app/services/gifts.py:60 app/services/notifications.py:219
 #: app/templates/settings/api.html:83
 #: app/templates/subscriptions/detail.html:168
 #, python-format
@@ -1472,7 +1472,7 @@ msgstr "1 mese"
 msgid "%(n)d months"
 msgstr "%(n)d mesi"
 
-#: app/services/notifications.py:822
+#: app/services/notifications.py:823
 #: app/templates/subscriptions/detail.html:166 app/templates/users/_ui.html:77
 #: app/templates/users/list.html:165
 msgid "Unlimited"
@@ -1528,17 +1528,22 @@ msgstr ""
 "Il ripristino non è riuscito e il database di prima è ancora al suo "
 "posto. I dettagli sono nel log del container."
 
-#: app/services/streams.py:28
+#: app/services/streams.py:31
 #, python-format
 msgid "The hours of your plan are finished. Write to %(name)s to go on."
 msgstr "Le ore del tuo piano sono finite. Scrivi a %(name)s per continuare."
 
-#: app/services/streams.py:29
+#: app/services/streams.py:32
 #, python-format
 msgid "Your credit is finished. Write to %(name)s to go on."
 msgstr "Il tuo credito è finito. Scrivi a %(name)s per continuare."
 
-#: app/services/streams.py:31
+#: app/services/streams.py:34
+#, python-format
+msgid "Your subscription has expired. Write to %(name)s to go on."
+msgstr "Il tuo abbonamento è scaduto. Scrivi a %(name)s per continuare."
+
+#: app/services/streams.py:35
 #, python-format
 msgid "Your plan allows %(n)d stream(s) at the same time."
 msgstr "Visioni contemporanee permesse dal tuo piano: %(n)d."

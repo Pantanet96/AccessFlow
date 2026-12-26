@@ -10,6 +10,8 @@ from app.services.subscriptions import TRIAL_MAX_DAYS
 
 PLAN_TYPES = ("paid", "hours", "credit", "trial", "family_friends")
 MAX_STREAMS = 99
+MAX_PRICE_CENTS = 100_000_000
+MAX_MONTHS, MAX_DAYS = 120, 3650  # times 60 periods they are still a date
 
 
 class PlanInUse(Exception):
@@ -27,6 +29,8 @@ class PlanNoHours(ValueError):
 def _apply_type(plan: Plan, plan_type: str, price_cents, months, days,
                 hours=None, rate_cents=None) -> None:
     hours = min(hours or 0, MAX_HOURS) or None
+    price_cents = min(price_cents or 0, MAX_PRICE_CENTS)
+    months, days = min(months or 0, MAX_MONTHS) or None, min(days or 0, MAX_DAYS) or None
     rate_cents = min(rate_cents or 0, MAX_RATE_CENTS) or None
     # Before touching the plan: it may be bound to a session.
     if (plan_type == "hours" and not hours) or (

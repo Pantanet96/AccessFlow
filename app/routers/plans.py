@@ -31,7 +31,7 @@ def _rules(hours: str, rate: str, at_end: str, let_finish: bool, max_streams: st
 
 
 def _int_or_none(value: str) -> int | None:
-    return int(value) if value and value.isdigit() and int(value) > 0 else None
+    return int(value) if value and value.isdecimal() and int(value) > 0 else None
 
 
 def _render(request, viewer, session, error=None):

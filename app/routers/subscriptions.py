@@ -169,6 +169,7 @@ def subscription_detail(
             "sub": sub,
             "plan": plan,
             "used_up": meter.used_up(plan, sub),
+            "ended_for_good": bool(plan and plan.metering) and meter.over(plan, sub, utcnow()),
             "renewals": renewals,
             "plans": plans,
             "can_renew": can_renew,
