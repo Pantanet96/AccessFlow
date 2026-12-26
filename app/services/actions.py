@@ -16,7 +16,7 @@ from app.models import (
     Subscription, SubscriptionStatus, UserNote, local_date, local_noon, utcnow,
 )
 from app.services import (
-    access_service, audit, broadcast, invites, labels, meter, notifications, plex_service,
+    access_service, audit, broadcast, gifts, invites, labels, meter, notifications, plex_service,
 )
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -122,6 +122,23 @@ def set_rate(session: Session, actor: AppUser, sub: Subscription, cents: int | N
         session.commit()
         audit.record(session, actor.id, "set_rate", "subscription", sub.id,
                      {"from": before, "to": cents})
+
+
+def give(session: Session, actor: AppUser, row: gifts.Row, reason: str = "") -> bool:
+    """Time for free, as gifts.row() worked it out: no payment is recorded.
+    False if access could not be given back (Plex): the time is there anyway."""
+    if row.after is None:
+        raise ValueError(row.why_not)
+    was_over, gift, sub = gifts.ended(row.plan, row.sub), row.gift, row.sub
+    sub_svc.give_time(session, sub, days=gift.days, units=gift.units())
+    session.commit()
+    given = {"days": gift.days, "hours": gift.hours, "credit_cents": gift.credit_cents}
+    audit.record(session, actor.id, "gift", "app_user", row.user.id, {
+        **{k: v for k, v in given.items() if v}, **({"reason": reason} if reason else {}),
+        # For the preview of the message.
+        "until": local_date(sub.expiry_at).isoformat() if sub.expiry_at else "",
+        "balance": sub.balance})
+    return not was_over or _back_in(session, row.user, sub)
 
 
 def _back_in(session: Session, target: AppUser, sub: Subscription) -> bool:

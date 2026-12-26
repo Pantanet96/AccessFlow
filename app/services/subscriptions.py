@@ -251,11 +251,11 @@ def change_plan(
     return sub
 
 
-def give_time(session: Session, sub: Subscription, *, days: int = 0, units: int = 0) -> Subscription:
+def add_time(plan: Plan, sub: Subscription, *, days: int = 0, units: int = 0) -> Subscription:
     """More days and, on an hours or credit plan, more of it (meter.py units).
     From today if it is already over: the lapsed days are not owed back. Nobody
-    gets a last day who had none. Saved by the caller."""
-    now, plan = utcnow(), session.get(Plan, sub.plan_id)
+    gets a last day who had none. Only the object changes: see give_time."""
+    now = utcnow()
     ended = meter.over(plan, sub, now)
     if units and sub.balance is not None:
         meter.set_balance(sub, sub.balance + units)
@@ -269,6 +269,12 @@ def give_time(session: Session, sub: Subscription, *, days: int = 0, units: int 
         sub.status = SubscriptionStatus.active
         if ended:
             sub.balance_step, sub.finishing = 0, None
+    return sub
+
+
+def give_time(session: Session, sub: Subscription, *, days: int = 0, units: int = 0) -> Subscription:
+    """add_time on a real one. Saved by the caller."""
+    add_time(session.get(Plan, sub.plan_id), sub, days=days, units=units)
     session.add(sub)
     return sub
 

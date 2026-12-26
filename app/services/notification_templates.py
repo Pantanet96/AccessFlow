@@ -47,6 +47,7 @@ TYPES: dict[str, list[str]] = {
     "user_time_over": ["name", "plan_name", "left", "credit", "expiry_date", "contact_name",
                        "offers"],
     "user_topup_paid": ["name", "plan_name", "left", "expiry_date", "periods", "amount_eur"],
+    "user_gift": ["name", "plan_name", "gift", "reason", "expiry_date", "left"],
     "user_library_given": ["name", "libraries", "expiry_date", "days"],
     "user_library_end": ["name", "libraries", "expiry_date", "days"],
     "welcome": ["name", "plan_name", "expiry_date", "public_url", "telegram_link"],
@@ -104,6 +105,8 @@ SAMPLE_CTX = {
     "left": "3 h 20 min",
     "time_left": "3 h 20 min",
     "credit": False,
+    "gift": "7 days",
+    "reason": "Server down on 15/07",
     "public_url": "https://seerr.example.com",
     "telegram_link": "https://t.me/mybot?start=abc123",
     "items": [
@@ -757,6 +760,32 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "%}\\.",
         "✅ Payment recorded, {{ name|tg }}\\! You now have *{{ left|tg }}*{% if expiry_date"
         " %}, to be used by {{ expiry_date|longdate|tg }}{% endif %}\\.",
+    ),
+    ("user_gift", "email_subject"): _d(
+        "Un regalo per te: {{ gift }}",
+        "A gift for you: {{ gift }}",
+    ),
+    ("user_gift", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        "<p>hai <strong>{{ gift|e }}</strong> in più, gratis.</p>"
+        "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+        '{{ facts("Piano", plan_name, "Nuova scadenza", expiry_date|longdate if expiry_date else "", "Restano", left) }}'
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        "<p>you have <strong>{{ gift|e }}</strong> more, for free.</p>"
+        "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+        '{{ facts("Plan", plan_name, "New expiry", expiry_date|longdate if expiry_date else "", "Left", left) }}'
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_gift", "telegram"): _d(
+        "🎁 Ciao {{ name|tg }}, hai *{{ gift|tg }}* in più, gratis\\."
+        "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+        "{% if expiry_date +%}\nNuova scadenza: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+        "{% if left +%}\nTi restano {{ left|tg }}\\.{% endif %}",
+        "🎁 Hi {{ name|tg }}, you have *{{ gift|tg }}* more, for free\\."
+        "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+        "{% if expiry_date +%}\nNew expiry: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+        "{% if left +%}\nYou have {{ left|tg }} left\\.{% endif %}",
     ),
     # ---- user_library_given (temporary libraries, if whoever gives them says so) ----
     ("user_library_given", "email_subject"): _d(

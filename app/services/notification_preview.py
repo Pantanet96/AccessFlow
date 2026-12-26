@@ -121,6 +121,17 @@ def _time(session: Session, log: NotificationLog) -> Preview | None:
                    user.locale, notifications._time_ctx(session, user, plan, then))
 
 
+def _gift(session: Session, log: NotificationLog) -> Preview | None:
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    plan = session.get(Plan, sub.plan_id) if sub else None
+    detail = notifications.gift_detail(session, user.id, log.sent_at) if user else None
+    if plan is None or detail is None:
+        return None
+    return _render(session, log, "user_gift", user.locale,
+                   notifications._gift_ctx(session, user, plan, sub, detail))
+
+
 def _welcome(session: Session, log: NotificationLog) -> Preview | None:
     user = session.get(AppUser, log.user_id) if log.user_id else None
     sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
@@ -272,6 +283,7 @@ _BUILDERS = {
     "renewal_request": _renewal,
     "renewal_paid": _renewal,
     "topup_paid": _renewal,
+    "gift": _gift,
     "time_low": _time,
     "time_over": _time,
     "invite": _invite,

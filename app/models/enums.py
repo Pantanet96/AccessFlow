@@ -40,6 +40,7 @@ class NotificationType(str, enum.Enum):
     library_end = "library_end"        # user: temporary libraries about to end
     time_low = "time_low"              # user: hours or credit almost finished
     time_over = "time_over"            # user: hours or credit finished
+    gift = "gift"                      # user: days, hours or credit for free
     topup_paid = "topup_paid"          # user: hours or credit added
     invite = "invite"                  # invite email (no AppUser yet)
     broadcast = "broadcast"

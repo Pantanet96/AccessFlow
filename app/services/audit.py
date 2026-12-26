@@ -151,14 +151,10 @@ def _change(detail: dict) -> str:
 
 
 def _gift(detail: dict) -> str:
-    parts = []
-    if n := detail.get("days"):
-        parts.append(_("1 day") if n == 1 else _("%(n)d days") % {"n": n})
-    if n := detail.get("hours"):
-        parts.append(_amount("hours", n * 3600))
-    if n := detail.get("credit_cents"):
-        parts.append(_amount("credit", n))
-    return "+" + " + ".join(parts) if parts else ""
+    from app.services import gifts
+
+    return "+" + gifts.text(gifts.Gift(
+        *(detail.get(k, 0) for k in ("days", "hours", "credit_cents"))), get_current_locale())
 
 
 def _detail_summary(action: str, detail: dict | None) -> str:
@@ -416,6 +412,7 @@ _NTYPE_LABELS = {
     "time_low": N_("hours or credit almost finished"),
     "time_over": N_("hours or credit finished"),
     "topup_paid": N_("hours or credit added"),
+    "gift": N_("time for free"),
     "library_given": N_("temporary library given"),
     "library_end": N_("temporary library about to end"),
     "broadcast": N_("broadcast"),
@@ -443,6 +440,7 @@ _FILTER_NTYPES = (
     NotificationType.time_low,
     NotificationType.time_over,
     NotificationType.topup_paid,
+    NotificationType.gift,
     NotificationType.library_given,
     NotificationType.library_end,
     NotificationType.broadcast,

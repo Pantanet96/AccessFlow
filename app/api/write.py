@@ -19,7 +19,7 @@ from app.models import (
     AppUser, Invite, InviteStatus, Plan, Renewal, RenewalStatus, Role, Subscription, TempLibrary,
     UserNote, local_date, local_noon, utcnow,
 )
-from app.services import access_service, actions, invites, job_runs, labels, meter, notifications, plex_service, push, temp_access
+from app.services import access_service, actions, gifts, invites, job_runs, labels, meter, notifications, plex_service, push, temp_access
 from app.services import broadcast as broadcast_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -368,6 +368,47 @@ def extend_trial(user_id: Id, body: TrialBody, w: W) -> s.UserDetail:
                                  body.hours)
         except ValueError as exc:
             raise _refused(exc) from None
+        return _done(w, person)
+
+    return once(w, f"user:{user_id}", do)
+
+
+class GiftBody(Body):
+    days: int = Field(0, ge=0, le=gifts.MAX_DAYS)
+    hours: int = Field(0, ge=0, le=gifts.MAX_HOURS, description="Plans by the hour")
+    credit_cents: int = Field(0, ge=0, le=gifts.MAX_CREDIT_CENTS, description="Credit plans")
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=gifts.MAX_REASON)] = Field(
+        "", description="Kept in the activity log, and written in the message")
+    notify: bool = Field(False, description="Tell them, on the channels they accept")
+
+
+@router.post("/users/{user_id}/gift", tags=["subscription"],
+             summary="Give days, hours or credit for free (Idempotency-Key required)",
+             openapi_extra={"x-idempotency-key": "required"})
+def give(user_id: Id, body: GiftBody, background: BackgroundTasks, w: W) -> s.UserDetail:
+    """Added to what they have, or from today if it had finished: then access
+    comes back. Not a payment, so the reports don't count it."""
+    if w.idempotency_key is None:
+        raise ApiError(422, "idempotency_key_required",
+                       "Send an Idempotency-Key header, so that a repeated request can't give twice")
+
+    def do():
+        person = _person(w.session, user_id)
+        _subscription(w.session, person)
+        gift = gifts.Gift(body.days, body.hours, body.credit_cents)
+        if not gift:
+            raise ApiError(422, "invalid_request", "Say how much: days, hours or credit_cents")
+        row = gifts.row(w.session, person, gift, also_ended=True)
+        if row.after is None:
+            raise ApiError(409, "not_possible", row.why_not[0].upper() + row.why_not[1:])
+        if row.gift != gift:
+            # The page leaves them out; a program would believe they counted.
+            raise ApiError(422, "invalid_request",
+                           "Their plan has no use for one of these: days need an expiry date, hours "
+                           "and credit_cents a plan that counts them")
+        actions.give(w.session, w.owner, row, body.reason)
+        if body.notify:
+            background.add_task(notifications.send_gift_notices, [row.sub.id])
         return _done(w, person)
 
     return once(w, f"user:{user_id}", do)

@@ -380,6 +380,8 @@
       <button type="submit" class="btn-outline">{{ _("Save expiry") }}</button>
       <small id="expiry-hint" class="field-row__hint">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
     </form>
+    <p class="mb-0 mt-3 text-sm"><a class="text-primary" href="/gift?ids={{ target.id }}">{{ _("Give time") }}</a>
+      <span class="text-on-surface-variant">— {{ _("more days for free, with a message if you like.") }}</span></p>
   </div>
   {% endif %}
 

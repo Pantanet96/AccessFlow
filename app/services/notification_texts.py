@@ -249,6 +249,20 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "expiry_date %}, à utiliser jusqu'au {{ "
             "expiry_date|longdate|tg }}{% endif %}\\."
         ),
+        ("user_gift", "email_subject"): "Un cadeau pour vous : {{ gift }}",
+        ("user_gift", "email_html"): (
+            "<p>Bonjour {{ name|e }},</p>"
+            "<p>vous avez <strong>{{ gift|e }}</strong> de plus, gratuitement.</p>"
+            "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+            '{{ facts("Formule", plan_name, "Nouvelle échéance", expiry_date|longdate if expiry_date else "", "Reste", left) }}'
+            '{{ button(site_url, "Ouvrir " ~ brand) }}'
+        ),
+        ("user_gift", "telegram"): (
+            "🎁 Bonjour {{ name|tg }}, vous avez *{{ gift|tg }}* de plus, gratuitement\\."
+            "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+            "{% if expiry_date +%}\nNouvelle échéance : {{ expiry_date|longdate|tg }}\\.{% endif %}"
+            "{% if left +%}\nIl vous reste {{ left|tg }}\\.{% endif %}"
+        ),
         ("user_library_given", "email_subject"):
             "{{ libraries|join(', ') }} : accès jusqu'au {{ expiry_date|longdate }}",
         ("user_library_given", "email_html"): (
@@ -561,6 +575,20 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "✅ Zahlung erfasst, {{ name|tg }}\\! Du hast jetzt *{{ left|tg }}*{% if expiry_date"
             " %}, nutzbar bis {{ expiry_date|longdate|tg }}{% endif %}\\."
         ),
+        ("user_gift", "email_subject"): "Ein Geschenk für dich: {{ gift }}",
+        ("user_gift", "email_html"): (
+            "<p>Hallo {{ name|e }},</p>"
+            "<p>du bekommst <strong>{{ gift|e }}</strong> zusätzlich, kostenlos.</p>"
+            "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+            '{{ facts("Tarif", plan_name, "Neues Ablaufdatum", expiry_date|longdate if expiry_date else "", "Übrig", left) }}'
+            '{{ button(site_url, brand ~ " öffnen") }}'
+        ),
+        ("user_gift", "telegram"): (
+            "🎁 Hallo {{ name|tg }}, du bekommst *{{ gift|tg }}* zusätzlich, kostenlos\\."
+            "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+            "{% if expiry_date +%}\nNeues Ablaufdatum: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+            "{% if left +%}\nÜbrig: {{ left|tg }}\\.{% endif %}"
+        ),
         ("user_library_given", "email_subject"):
             "{{ libraries|join(', ') }}: Zugang bis {{ expiry_date|longdate }}",
         ("user_library_given", "email_html"): (
@@ -871,6 +899,20 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             " %}, para usar hasta el {{ expiry_date|longdate|tg }}{% endif "
             "%}\\."
         ),
+        ("user_gift", "email_subject"): "Un regalo para ti: {{ gift }}",
+        ("user_gift", "email_html"): (
+            "<p>Hola, {{ name|e }},</p>"
+            "<p>tienes <strong>{{ gift|e }}</strong> más, gratis.</p>"
+            "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+            '{{ facts("Plan", plan_name, "Nuevo vencimiento", expiry_date|longdate if expiry_date else "", "Quedan", left) }}'
+            '{{ button(site_url, "Abrir " ~ brand) }}'
+        ),
+        ("user_gift", "telegram"): (
+            "🎁 Hola, {{ name|tg }}\\. Tienes *{{ gift|tg }}* más, gratis\\."
+            "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+            "{% if expiry_date +%}\nNuevo vencimiento: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+            "{% if left +%}\nTe quedan {{ left|tg }}\\.{% endif %}"
+        ),
         ("user_library_given", "email_subject"):
             "{{ libraries|join(', ') }}: acceso hasta el {{ expiry_date|longdate }}",
         ("user_library_given", "email_html"): (
@@ -1180,6 +1222,20 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
         ("user_topup_paid", "telegram"): (
             "✅ Pagamento registado, {{ name|tg }}\\! Tem agora *{{ left|tg }}*{% if expiry_date"
             " %}, para usar até {{ expiry_date|longdate|tg }}{% endif %}\\."
+        ),
+        ("user_gift", "email_subject"): "Um presente para si: {{ gift }}",
+        ("user_gift", "email_html"): (
+            "<p>Olá {{ name|e }},</p>"
+            "<p>tem mais <strong>{{ gift|e }}</strong>, grátis.</p>"
+            "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+            '{{ facts("Plano", plan_name, "Nova validade", expiry_date|longdate if expiry_date else "", "Restam", left) }}'
+            '{{ button(site_url, "Abrir " ~ brand) }}'
+        ),
+        ("user_gift", "telegram"): (
+            "🎁 Olá {{ name|tg }}, tem mais *{{ gift|tg }}*, grátis\\."
+            "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+            "{% if expiry_date +%}\nNova validade: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+            "{% if left +%}\nRestam\\-lhe {{ left|tg }}\\.{% endif %}"
         ),
         ("user_library_given", "email_subject"):
             "{{ libraries|join(', ') }}: acesso até {{ expiry_date|longdate }}",

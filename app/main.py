@@ -21,6 +21,7 @@ from app.routers import appreciation as appreciation_router
 from app.routers import auth as auth_router
 from app.routers import brand as brand_router
 from app.routers import broadcast as broadcast_router
+from app.routers import gift as gift_router
 from app.routers import invites as invites_router
 from app.routers import libraries as libraries_router
 from app.routers import people as people_router
@@ -259,6 +260,7 @@ def create_app() -> FastAPI:
     app.include_router(invites_router.router)
     app.include_router(subscriptions_router.router)
     app.include_router(broadcast_router.router)
+    app.include_router(gift_router.router)
     app.include_router(reports_router.router)
     app.include_router(appreciation_router.router)
     app.include_router(plans_router.router)

@@ -4,6 +4,7 @@ Message COPY lives in app/services/notification_templates.py (channel-split,
 per-locale, admin-overridable). This module only builds the context dict, picks
 the template type, renders per channel, and handles dedup + the daily scan.
 """
+import json
 import logging
 import uuid
 from datetime import date, datetime, timedelta
@@ -17,6 +18,7 @@ from app.config import get_settings
 from app.i18n import N_, translate
 from app.models import (
     AppUser,
+    AuditLog,
     NotificationChannel,
     NotificationLog,
     NotificationType,
@@ -308,6 +310,55 @@ def notify_time(session: Session, sub: Subscription, *, over: bool) -> int:
              type_="user_time_over" if over else "user_time_low",
              dedup_key=f"{key}:{channel}", ctx=ctx)
         for channel, send in _CHANNELS)
+
+
+def _gift_ctx(session: Session, user: AppUser, plan: Plan, sub: Subscription, detail: dict) -> dict:
+    """Context of user_gift. `detail` is what the activity log keeps of it: the
+    preview has nothing else."""
+    from app.services import gifts
+
+    then = Subscription(**{**sub.model_dump(), "balance": detail.get("balance")})  # a copy, never saved
+    return {
+        "name": user.real_name,
+        "plan_name": plan.name,
+        "gift": gifts.text(gifts.Gift(
+            *(detail.get(k, 0) for k in ("days", "hours", "credit_cents"))), user.locale),
+        "reason": detail.get("reason", ""),
+        "left": meter.left_text(plan, then, user.locale) if meter.counted(plan, then) else "",
+        "expiry_date": detail.get("until", ""),
+    }
+
+
+def gift_detail(session: Session, user_id: int, before: datetime | None = None) -> dict | None:
+    """The person's last gift, up to `before`."""
+    stmt = select(AuditLog.detail).where(AuditLog.action == "gift").where(
+        AuditLog.target_id == str(user_id))
+    if before is not None:
+        stmt = stmt.where(AuditLog.created_at <= before)
+    raw = session.exec(stmt.order_by(AuditLog.id.desc())).first()
+    return json.loads(raw) if raw else None
+
+
+def send_gift_notices(sub_ids: list[int]) -> None:
+    """Background task: tell them what they were just given. Own session, one
+    connection to the mail server for everybody."""
+    from app.db import engine
+
+    with Session(engine) as session, mail_service.bulk_session():
+        for sub_id in sub_ids:
+            try:
+                sub = session.get(Subscription, sub_id)
+                user, plan = session.get(AppUser, sub.user_id), session.get(Plan, sub.plan_id)
+                detail = gift_detail(session, user.id)
+                if detail is None or not user.is_active:
+                    continue
+                ctx, key = _gift_ctx(session, user, plan, sub, detail), uuid.uuid4().hex
+                for channel, send in _CHANNELS:
+                    send(session, recipient=user, sub_id=sub.id, ntype=NotificationType.gift,
+                         type_="user_gift", dedup_key=f"gift:{sub.id}:{key}:{channel}", ctx=ctx)
+            except Exception:  # noqa: BLE001 - the others still have to know
+                session.rollback()
+                log.exception("gift notice failed (subscription=%s)", sub_id)
 
 
 def notify_expiry(
