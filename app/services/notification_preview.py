@@ -107,13 +107,38 @@ def _expiry(session: Session, log: NotificationLog) -> Preview | None:
                    notifications._expiry_ctx(session, user, plan, exp, days))
 
 
+def _time(session: Session, log: NotificationLog) -> Preview | None:
+    """With what was left then, which is in the key ("fail:" rows don't say)."""
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    plan = session.get(Plan, sub.plan_id) if sub else None
+    parts = log.dedup_key.split(":")
+    if user is None or plan is None or not plan.metering or parts[0] != "time":
+        return None
+    then = Subscription(**{**sub.model_dump(), "balance": int(parts[2])})  # a copy, never saved
+    return _render(session, log,
+                   "user_time_over" if log.type == NotificationType.time_over else "user_time_low",
+                   user.locale, notifications._time_ctx(session, user, plan, then))
+
+
+def _gift(session: Session, log: NotificationLog) -> Preview | None:
+    user = session.get(AppUser, log.user_id) if log.user_id else None
+    sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
+    plan = session.get(Plan, sub.plan_id) if sub else None
+    detail = notifications.gift_detail(session, user.id, log.sent_at) if user else None
+    if plan is None or detail is None:
+        return None
+    return _render(session, log, "user_gift", user.locale,
+                   notifications._gift_ctx(session, user, plan, sub, detail))
+
+
 def _welcome(session: Session, log: NotificationLog) -> Preview | None:
     user = session.get(AppUser, log.user_id) if log.user_id else None
     sub = session.get(Subscription, log.subscription_id) if log.subscription_id else None
     plan = session.get(Plan, sub.plan_id) if sub else None
     if user is None or sub is None or plan is None:
         return None
-    ctx = notifications._welcome_ctx(session, user, plan, sub.expiry_at)
+    ctx = notifications._welcome_ctx(session, user, plan, sub)
     if ctx.get("telegram_link"):
         ctx["telegram_link"] = _PLACEHOLDER  # carries an account-binding token
     return _render(session, log, "welcome", user.locale, ctx)
@@ -187,7 +212,8 @@ def _renewal(session: Session, log: NotificationLog) -> Preview | None:
     user = session.get(AppUser, sub.user_id) if sub else None
     if rcpt is None or user is None:
         return None
-    paid = log.type == NotificationType.renewal_paid
+    topup = log.type == NotificationType.topup_paid
+    paid = topup or log.type == NotificationType.renewal_paid
     when = Renewal.paid_at if paid else Renewal.created_at
     renewal = session.exec(
         select(Renewal).where(Renewal.subscription_id == sub.id)
@@ -196,7 +222,7 @@ def _renewal(session: Session, log: NotificationLog) -> Preview | None:
     plan = session.get(Plan, renewal.plan_id) if renewal else None
     if plan is None:
         return None
-    return _render(session, log, "user_renewal_paid" if paid else "manager_renewal_request",
+    return _render(session, log, "user_topup_paid" if topup else "user_renewal_paid" if paid else "manager_renewal_request",
                    rcpt.locale, notifications._renewal_ctx(rcpt, user, plan, sub, renewal))
 
 
@@ -256,6 +282,10 @@ _BUILDERS = {
     "library_end": _library,
     "renewal_request": _renewal,
     "renewal_paid": _renewal,
+    "topup_paid": _renewal,
+    "gift": _gift,
+    "time_low": _time,
+    "time_over": _time,
     "invite": _invite,
     "broadcast": _broadcast,
 }

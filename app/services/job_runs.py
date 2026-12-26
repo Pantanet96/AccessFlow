@@ -8,7 +8,7 @@ import contextvars
 import json
 import logging
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlmodel import Session
 
@@ -43,6 +43,9 @@ KINDS = {
     "viewings_key": N_("Viewings not read: the key was rejected"),
     "viewings_answer": N_("Viewings not read: unexpected answer from the program that records them"),
     "viewings_other_server": N_("Viewings not read: they are those of another Plex server"),
+    "streams_unreachable": N_("Hours and credit not counted: Plex did not respond"),
+    "stream_not_stopped": N_("Stream not stopped: Plex refused or did not respond"),
+    "plex_pass_needed": N_("Stream not stopped: the Plex server needs Plex Pass"),
     "viewings_plex": N_("Viewings not read: Plex did not respond"),
 }
 
@@ -80,10 +83,16 @@ def report(kind: str, detail: str = "") -> None:
         entry["details"].append(detail)
 
 
-def run(job_id: str, fn) -> str:
+# Jobs that run every minute: what was stored last, to write only what changes.
+_REWRITE_AFTER = timedelta(hours=1)
+_stored: dict[str, dict] = {}
+
+
+def run(job_id: str, fn, *, quiet: bool = False) -> str:
     """Run a job and store how it went. Never raises: returns the status.
 
-    fn returns FAILED or SKIPPED to say so; otherwise the reports decide."""
+    fn returns FAILED or SKIPPED to say so; otherwise the reports decide.
+    `quiet`: store it only when the outcome changed, or once an hour."""
     token = _problems.set({})
     try:
         try:
@@ -97,7 +106,13 @@ def run(job_id: str, fn) -> str:
         _problems.reset(token)
     if status not in (FAILED, SKIPPED):
         status = PARTIAL if problems else OK
-    _save(job_id, {"at": utcnow().isoformat(), "status": status, "problems": problems})
+    entry = {"at": utcnow().isoformat(), "status": status, "problems": problems}
+    last = _stored.get(job_id) if quiet else None
+    if last is None or (last["status"], last["problems"]) != (status, problems) or (
+            utcnow() - datetime.fromisoformat(last["at"]) >= _REWRITE_AFTER):
+        _save(job_id, entry)
+        if quiet:
+            _stored[job_id] = entry
     return status
 
 
@@ -116,6 +131,7 @@ def _save(job_id: str, entry: dict) -> None:
 def forget_unsaved() -> None:
     """After a restore: they belong to the database that was replaced."""
     _unsaved.clear()
+    _stored.clear()
 
 
 def last_run(session: Session, job_id: str) -> dict | None:

@@ -18,9 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Anyone can be left out of the appreciation from their page: an account used by a program, or a relative who rarely watches.
 - User page: when they last watched something, if Tautulli or Tracearr is connected.
 
+- Plans by the hour and on credit: people pay for what they watch. AccessFlow asks Plex once a minute what is playing and counts only the time a video is really playing, only for people on these plans, without storing what they watch. They are told when a fifth is left, at half an hour and at the end; then, as the plan says, every video is stopped with a message, or the libraries are taken away too. A credit plan has a price per hour, which can be different for one person. Trials can have hours too. Stopping a video needs Plex Pass. See the [guide](docs/GUIDE.md#hours-and-credit).
+- Plans: a limit of videos played at the same time. The newest one over it is stopped with a message (needs Plex Pass).
+- Give time: days, hours or credit for free, to one person or to everybody picked in the users list, with a preview of the new dates, a reason and an optional message. Reports don't count it as income.
+
 ### Changed
 
 - Payments: the list opens much faster with thousands of payments.
+- Plans page: names are no longer cut in the list.
+
+### Fixed
+
+- Users page: with long names the whole page was wider than the screen.
 
 ## [1.9.10] - 2026-12-24
 

@@ -14,7 +14,7 @@
     {% for job in jobs %}
     <tr class="{% if job.last_run and job.last_run.problems %}job-has-problems{% else %}border-b border-outline-variant last:border-0{% endif %}">
       <td class="px-4 py-3" data-label="{{ _('Job name') }}"><span>{{ _(job.label) }}
-        <small class="block text-on-surface-variant">{{ _("Daily") if job.schedule == 'daily' else _("Interval") }}</small></span></td>
+        <small class="block text-on-surface-variant">{{ _("Daily") if job.schedule == 'daily' else _("Every minute, only if a plan needs it") if job.schedule == 'minute' else _("Interval") }}</small></span></td>
       <td class="px-4 py-3" data-label="{{ _('Last run') }}">
         {% if job.last_run %}
         {% set badge, text = {
@@ -38,6 +38,7 @@
       </td>
       <td class="px-4 py-3" data-label="">
         <div class="row-actions">
+          {% if job.schedule != 'minute' %}
           <details>
             <summary class="btn-sm inline-flex items-center gap-1">
               <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">edit</span>
@@ -61,6 +62,7 @@
             </form>
             {% endif %}
           </details>
+          {% endif %}
           <form method="post" action="/settings/jobs/{{ job.id }}/run">
             <button type="submit" class="btn-sm inline-flex items-center gap-1">
               <span class="material-symbols-outlined text-[16px] leading-none" aria-hidden="true">play_arrow</span>

@@ -14,6 +14,8 @@ from app.models import (
 )
 from app.permissions import Capability, has_capability
 from app.services import actions, audit, history, labels, notifications, push, viewings
+from app.i18n import get_current_locale
+from app.services import meter
 from app.services.user_status import expiry_meta, user_state
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -79,7 +81,7 @@ def subscription_detail(
         can_manage
         and has_capability(viewer, Capability.renew_subscription)
         and sub is not None
-        and sub.expiry_at is not None
+        and (sub.expiry_at is not None or meter.counted(plan, sub))
     )
     # Trial renewal: converting to a paid plan is a paid-plan change + a renewal
     # (moderator OK); extending hands out free days, so it needs change_plan_any.
@@ -120,9 +122,9 @@ def subscription_detail(
         user_libraries = (access_service.own_libraries(session, target)
                           or [s["title"] for s in sections])
         temp_libraries = access_service.temporary(session, target.id)
-    meta = (
-        expiry_meta(sub.start_at, sub.expiry_at, local_date(utcnow())) if sub else None
-    )
+    meta = meter.add_to(
+        expiry_meta(sub.start_at, sub.expiry_at, local_date(utcnow())), plan, sub,
+        get_current_locale()) if sub else None
     info = (
         {**meta, "plan": plan.name if plan else "—", "expiry": sub.expiry_at,
          "wont_renew": sub.wont_renew, "_active": sub.status == SubscriptionStatus.active}
@@ -166,6 +168,7 @@ def subscription_detail(
                     for s in sections), len(sections)) if sections else None,
             "sub": sub,
             "plan": plan,
+            "used_up": meter.used_up(plan, sub),
             "renewals": renewals,
             "plans": plans,
             "can_renew": can_renew,
@@ -271,6 +274,64 @@ def set_expiry(
     return RedirectResponse(
         f"/users/{user_id}/subscription", status_code=status.HTTP_303_SEE_OTHER
     )
+
+
+def _admin_of(session: Session, viewer: AppUser, sub_id: int) -> tuple[Subscription, AppUser]:
+    """Corrections, like the expiry date: admins only, never on themselves."""
+    if viewer.role not in (Role.superadmin, Role.admin):
+        raise HTTPException(status_code=403)
+    sub = session.get(Subscription, sub_id)
+    return sub, _load_sub_for_renew(session, viewer, sub)
+
+
+def _typed_cents(text: str) -> int:
+    value = float(text.replace(",", "."))
+    if not 0 <= value <= 1_000_000:  # also refuses nan
+        raise ValueError(text)
+    return round(value * 100)
+
+
+@router.post("/subscriptions/{sub_id}/balance")
+def set_balance(
+    sub_id: int,
+    hours: str = Form("0"),
+    minutes: str = Form("0"),
+    credit: str = Form("0"),
+    viewer: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    """Correct the hours or credit left."""
+    sub, target = _admin_of(session, viewer, sub_id)
+    plan = session.get(Plan, sub.plan_id)
+    try:
+        if plan.metering == "hours":
+            h, m = int(hours or 0), int(minutes or 0)
+            if not (0 <= h <= 100_000 and 0 <= m < 60):
+                raise ValueError(hours)
+            value = h * 3600 + m * 60
+        else:
+            value = _typed_cents(credit)
+        ok = actions.set_balance(session, viewer, target, sub, value)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid amount")
+    query = "" if ok else "?reactivate_failed=1"
+    return RedirectResponse(f"/users/{sub.user_id}/subscription{query}", status_code=303)
+
+
+@router.post("/subscriptions/{sub_id}/rate")
+def set_rate(
+    sub_id: int,
+    rate: str = Form(""),
+    viewer: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+):
+    """Their own price per hour, on a credit plan; empty = the plan's."""
+    sub, _target = _admin_of(session, viewer, sub_id)
+    try:
+        actions.set_rate(session, viewer, sub, _typed_cents(rate) if rate.strip() else None)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid price")
+    return RedirectResponse(f"/users/{sub.user_id}/subscription", status_code=303)
 
 
 @router.get("/requests", response_class=HTMLResponse)
@@ -468,6 +529,7 @@ def convert_trial(
 def extend_trial(
     sub_id: int,
     days: int = Form(...),
+    hours: int = Form(0),
     viewer: AppUser = Depends(require_user),
     session: Session = Depends(get_session),
 ):
@@ -477,7 +539,7 @@ def extend_trial(
     if not has_capability(viewer, Capability.change_plan_any):
         raise HTTPException(status_code=403)
     try:
-        ok = actions.extend_trial(session, viewer, target, sub, days)
+        ok = actions.extend_trial(session, viewer, target, sub, days, hours)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     query = "" if ok else "?reactivate_failed=1"

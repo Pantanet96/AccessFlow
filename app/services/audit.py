@@ -90,6 +90,10 @@ _ACTION_LABELS = {
     "plex_disconnect": N_("disconnected Plex"),
     "set_default_libraries": N_("set the default libraries"),
     "resync_libraries": N_("re-applied the shared libraries on Plex"),
+    "stream_stopped": N_("stopped a stream"),
+    "set_balance": N_("corrected the hours or credit left"),
+    "set_rate": N_("changed the price per hour"),
+    "gift": N_("gave time for free"),
     "set_expiry": N_("changed the expiry date"),
     "settings_currency": N_("changed the currency"),
     "settings_local_login_visible": N_("changed the visibility of the local sign-in"),
@@ -122,6 +126,37 @@ def record(
     session.commit()
 
 
+_STOP_REASONS = {
+    "over": N_("hours, credit or subscription finished"),
+    "limit": N_("more streams at the same time than the plan allows"),
+}
+
+
+def _amount(kind: str, value: int) -> str:
+    """Seconds, or cents."""
+    from app.services import meter, notification_templates
+
+    locale = get_current_locale()
+    if kind == "hours":
+        return meter.hours_text(value, locale)
+    return notification_templates._fmt_money(f"{value / 100:.2f}", locale)
+
+
+def _change(detail: dict) -> str:
+    kind = detail.get("kind", "credit")
+    old, new = (
+        _("of the plan") if detail.get(k) is None else _amount(kind, detail[k])
+        for k in ("from", "to"))
+    return f"{old} → {new}"
+
+
+def _gift(detail: dict) -> str:
+    from app.services import gifts
+
+    return "+" + gifts.text(gifts.Gift(
+        *(detail.get(k, 0) for k in ("days", "hours", "credit_cents"))), get_current_locale())
+
+
 def _detail_summary(action: str, detail: dict | None) -> str:
     if not detail:
         return ""
@@ -138,7 +173,14 @@ def _detail_summary(action: str, detail: dict | None) -> str:
     if action == "telegram_sync_overseerr":
         return detail.get("direction", "")
     if action == "extend_trial":
-        return _("+%(n)s days") % {"n": detail.get("days", "?")}
+        days = _("+%(n)s days") % {"n": detail.get("days", "?")}
+        return f"{days}, +{_amount('hours', detail['hours'] * 3600)}" if detail.get("hours") else days
+    if action == "stream_stopped":
+        return _(_STOP_REASONS.get(detail.get("reason"), ""))
+    if action in ("set_balance", "set_rate"):
+        return _change(detail)
+    if action == "gift":
+        return " · ".join(t for t in (_gift(detail), detail.get("reason", "")) if t)
     if action == "set_grace":
         return str(detail.get("grace_days", ""))
     if action == "change_role":
@@ -367,6 +409,10 @@ _NTYPE_LABELS = {
     "trial_removal": N_("not renewed: remove from the server"),
     "renewal_request": N_("renewal request"),
     "renewal_paid": N_("payment confirmation"),
+    "time_low": N_("hours or credit almost finished"),
+    "time_over": N_("hours or credit finished"),
+    "topup_paid": N_("hours or credit added"),
+    "gift": N_("time for free"),
     "library_given": N_("temporary library given"),
     "library_end": N_("temporary library about to end"),
     "broadcast": N_("broadcast"),
@@ -391,6 +437,10 @@ _FILTER_NTYPES = (
     NotificationType.trial_removal,
     NotificationType.renewal_request,
     NotificationType.renewal_paid,
+    NotificationType.time_low,
+    NotificationType.time_over,
+    NotificationType.topup_paid,
+    NotificationType.gift,
     NotificationType.library_given,
     NotificationType.library_end,
     NotificationType.broadcast,

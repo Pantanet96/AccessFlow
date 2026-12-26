@@ -109,7 +109,8 @@ def facts(*pairs) -> str:
     rather than a list, because a template author should not have to build a
     Python structure to show two rows.
     """
-    items = [(pairs[i], pairs[i + 1]) for i in range(0, len(pairs) - 1, 2)]
+    items = [(pairs[i], pairs[i + 1]) for i in range(0, len(pairs) - 1, 2)
+             if pairs[i + 1] != ""]  # e.g. no last day
     if not items:
         return ""
     out = [

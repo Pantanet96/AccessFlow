@@ -12,7 +12,7 @@ Buckets (all scoped via users_svc.list_users_for):
 ponytail: per-user O(n) scan with a couple of queries each. Fine for the small
 user base this app targets; revisit with aggregate SQL only if it gets slow.
 """
-from app.models import Plan, Role, local_date, utcnow
+from app.models import Plan, Role, SubscriptionStatus, local_date, utcnow
 from app.services import invites as invites_svc
 from app.services import subscriptions as sub_svc
 from app.services import removals
@@ -54,7 +54,7 @@ def build_worklist(session, viewer) -> dict:
         # Anomaly: money/time is valid but access is still off. Includes
         # unlimited/F&F subs (days_left is None = never expires) — a suspended
         # one is always an anomaly worth surfacing.
-        if u.access_suspended and (days_left is None or days_left >= 0):
+        if u.access_suspended and sub.status == SubscriptionStatus.active and (days_left is None or days_left >= 0):
             paid_suspended.append({"user": u, "sub": sub, "plan": plan})
 
     to_collect.sort(key=lambda x: x["days_left"])          # most overdue first

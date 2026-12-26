@@ -1,8 +1,9 @@
 """Plex admin operations using the connected admin token (share/unshare)."""
 import time
+from dataclasses import dataclass
 
 from plexapi import utils
-from plexapi.exceptions import NotFound
+from plexapi.exceptions import BadRequest, NotFound, Unauthorized
 from plexapi.myplex import MyPlexAccount, MyPlexInvite
 from plexapi.server import PlexServer
 
@@ -14,6 +15,10 @@ _TIMEOUT = 8
 
 class PlexNotConnected(RuntimeError):
     pass
+
+
+class PlexPassNeeded(RuntimeError):
+    """Plex stops a stream only on a server with Plex Pass."""
 
 
 class PlexShareNotFound(RuntimeError):
@@ -124,6 +129,72 @@ def added_since(section: dict, since: int) -> list[tuple[str, int]]:
         if len(items) < _PAGE or dates[-1] < since:
             break
     return out
+
+
+# ---- What is playing now ----
+
+@dataclass(frozen=True)
+class Stream:
+    id: str        # what Plex wants to stop it
+    number: int    # grows with every start: the highest is the newest
+    item: str      # what is on: a new episode in the same player is another item
+    user_id: str   # their plex.tv account
+    username: str
+    paused: bool
+    video: bool    # music and photos don't count as viewing
+
+    @property
+    def key(self) -> str:
+        return f"{self.number}:{self.item}"
+
+
+def _server():
+    """The server alone, however old the connection is: asked every minute, it
+    must not go through plex.tv every time the cache above runs out."""
+    cfg = runtime_config.plex_config()
+    key = f"{cfg['token']}:{cfg['server_name']}:{cfg.get('direct_url', '')}"
+    if cfg["token"] and _conn_cache is not None and _conn_cache["key"] == key:
+        return _conn_cache["server"]
+    return _account_and_server()[1]
+
+
+def streams() -> list[Stream]:
+    global _conn_cache
+    try:
+        data = _server().query("/status/sessions")
+    except PlexNotConnected:
+        raise
+    except Exception:
+        _conn_cache = None  # it may have changed address
+        raise
+    out = []
+    for item in data if data is not None else []:
+        user, player, session = item.find("User"), item.find("Player"), item.find("Session")
+        if user is None or session is None or not session.get("id"):
+            continue
+        number = item.get("sessionKey") or ""
+        out.append(Stream(
+            id=session.get("id"), number=int(number) if number.isdigit() else 0,
+            item=item.get("ratingKey") or "", user_id=user.get("id") or "",
+            username=user.get("title") or "",
+            paused=player is not None and player.get("state") == "paused",
+            video=item.tag == "Video",
+        ))
+    return out
+
+
+def stop_stream(stream_id: str, message: str) -> None:
+    """Raises PlexPassNeeded without it, and anything else Plex answers. A stream
+    that ended by itself in the meantime is fine."""
+    query = utils.joinArgs({"sessionId": stream_id, "reason": message})
+    try:
+        _server().query(f"/status/sessions/terminate{query}")
+    except NotFound:
+        pass
+    except BadRequest as exc:  # Unauthorized is one of them
+        if isinstance(exc, Unauthorized) or "(403)" in str(exc):
+            raise PlexPassNeeded("Plex did not let the stream be stopped") from None
+        raise
 
 
 def _machine_id(server=None) -> str:

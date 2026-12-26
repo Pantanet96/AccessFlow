@@ -194,7 +194,7 @@
 
 {#- Desktop table; the phone gets the card list below (same data-* so one
     filter pass drives both). -#}
-<div class="hidden md:block rounded-2xl border border-outline-variant bg-surface-container-low overflow-x-auto">
+<div class="relative hidden md:block rounded-2xl border border-outline-variant bg-surface-container-low overflow-x-auto">
 <table class="w-full text-sm text-left" id="usersTable">
   <thead>
     <tr class="border-b border-outline-variant text-text-muted text-xs uppercase tracking-wide">
@@ -372,6 +372,10 @@
     <button type="button" class="filters-btn" data-bulk="bulkManager">
       <span class="material-symbols-outlined text-base" aria-hidden="true">supervisor_account</span>{{ _("Manager") }}</button>
     {% endif %}
+    {% if can_assign_manager %}
+    <button type="button" class="filters-btn" data-bulk="bulkGift">
+      <span class="material-symbols-outlined text-base" aria-hidden="true">redeem</span>{{ _("Give time") }}</button>
+    {% endif %}
     <button type="button" class="filters-btn" data-bulk="bulkLabel">
       <span class="material-symbols-outlined text-base" aria-hidden="true">sell</span>{{ _("Label") }}</button>
     {% if can_add_friends %}
@@ -381,6 +385,8 @@
   </span>
 </div>
 
+{#- No dialog: the choices are on a page of their own, with a preview. -#}
+{% if can_assign_manager %}<form method="post" action="/gift" id="bulkGift" hidden></form>{% endif %}
 <dialog id="bulkLabel" class="bulk-dialog" aria-labelledby="bulkLabelTitle">
   <form method="post" action="/users/bulk/label">
     <h3 id="bulkLabelTitle">{{ _("Label") }}</h3>
@@ -618,7 +624,8 @@
       if (e.key === 'Escape' && selecting && !document.querySelector('dialog[open]')) setSelecting(false);
     });
     bar.querySelectorAll('[data-bulk]').forEach(b => b.addEventListener('click', () => {
-      const dlg = document.getElementById(b.dataset.bulk), form = dlg.querySelector('form');
+      const dlg = document.getElementById(b.dataset.bulk);
+      const form = dlg.tagName === 'FORM' ? dlg : dlg.querySelector('form');
       const test = dlg.dataset.test;  // what a user needs for the action to apply
       const yes = rows.filter(tr => sel.has(tr.dataset.id) && test in tr.dataset).length;
       const n = { all: sel.size, yes: yes, no: sel.size - yes };
@@ -632,6 +639,7 @@
         i.type = 'hidden'; i.name = 'ids'; i.value = id;
         form.appendChild(i);
       });
+      if (form === dlg) { form.submit(); return; }
       form.querySelector('[type="submit"]').disabled = !!test && !yes;
       dlg.showModal();
     }));

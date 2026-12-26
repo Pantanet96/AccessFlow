@@ -38,6 +38,7 @@
         <td class="py-3 pr-4" data-label="{{ _('Expiry') }}">
           {{ c.expiry_date | localize }}
           {% if c.days_left < 0 %}<span class="badge badge--cancelled">{{ _("Overdue %(d)dd") % {'d': -c.days_left} }}</span>
+          {% elif c.over %}<span class="badge badge--cancelled">{{ _("Finished") }}</span>
           {% else %}<span class="badge badge--suspended">{{ _("%(d)dd left") % {'d': c.days_left} }}</span>{% endif %}
         </td>
         <td class="py-3 pr-4 font-medium text-on-surface" data-label="{{ _('Amount') }}">{{ c.amount_eur | money }}</td>

@@ -107,18 +107,21 @@
   {% if can_remind or can_manage or can_renew or can_renew_trial %}
   <div class="flex flex-wrap gap-gap-sm w-full sm:w-auto">
     {% if can_remind and not sub.wont_renew %}
+    {% if sub.expiry_at %}
     <form method="post" action="/subscriptions/{{ sub.id }}/wont-renew" class="m-0 flex-1 sm:flex-none"
           onsubmit='return confirm({{ (_("%(name)s won't renew? No more reminders and nothing to collect; access stays until the expiry. You can undo it.") % {"name": target.real_name})|tojson }});'>
       <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-outline-variant text-on-surface whitespace-nowrap hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined text-base" aria-hidden="true">event_busy</span>{{ _("Won't renew") }}</button>
     </form>
+    {% endif %}
     <form method="post" action="/subscriptions/{{ sub.id }}/remind" class="m-0 flex-1 sm:flex-none">
       <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors">
         <span class="material-symbols-outlined text-base" aria-hidden="true">notifications</span>{{ _("Send reminder") }}</button>
     </form>
     {% endif %}
     {% if can_manage %}
-      {% if target.access_suspended %}
+      {% if target.access_suspended and used_up %}{# given back by a renewal, or by correcting what is left #}
+      {% elif target.access_suspended %}
       <form method="post" action="/users/{{ target.id }}/reactivate" class="m-0 flex-1 sm:flex-none">
         <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-status-active/60 text-status-active hover:bg-status-active/10 transition-colors">
           <span class="material-symbols-outlined text-base" aria-hidden="true">lock_open</span>{{ _("Reactivate access") }}</button>
@@ -155,8 +158,11 @@
 {#- Stats row. -#}
 <section aria-label="{{ _('Summary') }}" class="grid grid-cols-2 {{ 'lg:grid-cols-4' if lib_count else 'lg:grid-cols-3' }} gap-gap-sm mb-gap-md">
   <div class="stat-card">
-    <span class="stat-card__label">{{ _("Expires in") }}</span>
+    <span class="stat-card__label">{{ _("Left") if info and info.left else _("Expires in") }}</span>
     {% if not info %}<span class="stat-card__value">—</span><span class="stat-card__hint">{{ _("No plan") }}</span>
+    {% elif info.left %}<span class="stat-card__value {{ 'text-status-suspended' if info.cat in ('soon', 'expired') else '' }}">{{ info.left }}</span>
+    <span class="stat-card__hint">{% if state == 'expired' or info.cat == 'expired' %}{{ _("Expired") }} · {{ info.expiry | date }}
+      {%- else %}{% if info.left_worth %}{{ _("about %(t)s") % {'t': info.left_worth} }}{% endif %}{% if info.left_worth and info.expiry %} · {% endif %}{% if info.expiry %}{{ _("by %(d)s") % {'d': info.expiry | date} }}{% endif %}{% if not info.left_worth and not info.expiry %}{{ _("No last day") }}{% endif %}{% endif %}</span>
     {% elif info.cat == 'unlimited' %}<span class="stat-card__value">∞</span><span class="stat-card__hint">{{ _("Unlimited") }}</span>
     {% elif state == 'expired' or info.cat == 'expired' %}<span class="stat-card__value">{{ _("Expired") }}</span><span class="stat-card__hint">{{ info.expiry | date }}</span>
     {% else %}<span class="stat-card__value {{ 'text-status-suspended' if info.cat == 'soon' else '' }}">{{ _("%(n)d days") % {'n': info.days_left} }}</span><span class="stat-card__hint">{{ info.expiry | date }}</span>
@@ -165,7 +171,7 @@
   <div class="stat-card">
     <span class="stat-card__label">{{ _("Plan") }}</span>
     <span class="stat-card__value truncate">{{ plan.name if plan else '—' }}</span>
-    <span class="stat-card__hint">{{ plan.price_cents | euros if plan else _("No active subscription.") }}</span>
+    <span class="stat-card__hint">{% if plan %}{{ plan.price_cents | euros }}{% if plan.rate_cents %} · {{ _("%(p)s per hour") % {'p': (sub.rate_cents or plan.rate_cents) | euros} }}{% endif %}{% else %}{{ _("No active subscription.") }}{% endif %}</span>
   </div>
   {% if lib_count %}
   <div class="stat-card">
@@ -177,7 +183,7 @@
   <div class="stat-card">
     <span class="stat-card__label">{{ _("Manager") }}</span>
     <span class="stat-card__value truncate">{{ manager_name or '—' }}</span>
-    <span class="stat-card__hint">{{ _("Grace: %(n)d days") % {'n': target.grace_days} }}</span>
+    <span class="stat-card__hint">{% if plan and plan.metering %}{{ _("No grace on this plan") }}{% else %}{{ _("Grace: %(n)d days") % {'n': target.grace_days} }}{% endif %}</span>
   </div>
 </section>
 
@@ -270,10 +276,10 @@
         </label>
         <label class="field">{{ _("Periods (paid plans — pay several up-front)") }}
           <input type="number" name="periods" min="1" max="60" step="1" value="1">
-          <small>{{ _("Each period = one plan duration. E.g. a monthly plan with 5 = 5 months. Ignored for Trial/F&F.") }}</small>
+          <small>{{ _("Each period = one plan duration. E.g. a monthly plan with 5 = 5 months. Ignored for Trial/F&F.") }}{% if plans | selectattr('metering') | list %} {{ _("Hours and credit plans start full and paid: 2 = twice the hours or credit.") }}{% endif %}</small>
         </label>
       </div>
-      {% if not sub or plan.is_trial or plan.is_unlimited %}
+      {% if not sub or plan.is_trial or plan.is_unlimited or plan.metering %}
       <label class="field sm:max-w-xs">{{ _("Start date (optional — for already-paying users)") }}
         <input type="date" name="start_date">
         <small>{{ _("Back-date the subscription start; expiry is computed from it. For first assignment or when moving from Trial/F&F to a paid plan.") }}</small>
@@ -292,7 +298,7 @@
         <input type="number" name="periods" min="1" max="60" step="1" value="1" class="sm:w-28" aria-describedby="renew-hint">
       </label>
       <button type="submit" class="btn-primary">{{ _("Create renewal (pending)") }}</button>
-      <small id="renew-hint" class="field-row__hint">{{ _("Each period = one plan duration; amount = periods × %(p)s.") % {'p': plan.price_cents|euros} }}</small>
+      <small id="renew-hint" class="field-row__hint">{% if plan.metering %}{{ _("Once paid, each one adds %(a)s to what is left; amount = periods × %(p)s.") % {'a': _("%(h)d h") % {'h': plan.hours} if plan.hours else plan.price_cents | euros, 'p': plan.price_cents | euros} }}{% else %}{{ _("Each period = one plan duration; amount = periods × %(p)s.") % {'p': plan.price_cents|euros} }}{% endif %}</small>
     </form>
   </div>
   {% endif %}
@@ -321,8 +327,44 @@
       <label class="field">{{ _("Extend trial by (days, max %(n)d)") % {'n': trial_max_days} }}
         <input type="number" name="days" min="1" max="{{ trial_max_days }}" step="1" value="7" required class="sm:w-28">
       </label>
+      {% if plan.hours and sub.balance is not none %}
+      <label class="field">{{ _("Hours to add") }}
+        <input type="number" name="hours" min="{{ 1 if used_up else 0 }}" max="10000" step="1" value="{{ plan.hours if used_up else 0 }}" required class="sm:w-28">
+      </label>
+      {% endif %}
       <button type="submit" class="btn-outline">{{ _("Extend trial") }}</button>
       <small class="field-row__hint">{{ _("Counted from today if the trial has already expired. Access is restored.") }}</small>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if can_override_expiry and info.left %}
+  <div class="panel-card" id="left">
+    <h3 class="panel-card__title">{{ _("What is left") }}</h3>
+    <form method="post" action="/subscriptions/{{ sub.id }}/balance" class="field-row">
+      {% if plan.metering == 'hours' %}
+      <label class="field">{{ _("Hours") }}
+        <input type="number" name="hours" min="0" max="100000" step="1" required value="{{ sub.balance // 3600 }}" class="sm:w-28">
+      </label>
+      <label class="field">{{ _("Minutes") }}
+        <input type="number" name="minutes" min="0" max="59" step="1" value="{{ sub.balance % 3600 // 60 }}" class="sm:w-28">
+      </label>
+      {% else %}
+      <label class="field">{{ _("Credit") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}
+        <input type="number" name="credit" min="0" max="1000000" step="0.01" required value="{{ '%.2f' % (sub.balance // 3600 / 100) }}" class="sm:w-32">
+      </label>
+      {% endif %}
+      <button type="submit" class="btn-outline">{{ _("Correct") }}</button>
+      <small class="field-row__hint">{{ _("For corrections: no payment is recorded. To sell more, use Renew.") }}</small>
+    </form>
+    {% if plan.metering == 'credit' %}
+    <form method="post" action="/subscriptions/{{ sub.id }}/rate" class="field-row pt-gap-md border-t border-outline-variant">
+      <label class="field">{{ _("Their price per hour") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}
+        <input type="number" name="rate" min="0.01" max="1000" step="0.01" value="{{ '%.2f' % (sub.rate_cents / 100) if sub.rate_cents else '' }}" placeholder="{{ '%.2f' % (plan.rate_cents / 100) }}" class="sm:w-32">
+      </label>
+      <button type="submit" class="btn-outline">{{ _("Save price") }}</button>
+      <small class="field-row__hint">{{ _("Empty = the plan's price. It counts from now on.") }}</small>
     </form>
     {% endif %}
   </div>
@@ -338,6 +380,8 @@
       <button type="submit" class="btn-outline">{{ _("Save expiry") }}</button>
       <small id="expiry-hint" class="field-row__hint">{{ _("Force the expiry date for corrections. Access cut/restore still follows the Suspend/Reactivate buttons and the daily job.") }}</small>
     </form>
+    <p class="mb-0 mt-3 text-sm"><a class="text-primary" href="/gift?ids={{ target.id }}">{{ _("Give time") }}</a>
+      <span class="text-on-surface-variant">— {{ _("more days for free, with a message if you like.") }}</span></p>
   </div>
   {% endif %}
 

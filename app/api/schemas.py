@@ -87,6 +87,9 @@ class User(BaseModel):
         "Last day of the subscription, included; null = never, or no plan. "
         "Access goes on for grace_days more, unless wont_renew"))
     days_left: int | None = Field(description="Negative once expired")
+    minutes_left: int | None = Field(description=(
+        "Of viewing, on a plan by the hour or on credit (then at their price per hour); null = any other plan"))
+    credit_left_cents: int | None = Field(description="null = not a credit plan")
     wont_renew: bool
     access_suspended: bool = Field(description="true = no library any more, but maybe still a member of the server")
     grace_days: int = Field(description="Days of access after the expiry")
@@ -127,6 +130,7 @@ class Renewal(BaseModel):
 
 class UserDetail(User):
     subscription_id: int | None
+    price_per_hour_cents: int | None = Field(description="On credit: theirs, or the plan's; null = any other plan")
     all_libraries: bool = Field(description="Every library is shared, `libraries` is empty")
     libraries: list[str]
     temporary_libraries: list[TempLibrary]
@@ -175,8 +179,15 @@ class Plan(BaseModel):
     name: str
     active: bool = Field(description="false = no longer offered")
     kind: str = Field(description="paid, free or trial")
-    duration_months: int | None
+    duration_months: int | None = Field(description="With hours or credit: the time to use them in")
     duration_days: int | None
+    hours: int | None = Field(description="Hours of viewing it gives; null = not by the hour")
+    price_per_hour_cents: int | None = Field(description=(
+        "Credit plans: price_cents is the credit of a top-up, used up at this price"))
+    when_over: str | None = Field(description=(
+        "Hours or credit finished: stop = every stream is stopped, cut = the libraries go too; null = by date"))
+    let_finish: bool = Field(description="What they are watching when it finishes goes on to its end")
+    max_streams: int | None = Field(description="At the same time; null = no limit")
     unlimited: bool
     price_cents: int
     libraries: list[str] | None = Field(description="null = the default libraries")

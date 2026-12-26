@@ -586,7 +586,7 @@ def test_every_field_with_odd_values(client, db_session, keys, plex, told, monke
     models = api.openapi()["components"]["schemas"]
     good = {"reference": "x", "expires_on": "2027-01-01", "until": "2027-01-01", "wont_renew": False,
             "days": 1, "libraries": ["Movies"], "text": "x", "label": "x", "email": "n@example.com",
-            "name": "N", "message": "x", "plan_id": 1}
+            "name": "N", "message": "x", "plan_id": 1, "price_per_hour_cents": 25}
     tried = 0
     for path, method, op in _operations(client):
         if method == "get" or "requestBody" not in op or "{" in path.replace("{user_id}", ""):
