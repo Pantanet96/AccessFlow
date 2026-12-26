@@ -60,6 +60,8 @@ Plex, Overseerr and Tautulli or Tracearr URLs are set by the superadmin and trus
 
 Tautulli's API key gives full control of Tautulli, and it has no read-only one. AccessFlow uses four of its commands, all of which only read, and refuses any other in the code; the key travels in the body of the request, not in the address, so it doesn't end up in the logs of a proxy. Tracearr's public API only reads. Neither follows redirects, and changing the address asks for the key again, so a saved key can't be sent elsewhere. Who watched what is not stored: only the daily scores and the date of each person's last viewing.
 
+For plans by the hour, on credit or with a limit of streams, AccessFlow asks the Plex server once a minute what is playing, with the Plex token it already has. Titles are neither stored nor logged: only how much is left, and in the activity log that a stream was stopped and why. While somebody is allowed to finish a video, its Plex number is kept until it ends. People without such a plan are ignored, and with no such plan in use Plex is not asked.
+
 ## Container image
 
 - The image never contains `.env`, `data/`, or `*.db` files — they're excluded via `.dockerignore`, so a leaked/pushed image can't leak your secrets or database.

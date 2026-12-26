@@ -15,6 +15,11 @@ from tests.test_api_write import API, _error, _send, keys  # noqa: F401
 from tests.test_metered import H, boss, credit_plan, hours_plan, person, plex, told  # noqa: F401
 
 
+@pytest.fixture(autouse=True)
+def english(client):
+    client.cookies.set("locale", "en")
+
+
 def give(client, ids, confirm=True, **form):
     page = client.post("/gift", data={"ids": ids, "step": "preview", **form})
     if not confirm:
@@ -59,7 +64,6 @@ def test_to_everybody(client, db_session, login_as, boss, people, plex, told):  
     ids = [u.id for u in people.values()]
     before = {n: sub_of(db_session, u) and sub_of(db_session, u).expiry_at for n, u in people.items()}
     paid = len(db_session.exec(select(Renewal)).all())
-    client.cookies.set("locale", "en")
     page = give(client, ids, confirm=False, days="7", hours="3", credit="2,50", reason="Server  down", tell="true")
     assert page.status_code == 200 and "People: 3" in page.text and "Skipped: 5" in page.text
     for why in ("no subscription", "no longer on Plex", "already finished", "nothing to add on this plan"):
@@ -79,7 +83,7 @@ def test_to_everybody(client, db_session, login_as, boss, people, plex, told):  
     rows = db_session.exec(select(AuditLog).where(AuditLog.action == "gift")).all()
     assert len(rows) == 3
     assert "+7 days + 3 h · Server down" in client.get(
-        f"/users/{people['Hourly'].id}/subscription", cookies={"locale": "en"}).text
+        f"/users/{people['Hourly'].id}/subscription").text
     # The page of the message, from the notifications log.
     for log in db_session.exec(select(NotificationLog).where(NotificationLog.type == "gift")).all():
         shown = notification_preview.build_preview(db_session, log)
@@ -180,7 +184,7 @@ def test_who_may(client, db_session, login_as, boss, people, plex):  # noqa: F81
         assert client.post("/gift", data={"ids": ann.id, "days": "7", "step": "send", "token": "x"}).status_code == 403
         assert 'id="bulkGift"' not in client.get("/users").text
     login_as(client, admin.id)
-    assert "Choose the people" in client.get(f"/gift?ids={boss.id}", cookies={"locale": "en"}).text
+    assert "Choose the people" in client.get(f"/gift?ids={boss.id}").text
     assert client.get("/gift").status_code == 200
     assert 'id="bulkGift"' in client.get("/users").text
     assert "/gift?ids=" in client.get(f"/users/{ann.id}/subscription").text

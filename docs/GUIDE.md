@@ -41,7 +41,8 @@ By default only two special plans exist:
   paid plan or extended (see "Trial expired" below).
 
 **Paid plans** (with custom price and duration) are created by the SuperAdmin as
-needed from the Plans page — there are no predefined ones.
+needed from the Plans page — there are no predefined ones. They can last a time (months or
+days) or be paid by what is watched: see [Hours and credit](#hours-and-credit).
 
 ### Typical workflows
 
@@ -92,6 +93,19 @@ needed from the Plans page — there are no predefined ones.
      is connected, their Overseerr user is deleted, with their requests.
    - To bring someone back, renew from their page: when it is marked as paid, access is
      restored and Plex sends them a new invite to accept.
+
+**2d. Give time for free**
+   - For a server that was down, or as a present: in **Users**, press **Select**, tick the people
+     (filter by plan or label first, if it helps) and press **Give time** (admins only). For one
+     person the same link is on their page, **Subscription** tab, under the expiry date.
+   - Give days and, to who has a plan that counts them, hours or credit. A page shows each old and
+     new date, and who is skipped and why, before anything changes: no subscription, no expiry
+     date, no longer on Plex, already finished. A box includes who has already finished: the days
+     start from today and access comes back.
+   - The reason is kept in the activity log and, if you leave **Tell them with a message** ticked,
+     written in the message with the new date.
+   - It isn't a payment: the reports don't count it, the person's **History** shows it. Somebody
+     marked **Won't renew** stays so.
 
 **3. Expiration reminders (automatic)**
    - A daily job checks who's about to expire and sends reminders via **email** and
@@ -146,6 +160,61 @@ needed from the Plans page — there are no predefined ones.
    - The site must be reached over **HTTPS** (your reverse proxy), otherwise the
      browsers don't offer the install.
    - It's the same site, always online: no offline mode.
+
+### Hours and credit
+
+Two kinds of paid plan where people pay for what they watch, next to the ones by month:
+
+- **By the hour**: an amount of hours at a price, to be used within the plan's duration (20 hours,
+  5 €, 3 months).
+- **Credit**: a top-up of money that goes down by a price per hour while they watch (10 €, 0.25 €
+  per hour). The duration can be left empty: then it has no last day. One person can have a price
+  per hour of their own, on their page.
+
+A **trial** can have hours too, besides the days: whichever ends first ends it.
+
+**How it counts.** Once a minute AccessFlow asks the Plex server what is playing and takes the
+minutes off. Only video that is really playing counts: not while it is paused, and not music. Two
+videos at the same time count twice. If AccessFlow or Plex is off, that time is not counted.
+
+**Who is counted.** Only people with one of these plans. If nobody has one (or a limit of streams,
+below) Plex is not asked at all. What is kept is how much is left and how much there was after the
+last top-up: never what they watched.
+
+**Paying.** These plans start full and already paid, like any first payment. A renewal adds its
+hours or credit to what is left, when it is marked as paid; the duration is added to the last day.
+**What is left**, on the person's page, is for corrections and records no payment.
+
+**Messages.** One when a fifth is left, one at half an hour, one when it is finished, on the
+channels the person accepts. Their own page shows what is left.
+
+**At the end** the plan says what happens. There are no grace days: it was paid beforehand.
+
+| When nothing is left | What they see |
+|---|---|
+| Stop every video with a message, the libraries stay | They still browse Plex, but each video is stopped within a minute |
+| Stop the video and take the libraries away | The libraries disappear until they pay or you give them more |
+
+**Let them finish what they are watching** waits for the end of that film or episode, and doesn't
+count it. In both cases the subscription is expired, so the person is in Collect as usual.
+
+Good to know:
+
+- **Stopping a video needs Plex Pass** on the server's account. Without it only taking the
+  libraries away works, and Settings → Jobs says so. The message is shown by Plex: some apps don't
+  show it, and the video just stops.
+- People are recognized by their Plex account. Managed users of a Plex Home (without an account of
+  their own) can't be counted or stopped.
+- To move somebody between two plans of the same kind keeps what is left. From a plan by month to
+  one of these, the new one starts at once.
+
+### Streams at the same time
+
+Any plan can have a limit of videos played at the same time (Plans → **Streams at the same time**;
+empty = no limit). When there are too many for more than a minute, the newest one is stopped with a
+message. Paused videos and music don't count. It needs Plex Pass too, and stores nothing.
+
+If you already do this with a Tracearr rule, keep only one of the two.
 
 ### Push notifications
 
@@ -312,7 +381,8 @@ product, and changing it splits your own history in their dashboards.
 The web container also runs, in-process: a daily APScheduler job at the `NOTIFY_HOUR`
 hour (expiration scan and reminders, auto-suspension, expired invites, manager digests),
 Plex reconciliation and DB backups every few hours, the daily reading of the viewings if
-Tautulli or Tracearr is connected, and the Telegram bot in polling mode.
+Tautulli or Tracearr is connected, what is playing every minute (only if a plan by the hour, on
+credit or with a limit of streams is in use), and the Telegram bot in polling mode.
 Dates, reminders and report months follow the `TZ` timezone.
 They're toggled with `ENABLE_SCHEDULER` / `ENABLE_BOT`.
 
