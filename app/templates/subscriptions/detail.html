@@ -120,7 +120,7 @@
     </form>
     {% endif %}
     {% if can_manage %}
-      {% if target.access_suspended and used_up %}{# given back by a renewal, or by correcting what is left #}
+      {% if target.access_suspended and ended_for_good %}{# given back by a renewal, or by correcting what is left or the date #}
       {% elif target.access_suspended %}
       <form method="post" action="/users/{{ target.id }}/reactivate" class="m-0 flex-1 sm:flex-none">
         <button type="submit" class="w-full btn-sm h-10 inline-flex items-center justify-center gap-1.5 border border-status-active/60 text-status-active hover:bg-status-active/10 transition-colors">

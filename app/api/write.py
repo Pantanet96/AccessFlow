@@ -385,7 +385,7 @@ class GiftBody(Body):
 @router.post("/users/{user_id}/gift", tags=["subscription"],
              summary="Give days, hours or credit for free (Idempotency-Key required)",
              openapi_extra={"x-idempotency-key": "required"})
-def give(user_id: Id, body: GiftBody, background: BackgroundTasks, w: W) -> s.UserDetail:
+def give_time(user_id: Id, body: GiftBody, background: BackgroundTasks, w: W) -> s.UserDetail:
     """Added to what they have, or from today if it had finished: then access
     comes back. Not a payment, so the reports don't count it."""
     if w.idempotency_key is None:
@@ -446,9 +446,11 @@ def reactivate(user_id: Id, w: W) -> s.UserDetail:
     def do():
         person = _person(w.session, user_id)
         sub = sub_svc.get_current_subscription(w.session, person.id)
-        if sub is not None and meter.used_up(w.session.get(Plan, sub.plan_id), sub):
+        plan = w.session.get(Plan, sub.plan_id) if sub else None
+        if plan and plan.metering and meter.over(plan, sub, utcnow()):
             raise ApiError(409, "not_possible",
-                           "No hours or credit left: record a payment, or correct what is left")
+                           "No hours or credit left, or past the last day: record a payment, or "
+                           "correct what is left or the date")
         if not actions.reactivate(w.session, w.owner, person):
             raise _plex_down()
         return _done(w, person)

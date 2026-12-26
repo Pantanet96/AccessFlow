@@ -20,7 +20,7 @@ from app.config import get_settings
 from app.db import engine
 from app.i18n import N_
 from app.migrate import known_revision, run_migrations
-from app.services import backup, job_runs, settings_store
+from app.services import backup, job_runs, settings_store, streams
 
 log = logging.getLogger("pum.restore")
 
@@ -268,6 +268,7 @@ def _replace(work: Path, label: str) -> None:
         engine.dispose()
         settings_store.invalidate()  # every cached setting
         job_runs.forget_unsaved()
+        streams.reset()
     log.warning("database restored from %s; the previous one is in %s", label, safety)
 
 

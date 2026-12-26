@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 09:44+0100\n"
+"POT-Creation-Date: 2026-12-26 10:33+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1278,11 +1278,11 @@ msgstr "rien à ajouter avec cette formule"
 msgid "finished: this is not enough to start again"
 msgstr "terminé : cela ne suffit pas pour reprendre"
 
-#: app/services/gifts.py:56 app/services/notifications.py:219
+#: app/services/gifts.py:59 app/services/notifications.py:219
 msgid "1 day"
 msgstr "1 jour"
 
-#: app/services/gifts.py:57 app/services/notifications.py:219
+#: app/services/gifts.py:60 app/services/notifications.py:219
 #: app/templates/settings/api.html:83
 #: app/templates/subscriptions/detail.html:168
 #, python-format
@@ -1478,7 +1478,7 @@ msgstr "1 mois"
 msgid "%(n)d months"
 msgstr "%(n)d mois"
 
-#: app/services/notifications.py:822
+#: app/services/notifications.py:823
 #: app/templates/subscriptions/detail.html:166 app/templates/users/_ui.html:77
 #: app/templates/users/list.html:165
 msgid "Unlimited"
@@ -1534,19 +1534,24 @@ msgstr ""
 "La restauration a échoué et la base de données précédente est toujours en"
 " place. Les détails sont dans le journal du conteneur."
 
-#: app/services/streams.py:28
+#: app/services/streams.py:31
 #, python-format
 msgid "The hours of your plan are finished. Write to %(name)s to go on."
 msgstr ""
 "Les heures de votre formule sont épuisées. Écrivez à %(name)s pour "
 "continuer."
 
-#: app/services/streams.py:29
+#: app/services/streams.py:32
 #, python-format
 msgid "Your credit is finished. Write to %(name)s to go on."
 msgstr "Votre crédit est épuisé. Écrivez à %(name)s pour continuer."
 
-#: app/services/streams.py:31
+#: app/services/streams.py:34
+#, python-format
+msgid "Your subscription has expired. Write to %(name)s to go on."
+msgstr "Votre abonnement a expiré. Écrivez à %(name)s pour continuer."
+
+#: app/services/streams.py:35
 #, python-format
 msgid "Your plan allows %(n)d stream(s) at the same time."
 msgstr "Lectures simultanées permises par votre formule : %(n)d."

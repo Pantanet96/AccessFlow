@@ -39,10 +39,13 @@ class Gift:
         return (self.hours or self.credit_cents) * meter.HOUR
 
     def part_for(self, plan: Plan, sub: Subscription) -> "Gift":
-        """What of it counts on their plan: days need a last day to move."""
+        """What of it counts on their plan: days need a last day to move, and
+        the moment the credit finished is not one."""
         kind = plan.metering if meter.counted(plan, sub) else None
+        last_day = sub.expiry_at is not None and not (
+            meter.used_up(plan, sub) and sub_svc.compute_expiry(utcnow(), plan) is None)
         return replace(
-            self, days=self.days if sub.expiry_at is not None else 0,
+            self, days=self.days if last_day else 0,
             hours=self.hours if kind == "hours" else 0,
             credit_cents=self.credit_cents if kind == "credit" else 0)
 

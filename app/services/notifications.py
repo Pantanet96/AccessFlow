@@ -427,13 +427,14 @@ def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
             # was off that day. The per-step dedup key keeps each one once-only.
             # ponytail: catch-up capped at CATCH_UP_DAYS and kept within the phase
             # (before/after expiry), so an old overdue sub isn't dunned on deploy.
+            # Hours or credit finished: said when it happened.
+            told = sub.balance_step == meter.OVER and meter.used_up(session.get(Plan, sub.plan_id), sub)
             reached = [
                 b for b in fire_days
                 if days_left <= b <= days_left + CATCH_UP_DAYS and (b > 0) == (days_left > 0)
+                and not (told and b == 0)
             ]
-            # Hours or credit finished today: said when it happened.
-            told = days_left == 0 and sub.status == SubscriptionStatus.expired
-            if reached and not gone and not told:
+            if reached and not gone:
                 notify_expiry(session, sub, days_left, bucket=min(reached))
                 counts["notified"] += 1
             # Flip to expired once; expired subs stay scanned so overdue buckets fire.
