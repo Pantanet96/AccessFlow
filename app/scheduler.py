@@ -8,6 +8,8 @@ Two scheduling styles, per job:
   (re)started (IntervalTrigger) -- for silent internal maintenance, where only
   "often enough" matters.
 Both are admin-configurable from Settings > Jobs.
+- "minute": every minute, not configurable: it counts and stops what is being
+  watched, and does nothing at all when no plan asks for it.
 """
 import threading
 from contextlib import contextmanager
@@ -109,6 +111,17 @@ def _run_viewings() -> str | None:
         return appreciation.refresh(session)
 
 
+def _run_streams() -> str | None:
+    """Hours and credit plans, and the streams at the same time."""
+    from sqlmodel import Session
+
+    from app.db import engine
+    from app.services import streams
+
+    with Session(engine) as session:
+        return streams.watch(session)
+
+
 def _run_backup() -> None:
     from app.services import restore
     from app.services.backup import backup_database
@@ -137,6 +150,10 @@ JOBS = (
         "id": "viewings", "label": N_("Viewings and appreciation"),
         "fn": _run_viewings, "schedule": "daily",
     },
+    {
+        "id": "streams", "label": N_("Hours, credit and simultaneous streams"),
+        "fn": _run_streams, "schedule": "minute",
+    },
 )
 JOB_IDS = tuple(j["id"] for j in JOBS)
 
@@ -155,7 +172,8 @@ def _run_exclusive(job_id: str) -> bool:
     if not lock.acquire(blocking=False):
         return False
     try:
-        status = job_runs.run(job_id, job_by_id(job_id)["fn"])
+        job = job_by_id(job_id)
+        status = job_runs.run(job_id, job["fn"], quiet=job["schedule"] == "minute")
         notifications.notify_job_problem(job_id, status)
     finally:
         lock.release()
@@ -172,8 +190,10 @@ def jobs_paused():
     nothing held, if one is running right now."""
     held = []
     try:
-        for lock in _locks.values():
-            if not lock.acquire(blocking=False):
+        for job_id, lock in _locks.items():
+            # The one that runs every minute takes seconds: worth waiting for.
+            short = job_by_id(job_id)["schedule"] == "minute"
+            if not (lock.acquire(timeout=20) if short else lock.acquire(blocking=False)):
                 break
             held.append(lock)
         yield len(held) == len(_locks)
@@ -191,6 +211,8 @@ def _trigger_for(job: dict):
 
     if job["schedule"] == "daily":
         return CronTrigger(hour=runtime_config.job_run_hour(job["id"]), minute=0)
+    if job["schedule"] == "minute":
+        return IntervalTrigger(minutes=1)
     return IntervalTrigger(hours=runtime_config.job_interval_hours(job["id"]))
 
 
@@ -274,7 +296,7 @@ def jobs_status(session) -> list[dict]:
         }
         if j["schedule"] == "daily":
             entry["run_hour"] = runtime_config.job_run_hour(j["id"])
-        else:
+        elif j["schedule"] == "interval":
             entry["interval_hours"] = runtime_config.job_interval_hours(j["id"])
         out.append(entry)
     return out

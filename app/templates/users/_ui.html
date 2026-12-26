@@ -70,12 +70,17 @@
 {%- set cat = info.cat if info['_active'] else 'expired' -%}
 <span class="flex flex-col gap-1.5 min-w-0 {{ extra }}">
   <span class="flex items-baseline justify-between gap-2 text-[.85rem] whitespace-nowrap">
+    {% if info.left %}
+    <span class="text-on-surface">{{ info.left }}</span>
+    <span class="{{ _LEFT[cat] }}">{% if cat == 'expired' %}{{ _("expired") }}{% elif info.expiry %}{{ _("by %(d)s") % {'d': info.expiry | date} }}{% endif %}</span>
+    {% else %}
     <span class="text-on-surface">{% if cat == 'unlimited' %}{{ _("Unlimited") }}{% elif info.expiry %}{{ info.expiry | date }}{% else %}—{% endif %}</span>
     <span class="font-semibold {{ _LEFT[cat] }}">
       {%- if cat == 'unlimited' %}∞
       {%- elif cat == 'expired' %}{{ _("expired") }}
       {%- else %}{{ _("%(n)d d") % {'n': info.days_left} }}{% endif -%}
     </span>
+    {% endif %}
   </span>
   <span class="block h-1 rounded-full bg-surface-container-highest overflow-hidden" aria-hidden="true">
     <span class="block h-1 rounded-full {{ _BAR[cat] }}" style="width: {{ info.pct }}%"></span>

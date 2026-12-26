@@ -18,6 +18,14 @@ _TEXTS = {
         "suspended": ("Accesso sospeso", "Il tuo abbonamento è scaduto il {expiry}: rinnova "
                                          "per riattivare l'accesso."),
         "user_renewal_paid": ("Rinnovo confermato", "Il tuo abbonamento ora scade il {expiry}."),
+        "time_low": ("Poco tempo rimasto",
+            "Ti restano {time_left} di visione."),
+        "credit_over": ("Credito finito",
+            "Il tuo credito è finito: ricarica per continuare."),
+        "hours_over": ("Ore finite",
+            "Le ore del tuo piano sono finite: rinnova per continuare."),
+        "user_topup_paid": ("Ricarica confermata",
+            "Le ore o il credito sono stati aggiunti: sono nella tua pagina."),
         "user_library_given": ("Nuove librerie su Plex", "{titles}: fino al {expiry} compreso."),
         "user_library_end": ("Accesso temporaneo in scadenza",
                              "{titles}: ultimo giorno il {expiry}."),
@@ -40,6 +48,14 @@ _TEXTS = {
         "suspended": ("Access suspended", "Your subscription expired on {expiry}: renew "
                                           "to get access back."),
         "user_renewal_paid": ("Renewal confirmed", "Your subscription now expires on {expiry}."),
+        "time_low": ("Running low",
+            "You have {time_left} of viewing left."),
+        "credit_over": ("Credit finished",
+            "Your credit is finished: top up to go on."),
+        "hours_over": ("Hours finished",
+            "The hours of your plan are finished: renew to go on."),
+        "user_topup_paid": ("Top-up confirmed",
+            "The hours or credit have been added: see your page."),
         "user_library_given": ("New libraries on Plex", "{titles}: until {expiry} included."),
         "user_library_end": ("Temporary access ending",
                              "{titles}: last day {expiry}."),
@@ -63,6 +79,14 @@ _TEXTS = {
                                         "pour retrouver l'accès."),
         "user_renewal_paid": ("Renouvellement confirmé",
                               "Votre abonnement expire maintenant le {expiry}."),
+        "time_low": ("Bientôt épuisé",
+            "Il vous reste {time_left} de visionnage."),
+        "credit_over": ("Crédit épuisé",
+            "Votre crédit est épuisé : rechargez-le pour continuer."),
+        "hours_over": ("Heures épuisées",
+            "Les heures de votre formule sont épuisées : renouvelez-la pour continuer."),
+        "user_topup_paid": ("Recharge confirmée",
+            "Les heures ou le crédit ont été ajoutés : voir votre page."),
         "user_library_given": ("Nouvelles bibliothèques sur Plex", "{titles} : jusqu'au {expiry} inclus."),
         "user_library_end": ("Fin d'un accès temporaire",
                              "{titles} : dernier jour le {expiry}."),
@@ -88,6 +112,14 @@ _TEXTS = {
         "suspended": ("Zugang gesperrt", "Dein Abo ist am {expiry} abgelaufen: Verlängere es, "
                                          "um wieder Zugang zu haben."),
         "user_renewal_paid": ("Verlängerung bestätigt", "Dein Abo läuft jetzt am {expiry} ab."),
+        "time_low": ("Bald aufgebraucht",
+            "Du kannst noch {time_left} schauen."),
+        "credit_over": ("Guthaben aufgebraucht",
+            "Dein Guthaben ist aufgebraucht: Lade es auf, um weiterzumachen."),
+        "hours_over": ("Stunden aufgebraucht",
+            "Die Stunden deines Tarifs sind aufgebraucht: Verlängere ihn, um weiterzumachen."),
+        "user_topup_paid": ("Aufladung bestätigt",
+            "Die Stunden oder das Guthaben wurden hinzugefügt: siehe deine Seite."),
         "user_library_given": ("Neue Bibliotheken auf Plex", "{titles}: bis einschließlich {expiry}."),
         "user_library_end": ("Befristeter Zugang endet",
                              "{titles}: letzter Tag am {expiry}."),
@@ -111,6 +143,14 @@ _TEXTS = {
         "suspended": ("Acceso suspendido", "Tu suscripción caducó el {expiry}: renueva "
                                            "para recuperar el acceso."),
         "user_renewal_paid": ("Renovación confirmada", "Tu suscripción vence ahora el {expiry}."),
+        "time_low": ("Queda poco",
+            "Te quedan {time_left} de visualización."),
+        "credit_over": ("Crédito agotado",
+            "Tu crédito se ha agotado: recárgalo para continuar."),
+        "hours_over": ("Horas agotadas",
+            "Las horas de tu plan se han agotado: renueva para continuar."),
+        "user_topup_paid": ("Recarga confirmada",
+            "Las horas o el crédito se han añadido: míralo en tu página."),
         "user_library_given": ("Nuevas bibliotecas en Plex", "{titles}: hasta el {expiry} incluido."),
         "user_library_end": ("Acceso temporal a punto de terminar",
                              "{titles}: último día el {expiry}."),
@@ -134,6 +174,14 @@ _TEXTS = {
         "suspended": ("Acesso suspenso", "A sua subscrição expirou em {expiry}: renove "
                                          "para recuperar o acesso."),
         "user_renewal_paid": ("Renovação confirmada", "A sua subscrição expira agora em {expiry}."),
+        "time_low": ("Resta pouco",
+            "Restam-lhe {time_left} de visualização."),
+        "credit_over": ("Crédito terminado",
+            "O seu crédito terminou: carregue-o para continuar."),
+        "hours_over": ("Horas terminadas",
+            "As horas do seu plano terminaram: renove para continuar."),
+        "user_topup_paid": ("Carregamento confirmado",
+            "As horas ou o crédito foram adicionados: veja na sua página."),
         "user_library_given": ("Novas bibliotecas no Plex", "{titles}: até {expiry} inclusive."),
         "user_library_end": ("Acesso temporário a terminar",
                              "{titles}: último dia em {expiry}."),
@@ -159,6 +207,10 @@ _URLS = {
 
 
 def _variant(type_: str, ctx: dict) -> str:
+    if type_ == "user_time_low":
+        return "time_low"
+    if type_ == "user_time_over":
+        return "credit_over" if ctx["credit"] else "hours_over"
     if type_ in ("user_trial_expiry", "user_trial_overdue"):
         return "trial_over" if ctx["days"] < 0 else "trial_ending"
     if type_ not in ("user_expiry", "user_overdue"):

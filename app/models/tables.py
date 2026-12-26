@@ -142,6 +142,21 @@ class Plan(SQLModel, table=True):
     libraries: str | None = None  # JSON list of section titles; null = global default
     # Name, duration and price in the messages about the end of a trial.
     offer_after_trial: bool = Field(default=False)
+    # Pays for time watched, not for time passed: `hours` (paid plans and trials)
+    # or `rate_cents` per hour, taken from a credit of `price_cents`. The duration
+    # is then only how long they can be used. See services/meter.py.
+    hours: int | None = None
+    rate_cents: int | None = None
+    # At the end of the hours or credit: also take the libraries away (else every
+    # stream is stopped), and let them finish what they are watching.
+    cut_sharing: bool = Field(default=False)
+    let_finish: bool = Field(default=False)
+    max_streams: int | None = None  # at the same time; null = no limit
+
+    @property
+    def metering(self) -> str | None:
+        """"hours", "credit" or None (the usual plan, by date)."""
+        return "hours" if self.hours else "credit" if self.rate_cents else None
 
 
 class Subscription(SQLModel, table=True):
@@ -158,6 +173,13 @@ class Subscription(SQLModel, table=True):
     # They said so: no reminders, nothing to collect, no grace after the expiry.
     # Any new time (renewal, plan change, new date) clears it.
     wont_renew: bool = Field(default=False)
+    # Hours and credit plans: what is left, in the units of services/meter.py
+    # (null = nothing is counted), and how much there was after the last top-up.
+    balance: int | None = None
+    balance_full: int | None = None
+    balance_step: int = Field(default=0)  # last notice given: meter.LOW, NEAR, OVER
+    rate_cents: int | None = None  # their own price per hour, instead of the plan's
+    finishing: str | None = None  # JSON: what they were watching when it ended
     created_at: NaiveDatetime = Field(default_factory=utcnow)
 
 

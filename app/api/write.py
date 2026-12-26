@@ -19,7 +19,7 @@ from app.models import (
     AppUser, Invite, InviteStatus, Plan, Renewal, RenewalStatus, Role, Subscription, TempLibrary,
     UserNote, local_date, local_noon, utcnow,
 )
-from app.services import access_service, actions, invites, job_runs, labels, notifications, plex_service, push, temp_access
+from app.services import access_service, actions, invites, job_runs, labels, meter, notifications, plex_service, push, temp_access
 from app.services import broadcast as broadcast_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -240,7 +240,10 @@ def set_plan(user_id: Id, body: PlanBody, w: W) -> s.UserDetail:
     """With no subscription yet, a paid plan is recorded as paid for `periods`.
     From a trial or free plan to a paid one nothing is recorded, unless
     `paid_from` is given: record the payment afterwards. Between paid plans the
-    expiry stays and the new price counts from the next renewal."""
+    expiry stays and the new price counts from the next renewal.
+
+    A plan by the hour or on credit always starts full and recorded as paid for
+    `periods`; between two of the same kind what is left stays."""
     def do():
         person = _person(w.session, user_id)
         plan = _plan(w.session, body.plan_id)
@@ -249,12 +252,16 @@ def set_plan(user_id: Id, body: PlanBody, w: W) -> s.UserDetail:
         current = sub_svc.get_current_subscription(w.session, person.id)
         old = w.session.get(Plan, current.plan_id) if current else None
         paid_to_paid = old is not None and old.is_paid and not (old.is_trial or old.is_unlimited)
+        if old is not None and (old.metering or plan.metering):
+            same = plan.metering == old.metering and paid_to_paid
+            paid_to_paid = same
+        starts_full = plan.is_paid and plan.metering is not None and not paid_to_paid
         if (body.paid_from or body.periods != 1) and (not plan.is_paid or paid_to_paid):
             # The page ignores them here; a program would believe they counted.
             raise ApiError(422, "invalid_request",
                            "paid_from, periods: they count only when a paid plan starts")
         _past(body.paid_from, "paid_from")
-        if current is not None and body.periods != 1 and body.paid_from is None:
+        if current is not None and body.periods != 1 and body.paid_from is None and not starts_full:
             raise ApiError(422, "invalid_request", "periods: say from when with paid_from")
         actions.set_plan(
             w.session, w.owner, person, plan, trial_days=body.trial_days,
@@ -297,8 +304,59 @@ def set_wont_renew(user_id: Id, body: WontRenewBody, w: W) -> s.UserDetail:
     return once(w, f"user:{user_id}", do)
 
 
+class LeftBody(Body):
+    minutes: int | None = Field(None, ge=0, le=100_000 * 60, description="Plans by the hour")
+    credit_cents: int | None = Field(None, ge=0, le=100_000_000, description="Credit plans")
+
+
+@router.put("/users/{user_id}/left", tags=["subscription"],
+            summary="Correct the hours or the credit left")
+def set_left(user_id: Id, body: LeftBody, w: W) -> s.UserDetail:
+    """The whole amount, not what to add. No payment is recorded: to sell more,
+    record a payment. Give the one of the two that the plan counts."""
+    def do():
+        person = _person(w.session, user_id)
+        sub = _subscription(w.session, person)
+        kind = w.session.get(Plan, sub.plan_id).metering
+        if kind is None:
+            raise ApiError(409, "not_possible", "This plan does not count hours or credit")
+        value = body.minutes if kind == "hours" else body.credit_cents
+        if value is None or (body.minutes is not None and body.credit_cents is not None):
+            raise ApiError(422, "invalid_request",
+                           f"Give only {'minutes' if kind == 'hours' else 'credit_cents'} for this plan")
+        try:
+            actions.set_balance(w.session, w.owner, person, sub, value * (60 if kind == "hours" else 1))
+        except ValueError as exc:
+            raise _refused(exc) from None
+        return _done(w, person)
+
+    return once(w, f"user:{user_id}", do)
+
+
+class HourPriceBody(Body):
+    price_per_hour_cents: int | None = Field(
+        ge=1, le=meter.MAX_RATE_CENTS, description="null = the plan's price")
+
+
+@router.put("/users/{user_id}/price-per-hour", tags=["subscription"],
+            summary="Their own price per hour, on a credit plan")
+def set_price_per_hour(user_id: Id, body: HourPriceBody, w: W) -> s.UserDetail:
+    """It counts from now on."""
+    def do():
+        person = _person(w.session, user_id)
+        try:
+            actions.set_rate(w.session, w.owner, _subscription(w.session, person),
+                             body.price_per_hour_cents)
+        except ValueError as exc:
+            raise _refused(exc) from None
+        return _done(w, person)
+
+    return once(w, f"user:{user_id}", do)
+
+
 class TrialBody(Body):
     days: int = Field(ge=1, le=sub_svc.TRIAL_MAX_DAYS)
+    hours: int = Field(0, ge=0, le=meter.MAX_HOURS, description="To add, on a trial by the hour")
 
 
 @router.post("/users/{user_id}/trial/extend", tags=["subscription"], summary="More days of trial")
@@ -306,7 +364,8 @@ def extend_trial(user_id: Id, body: TrialBody, w: W) -> s.UserDetail:
     def do():
         person = _person(w.session, user_id)
         try:
-            actions.extend_trial(w.session, w.owner, person, _subscription(w.session, person), body.days)
+            actions.extend_trial(w.session, w.owner, person, _subscription(w.session, person), body.days,
+                                 body.hours)
         except ValueError as exc:
             raise _refused(exc) from None
         return _done(w, person)
@@ -321,7 +380,7 @@ def send_reminder(user_id: Id, w: W) -> s.Sent:
     def do():
         person = _person(w.session, user_id)
         sub = _subscription(w.session, person)
-        if sub.expiry_at is None:
+        if sub.expiry_at is None and sub.balance is None:
             raise ApiError(409, "not_possible", "This subscription has no expiry")
         return s.Sent(sent=actions.remind(w.session, w.owner, sub))
 
@@ -345,6 +404,10 @@ def suspend(user_id: Id, w: W) -> s.UserDetail:
 def reactivate(user_id: Id, w: W) -> s.UserDetail:
     def do():
         person = _person(w.session, user_id)
+        sub = sub_svc.get_current_subscription(w.session, person.id)
+        if sub is not None and meter.used_up(w.session.get(Plan, sub.plan_id), sub):
+            raise ApiError(409, "not_possible",
+                           "No hours or credit left: record a payment, or correct what is left")
         if not actions.reactivate(w.session, w.owner, person):
             raise _plex_down()
         return _done(w, person)

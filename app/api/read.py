@@ -109,6 +109,8 @@ def _user(user: AppUser, info: dict | None, tags: list, names: dict[int, str]) -
         "plan": s.Ref(id=info["plan_id"], name=info["plan"]) if info else None,
         "expires_on": local_date(expiry) if expiry else None,
         "days_left": info["days_left"] if info else None,
+        "minutes_left": info["seconds"] // 60 if info and info["seconds"] is not None else None,
+        "credit_left_cents": info["credit_cents"] if info else None,
         "wont_renew": bool(info and info["wont_renew"]),
         "access_suspended": user.access_suspended,
         "grace_days": user.grace_days,
@@ -196,6 +198,7 @@ def user_detail(session: Session, person: AppUser) -> s.UserDetail:
     tags = labels.by_user(session, [person.id])
     names = _names(session)
     sub = sub_svc.get_current_subscription(session, person.id)
+    plan = session.get(Plan, sub.plan_id) if sub else None
     own = access_service.own_libraries(session, person)
     notes = session.exec(
         select(UserNote).where(UserNote.user_id == person.id).order_by(UserNote.id.desc())
@@ -203,6 +206,7 @@ def user_detail(session: Session, person: AppUser) -> s.UserDetail:
     return s.UserDetail(
         **_user(person, info.get(person.id), tags.get(person.id, []), names),
         subscription_id=sub.id if sub else None,
+        price_per_hour_cents=(sub.rate_cents or plan.rate_cents) if plan else None,
         all_libraries=not own, libraries=own,
         temporary_libraries=[
             {"id": t.id, "title": t.title, "until": t.until}
@@ -310,6 +314,9 @@ def list_plans(session: Db) -> s.Plans:
             id=p.id, name=p.name, active=p.active,
             kind="trial" if p.is_trial else "paid" if p.is_paid else "free",
             duration_months=p.duration_months, duration_days=p.duration_days,
+            hours=p.hours, price_per_hour_cents=p.rate_cents,
+            when_over=("cut" if p.cut_sharing else "stop") if p.metering else None,
+            let_finish=p.let_finish, max_streams=p.max_streams,
             unlimited=p.is_unlimited, price_cents=p.price_cents,
             libraries=access_service._parse(p.libraries),
         )

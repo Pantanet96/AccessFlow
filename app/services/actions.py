@@ -16,7 +16,7 @@ from app.models import (
     Subscription, SubscriptionStatus, UserNote, local_date, local_noon, utcnow,
 )
 from app.services import (
-    access_service, audit, broadcast, invites, labels, notifications, plex_service,
+    access_service, audit, broadcast, invites, labels, meter, notifications, plex_service,
 )
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -76,14 +76,59 @@ def set_expiry(session: Session, actor: AppUser, sub: Subscription, day: date) -
     suspend/reactivate buttons."""
     sub.expiry_at = local_noon(day)
     sub.wont_renew = False  # a new date is a new period
-    if day >= local_date(utcnow()):
+    # Used up hours stay used up, whatever the date.
+    if day >= local_date(utcnow()) and not meter.used_up(session.get(Plan, sub.plan_id), sub):
         # Moved back into the future: no longer overdue. The daily scan flips
         # it to expired again once the new date passes.
         sub.status = SubscriptionStatus.active
+        if sub.balance_step == meter.OVER:
+            sub.balance_step, sub.finishing = 0, None
     session.add(sub)
     session.commit()
     audit.record(session, actor.id, "set_expiry", "subscription", sub.id,
                  {"expiry": day.isoformat()})
+
+
+def set_balance(session: Session, actor: AppUser, target: AppUser, sub: Subscription,
+                value: int) -> bool:
+    """Correct what is left: seconds, or cents of credit. No payment is recorded.
+    False if access could not be given back (Plex)."""
+    plan = session.get(Plan, sub.plan_id)
+    if not meter.counted(plan, sub) or value < 0:
+        raise ValueError("This plan does not count hours or credit")
+    unit = 1 if plan.metering == "hours" else meter.HOUR
+    before, wanted = sub.balance // unit, value * unit
+    if wanted > sub.balance:
+        sub_svc.give_time(session, sub, units=wanted - sub.balance)
+    else:
+        sub.balance = wanted  # the next reading ends it, if nothing is left
+        session.add(sub)
+    session.commit()
+    audit.record(session, actor.id, "set_balance", "subscription", sub.id,
+                 {"kind": plan.metering, "from": before, "to": value})
+    return _back_in(session, target, sub)
+
+
+def set_rate(session: Session, actor: AppUser, sub: Subscription, cents: int | None) -> None:
+    """Their own price per hour from now on; None = the plan's."""
+    plan = session.get(Plan, sub.plan_id)
+    if plan is None or plan.metering != "credit" or not (cents is None or 0 < cents <= meter.MAX_RATE_CENTS):
+        raise ValueError("Only a credit plan has a price per hour")
+    if cents == plan.rate_cents:
+        cents = None
+    if cents != sub.rate_cents:
+        before, sub.rate_cents = sub.rate_cents, cents
+        session.add(sub)
+        session.commit()
+        audit.record(session, actor.id, "set_rate", "subscription", sub.id,
+                     {"from": before, "to": cents})
+
+
+def _back_in(session: Session, target: AppUser, sub: Subscription) -> bool:
+    """Access again for who had lost it because their time was over."""
+    if not target.access_suspended or meter.over(session.get(Plan, sub.plan_id), sub, utcnow()):
+        return True
+    return access_service.reactivate(session, target)
 
 
 def set_wont_renew(session: Session, actor: AppUser, sub: Subscription, value: bool) -> None:
@@ -94,10 +139,11 @@ def set_wont_renew(session: Session, actor: AppUser, sub: Subscription, value: b
 
 
 def extend_trial(session: Session, actor: AppUser, target: AppUser, sub: Subscription,
-                 days: int) -> bool:
+                 days: int, hours: int = 0) -> bool:
     """False if access could not be given back (Plex): the days are added anyway."""
-    sub_svc.extend_trial(session, sub, days)
-    audit.record(session, actor.id, "extend_trial", "subscription", sub.id, {"days": days})
+    sub_svc.extend_trial(session, sub, days, hours)
+    audit.record(session, actor.id, "extend_trial", "subscription", sub.id,
+                 {"days": days, **({"hours": hours} if hours else {})})
     return not target.access_suspended or access_service.reactivate(session, target)
 
 

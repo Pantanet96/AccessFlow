@@ -443,8 +443,13 @@ def create_app() -> FastAPI:
                 from app.models import local_date, utcnow
 
                 days_left = (local_date(sub.expiry_at) - local_date(utcnow())).days
+            from app.i18n import get_current_locale
+            from app.services import meter
+
             ctx.update(
                 {
+                    "left": meter.add_to({"cat": "later"}, plan, sub, get_current_locale())
+                    if meter.counted(plan, sub) else None,
                     "sub": sub,
                     "plan": plan,
                     "manager": manager,

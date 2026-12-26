@@ -68,7 +68,15 @@
       {% if manager %}<p><small>{{ _("Contact your manager") }}: <strong>{{ manager.real_name }}</strong>{% if manager.effective_notify_email %} — {{ manager.effective_notify_email }}{% endif %}</small></p>{% endif %}
     </div>
     {% endif %}
-    {% if sub.expiry_at %}
+    {% if left %}
+      <p class="expiry">{{ _("Hours left") if plan.metering == 'hours' else _("Credit left") }}: <strong>{{ left.left }}</strong>{% if left.left_worth %} <small>({{ _("about %(t)s") % {'t': left.left_worth} }})</small>{% endif %}</p>
+      <span class="block h-1.5 rounded-full bg-surface-container-highest overflow-hidden" aria-hidden="true">
+        <span class="block h-1.5 rounded-full {{ {'later': 'bg-status-active', 'soon': 'bg-status-suspended', 'expired': 'bg-status-expired'}[left.cat] }}" style="width: {{ left.pct }}%"></span>
+      </span>
+      {% if left.cat == 'expired' %}<p>{{ _("Finished: renew to go on watching.") }}</p>
+      {% elif sub.expiry_at %}<p>{{ _("To be used by %(d)s.") % {'d': sub.expiry_at | date} }}</p>{% endif %}
+      {% if plan.rate_cents %}<p><small>{{ _("%(p)s per hour") % {'p': (sub.rate_cents or plan.rate_cents) | euros} }}</small></p>{% endif %}
+    {% elif sub.expiry_at %}
       <p class="expiry">{{ _("Expires on") }} <strong>{{ sub.expiry_at | date }}</strong></p>
       {% if days_left is not none %}
         {% set tone = 'ok' if days_left > 7 else ('warn' if days_left >= 0 else 'late') %}
@@ -108,7 +116,7 @@
             <span class="mb-1 block text-sm text-on-surface-variant">{{ _("Periods to renew") }}</span>
             <input type="number" name="periods" min="1" max="60" step="1" value="1"
                    class="w-full rounded border border-outline-variant bg-surface-container-low px-3 py-2 text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
-            <small class="mt-1 block text-on-surface-variant">{{ _("Each period = one plan duration (e.g. one month).") }}</small>
+            <small class="mt-1 block text-on-surface-variant">{% if plan.metering %}{{ _("Each one adds %(a)s to what is left.") % {'a': _("%(h)d h") % {'h': plan.hours} if plan.hours else plan.price_cents | euros} }}{% else %}{{ _("Each period = one plan duration (e.g. one month).") }}{% endif %}</small>
           </label>
           <label class="block">
             <span class="mb-1 block text-sm text-on-surface-variant">{{ _("Transaction note / causale (optional)") }}</span>
@@ -212,6 +220,7 @@
       {% for it in worklist.to_collect %}
       <li class="py-2"><a class="text-primary no-underline hover:underline" href="/users/{{ it.user.id }}/subscription">{{ it.user.real_name }}</a> —
         {% if it.days_left > 0 %}{{ _("%(d)d day(s) left") % {'d': it.days_left} }}
+        {% elif it.days_left == 0 and it.sub.status.value == 'expired' %}{{ _("Finished") }}
         {% elif it.days_left == 0 %}{{ _("Expires today") }}
         {% else %}{{ _("Expired %(d)d day(s) ago") % {'d': -it.days_left} }}{% endif %}</li>
       {% endfor %}

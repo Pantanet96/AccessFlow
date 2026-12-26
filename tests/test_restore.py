@@ -199,6 +199,10 @@ def test_backup_of_an_older_version_is_migrated(client, db_session, login_as, bo
                     "ALTER TABLE broadcast DROP COLUMN subject",
                     "ALTER TABLE subscription DROP COLUMN wont_renew",
                     "ALTER TABLE plan DROP COLUMN offer_after_trial",
+                    *(f"ALTER TABLE plan DROP COLUMN {c}" for c in (
+                        "hours", "rate_cents", "max_streams", "cut_sharing", "let_finish")),
+                    *(f"ALTER TABLE subscription DROP COLUMN {c}" for c in (
+                        "balance", "balance_full", "balance_step", "rate_cents", "finishing")),
                     "DROP TABLE user_label", "DROP TABLE label",
                     "UPDATE alembic_version SET version_num='b0c1d2e3f4a5'",
                     "UPDATE app_user SET real_name='From 1.8.9' WHERE role='superadmin'")
