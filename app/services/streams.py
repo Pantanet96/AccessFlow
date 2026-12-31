@@ -11,7 +11,7 @@ import logging
 import time
 from datetime import timedelta
 
-from sqlalchemy import func, or_, update
+from sqlalchemy import case, or_, update
 from sqlmodel import Session, select
 
 from app.i18n import N_, translate
@@ -24,6 +24,7 @@ log = logging.getLogger("pum.streams")
 
 MAX_ELAPSED = 150      # seconds: a longer gap (Plex off, a pause) is not all viewing
 TOLERATED = 5          # minutes without an answer before it is a problem: Plex restarts
+CRUMBS = 30            # seconds: readings are not exactly a minute apart, less than this is nothing
 NOTED_EVERY = 3600     # a player that keeps retrying is one line an hour in the log
 NO_PASS_FOR = 86400    # Plex Pass is missing even when there is nobody to stop
 FINISH_WITHIN = timedelta(hours=36)  # from the end: a film left paused is not being finished
@@ -138,7 +139,7 @@ def _charge(session: Session, sub: Subscription, plan: Plan, seconds: int) -> No
     session.execute(
         update(Subscription).where(Subscription.id == sub.id)
         .where(Subscription.balance.is_not(None))
-        .values(balance=func.max(0, left)).execution_options(synchronize_session=False))
+        .values(balance=case((left < CRUMBS * meter.cost(plan, sub), 0), else_=left)).execution_options(synchronize_session=False))
     session.commit()
     session.refresh(sub)
 

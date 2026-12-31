@@ -271,3 +271,17 @@ def test_nobody_gets_less_than_they_paid_for(db_session, boss, clock, plex, late
     while not plex.stopped:
         minutes(db_session, clock, 1)
     assert 3 * 60 <= clock["t"] - started <= 4 * 60
+
+
+def test_readings_a_second_short_do_not_give_a_minute_more(db_session, boss, clock, plex):  # noqa: F811
+    ann, sub = on(db_session, boss, hours_plan(db_session))
+    sub.balance = 3 * 60
+    db_session.commit()
+    streams.watch(db_session)
+    plex.playing = [stream(ann)]
+    minutes(db_session, clock, 1, step=59)
+    minutes(db_session, clock, 2)
+    db_session.refresh(sub)
+    assert sub.balance == 0 and not plex.stopped
+    minutes(db_session, clock, 1)
+    assert plex.stopped
