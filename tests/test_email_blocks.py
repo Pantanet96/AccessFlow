@@ -320,3 +320,12 @@ def test_every_default_html_still_validates(db_session):
             continue
         for loc, src in by_locale.items():
             assert nt.validate(src, type_) is None, (type_, loc)
+
+
+def test_the_button_can_be_read_in_the_dark(db_session):
+    # The links turn light in the dark theme; on the button, which keeps its
+    # colour, that was orange on orange.
+    _s, html, _t = nt.render_email(db_session, "user_time_low", "it", dict(nt.SAMPLE_CTX))
+    assert 'class="af-btn"' in html
+    dark = html[html.index("prefers-color-scheme: dark"):]
+    assert dark.index(".af-body a {") < dark.index(".af-body a.af-btn { color: #FFFFFF !important; }")

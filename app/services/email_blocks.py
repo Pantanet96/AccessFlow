@@ -81,7 +81,7 @@ def button(url, label) -> str:
         ' style="margin:22px 0 6px;"><tr>'
         f'<td align="center" bgcolor="{c["link"]}" style="border-radius:8px;'
         f' mso-padding-alt:13px 26px; background-color:{c["link"]};">'
-        f'<a href="{href}" style="display:inline-block; padding:13px 26px;'
+        f'<a href="{href}" class="af-btn" style="display:inline-block; padding:13px 26px;'
         f' font-family:{_FONT}; font-size:16px; line-height:20px; font-weight:600;'
         ' color:#FFFFFF; text-decoration:none; border-radius:8px;">'
         f'{_esc(label)}</a></td></tr></table>'

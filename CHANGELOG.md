@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Users page: with long names the whole page was wider than the screen.
+- Emails: in the dark theme the text of the button could hardly be read.
 
 ## [1.9.10] - 2026-12-24
 
