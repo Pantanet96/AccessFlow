@@ -338,7 +338,7 @@ def test_finished_the_libraries_go_too(db_session, boss, clock, plex, told):
     ann, sub = _almost(db_session, boss, credit_plan(db_session, cut_sharing=True))
     plex.playing = [stream(ann)]
     streams.watch(db_session)
-    minutes(db_session, clock, 2)
+    minutes(db_session, clock, 3)
     db_session.refresh(ann)
     assert plex.stopped and plex.unshared == [ann.plex_email] and ann.access_suspended
     assert "credit" in told[0][1]
@@ -378,8 +378,10 @@ def test_they_finish_what_they_are_watching(db_session, boss, clock, plex):
     assert [s for s, _ in plex.stopped] == ["s8"]
     plex.playing = [stream(ann, 7, "next episode")]  # same player, another thing
     minutes(db_session, clock, 1)
+    assert plex.stopped[-1][0] == "s7" and not plex.unshared  # the message first
+    minutes(db_session, clock, 1)
     db_session.refresh(sub), db_session.refresh(ann)
-    assert plex.stopped[-1][0] == "s7" and sub.finishing is None and ann.access_suspended
+    assert sub.finishing is None and ann.access_suspended
 
 
 def test_the_last_day_ends_it_too(db_session, boss, clock, plex, told):

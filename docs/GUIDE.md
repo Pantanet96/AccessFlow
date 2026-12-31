@@ -194,7 +194,7 @@ channels the person accepts. Their own page shows what is left.
 | When nothing is left | What they see |
 |---|---|
 | Stop every video with a message, the libraries stay | They still browse Plex, but each video is stopped within a minute or two |
-| Stop the video and take the libraries away | The libraries disappear until they pay or you give them more |
+| Stop the video and take the libraries away | The video stops with the message; about a minute later the libraries disappear, until they pay or you give them more |
 
 **Let them finish what they are watching** waits for the end of that film or episode, and doesn't
 count it; for a day and a half at most, so a film left paused doesn't hold the door open. In both cases the subscription is expired, so the person is in Collect as usual.

@@ -39,6 +39,7 @@ LIMIT_TEXT = N_("Your plan allows %(n)d stream(s) at the same time.")
 _last: float | None = None        # when it was last read
 _silent = 0                       # readings in a row without an answer
 _crowded: set[int] = set()        # people over their limit at the last reading
+_reading: set[int] = set()        # people with the message on screen: libraries go next time
 _noted: dict[tuple, float] = {}   # (person, reason) -> when it was last logged
 _no_pass: float | None = None     # when Plex last asked for Plex Pass
 
@@ -47,6 +48,7 @@ def reset() -> None:
     global _last, _silent, _no_pass
     _last, _silent, _no_pass = None, 0, None
     _crowded.clear()
+    _reading.clear()
     _noted.clear()
 
 
@@ -99,6 +101,7 @@ def watch(session: Session) -> str | None:
             log.exception("streams of user %s", user.id)
             job_runs.report("error", job_runs.describe(exc))
     _crowded.intersection_update({u.id for u, _s, _p in people})
+    _reading.intersection_update({u.id for u, _s, _p in people})
     if _no_pass is not None and now - _no_pass < NO_PASS_FOR:
         job_runs.report("plex_pass_needed")
     return None
@@ -186,8 +189,14 @@ def _ended(session, user, sub, plan, mine) -> None:
         session.commit()
     text = translate(OVER_TEXT[plan.metering] if used_up else EXPIRED_TEXT, user.locale) % {
         "name": notifications.contact_name(session, user)}
-    _stop(session, user, [s for s in mine if s.key not in spared], text, "over")
+    stopped = _stop(session, user, [s for s in mine if s.key not in spared], text, "over")
     if plan.cut_sharing and not still:
+        # Without the libraries the player is no longer authorized: it freezes and
+        # never shows the message. They go at the next reading.
+        if stopped and user.id not in _reading:
+            _reading.add(user.id)
+            return
+        _reading.discard(user.id)
         if access_service.suspend(session, user):
             audit.record(session, None, "suspend_access", "app_user", user.id)
         else:
@@ -208,7 +217,8 @@ def _limit(session, user, plan, mine) -> None:
     _stop(session, user, active[plan.max_streams:], text, "limit")
 
 
-def _stop(session, user, streams, text: str, reason: str) -> None:
+def _stop(session, user, streams, text: str, reason: str) -> int:
+    """How many were stopped."""
     global _no_pass
     stopped = 0
     for s in streams:
@@ -217,7 +227,7 @@ def _stop(session, user, streams, text: str, reason: str) -> None:
             stopped, _no_pass = stopped + 1, None
         except plex_service.PlexPassNeeded:
             _no_pass = time.monotonic()  # reported by watch()
-            return
+            return stopped
         except Exception as exc:  # noqa: BLE001 - tried again in a minute
             log.warning("stream of user %s not stopped: %s", user.id, job_runs.describe(exc))
             job_runs.report("stream_not_stopped", user.real_name)
@@ -225,3 +235,4 @@ def _stop(session, user, streams, text: str, reason: str) -> None:
     if stopped and now - _noted.get(key, -NOTED_EVERY) >= NOTED_EVERY:
         _noted[key] = now
         audit.record(session, None, "stream_stopped", "app_user", user.id, {"reason": reason})
+    return stopped

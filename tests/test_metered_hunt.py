@@ -181,7 +181,7 @@ def test_pausing_for_days_is_not_finishing(db_session, boss, clock, plex):  # no
     plex.playing = [stream(ann, paused=True)]
     sub.expiry_at = utcnow() - timedelta(days=3)
     db_session.commit()
-    minutes(db_session, clock, 1)
+    minutes(db_session, clock, 2)
     db_session.refresh(ann)
     assert plex.stopped and ann.access_suspended
 
@@ -285,3 +285,28 @@ def test_readings_a_second_short_do_not_give_a_minute_more(db_session, boss, clo
     assert sub.balance == 0 and not plex.stopped
     minutes(db_session, clock, 1)
     assert plex.stopped
+
+
+def test_the_message_is_seen_before_the_libraries_go(db_session, boss, clock, plex):  # noqa: F811
+    """On the real Plex: taken away at once, the player froze without a word."""
+    ann, sub = on(db_session, boss, hours_plan(db_session, cut_sharing=True))
+    plex.playing = [stream(ann)]
+    ends(db_session, clock, sub)
+    assert len(plex.stopped) == 1 and not plex.unshared
+    plex.playing = [stream(ann, 2)]  # they try again: no second wait
+    minutes(db_session, clock, 1)
+    db_session.refresh(ann)
+    assert len(plex.stopped) == 2 and len(plex.unshared) == 1 and ann.access_suspended
+
+
+def test_nobody_watching_or_no_plex_pass_the_libraries_go_at_once(db_session, boss, clock, plex, monkeypatch):  # noqa: F811
+    ann, sub = on(db_session, boss, hours_plan(db_session, cut_sharing=True))
+    sub.balance = 0
+    db_session.commit()
+
+    def refuses(*_a):
+        raise plex_service.PlexPassNeeded("no")
+    monkeypatch.setattr(plex_service, "stop_stream", refuses)
+    plex.playing = [stream(ann)]
+    minutes(db_session, clock, 1)
+    assert len(plex.unshared) == 1
