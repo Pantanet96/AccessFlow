@@ -106,6 +106,13 @@ class AppUser(SQLModel, table=True):
     # Set at each local login from the typed password (the only moment it is
     # in clear): the stored hash can't be checked against the policy.
     password_weak: bool = Field(default=False)
+    # From Tautulli or Tracearr (services/appreciation.py), once a day. checked
+    # without last = known there, and never watched anything.
+    last_viewed_at: NaiveDatetime | None = None
+    viewings_checked_at: NaiveDatetime | None = None
+    # An account used by a program, a relative who rarely watches: whoever would
+    # only distort the score.
+    out_of_appreciation: bool = Field(default=False)
 
     @property
     def effective_notify_email(self) -> str | None:
@@ -135,6 +142,21 @@ class Plan(SQLModel, table=True):
     libraries: str | None = None  # JSON list of section titles; null = global default
     # Name, duration and price in the messages about the end of a trial.
     offer_after_trial: bool = Field(default=False)
+    # Pays for time watched, not for time passed: `hours` (paid plans and trials)
+    # or `rate_cents` per hour, taken from a credit of `price_cents`. The duration
+    # is then only how long they can be used. See services/meter.py.
+    hours: int | None = None
+    rate_cents: int | None = None
+    # At the end of the hours or credit: also take the libraries away (else every
+    # stream is stopped), and let them finish what they are watching.
+    cut_sharing: bool = Field(default=False)
+    let_finish: bool = Field(default=False)
+    max_streams: int | None = None  # at the same time; null = no limit
+
+    @property
+    def metering(self) -> str | None:
+        """"hours", "credit" or None (the usual plan, by date)."""
+        return "hours" if self.hours else "credit" if self.rate_cents else None
 
 
 class Subscription(SQLModel, table=True):
@@ -151,6 +173,13 @@ class Subscription(SQLModel, table=True):
     # They said so: no reminders, nothing to collect, no grace after the expiry.
     # Any new time (renewal, plan change, new date) clears it.
     wont_renew: bool = Field(default=False)
+    # Hours and credit plans: what is left, in the units of services/meter.py
+    # (null = nothing is counted), and how much there was after the last top-up.
+    balance: int | None = None
+    balance_full: int | None = None
+    balance_step: int = Field(default=0)  # last notice given: meter.LOW, NEAR, OVER
+    rate_cents: int | None = None  # their own price per hour, instead of the plan's
+    finishing: str | None = None  # JSON: what they were watching when it ended
     created_at: NaiveDatetime = Field(default_factory=utcnow)
 
 
@@ -301,6 +330,63 @@ class TempLibrary(SQLModel, table=True):
     user_id: int = Field(foreign_key="app_user.id", index=True)
     title: str
     until: date
+
+
+class ApiKey(SQLModel, table=True):
+    """A key for /api/v1. Revoking one deletes the row: the activity log keeps
+    the trace. Only the hash is stored, so a lost key can't be shown again."""
+    __tablename__ = "api_key"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(unique=True)
+    scope: str = Field(default="ro")  # "ro" | "rw"
+    # "rw" only: may also do what can't be undone (app/api/write.py).
+    allow_danger: bool = Field(default=False)
+    prefix: str  # first characters of the key, to tell which one it is
+    key_hash: str = Field(unique=True, index=True)  # sha256: the key is random, not a password
+    # The key works as long as this account is an active superadmin.
+    created_by: int = Field(foreign_key="app_user.id")
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+    expires_at: NaiveDatetime | None = None  # None = no expiry
+    last_used_at: NaiveDatetime | None = None
+    last_used_ip: str | None = None
+
+
+class ApiRequest(SQLModel, table=True):
+    """A write sent with an Idempotency-Key: asked again, it answers the same
+    without doing anything. status None = running, or interrupted halfway."""
+    __tablename__ = "api_request"
+
+    id: int | None = Field(default=None, primary_key=True)
+    # One space for all the API keys: a retry after changing key is still a retry.
+    idempotency_key: str = Field(unique=True, index=True)
+    fingerprint: str  # sha256 of method, address and body
+    status: int | None = None
+    response: str | None = None  # JSON
+    created_at: NaiveDatetime = Field(default_factory=utcnow, index=True)
+
+
+class Appreciation(SQLModel, table=True):
+    """How much the contents were appreciated, 0-100, as calculated on a day over
+    the 90 before it: one row for each library and one for all of them. No row
+    says who watched what: that stays in Tautulli or Tracearr."""
+    __tablename__ = "appreciation"
+    __table_args__ = (UniqueConstraint("day", "library"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    day: date
+    library: str = ""  # key of the Plex section; "" = all of them
+    title: str = ""
+    score: int | None = None  # None = too few people to tell
+    # The four parts, 0-100. None = nothing to calculate it on.
+    watch: int | None = None
+    back: int | None = None
+    goon: int | None = None
+    fresh: int | None = None
+    people: int = 0  # with access
+    watchers: int = 0
+    plays: int = 0
+    new_titles: int = 0
 
 
 class AuditLog(SQLModel, table=True):

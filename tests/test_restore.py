@@ -190,10 +190,19 @@ def test_only_listed_files(client, login_as, boss, name):
 
 
 def test_backup_of_an_older_version_is_migrated(client, db_session, login_as, boss, tmp_path):
-    path = _variant(tmp_path, "DROP TABLE push_device", "DROP TABLE user_note", "DROP TABLE temp_library",
+    path = _variant(tmp_path, "DROP TABLE appreciation",
+                    "ALTER TABLE app_user DROP COLUMN last_viewed_at",
+                    "ALTER TABLE app_user DROP COLUMN viewings_checked_at",
+                    "ALTER TABLE app_user DROP COLUMN out_of_appreciation",
+                    "DROP TABLE api_request", "DROP TABLE api_key",
+                    "DROP TABLE push_device", "DROP TABLE user_note", "DROP TABLE temp_library",
                     "ALTER TABLE broadcast DROP COLUMN subject",
                     "ALTER TABLE subscription DROP COLUMN wont_renew",
                     "ALTER TABLE plan DROP COLUMN offer_after_trial",
+                    *(f"ALTER TABLE plan DROP COLUMN {c}" for c in (
+                        "hours", "rate_cents", "max_streams", "cut_sharing", "let_finish")),
+                    *(f"ALTER TABLE subscription DROP COLUMN {c}" for c in (
+                        "balance", "balance_full", "balance_step", "rate_cents", "finishing")),
                     "DROP TABLE user_label", "DROP TABLE label",
                     "UPDATE alembic_version SET version_num='b0c1d2e3f4a5'",
                     "UPDATE app_user SET real_name='From 1.8.9' WHERE role='superadmin'")

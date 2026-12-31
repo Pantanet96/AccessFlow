@@ -27,13 +27,18 @@ AccessFlow does that for you: it invites people to Plex, gives each one a plan w
 
 **Invite → Assign a plan → Remind → Suspend**
 
-Invite someone from the portal, give them a plan (free, trial or timed), get a reminder before their access expires, and have their libraries unshared automatically if it lapses. Paid plans are supported too, with renewals you confirm by hand.
+Invite someone from the portal, give them a plan (free, trial or timed), get a reminder before their access expires, and have their libraries unshared automatically if it lapses. Paid plans are supported too, by month, by the hour or on credit, with renewals you confirm by hand.
 
 - **Invites** — send the Plex invite and a guide email from the portal; unaccepted ones expire after 30 days and the share is withdrawn
 - **Plans and expiry** — free, trial and custom timed plans; each plan sets which libraries the user can see
-- **Automatic reminders** — expiry notices via email and Telegram, on a configurable schedule
+- **Hours and credit** — plans paid by what is watched: AccessFlow counts the time on Plex, warns before it ends and stops the video when it is over (stopping needs Plex Pass)
+- **Simultaneous streams** — a limit for each plan
+- **Time for free** — give days, hours or credit to one person or to everybody, with a preview
+- **Automatic reminders** — expiry notices via email, Telegram and push, on a configurable schedule
 - **Automatic suspension** — past the grace period, libraries are unshared; access comes back when the user is renewed
 - **Overseerr / Jellyseerr** — request permissions follow the plan and the Plex access
+- **Appreciation** — with Tautulli or Tracearr connected, how much your contents are appreciated from 0 to 100, and who has stopped watching
+- **API and AI assistants** — an [API](docs/API.md) with read only or read and write keys, and an MCP server for assistants such as Claude
 - **Multiple managers** — several admins or moderators can each look after their own users
 - **Secure login** — optional two-step verification (TOTP), login lockout, password rules
 - **Also** — Telegram bot, reports, audit log, nightly backups, 4 themes, translatable UI

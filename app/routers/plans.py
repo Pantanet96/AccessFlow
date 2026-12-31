@@ -21,8 +21,17 @@ def _euros_to_cents(value: str) -> int:
         return 0
 
 
+def _rules(hours: str, rate: str, at_end: str, let_finish: bool, max_streams: str) -> dict:
+    """The fields of hours and credit plans, and the streams at the same time."""
+    return {
+        "hours": _int_or_none(hours), "rate_cents": _euros_to_cents(rate),
+        "cut_sharing": at_end == "cut", "let_finish": let_finish,
+        "max_streams": _int_or_none(max_streams),
+    }
+
+
 def _int_or_none(value: str) -> int | None:
-    return int(value) if value and value.isdigit() and int(value) > 0 else None
+    return int(value) if value and value.isdecimal() and int(value) > 0 else None
 
 
 def _render(request, viewer, session, error=None):
@@ -41,15 +50,18 @@ def _render(request, viewer, session, error=None):
             "plans": rows,
             "in_use": in_use,
             "plan_libs": plan_libs,
+            "plan_types": {p.id: plans_svc.type_of(p) for p in rows},
             "sections": plex_service.list_sections_safe(),
             "error": error,
         },
     )
 
 
-def _no_duration(request, viewer, session):
-    resp = _render(request, viewer, session,
-                   error=_("A paid plan needs a duration in months or days."))
+def _refused(request, viewer, session, exc: ValueError):
+    resp = _render(request, viewer, session, error=(
+        _("An hours plan needs the hours; a credit plan needs the credit and the price per hour.")
+        if isinstance(exc, plans_svc.PlanNoHours)
+        else _("A paid plan needs a duration in months or days.")))
     resp.status_code = status.HTTP_400_BAD_REQUEST
     return resp
 
@@ -73,6 +85,11 @@ def create_plan(
     duration_days: str = Form(""),
     libraries: list[str] = Form(default=[]),
     offer_after_trial: bool = Form(False),
+    hours: str = Form(""),
+    rate: str = Form("0"),
+    at_end: str = Form("stop"),
+    let_finish: bool = Form(False),
+    max_streams: str = Form(""),
     viewer: AppUser = Depends(require_role(Role.superadmin)),
     session: Session = Depends(get_session),
 ):
@@ -86,9 +103,10 @@ def create_plan(
             duration_days=_int_or_none(duration_days),
             libraries=libraries or None,
             offer_after_trial=offer_after_trial,
+            **_rules(hours, rate, at_end, let_finish, max_streams),
         )
-    except plans_svc.PlanNoDuration:
-        return _no_duration(request, viewer, session)
+    except (plans_svc.PlanNoDuration, plans_svc.PlanNoHours) as exc:
+        return _refused(request, viewer, session, exc)
     audit.record(session, viewer.id, "create_plan", detail={"name": name, "type": plan_type})
     return RedirectResponse("/plans", status_code=status.HTTP_303_SEE_OTHER)
 
@@ -104,6 +122,11 @@ def edit_plan(
     active: str = Form("false"),
     libraries: list[str] = Form(default=[]),
     offer_after_trial: bool = Form(False),
+    hours: str = Form(""),
+    rate: str = Form("0"),
+    at_end: str = Form("stop"),
+    let_finish: bool = Form(False),
+    max_streams: str = Form(""),
     viewer: AppUser = Depends(require_role(Role.superadmin)),
     session: Session = Depends(get_session),
 ):
@@ -121,9 +144,10 @@ def edit_plan(
             active=(active == "on"),
             libraries=libraries or None,
             offer_after_trial=offer_after_trial,
+            **_rules(hours, rate, at_end, let_finish, max_streams),
         )
-    except plans_svc.PlanNoDuration:
-        return _no_duration(request, viewer, session)
+    except (plans_svc.PlanNoDuration, plans_svc.PlanNoHours) as exc:
+        return _refused(request, viewer, session, exc)
     audit.record(session, viewer.id, "edit_plan", "plan", plan_id)
     return RedirectResponse("/plans", status_code=status.HTTP_303_SEE_OTHER)
 

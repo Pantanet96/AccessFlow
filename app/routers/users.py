@@ -9,7 +9,7 @@ from app.i18n import gettext as _
 from app.models import AppUser, Role
 from app.permissions import Capability, has_capability
 from app.services import (
-    access_service, audit, labels, notifications, plex_import, plex_service, push,
+    access_service, actions, audit, labels, notifications, plex_import, plex_service, push,
     subscriptions, users as users_svc,
 )
 from app.services.broadcast import channels
@@ -28,7 +28,7 @@ def _next_redirect(next_url: str, default: str = "/users") -> RedirectResponse:
 def _remindable(user: AppUser, info: dict | None, push_ids: set[int]) -> bool:
     """A reminder needs an expiry date, a channel to arrive on and somebody who
     may still renew."""
-    return bool(info and info["expiry"] and not info["wont_renew"]
+    return bool(info and (info["expiry"] or info["left"]) and not info["wont_renew"]
                 and channels(user, push_ids))
 
 
@@ -336,20 +336,14 @@ def delete_user(
         or not users_svc.can_manage_user(actor, target)
     ):
         return _next_redirect(next)
-    # Off Plex first: once deleted nobody sees any more that they are still there.
-    off_plex = False
     try:
-        users_svc.check_not_managing(session, target)
-        if remove_plex and target.on_plex:
-            if not access_service.remove_from_plex(session, target):
-                return _render_list(
-                    request, actor, session, status_code=503,
-                    error=_("Plex did not respond, so %(name)s was not deleted. Try again, or delete "
-                            "without removing from Plex.") % {"name": target.real_name},
-                )
-            audit.record(session, actor.id, "remove_from_plex", "app_user", user_id)
-            off_plex = True
-        users_svc.soft_delete(session, target)
+        actions.delete_user(session, actor, target, off_plex=remove_plex)
+    except actions.PlexDown:
+        return _render_list(
+            request, actor, session, status_code=503,
+            error=_("Plex did not respond, so %(name)s was not deleted. Try again, or delete "
+                    "without removing from Plex.") % {"name": target.real_name},
+        )
     except users_svc.OrphanError:
         return _render_list(
             request,
@@ -360,8 +354,4 @@ def delete_user(
             ),
             status_code=400,
         )
-    # Always revoke Overseerr access on removal (best-effort, no-op if off).
-    if not off_plex:  # that one did it already
-        access_service.remove_from_overseerr(target)
-    audit.record(session, actor.id, "delete_user", "app_user", user_id)
     return _next_redirect(next)

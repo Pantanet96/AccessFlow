@@ -1,5 +1,5 @@
 """SuperAdmin settings: connect Plex (OAuth + server pick), SMTP, Telegram."""
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from sqlmodel import Session
 
@@ -10,14 +10,16 @@ import secrets
 from urllib.parse import urlparse
 
 from app import branding, runtime_config
+from app.auth.confirm import password_problem
 from app.auth.deps import require_role
 from app.auth.session import delete_cookie, get_cookie, read_value, set_cookie, sign_value
 from app.config import get_settings, is_weak_secret
 from app.db import get_session
 from app.i18n import LOCALES, get_current_locale
 from app.i18n import gettext as _
-from app.models import AppUser, Role
+from app.models import ApiKey, AppUser, Role
 from app.services import (
+    api_keys,
     audit,
     backup,
     mail_service,
@@ -27,6 +29,7 @@ from app.services import (
     plex_service,
     settings_store,
     telegram_service,
+    viewings,
 )
 from app.templating import SETTINGS_SECTIONS, templates
 
@@ -50,6 +53,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
     smtp = runtime_config.smtp_config()
     tg = runtime_config.telegram_config()
     ov = runtime_config.overseerr_config()
+    seen = runtime_config.viewings_config()
     sched = runtime_config.reminder_schedule()
     sections = []
     if group == "plex" and plex["token"] and plex["server_name"]:
@@ -72,6 +76,12 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "currency_setting": runtime_config.currency()["setting"],
         "currencies": list(runtime_config.CURRENCIES),
         "local_login_visible": runtime_config.local_login_visible(),
+        "api_enabled": runtime_config.api_enabled(),
+        "api_keys": [
+            {"key": k, "expired": api_keys.is_expired(k)} for k in api_keys.list_all(session)
+        ] if group == "api" else [],
+        "api_expiry_days": api_keys.EXPIRY_DAYS,
+        "api_name_max": api_keys.NAME_MAX,
         "public_base_url": runtime_config.public_base_url(),
         "color_theme_setting": runtime_config.color_theme(),
         "color_themes": list(runtime_config.COLOR_THEMES),
@@ -88,6 +98,7 @@ def _context(session: Session, viewer: AppUser, group: str = "plex", **extra) ->
         "telegram_bot_match": (
             overseerr_service.bot_match() if group == "richieste" and ov["enabled"] else {"checked": False}
         ),
+        "viewings": {"chosen": seen["chosen"], "url": seen["url"], "key_set": bool(seen["api_key"])},
         "message": None,
         "error": None,
     }
@@ -395,6 +406,64 @@ def save_local_login_visible(
     return RedirectResponse("/settings?group=accesso", status_code=303)
 
 
+# ---- API ----
+
+@router.post("/settings/api")
+def save_api_enabled(
+    api_enabled: str = Form("false"),
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    enabled = api_enabled == "on"
+    settings_store.set_value(session, "api_enabled", "true" if enabled else "false")
+    audit.record(session, viewer.id, "settings_api", detail={"enabled": enabled})
+    return RedirectResponse("/settings?group=api", status_code=303)
+
+
+@router.post("/settings/api/keys", response_class=HTMLResponse)
+def create_api_key(
+    request: Request,
+    name: str = Form(""),
+    days: str = Form("0"),
+    access: str = Form("ro"),
+    current_password: str = Form(""),
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    def page(status_code: int = 200, **extra):
+        # The key is on this page and nowhere else: keep it out of any cache.
+        return templates.TemplateResponse(
+            request, "settings.html", _context(session, viewer, group="api", **extra),
+            status_code=status_code, headers={"Cache-Control": "no-store"},
+        )
+
+    typed = {"api_form": {"name": name, "days": days, "access": access}}
+    if access not in api_keys.ACCESS:
+        return page(400, error=_("Choose what the key can do."), **typed)
+    if days not in {"0", *map(str, api_keys.EXPIRY_DAYS)}:
+        return page(400, error=_("Choose how long the key lasts."), **typed)
+    # A key outlives the session: whoever finds this page open can't make one.
+    if (problem := password_problem(request, viewer, current_password)) is not None:
+        return page(problem[1], error=problem[0], **typed)
+    try:
+        key, secret = api_keys.create(session, viewer, name, int(days), access)
+    except api_keys.KeyNameError:
+        return page(400, error=_("Give the key a name no other key has."), **typed)
+    return page(new_key={"name": key.name, "secret": secret})
+
+
+@router.post("/settings/api/keys/{key_id}/revoke")
+def revoke_api_key(
+    key_id: int,
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    key = session.get(ApiKey, key_id)
+    if key is not None:  # already gone: same result
+        api_keys.revoke(session, viewer, key)
+    return RedirectResponse("/settings?group=api", status_code=303)
+
+
 # ---- Color theme ----
 
 @router.post("/settings/color-theme")
@@ -491,6 +560,7 @@ def save_job_run_hour(
 @router.post("/settings/jobs/{job_id}/run")
 def run_job_now(
     job_id: str,
+    background: BackgroundTasks,
     viewer: AppUser = Depends(_admin),
     session: Session = Depends(get_session),
 ):
@@ -498,6 +568,10 @@ def run_job_now(
 
     if job_id not in sched_module.JOB_IDS:
         return RedirectResponse("/settings?group=jobs", status_code=303)
+    if job_id == "viewings" and viewings.enabled():  # minutes: a proxy would give up
+        audit.record(session, viewer.id, "run_job_now", detail={"job": job_id})
+        background.add_task(sched_module.run_job_now, job_id)
+        return RedirectResponse("/appreciation?started=1", status_code=303)
     sched_module.run_job_now(job_id)
     audit.record(session, viewer.id, "run_job_now", detail={"job": job_id})
     return RedirectResponse("/settings?group=jobs", status_code=303)
@@ -743,6 +817,72 @@ def save_overseerr(
         settings_store.set_value(session, "overseerr_api_key", overseerr_api_key)
     audit.record(session, viewer.id, "settings_overseerr")
     return RedirectResponse("/settings?group=richieste", status_code=303)
+
+
+# ---- Viewings (Tautulli or Tracearr) ----
+
+def _viewings_problem(source: str, url: str, key: str, changed: bool) -> str | None:
+    if source not in viewings.NAMES:
+        return _("Choose where to read the viewings from.")
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.query:
+        return _("The address must start with http:// or https://.")
+    if not key and changed:
+        return _("Enter the API key too.")
+    if not (key.isascii() and key.isprintable()) or " " in key:
+        return _("This is not an API key: check what you pasted.")
+    return None
+
+
+def _viewings_test() -> dict:
+    name = viewings.name()
+    try:
+        server = viewings.test()
+    except viewings.ViewingsError as exc:
+        texts = {
+            "unreachable": _("%(name)s doesn't answer at this address."),
+            "key": _("%(name)s answers, but rejects this key."),
+            "answer": _("There is no %(name)s that can be used at this address (%(detail)s): check the address, "
+                        "and that the program is up to date."),
+            "other_server": _("%(name)s watches another Plex server, not the one connected here (%(detail)s).")
+            if exc.detail else _("%(name)s doesn't watch any Plex server."),
+        }
+        return {"ok": False, "text": texts[exc.kind] % {"name": name, "detail": exc.detail}}
+    return {"ok": True, "text": _("%(name)s answers. Plex server: %(server)s") % {"name": name, "server": server}}
+
+
+@router.post("/settings/viewings", response_class=HTMLResponse)
+def save_viewings(
+    request: Request,
+    source: str = Form(""),
+    url: str = Form(""),
+    api_key: str = Form(""),
+    viewer: AppUser = Depends(_admin),
+    session: Session = Depends(get_session),
+):
+    old = runtime_config.viewings_config()
+    url, api_key = url.strip().rstrip("/"), api_key.strip()
+    if not source:  # off: nothing left behind to be used by mistake
+        for name in ("source", "url", "api_key"):
+            settings_store.delete_value(session, f"viewings_{name}")
+        audit.record(session, viewer.id, "settings_viewings", detail={"source": "off"})
+        return RedirectResponse("/settings?group=visioni", status_code=303)
+    # Another program or another address: the old key is not for them.
+    changed = not old["api_key"] or (source, url) != (old["chosen"], old["url"])
+    if problem := _viewings_problem(source, url, api_key, changed):
+        return templates.TemplateResponse(
+            request, "settings.html",
+            _context(session, viewer, group="visioni", error=problem,
+                     viewings={"chosen": source, "url": url, "key_set": False if changed else True}),
+            status_code=400)
+    settings_store.set_value(session, "viewings_source", source)
+    settings_store.set_value(session, "viewings_url", url)
+    if api_key:
+        settings_store.set_value(session, "viewings_api_key", api_key)
+    audit.record(session, viewer.id, "settings_viewings", detail={"source": source})
+    return templates.TemplateResponse(
+        request, "settings.html",
+        _context(session, viewer, group="visioni", viewings_test=_viewings_test()))
 
 
 # ---- Encryption key rotation ----

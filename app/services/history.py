@@ -24,7 +24,13 @@ _ACTIONS = {
     "change_plan": (ACCESS, "sell"),
     "extend_trial": (ACCESS, "more_time"),
     "set_expiry": (ACCESS, "event"),
+    "stream_stopped": (ACCESS, "stop_circle"),
+    "set_balance": (ACCESS, "hourglass_top"),
+    "set_rate": (ACCESS, "sell"),
+    "gift": (ACCESS, "redeem"),
     "set_grace": (ACCESS, "event"),
+    "appreciation_out": (ACCESS, "event"),
+    "appreciation_in": (ACCESS, "event"),
     "suspend_access": (ACCESS, "block"),
     "reactivate_access": (ACCESS, "lock_open"),
     "remove_from_plex": (ACCESS, "person_remove"),
@@ -90,7 +96,7 @@ def _detail(row: dict, plans_by_slug: dict, names: dict) -> str:
         return _("Grace: %(n)d days") % {"n": raw.get("grace_days", 0)}
     if action == "push_on":
         return raw.get("device", "")
-    return row["detail"]
+    return row["summary"]
 
 
 def _activity(session, user, plans, names) -> list[dict]:
@@ -99,7 +105,9 @@ def _activity(session, user, plans, names) -> list[dict]:
     for row in audit.list_for_user(session, user.id, actions=list(_ACTIONS)):
         kind, icon = _ACTIONS[row["action_key"]]
         out.append(_entry(row["when"], kind, icon, row["action"],
-                          _detail(row, by_slug, names), actor=row["actor"]))
+                          _detail(row, by_slug, names),
+                          actor=f"{row['actor']} (API: {row['api_key']})" if row["api_key"]
+                          else row["actor"]))
     return out
 
 

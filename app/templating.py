@@ -106,6 +106,11 @@ def _active_broadcast(current_user):
         return session.exec(stmt).first()
 
 
+def _viewings_on() -> bool:
+    from app import runtime_config
+    return bool(runtime_config.viewings_config()["source"])
+
+
 _BOTTOM_NAV_PRIMARY = {"/users", "/requests", "/reports", "/profile"}
 
 
@@ -126,6 +131,7 @@ def nav_items(u) -> list[tuple[str, str, str]]:
                 ("/invites", "mail", _("Invites")),
                 ("/broadcast", "campaign", _("Broadcast")),
                 ("/reports", "bar_chart", _("Reports")),
+                *([("/appreciation", "favorite", _("Appreciation"))] if _viewings_on() else []),
                 ("/audit", "history", _("Audit log")),
             ]
         if u.role == Role.superadmin:
@@ -154,7 +160,7 @@ def nav_overflow(u) -> list[tuple[str, str, str]]:
 
 _NAV_GROUPS = (
     (lambda: _("Management"), ("/users", "/requests", "/libraries", "/invites", "/plans")),
-    (lambda: _("Activity"), ("/broadcast", "/reports", "/audit")),
+    (lambda: _("Activity"), ("/broadcast", "/reports", "/appreciation", "/audit")),
     (lambda: _("System"), ("/settings",)),
 )
 
@@ -185,6 +191,7 @@ _SETTINGS_NAV = (
     (N_("Servers"), (
         ("plex", "live_tv", "Plex"),
         ("richieste", "movie_filter", N_("Requests (Seerr)")),
+        ("visioni", "favorite", N_("Viewings")),
     )),
     (N_("Notifications"), (
         ("email", "mail", "Email"),
@@ -202,6 +209,7 @@ _SETTINGS_NAV = (
     )),
     (N_("Automation"), (
         ("jobs", "schedule", "Jobs"),
+        ("api", "api", "API"),
     )),
 )
 # "modelli" has a page of its own, with a language in the address.

@@ -93,3 +93,35 @@
 
   sync();
 })();
+
+/* "?" explanations (_help.html): hovering and the keyboard are CSS; here the
+ * tap, closing with a tap elsewhere or Esc, and opening upwards when there is
+ * no room below. */
+(function () {
+  function place(e) {
+    var help = e.target.closest && e.target.closest(".help");
+    if (!help || help.contains(e.relatedTarget)) return;
+    var host = help.closest(".help-host").getBoundingClientRect();
+    var height = help.querySelector(".help__box").offsetHeight;
+    var nav = document.getElementById("bottomnav");
+    var top = document.querySelector("header");
+    var below = window.innerHeight - (nav ? nav.offsetHeight : 0) - host.bottom;
+    var above = host.top - (top ? top.offsetHeight : 0);
+    if (height) help.classList.toggle("is-up", height > below && above > below);
+  }
+  document.addEventListener("mouseover", place);
+  document.addEventListener("focusin", place);
+  document.addEventListener("click", function (e) {
+    var help = e.target.closest(".help");
+    var button = e.target.closest(".help__btn");
+    document.querySelectorAll(".help.is-open").forEach(function (el) {
+      if (el !== help) el.classList.remove("is-open");
+    });
+    if (button) { help.classList.toggle("is-open"); place({ target: button }); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(".help.is-open").forEach(function (el) { el.classList.remove("is-open"); });
+    if (document.activeElement && document.activeElement.matches(".help__btn")) document.activeElement.blur();
+  });
+})();

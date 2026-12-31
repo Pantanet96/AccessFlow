@@ -1,0 +1,43 @@
+{#- A "?" with an explanation: on hover, on focus, or with a tap (shell.js).
+    Goes inside an element with class help-host, under which the text opens;
+    never inside a <label>, where a tap would also tick the box. -#}
+{% macro help(id, about) -%}
+<span class="help">
+  <button type="button" class="help__btn" aria-label="{{ _('What does it mean?') }} {{ about }}" aria-describedby="{{ id }}">?</button>
+  <span id="{{ id }}" role="tooltip" class="help__box">{{ caller() }}</span>
+</span>
+{%- endmacro %}
+
+{#- Next to the "?" of what Plex only does with a subscription. -#}
+{% macro plex_pass() -%}
+<span class="inline-flex items-center gap-1 text-xs leading-4 font-medium text-on-surface-variant whitespace-nowrap">
+  <svg class="h-3 w-3 flex-none" viewBox="0 0 24 24" fill="#e5a00d" aria-hidden="true"><path d="M11.643 0H4.68l7.679 12L4.68 24h6.963l7.677-12z"/></svg>{{ _("Plex Pass feature") }}</span>
+{%- endmacro %}
+
+{% macro metered_help(id) -%}
+{% call help(id, _("By the hour and credit")) %}
+<span>{{ _("Pay for what is watched: an amount of hours, or a credit used up at a price per hour. Once a minute AccessFlow asks Plex who is watching and counts only the time a video is really playing, for these people alone. Two videos at once count twice. What they watch is not stored.") | branded }}</span>
+<span>{{ _("The duration is the time to use them in; for credit it can be left empty.") }}</span>
+{% endcall %}
+{%- endmacro %}
+
+{% macro at_end_help(id) -%}
+{% call help(id, _("When nothing is left")) %}
+<span>{{ _("Plex Pass is needed on the server to stop a stream. Without it, only taking the libraries away works.") }}</span>
+<span>{{ _("With the first choice they still see the libraries, but every video is stopped within a minute. Some apps don't show the message: the video just stops.") }}</span>
+{% endcall %}
+{%- endmacro %}
+
+{% macro streams_help(id) -%}
+{% call help(id, _("Streams at the same time")) %}
+<span>{{ _("The newest stream over the limit is stopped with a message, within a couple of minutes. Paused videos and music don't count.") }}</span>
+<span>{{ _("Plex Pass is needed on the server. If Tracearr already has a rule for this, keep only one of the two.") }}</span>
+{% endcall %}
+{%- endmacro %}
+
+{% macro left_out_help(id) -%}
+{% call help(id, _("Leave out of Appreciation")) %}
+<span>{{ _("If ticked, they don't count in the appreciation score and don't appear in \"Not watching for a while\". Useful for accounts used by a program, or for somebody who rarely watches, such as a relative.") }}</span>
+<span>{{ _("Nothing else changes. The score is updated at the next reading.") }}</span>
+{% endcall %}
+{%- endmacro %}

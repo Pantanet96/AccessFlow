@@ -43,6 +43,11 @@ TYPES: dict[str, list[str]] = {
     "manager_renewal_request": ["name", "user_name", "plan_name", "expiry_date", "periods",
                                 "amount_eur", "note"],
     "user_renewal_paid": ["name", "plan_name", "expiry_date", "periods", "amount_eur"],
+    "user_time_low": ["name", "plan_name", "left", "credit", "expiry_date", "contact_name", "offers"],
+    "user_time_over": ["name", "plan_name", "left", "credit", "expiry_date", "contact_name",
+                       "server_name", "offers"],
+    "user_topup_paid": ["name", "plan_name", "left", "expiry_date", "periods", "amount_eur"],
+    "user_gift": ["name", "plan_name", "gift", "reason", "expiry_date", "left"],
     "user_library_given": ["name", "libraries", "expiry_date", "days"],
     "user_library_end": ["name", "libraries", "expiry_date", "days"],
     "welcome": ["name", "plan_name", "expiry_date", "public_url", "telegram_link"],
@@ -97,6 +102,12 @@ SAMPLE_CTX = {
     "grace_left": 2,
     "suspended": False,
     "contact_name": "Lucia Bianchi",
+    "left": "3 h 20 min",
+    "time_left": "3 h 20 min",
+    "credit": False,
+    "server_name": "Plex Casa",
+    "gift": "7 days",
+    "reason": "Server down on 15/07",
     "public_url": "https://seerr.example.com",
     "telegram_link": "https://t.me/mybot?start=abc123",
     "items": [
@@ -660,6 +671,126 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "*{{ expiry_date|longdate|tg }}*\\.",
         "✅ Payment recorded, {{ name|tg }}\\! *{{ plan_name|tg }}* is active until "
         "*{{ expiry_date|longdate|tg }}*\\.",
+    ),
+    # ---- hours and credit plans ----
+    ("user_time_low", "email_subject"): _d(
+        "Piano {{ plan_name }}: restano {{ left }}",
+        "{{ plan_name }} plan: {{ left }} left",
+    ),
+    ("user_time_low", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        '{{ notice("Ti restano " ~ left ~ ".", "warn") }}'
+        '{{ facts("Piano", plan_name, "Da usare entro il", expiry_date|longdate if '
+        'expiry_date else "") }}'
+        "{% if offers %}<p>Questi sono i prezzi:{% for o in offers %}<br>• {{ o.name|e }}: "
+        "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
+        "<p>Se vuoi continuare, scrivi a {{ contact_name|e }}.</p>"
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        '{{ notice("You have " ~ left ~ " left.", "warn") }}'
+        '{{ facts("Plan", plan_name, "To be used by", expiry_date|longdate if expiry_date '
+        'else "") }}'
+        "{% if offers %}<p>These are the prices:{% for o in offers %}<br>• {{ o.name|e }}: "
+        "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
+        "<p>If you want to go on, write to {{ contact_name|e }}.</p>"
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_time_low", "telegram"): _d(
+        "⏳ Ciao {{ name|tg }}, ti restano *{{ left|tg }}*\\."
+        "{% if offers +%}\nQuesti sono i prezzi:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
+        "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
+        "Se vuoi continuare, scrivi a {{ contact_name|tg }}\\.",
+        "⏳ Hi {{ name|tg }}, you have *{{ left|tg }}* left\\."
+        "{% if offers +%}\nThese are the prices:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
+        "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
+        "If you want to go on, write to {{ contact_name|tg }}\\.",
+    ),
+    ("user_time_over", "email_subject"): _d(
+        "{% if credit %}Hai consumato tutto il credito su {% else %}"
+        "Hai consumato tutti i minuti di visualizzazione su {% endif %}{{ server_name }}",
+        "{% if credit %}You have used all your credit on {% else %}"
+        "You have used all your viewing minutes on {% endif %}{{ server_name }}",
+    ),
+    ("user_time_over", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        '{{ notice(("Hai consumato tutto il credito su " if credit else '
+        '"Hai consumato tutti i minuti di visualizzazione su ") ~ server_name ~ ".", "stop") }}'
+        '{{ facts("Piano", plan_name) }}'
+        "{% if offers %}<p>Questi sono i prezzi:{% for o in offers %}<br>• {{ o.name|e }}: "
+        "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
+        "<p>Se vuoi continuare, scrivi a {{ contact_name|e }}.</p>"
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        '{{ notice(("You have used all your credit on " if credit else '
+        '"You have used all your viewing minutes on ") ~ server_name ~ ".", "stop") }}'
+        '{{ facts("Plan", plan_name) }}'
+        "{% if offers %}<p>These are the prices:{% for o in offers %}<br>• {{ o.name|e }}: "
+        "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
+        "<p>If you want to go on, write to {{ contact_name|e }}.</p>"
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_time_over", "telegram"): _d(
+        "🚫 Ciao {{ name|tg }}, {% if credit %}hai consumato tutto il credito su {% else %}"
+        "hai consumato tutti i minuti di visualizzazione su {% endif %}"
+        "*{{ server_name|tg }}*\\."
+        "{% if offers +%}\nQuesti sono i prezzi:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
+        "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
+        "Se vuoi continuare, scrivi a {{ contact_name|tg }}\\.",
+        "🚫 Hi {{ name|tg }}, {% if credit %}you have used all your credit on {% else %}"
+        "you have used all your viewing minutes on {% endif %}"
+        "*{{ server_name|tg }}*\\."
+        "{% if offers +%}\nThese are the prices:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
+        "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
+        "If you want to go on, write to {{ contact_name|tg }}\\.",
+    ),
+    ("user_topup_paid", "email_subject"): _d(
+        "Pagamento registrato: ora hai {{ left }}",
+        "Payment recorded: you now have {{ left }}",
+    ),
+    ("user_topup_paid", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        "<p>il tuo pagamento è stato registrato. Grazie!</p>"
+        '{{ facts("Piano", plan_name, "Importo", amount_eur|money, "Restano", left, "Da '
+        'usare entro il", expiry_date|longdate if expiry_date else "") }}'
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        "<p>your payment has been recorded. Thank you!</p>"
+        '{{ facts("Plan", plan_name, "Amount", amount_eur|money, "Left", left, "To be used '
+        'by", expiry_date|longdate if expiry_date else "") }}'
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_topup_paid", "telegram"): _d(
+        "✅ Pagamento registrato, {{ name|tg }}\\! Ora hai *{{ left|tg }}*{% if expiry_date"
+        " %}, da usare entro il {{ expiry_date|longdate|tg }}{% endif "
+        "%}\\.",
+        "✅ Payment recorded, {{ name|tg }}\\! You now have *{{ left|tg }}*{% if expiry_date"
+        " %}, to be used by {{ expiry_date|longdate|tg }}{% endif %}\\.",
+    ),
+    ("user_gift", "email_subject"): _d(
+        "Un regalo per te: {{ gift }}",
+        "A gift for you: {{ gift }}",
+    ),
+    ("user_gift", "email_html"): _d(
+        "<p>Ciao {{ name|e }},</p>"
+        "<p>hai <strong>{{ gift|e }}</strong> in più, gratis.</p>"
+        "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+        '{{ facts("Piano", plan_name, "Nuova scadenza", expiry_date|longdate if expiry_date else "", "Restano", left) }}'
+        '{{ button(site_url, "Apri " ~ brand) }}',
+        "<p>Hello {{ name|e }},</p>"
+        "<p>you have <strong>{{ gift|e }}</strong> more, for free.</p>"
+        "{% if reason %}<p>{{ reason|e }}</p>{% endif %}"
+        '{{ facts("Plan", plan_name, "New expiry", expiry_date|longdate if expiry_date else "", "Left", left) }}'
+        '{{ button(site_url, "Open " ~ brand) }}',
+    ),
+    ("user_gift", "telegram"): _d(
+        "🎁 Ciao {{ name|tg }}, hai *{{ gift|tg }}* in più, gratis\\."
+        "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+        "{% if expiry_date +%}\nNuova scadenza: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+        "{% if left +%}\nTi restano {{ left|tg }}\\.{% endif %}",
+        "🎁 Hi {{ name|tg }}, you have *{{ gift|tg }}* more, for free\\."
+        "{% if reason +%}\n{{ reason|tg }}{% endif %}"
+        "{% if expiry_date +%}\nNew expiry: {{ expiry_date|longdate|tg }}\\.{% endif %}"
+        "{% if left +%}\nYou have {{ left|tg }} left\\.{% endif %}",
     ),
     # ---- user_library_given (temporary libraries, if whoever gives them says so) ----
     ("user_library_given", "email_subject"): _d(

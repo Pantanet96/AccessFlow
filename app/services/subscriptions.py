@@ -9,6 +9,10 @@ Rules:
 - Changing a plan never grants paid time: F&F clears expiry; switching away
   from unlimited sets expiry to now (a renewal then adds time); paid->paid
   keeps the current expiry (new price/duration apply at the next renewal).
+- Hours and credit plans (Plan.metering, services/meter.py) are paid beforehand:
+  given to somebody they start full and paid, a renewal adds to what is left, and
+  the expiry is only the last day to use it (None = no last day). When nothing is
+  left the expiry becomes that moment, so "expired" means the same everywhere.
 """
 from datetime import datetime, timedelta
 
@@ -27,6 +31,7 @@ from app.models import (
     to_local,
     utcnow,
 )
+from app.services import meter
 
 TRIAL_MAX_DAYS = 30
 TRIAL_DEFAULT_DAYS = 7  # when neither the form nor the plan says how many
@@ -47,6 +52,8 @@ def compute_expiry(
         # (periods doesn't apply to trials — they're not renewable)
         days = min(trial_days or plan.duration_days or TRIAL_DEFAULT_DAYS, TRIAL_MAX_DAYS)
         return from_local(to_local(base) + timedelta(days=days))
+    if plan.metering and not (plan.duration_months or plan.duration_days):
+        return None  # to be used whenever they like
     periods = max(1, min(MAX_PERIODS, periods))
     delta = relativedelta()
     if plan.duration_months:
@@ -93,6 +100,16 @@ def get_current_subscription(
     return session.exec(stmt).first()
 
 
+def lock(session: Session, sub: Subscription) -> None:
+    """Nobody else writes until the commit, and `sub` is as it is now: a payment,
+    a gift and the minutes watched can come in at the same moment, and each adds
+    to what it read."""
+    session.execute(
+        update(Subscription).where(Subscription.id == sub.id)
+        .values(status=Subscription.status).execution_options(synchronize_session=False))
+    session.refresh(sub)
+
+
 def create_subscription(
     session: Session,
     user: AppUser,
@@ -119,6 +136,8 @@ def create_subscription(
         expiry_at=expiry,
         status=SubscriptionStatus.active,
     )
+    if plan.metering:
+        meter.set_balance(sub, meter.grant(plan, max(1, min(MAX_PERIODS, periods))))
     session.add(sub)
     session.commit()
     session.refresh(sub)
@@ -171,9 +190,19 @@ def change_plan(
     periods: int = 1,
     actor_id: int | None = None,
     collected_by: int | None = None,
+    paid_later: bool = False,
 ) -> Subscription:
+    """`paid_later`: a pending renewal follows, so an hours or credit plan does
+    not start full."""
+    lock(session, sub)
     old_plan = session.get(Plan, sub.plan_id)
     from_non_paid = old_plan is None or old_plan.is_unlimited or old_plan.is_trial
+    was_metered = bool(old_plan and old_plan.metering) and not from_non_paid
+    used_up = meter.used_up(old_plan, sub)
+    keeps_balance = (
+        new_plan.metering is not None and sub.balance is not None and old_plan is not None
+        and new_plan.metering == old_plan.metering and not new_plan.is_trial
+        and (was_metered or paid_later))
     if sub.plan_id != new_plan.id:
         # An open renewal is priced and timed for the old plan: paid after the
         # switch it billed the old price, or put an expiry on an unlimited sub.
@@ -183,26 +212,46 @@ def change_plan(
     sub.plan_id = new_plan.id
     sub.wont_renew = False
     upfront_charge = False
+    if not keeps_balance:
+        # Waiting for the payment: used up stays used up, the rest of a trial by
+        # days goes on by days.
+        meter.set_balance(sub, 0 if new_plan.metering and used_up else None)
+        if sub.balance == 0:
+            sub.balance_step = meter.OVER  # they already know
+        if new_plan.metering and not paid_later:
+            meter.set_balance(sub, meter.grant(new_plan, max(1, min(MAX_PERIODS, periods))))
+    if new_plan.metering != "credit":
+        sub.rate_cents = None
     if new_plan.is_unlimited:
         sub.expiry_at = None
+    elif new_plan.metering and keeps_balance:
+        pass
+    elif new_plan.metering and new_plan.is_paid and not paid_later:
+        # What is left of the old plan can't be turned into hours: this one
+        # starts now, paid like a first assignment.
+        sub.start_at = start or utcnow()
+        sub.expiry_at = compute_expiry(sub.start_at, new_plan, periods=periods)
+        upfront_charge = True
     elif new_plan.is_trial:
         base = start or utcnow()
         sub.expiry_at = compute_expiry(base, new_plan, trial_days)
         if start:
             sub.start_at = start
-    elif start is not None and from_non_paid:
+    elif start is not None and (from_non_paid or was_metered):
         # Manual start when moving Trial/F&F -> paid (import an already-paying
         # user, or fix a wrong start). Grants `periods` periods from that date,
         # like a first assignment. paid -> paid never honors start (keeps expiry).
         sub.start_at = start
         sub.expiry_at = compute_expiry(start, new_plan, periods=periods)
         upfront_charge = True
-    elif sub.expiry_at is None:
+    elif sub.expiry_at is None or was_metered:
         # Leaving unlimited for a paid plan, no manual start: term starts now,
-        # renew to add time.
+        # renew to add time. The last day to use some hours is not paid time.
         sub.expiry_at = utcnow()
     # paid -> paid (or no eligible manual start): keep current expiry untouched.
-    sub.status = SubscriptionStatus.active
+    sub.status = (SubscriptionStatus.expired
+                  if new_plan.metering and meter.over(new_plan, sub, utcnow())
+                  else SubscriptionStatus.active)
     session.add(sub)
     session.commit()
     session.refresh(sub)
@@ -212,26 +261,59 @@ def change_plan(
         # earnings/reports (no Renewal row is ever created for this path).
         record_setup_payment(
             session, sub, new_plan, actor_id=actor_id, collected_by=collected_by,
-            periods=periods, causale="Plan upgrade", paid_at=start,
+            periods=periods, causale="Plan upgrade", paid_at=start or sub.start_at,
         )
     return sub
 
 
-def extend_trial(session: Session, sub: Subscription, days: int) -> Subscription:
-    """Give a trial `days` more days (1..TRIAL_MAX_DAYS): from today if it has
-    already run out (the lapsed days are not owed back), else from its current
-    expiry. Access is re-granted by the caller (access_service.reactivate)."""
+def add_time(plan: Plan, sub: Subscription, *, days: int = 0, units: int = 0) -> Subscription:
+    """More days and, on an hours or credit plan, more of it (meter.py units).
+    From today if it is already over: the lapsed days are not owed back. Nobody
+    gets a last day who had none. Only the object changes: see give_time."""
+    now = utcnow()
+    ended, used_up = meter.over(plan, sub, now), meter.used_up(plan, sub)
+    if units and sub.balance is not None:
+        meter.set_balance(sub, sub.balance + units)
+    if sub.expiry_at is not None:
+        if units and compute_expiry(now, plan) is None and used_up:
+            sub.expiry_at = None  # it was only when the credit finished
+        elif days:
+            sub.expiry_at = max(now, sub.expiry_at) + timedelta(days=days)
+        elif ended and not meter.used_up(plan, sub):
+            # Hours alone, after the end: they need days to be used in.
+            sub.expiry_at = compute_expiry(now, plan)
+    if not meter.over(plan, sub, now):
+        sub.status = SubscriptionStatus.active
+        if ended:
+            sub.balance_step, sub.finishing = 0, None
+    return sub
+
+
+def give_time(session: Session, sub: Subscription, *, days: int = 0, units: int = 0) -> Subscription:
+    """add_time on a real one. Saved by the caller."""
+    lock(session, sub)
+    add_time(session.get(Plan, sub.plan_id), sub, days=days, units=units)
+    session.add(sub)
+    return sub
+
+
+def extend_trial(session: Session, sub: Subscription, days: int, hours: int = 0) -> Subscription:
+    """Give a trial `days` more days (1..TRIAL_MAX_DAYS), and `hours` if it is by
+    the hour: from today if it has already run out, else from its current expiry.
+    Access is re-granted by the caller (access_service.reactivate)."""
     plan = session.get(Plan, sub.plan_id)
     if plan is None or not plan.is_trial:
         raise ValueError("Only a trial can be extended")
     if not 1 <= days <= TRIAL_MAX_DAYS:
         raise ValueError(f"Trial extension must be 1-{TRIAL_MAX_DAYS} days")
-    now = utcnow()
-    base = max(now, sub.expiry_at) if sub.expiry_at else now
-    sub.expiry_at = base + timedelta(days=days)
+    if not 0 <= hours <= meter.MAX_HOURS:
+        raise ValueError(f"Trial extension must be 0-{meter.MAX_HOURS} hours")
+    if meter.used_up(plan, sub) and not hours:
+        raise ValueError("No hours left: say how many more")
+    if sub.expiry_at is None:
+        sub.expiry_at = utcnow()
+    give_time(session, sub, days=days, units=hours * meter.HOUR)
     sub.wont_renew = False
-    sub.status = SubscriptionStatus.active
-    session.add(sub)
     session.commit()
     session.refresh(sub)
     return sub
@@ -257,7 +339,7 @@ def convert_trial(
         raise ValueError("A trial can only be converted to a paid plan")
     # No start date: the trial's expiry is kept, so the payment's base is
     # max(today, trial end) and no paid time is granted before the payment.
-    change_plan(session, sub, new_plan)
+    change_plan(session, sub, new_plan, paid_later=True)
     return create_renewal(
         session, sub, actor_id=actor_id, collected_by=collected_by,
         due_at=utcnow(), periods=periods,
@@ -349,6 +431,9 @@ def mark_renewal_paid(
     now = utcnow()
     base = max(now, sub.expiry_at) if sub.expiry_at else now
     sub.expiry_at = compute_expiry(base, plan, periods=renewal.periods or 1)
+    if plan.metering:
+        meter.set_balance(sub, (sub.balance or 0) + meter.grant(
+            plan, renewal.periods or 1, renewal.amount_cents))
     sub.status = SubscriptionStatus.active
     session.add(sub)
 

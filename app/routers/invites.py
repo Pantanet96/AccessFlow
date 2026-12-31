@@ -1,7 +1,5 @@
 """Invite flow: admin invites an email to Plex; a pending Invite is recorded."""
-import json
 import logging
-import secrets
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -10,10 +8,10 @@ from sqlmodel import Session, select
 from app.auth.deps import require_capability, require_user
 from app.db import get_session
 from app.i18n import gettext as _
-from app.models import AppUser, Invite, InviteStatus, Role, utcnow
+from app.models import AppUser, Invite, InviteStatus, Role
 from app.permissions import Capability, outranks
 from app import runtime_config
-from app.services import access_service, audit, notifications, plex_import, plex_service
+from app.services import access_service, actions, audit, notifications, plex_import, plex_service
 from app.services import invites as invites_svc
 from app.services import subscriptions as sub_svc
 from app.services import users as users_svc
@@ -110,7 +108,10 @@ def create_invite(
     titles = libraries or access_service.libraries_of_plan(plan)
 
     try:
-        plex_service.invite_friend(email, sections=titles or None)
+        invite = actions.invite(
+            session, viewer, email=email, real_name=real_name, role=intended_role,
+            manager_id=mid, plan=plan, trial_days=days, titles=titles,
+        )
     except Exception as exc:  # noqa: BLE001 - surface any Plex error to the admin
         return _render(
             request,
@@ -120,23 +121,6 @@ def create_invite(
             status_code=502,
         )
 
-    invite = Invite(
-        email=email.strip(),
-        real_name=real_name.strip(),
-        intended_role=intended_role,
-        manager_id=mid,
-        plan_id=plan.id if plan else None,
-        trial_days=days,
-        libraries=json.dumps(titles) if titles else None,
-        token=secrets.token_urlsafe(16),
-        status=InviteStatus.pending,
-        plex_invite_sent_at=utcnow(),
-        expires_at=invites_svc.new_expiry(),
-        created_by=viewer.id,
-    )
-    session.add(invite)
-    session.commit()
-    audit.record(session, viewer.id, "create_invite", "invite", invite.id, {"email": email})
     # The Plex share exists now; the mail explaining what to do with it is a
     # separate best-effort step. A dead SMTP must not undo a good invite --
     # tell the admin instead, they can retry from the pending list.
@@ -254,25 +238,7 @@ def delete_invite(
     invite = session.get(Invite, invite_id)
     if invite is None or invite.status != InviteStatus.pending:
         return RedirectResponse("/invites", status_code=303)
-    email = invite.email
-    plex_error = None
-    try:
-        plex_service.cancel_invite(email)
-    except plex_service.PlexShareNotFound:
-        # Nothing left on plex.tv (withdrawn there already, or never created):
-        # dropping the local row is the whole job.
-        pass
-    except Exception as exc:  # noqa: BLE001 - don't strand the invite here
-        # Withdraw locally anyway, but say so: the share may still exist on
-        # plex.tv, and swallowing this is what let the two sides drift apart.
-        log.warning("Plex withdraw failed for %s", email, exc_info=True)
-        plex_error = str(exc)
-    session.delete(invite)
-    session.commit()
-    detail = {"email": email}
-    if plex_error:
-        detail["plex_error"] = plex_error
-    audit.record(session, viewer.id, "delete_invite", "invite", invite_id, detail)
+    plex_error = actions.withdraw_invite(session, viewer, invite)
     if plex_error:
         return _render(
             request,

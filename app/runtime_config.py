@@ -132,6 +132,15 @@ def _load_local_login_visible() -> bool:
     return v != "false"  # default visible
 
 
+def api_enabled() -> bool:
+    return _cached("api_enabled", _load_api_enabled)
+
+
+def _load_api_enabled() -> bool:
+    with Session(engine) as session:
+        return settings_store.get_value(session, "api_enabled") == "true"  # default off
+
+
 def public_base_url() -> str:
     """External URL the app is reached at, without a trailing slash.
 
@@ -179,6 +188,19 @@ def _load_overseerr() -> dict:
     }
 
 
+def viewings_config() -> dict:
+    """Where the viewings come from. source is "" until it can be used."""
+    return _cached("viewings", _load_viewings)
+
+
+def _load_viewings() -> dict:
+    with Session(engine) as session:
+        source, url, key = (settings_store.get_value(session, f"viewings_{k}") or ""
+                            for k in ("source", "url", "api_key"))
+    return {"source": source if url and key else "", "chosen": source,
+            "url": url.rstrip("/"), "api_key": key}
+
+
 DEFAULT_JOB_INTERVAL_HOURS = 24
 
 
@@ -216,14 +238,15 @@ def clamp_job_run_hour(n: int) -> int:
 def job_run_hour(job_id: str) -> int:
     """Hour of day a 'daily'-scheduled background job runs at (see
     app.scheduler.JOBS). DB override -> the legacy NOTIFY_HOUR env var (only
-    meaningful for expiry_scan, the one job that predates this setting) -> 9."""
+    meaningful for expiry_scan, the one job that predates this setting) -> 9, or
+    5 for the viewings, which work best before people wake up."""
     return _cached(f"job_run_hour:{job_id}", lambda: _load_job_run_hour(job_id))
 
 
 def _load_job_run_hour(job_id: str) -> int:
     with Session(engine) as session:
         raw = settings_store.get_value(session, f"job_run_hour:{job_id}")
-    default = get_settings().notify_hour if job_id == "expiry_scan" else 9
+    default = {"expiry_scan": get_settings().notify_hour, "viewings": 5}.get(job_id, 9)
     if raw in (None, ""):
         return default
     try:

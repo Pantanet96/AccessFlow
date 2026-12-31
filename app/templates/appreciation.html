@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% from "_help.html" import left_out_help with context %}
+{% block title %}{{ _("Appreciation") }}{% endblock %}
+
+{#- What each part means, in the order of appreciation.WEIGHTS. -#}
+{% set parts = {
+  'watch': (_("Who watches"), _("of the people with access watched something")),
+  'back': (_("How often they come back"), _("of the weeks, on average, each of them watched something")),
+  'goon': (_("They go on with what they start"), _("of the titles started: films to the end, series for at least 3 episodes")),
+  'fresh': (_("New titles find someone"), _("of the titles added between one and four months ago were watched by somebody")),
+} %}
+
+{% macro change_text(change) -%}
+  {%- if change is none %}<span class="text-on-surface-variant">{{ _("No comparison yet") }}</span>
+  {%- elif change >= big_change %}<span class="inline-flex items-center gap-1 font-semibold text-on-surface"><span class="material-symbols-outlined text-base text-status-active" aria-hidden="true">trending_up</span>{{ _("Up by %(n)d points") % {'n': change} }}</span>
+  {%- elif change <= -big_change %}<span class="inline-flex items-center gap-1 font-semibold text-on-surface"><span class="material-symbols-outlined text-base text-status-suspended" aria-hidden="true">trending_down</span>{{ _("Down by %(n)d points") % {'n': -change} }}</span>
+  {%- else %}<span class="text-on-surface-variant">{{ _("Stable") }}</span>{% endif -%}
+{%- endmacro %}
+
+{% macro percent(value) -%}{{ value ~ '%' if value is not none else '—' }}{%- endmacro %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-gap-md mb-gap-md">
+  <div class="min-w-0">
+    <h1 class="flex items-center gap-gap-sm text-2xl font-bold text-on-surface m-0">
+      <span class="material-symbols-outlined text-primary" aria-hidden="true">favorite</span>
+      {{ _("Appreciation") }}
+    </h1>
+    <p class="m-0 mt-1 text-sm text-on-surface-variant">{{ _("Whether what is on the server gets watched, and who has stopped watching.") }}</p>
+  </div>
+  {% if source and can_read_now and not reading %}
+  <form method="post" action="/appreciation/refresh" class="m-0">
+    <button type="submit" class="btn-outline inline-flex items-center gap-gap-sm">
+      <span class="material-symbols-outlined" aria-hidden="true">refresh</span>{{ _("Read now") }}</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not source %}
+<div class="panel-card">
+  <p class="m-0 text-on-surface">{{ _("Nobody tells AccessFlow what gets watched yet: connect Tautulli or Tracearr.") }}</p>
+  {% if can_read_now %}<a href="/settings?group=visioni" class="btn-primary self-start no-underline">{{ _("Open the settings") }}</a>{% endif %}
+</div>
+{% else %}
+
+{% if reading %}
+<p class="set-msg set-msg--ok mb-gap-md" role="status">{{ _("Reading the viewings from %(name)s. With a long history it takes a few minutes: this page updates by itself.") % {'name': source} }}</p>
+<script>setTimeout(function () { window.location.replace('/appreciation?days={{ days }}'); }, 5000);</script>
+{% elif last_run and last_run.status == 'failed' %}
+<div class="notice notice--warn" role="alert"><span class="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
+  <span>{{ _("The last reading failed (%(when)s): below are the results of the one before.") % {'when': last_run.at | datetime} if result else _("The reading failed (%(when)s).") % {'when': last_run.at | datetime} }}
+    {% for p in last_run.problems %}{{ _(p.label) }}{% if p.details %} ({{ p.details | join(', ') }}){% endif %}. {% endfor %}</span></div>
+{% endif %}
+
+{% if not result %}
+{% if not reading %}<div class="panel-card"><p class="m-0 text-on-surface">{{ _("No results yet: the viewings are read once a day.") }}{% if can_read_now %} {{ _("To have them at once, press \"Read now\".") }}{% endif %}</p></div>{% endif %}
+{% else %}
+{% set total = result.total %}
+<div class="grid gap-gap-md mb-gap-lg lg:grid-cols-2">
+  <section class="panel-card" aria-labelledby="scoreTitle">
+    <h2 id="scoreTitle" class="panel-card__title">{{ _("The whole server") }}</h2>
+    {% if total.score is not none %}
+    <p class="m-0 flex flex-wrap items-baseline gap-x-3"><strong class="text-6xl font-bold leading-none text-primary">{{ total.score }}</strong>
+      <span class="text-on-surface-variant">{{ _("out of 100") }}</span></p>
+    <p class="m-0 text-sm">{{ change_text(result.change) }}{% if result.change is not none %} <span class="text-on-surface-variant">{{ _("compared with three months earlier") }}</span>{% endif %}</p>
+    {% else %}
+    <p class="m-0 text-on-surface">{{ _("Too little to tell: at least %(n)d people must have watched something in the last 90 days. Now: %(now)d.") % {'n': min_people, 'now': total.watchers} }}</p>
+    {% endif %}
+    <p class="m-0 text-sm text-on-surface-variant">{{ _("Last 90 days, up to %(day)s. People with access: %(people)d. Of these, %(watchers)d watched something.") % {'day': total.day.isoformat() | localize, 'people': total.people, 'watchers': total.watchers} }}</p>
+  </section>
+  <section class="panel-card" aria-labelledby="partsTitle">
+    <h2 id="partsTitle" class="panel-card__title">{{ _("What it is made of") }}</h2>
+    <ul class="m-0 p-0 list-none flex flex-col gap-gap-md">
+      {% for key, (title, text) in parts.items() %}{% set value = total[key] %}
+      <li>
+        <span class="flex items-baseline justify-between gap-3 text-sm"><strong class="font-medium text-on-surface">{{ title }}</strong><strong class="text-on-surface">{{ percent(value) }}</strong></span>
+        <span class="block h-2 my-1.5 rounded-full bg-surface-container-highest overflow-hidden" aria-hidden="true"><span class="block h-full rounded-full bg-primary" style="width: {{ value or 0 }}%"></span></span>
+        <small class="block text-xs text-on-surface-variant">{% if value is not none %}{{ percent(value) }} {{ text }}.{% elif key == 'fresh' %}{{ _("Left out: fewer than %(n)d titles were added in that time.") % {'n': min_titles} }}{% else %}{{ _("Nothing to calculate it on.") }}{% endif %}</small>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="mb-gap-lg" aria-labelledby="libTitle">
+  <h2 id="libTitle" class="mb-gap-sm text-lg font-semibold text-on-surface">{{ _("By library") }}</h2>
+  <div class="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low">
+    <div class="overflow-x-auto">
+      <table class="responsive w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-outline-variant text-on-surface-variant">
+            {% for h in (_("Library"), _("Out of 100"), _("Compared with three months earlier"), _("Come back"), _("Go on"), _("New titles watched"), _("Who watches")) %}<th class="px-4 py-3 font-semibold align-bottom">{{ h }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for x in result.libraries %}{% set r = x.row %}
+          <tr class="border-b border-outline-variant/50 last:border-0">
+            <td class="px-4 py-3 font-medium text-on-surface" data-label="{{ _('Library') }}">{{ r.title }}</td>
+            <td class="px-4 py-3" data-label="{{ _('Out of 100') }}">{% if r.score is not none %}<strong class="text-lg text-primary">{{ r.score }}</strong>{% else %}<span class="text-on-surface-variant">{{ _("Too few people") }}</span>{% endif %}</td>
+            <td class="px-4 py-3" data-label="{{ _('Compared with three months earlier') }}">{% if r.score is not none %}{{ change_text(x.change) }}{% else %}—{% endif %}</td>
+            <td class="px-4 py-3" data-label="{{ _('Come back') }}">{{ percent(r.back) }}</td>
+            <td class="px-4 py-3" data-label="{{ _('Go on') }}">{{ percent(r.goon) }}</td>
+            <td class="px-4 py-3" data-label="{{ _('New titles watched') }}">{{ percent(r.fresh) }}</td>
+            <td class="px-4 py-3 whitespace-nowrap" data-label="{{ _('Who watches') }}">{{ _("%(n)d of %(tot)d") % {'n': r.watchers, 'tot': r.people} }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="px-4 py-6 text-center text-on-surface-variant" data-label="">{{ _("No library of films or series.") }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="mt-2 mb-0 text-xs text-on-surface-variant">{{ _("Here the number of people who watch is shown but doesn't count: a library for children is judged by those who use it.") }}</p>
+</section>
+
+{% set history = result.trend %}
+{% if history | length > 1 %}
+<section class="panel-card mb-gap-lg" aria-labelledby="trendTitle">
+  <h2 id="trendTitle" class="panel-card__title">{{ _("Over time") }}</h2>
+  <p class="m-0 text-sm text-on-surface-variant">{{ _("Each point looks at the 90 days before it. A few points up or down are chance: it takes %(n)d to mean something.") % {'n': big_change} }}</p>
+  <div class="relative h-56"><canvas id="trend" role="img" aria-label="{{ _('From %(a)d on %(from)s to %(b)d on %(to)s') % {'a': history[0].score, 'from': history[0].day.isoformat() | localize, 'b': history[-1].score, 'to': history[-1].day.isoformat() | localize} }}"></canvas></div>
+</section>
+{% endif %}
+
+<section id="idle" aria-labelledby="idleTitle">
+  <div class="flex flex-wrap items-center justify-between gap-gap-sm mb-gap-sm">
+    <h2 id="idleTitle" class="m-0 text-lg font-semibold text-on-surface">{{ _("Not watching for a while") }} <span class="text-on-surface-variant font-normal">({{ idle | length }})</span></h2>
+    <form method="get" action="/appreciation#idle" class="m-0">
+      <select name="days" class="lang-select" onchange="this.form.submit()" aria-label="{{ _('For how long') }}">
+        {% for d in day_choices %}<option value="{{ d }}"{% if d == days %} selected{% endif %}>{{ _("For at least %(n)d days") % {'n': d} }}</option>{% endfor %}
+      </select>
+      <noscript><button type="submit" class="btn-sm">{{ _("Show") }}</button></noscript>
+    </form>
+  </div>
+  <p class="mt-0 mb-gap-sm text-sm text-on-surface-variant">{{ _("They have access and don't use it. Nothing happens by itself: it is up to you whether to write to them.") }}</p>
+  {% if idle %}
+  <p class="help-host mt-0 mb-gap-sm flex flex-wrap items-center gap-gap-sm text-sm text-on-surface-variant"><span>{{ _("Don't want to count one of them? Open their page and tick \"Leave out of Appreciation\".") }}</span>{{ left_out_help('idleHelp') }}</p>
+  {% endif %}
+  <div class="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low">
+    <div class="overflow-x-auto">
+      <table class="responsive w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-outline-variant text-on-surface-variant">
+            {% for h in (_("User"), _("Last viewing"), _("Plan"), _("Pays"), _("Expiry")) %}<th class="px-4 py-3 font-semibold">{{ h }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in idle %}
+          <tr class="border-b border-outline-variant/50 last:border-0">
+            <td class="px-4 py-3" data-label="{{ _('User') }}"><a href="/users/{{ r.user.id }}/subscription" class="text-primary no-underline hover:underline break-words">{{ r.user.real_name }}</a></td>
+            <td class="px-4 py-3" data-label="{{ _('Last viewing') }}"><span>{% if r.days is not none %}{{ r.user.last_viewed_at | date }}<small class="block text-on-surface-variant">{{ _("%(n)d days ago") % {'n': r.days} }}</small>{% else %}{{ _("Never") }}<small class="block text-on-surface-variant">{{ _("in AccessFlow since %(day)s") % {'day': r.user.created_at | date} }}</small>{% endif %}</span></td>
+            <td class="px-4 py-3" data-label="{{ _('Plan') }}">{{ r.plan.name if r.plan else '—' }}</td>
+            <td class="px-4 py-3" data-label="{{ _('Pays') }}">{% if not r.plan %}—{% elif r.plan.is_trial %}{{ _("No, trial") }}{% elif r.plan.is_paid %}{{ _("Yes") }}, {{ r.plan.price_cents | euros }}{% else %}{{ _("No") }}{% endif %}</td>
+            <td class="px-4 py-3" data-label="{{ _('Expiry') }}">{{ r.info.expiry | date if r.info else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="px-4 py-6 text-center text-on-surface-variant" data-label="">{{ _("Nobody: everyone watched something.") }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if excluded %}
+  <div class="help-host mt-gap-sm flex flex-wrap items-center gap-x-gap-sm text-sm text-on-surface-variant">
+    <span>{{ _("Left out: %(n)d") % {'n': excluded | length} }}</span>{{ left_out_help('leftOutHelp') }}
+    <span class="break-words">{% for u in excluded %}<a href="/users/{{ u.id }}/subscription" class="text-primary no-underline hover:underline">{{ u.real_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+  </div>
+  {% endif %}
+  {% if unknown %}
+  <details class="mt-gap-sm text-sm text-on-surface-variant">
+    <summary class="cursor-pointer">{{ _("People %(name)s knows nothing about: %(n)d") % {'name': source, 'n': unknown | length} }}</summary>
+    <p class="m-0 mt-2">{{ _("They are not in %(name)s yet, or it was told not to keep their history. They are left out of the numbers above.") % {'name': source} }}</p>
+    <p class="m-0 mt-1 break-words">{% for u in unknown %}<a href="/users/{{ u.id }}/subscription" class="text-primary no-underline hover:underline">{{ u.real_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  </details>
+  {% endif %}
+</section>
+
+{% if history | length > 1 %}
+<script src="{{ url_for('static', path='vendor/chart.umd.min.js') }}"></script>
+<script>
+(function () {
+  function theme(name, alpha) {
+    var rgb = getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).join(', ');
+    return alpha ? 'rgba(' + rgb + ', ' + alpha + ')' : 'rgb(' + rgb + ')';
+  }
+  var ink = theme('--color-on-surface-variant'), grid = theme('--color-outline-variant'), line = theme('--color-primary');
+  new Chart(document.getElementById('trend'), {
+    type: 'line',
+    data: {
+      labels: {{ history | map(attribute='day') | map('string') | map('localize') | list | tojson }},
+      datasets: [{
+        label: {{ _("Out of 100") | tojson }}, data: {{ history | map(attribute='score') | list | tojson }},
+        borderColor: line, backgroundColor: theme('--color-primary', .15), fill: true, tension: .3,
+        borderWidth: 2, pointBackgroundColor: line, pointRadius: 3, pointHitRadius: 12,
+      }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: ink, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false } },
+        y: { min: 0, max: 100, ticks: { color: ink, stepSize: 25 }, grid: { color: grid } },
+      },
+    },
+  });
+})();
+</script>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

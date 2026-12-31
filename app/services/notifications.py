@@ -4,6 +4,7 @@ Message COPY lives in app/services/notification_templates.py (channel-split,
 per-locale, admin-overridable). This module only builds the context dict, picks
 the template type, renders per channel, and handles dedup + the daily scan.
 """
+import json
 import logging
 import uuid
 from datetime import date, datetime, timedelta
@@ -17,6 +18,7 @@ from app.config import get_settings
 from app.i18n import N_, translate
 from app.models import (
     AppUser,
+    AuditLog,
     NotificationChannel,
     NotificationLog,
     NotificationType,
@@ -31,12 +33,13 @@ from app.models import (
 from app.services import (
     job_runs,
     mail_service,
+    meter,
     push,
     push_texts,
     telegram_service,
     unsubscribe,
 )
-from app.services.notification_templates import render_email, render_telegram
+from app.services.notification_templates import _fmt_money, render_email, render_telegram
 
 _TG = "MarkdownV2"  # templates emit MarkdownV2; dynamic values escaped via |tg
 log = logging.getLogger("pum.notifications")
@@ -206,6 +209,11 @@ def _expiry_type(plan: Plan, days: int) -> str:
 
 
 def _duration(plan: Plan, locale: str) -> str:
+    if plan.metering == "hours":
+        return translate(N_("%(h)d h"), locale) % {"h": plan.hours}
+    if plan.metering == "credit":
+        return translate(N_("%(price)s per hour"), locale) % {
+            "price": _fmt_money(f"{plan.rate_cents / 100:.2f}", locale)}
     parts = []
     for n, one, many in ((plan.duration_months, N_("1 month"), N_("%(n)d months")),
                          (plan.duration_days, N_("1 day"), N_("%(n)d days"))):
@@ -246,13 +254,23 @@ def _contact(session: Session, user: AppUser) -> AppUser | None:
     ).first()
 
 
+def contact_name(session: Session, user: AppUser) -> str:
+    contact = _contact(session, user)
+    return contact.real_name if contact else branding.app_name()
+
+
+def server_name() -> str:
+    """The Plex server as the user sees it in their app."""
+    return runtime_config.plex_config()["server_name"] or "Plex"
+
+
 def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int) -> dict:
     """Context shared by the expiry messages of plans and trials (send + content
     preview)."""
     # Days of access left, today included: reconcile_all suspends the day after
     # the last one. Never 0 in a message that doesn't say "suspended".
-    grace_left = user.grace_days + days + 1    # days <= 0 when overdue
-    contact = _contact(session, user)
+    # Hours and credit have no grace.
+    grace_left = 0 if plan.metering else user.grace_days + days + 1  # days <= 0 when overdue
     return {
         **({"offers": _offers(session, user.locale)} if plan.is_trial else {}),
         "name": user.real_name,
@@ -261,8 +279,92 @@ def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int
         "days": days,
         "grace_left": grace_left,
         "suspended": days <= 0 and grace_left <= 0,
-        "contact_name": contact.real_name if contact else branding.app_name(),
+        "contact_name": contact_name(session, user),
     }
+
+
+# ---- Hours and credit: running low, finished ----
+
+def _time_ctx(session: Session, user: AppUser, plan: Plan, sub: Subscription) -> dict:
+    """Context of user_time_low / user_time_over (send + content preview)."""
+    return {
+        **({"offers": _offers(session, user.locale)} if plan.is_trial else {}),
+        "name": user.real_name,
+        "plan_name": plan.name,
+        "left": meter.left_text(plan, sub, user.locale) if meter.counted(plan, sub) else "",
+        # For the push: no amounts on a locked screen.
+        "time_left": meter.hours_text(
+            meter.seconds_left(plan, sub) if meter.counted(plan, sub) else 0, user.locale),
+        "credit": plan.metering == "credit",
+        "expiry_date": local_date(sub.expiry_at).isoformat() if sub.expiry_at else "",
+        "contact_name": contact_name(session, user),
+        "server_name": server_name(),
+    }
+
+
+def notify_time(session: Session, sub: Subscription, *, over: bool) -> int:
+    """What is left of the hours or credit. The caller decides when: here nothing
+    is a duplicate. The amount is in the key for the content preview."""
+    user, plan = session.get(AppUser, sub.user_id), session.get(Plan, sub.plan_id)
+    if user is None or plan is None:
+        return 0
+    ctx = _time_ctx(session, user, plan, sub)
+    key = f"time:{sub.id}:{sub.balance or 0}:{uuid.uuid4().hex}"
+    return sum(
+        send(session, recipient=user, sub_id=sub.id,
+             ntype=NotificationType.time_over if over else NotificationType.time_low,
+             type_="user_time_over" if over else "user_time_low",
+             dedup_key=f"{key}:{channel}", ctx=ctx)
+        for channel, send in _CHANNELS)
+
+
+def _gift_ctx(session: Session, user: AppUser, plan: Plan, sub: Subscription, detail: dict) -> dict:
+    """Context of user_gift. `detail` is what the activity log keeps of it: the
+    preview has nothing else."""
+    from app.services import gifts
+
+    then = Subscription(**{**sub.model_dump(), "balance": detail.get("balance")})  # a copy, never saved
+    return {
+        "name": user.real_name,
+        "plan_name": plan.name,
+        "gift": gifts.text(gifts.Gift(
+            *(detail.get(k, 0) for k in ("days", "hours", "credit_cents"))), user.locale),
+        "reason": detail.get("reason", ""),
+        "left": meter.left_text(plan, then, user.locale) if meter.counted(plan, then) else "",
+        "expiry_date": detail.get("until", ""),
+    }
+
+
+def gift_detail(session: Session, user_id: int, before: datetime | None = None) -> dict | None:
+    """The person's last gift, up to `before`."""
+    stmt = select(AuditLog.detail).where(AuditLog.action == "gift").where(
+        AuditLog.target_id == str(user_id))
+    if before is not None:
+        stmt = stmt.where(AuditLog.created_at <= before)
+    raw = session.exec(stmt.order_by(AuditLog.id.desc())).first()
+    return json.loads(raw) if raw else None
+
+
+def send_gift_notices(sub_ids: list[int]) -> None:
+    """Background task: tell them what they were just given. Own session, one
+    connection to the mail server for everybody."""
+    from app.db import engine
+
+    with Session(engine) as session, mail_service.bulk_session():
+        for sub_id in sub_ids:
+            try:
+                sub = session.get(Subscription, sub_id)
+                user, plan = session.get(AppUser, sub.user_id), session.get(Plan, sub.plan_id)
+                detail = gift_detail(session, user.id)
+                if detail is None or not user.is_active:
+                    continue
+                ctx, key = _gift_ctx(session, user, plan, sub, detail), uuid.uuid4().hex
+                for channel, send in _CHANNELS:
+                    send(session, recipient=user, sub_id=sub.id, ntype=NotificationType.gift,
+                         type_="user_gift", dedup_key=f"gift:{sub.id}:{key}:{channel}", ctx=ctx)
+            except Exception:  # noqa: BLE001 - the others still have to know
+                session.rollback()
+                log.exception("gift notice failed (subscription=%s)", sub_id)
 
 
 def notify_expiry(
@@ -331,9 +433,12 @@ def run_expiry_scan(session: Session, today: datetime | None = None) -> dict:
             # was off that day. The per-step dedup key keeps each one once-only.
             # ponytail: catch-up capped at CATCH_UP_DAYS and kept within the phase
             # (before/after expiry), so an old overdue sub isn't dunned on deploy.
+            # Hours or credit finished: said when it happened.
+            told = sub.balance_step == meter.OVER and meter.used_up(session.get(Plan, sub.plan_id), sub)
             reached = [
                 b for b in fire_days
                 if days_left <= b <= days_left + CATCH_UP_DAYS and (b > 0) == (days_left > 0)
+                and not (told and b == 0)
             ]
             if reached and not gone:
                 notify_expiry(session, sub, days_left, bucket=min(reached))
@@ -394,6 +499,7 @@ def collectables(session, *, manager_id=None, lookahead, today=None):
             "plan_name": plan.name,
             "expiry_date": local_date(sub.expiry_at).isoformat(),
             "days_left": days_left,
+            "over": sub.status == SubscriptionStatus.expired,  # hours end during the day
             "amount_cents": plan.price_cents,
             "amount_eur": _amount_eur(plan),
         })
@@ -631,10 +737,12 @@ def _renewal_ctx(recipient: AppUser, user: AppUser, plan: Plan, sub: Subscriptio
         "name": recipient.real_name,
         "user_name": user.real_name,
         "plan_name": plan.name,
-        "expiry_date": local_date(sub.expiry_at).isoformat() if sub.expiry_at else "—",
+        "expiry_date": local_date(sub.expiry_at).isoformat() if sub.expiry_at
+        else "" if plan.metering else "—",
         "periods": renewal.periods or 1,
         "amount_eur": f"{renewal.amount_cents / 100:.2f}",
         "note": renewal.causale or "",
+        "left": meter.left_text(plan, sub, recipient.locale) if meter.counted(plan, sub) else "",
     }
 
 
@@ -683,9 +791,12 @@ def notify_renewal_request(session: Session, renewal: Renewal) -> int:
 
 
 def notify_renewal_paid(session: Session, renewal: Renewal) -> int:
+    plan = session.get(Plan, renewal.plan_id)
+    topup = plan is not None and plan.metering is not None
     return _notify_renewal(
         session, renewal, lambda user: [user] if user.is_active else [],
-        NotificationType.renewal_paid, "user_renewal_paid",
+        NotificationType.topup_paid if topup else NotificationType.renewal_paid,
+        "user_topup_paid" if topup else "user_renewal_paid",
         lambda sub: f"renpaid:{renewal.id}",
     )
 
@@ -707,11 +818,13 @@ def send_renewal_notice(renewal_id: int, *, paid: bool) -> None:
 
 # ---- Welcome / onboarding (one-time, on activation) ----
 
-def _welcome_ctx(session: Session, user: AppUser, plan: Plan, expiry: datetime | None) -> dict:
+def _welcome_ctx(session: Session, user: AppUser, plan: Plan, sub: Subscription) -> dict:
     from app.services.telegram_link import make_link_token
 
-    if expiry is not None:
-        exp_str = local_date(expiry).isoformat()
+    if sub.expiry_at is not None:
+        exp_str = local_date(sub.expiry_at).isoformat()
+    elif meter.counted(plan, sub):
+        exp_str = meter.left_text(plan, sub, user.locale)
     else:
         exp_str = translate(N_("Unlimited"), user.locale).lower()
     public_url = runtime_config.overseerr_config()["public_url"]
@@ -732,7 +845,7 @@ def _welcome_ctx(session: Session, user: AppUser, plan: Plan, expiry: datetime |
 def notify_welcome(session: Session, user: AppUser, plan: Plan,
                    sub: Subscription) -> None:
     """One-time onboarding message on each available channel (idempotent)."""
-    ctx = _welcome_ctx(session, user, plan, sub.expiry_at)
+    ctx = _welcome_ctx(session, user, plan, sub)
     _send_email(
         session, recipient=user, sub_id=sub.id, ntype=NotificationType.welcome,
         type_="welcome", dedup_key=f"welcome:{user.id}:email", ctx=ctx,
@@ -751,7 +864,11 @@ def notify_expiry_manual(session: Session, sub: Subscription) -> int:
     an earlier click — managers test/resend on demand. Returns messages sent."""
     user = session.get(AppUser, sub.user_id)
     plan = session.get(Plan, sub.plan_id)
-    if user is None or plan is None or sub.expiry_at is None:
+    if user is None or plan is None:
+        return 0
+    if meter.counted(plan, sub) and (sub.balance <= 0 or sub.expiry_at is None):
+        return notify_time(session, sub, over=sub.balance <= 0)
+    if sub.expiry_at is None:
         return 0
     today = local_date(utcnow())
     # Real (possibly negative) days so an already-overdue user gets the overdue /

@@ -15,12 +15,12 @@ from pathlib import Path
 
 from cryptography.fernet import InvalidToken
 
-from app import maintenance
+from app import maintenance, runtime_config
 from app.config import get_settings
 from app.db import engine
 from app.i18n import N_
 from app.migrate import known_revision, run_migrations
-from app.services import backup, job_runs, settings_store
+from app.services import backup, job_runs, settings_store, streams
 
 log = logging.getLogger("pum.restore")
 
@@ -211,6 +211,7 @@ def _prepare(work: Path, actor_id: int, label: str) -> None:
     with closing(sqlite3.connect(live)) as db:
         page_size = db.execute("PRAGMA page_size").fetchone()[0]
         generation = db.execute("SELECT max(session_gen) FROM app_user").fetchone()[0] or 0
+        live_keys = db.execute("SELECT key_hash FROM api_key").fetchall()
     with closing(sqlite3.connect(str(work))) as db:
         if db.execute("PRAGMA page_size").fetchone()[0] != page_size:
             # The live database can't take pages of another size.
@@ -222,6 +223,13 @@ def _prepare(work: Path, actor_id: int, label: str) -> None:
             top = max(generation,
                       db.execute("SELECT max(session_gen) FROM app_user").fetchone()[0] or 0)
             db.execute("UPDATE app_user SET session_gen = ?", (top + 1,))
+            # A key revoked after the backup must not come back to life, nor the
+            # API turn itself on again.
+            db.execute(
+                f"DELETE FROM api_key WHERE key_hash NOT IN ({','.join('?' * len(live_keys))})",
+                [k for (k,) in live_keys])
+            if not runtime_config.api_enabled():
+                db.execute("DELETE FROM app_setting WHERE key = 'api_enabled'")
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     # The trace goes in the restored database: the current one is about to go.
     from sqlmodel import Session
@@ -260,6 +268,7 @@ def _replace(work: Path, label: str) -> None:
         engine.dispose()
         settings_store.invalidate()  # every cached setting
         job_runs.forget_unsaved()
+        streams.reset()
     log.warning("database restored from %s; the previous one is in %s", label, safety)
 
 

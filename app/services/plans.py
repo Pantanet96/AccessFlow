@@ -5,9 +5,13 @@ import re
 from sqlmodel import Session, select
 
 from app.models import Invite, InviteStatus, Plan, Renewal, Subscription
+from app.services.meter import MAX_HOURS, MAX_RATE_CENTS
 from app.services.subscriptions import TRIAL_MAX_DAYS
 
-PLAN_TYPES = ("paid", "trial", "family_friends")
+PLAN_TYPES = ("paid", "hours", "credit", "trial", "family_friends")
+MAX_STREAMS = 99
+MAX_PRICE_CENTS = 100_000_000
+MAX_MONTHS, MAX_DAYS = 120, 3650  # times 60 periods they are still a date
 
 
 class PlanInUse(Exception):
@@ -18,7 +22,22 @@ class PlanNoDuration(ValueError):
     """A paid plan with neither months nor days: every renewal added no time."""
 
 
-def _apply_type(plan: Plan, plan_type: str, price_cents, months, days) -> None:
+class PlanNoHours(ValueError):
+    """An hours plan without hours, or a credit plan without credit or price."""
+
+
+def _apply_type(plan: Plan, plan_type: str, price_cents, months, days,
+                hours=None, rate_cents=None) -> None:
+    hours = min(hours or 0, MAX_HOURS) or None
+    price_cents = min(price_cents or 0, MAX_PRICE_CENTS)
+    months, days = min(months or 0, MAX_MONTHS) or None, min(days or 0, MAX_DAYS) or None
+    rate_cents = min(rate_cents or 0, MAX_RATE_CENTS) or None
+    # Before touching the plan: it may be bound to a session.
+    if (plan_type == "hours" and not hours) or (
+            plan_type == "credit" and not (rate_cents and (price_cents or 0) > 0)):
+        raise PlanNoHours()
+    plan.hours = hours if plan_type in ("hours", "trial") else None
+    plan.rate_cents = rate_cents if plan_type == "credit" else None
     if plan_type == "trial":
         plan.is_trial = True
         plan.is_unlimited = False
@@ -34,7 +53,7 @@ def _apply_type(plan: Plan, plan_type: str, price_cents, months, days) -> None:
         plan.duration_months = None
         plan.duration_days = None
     else:  # paid
-        if not (months or days):
+        if plan_type == "paid" and not (months or days):
             raise PlanNoDuration()
         plan.is_trial = False
         plan.is_unlimited = False
@@ -95,6 +114,11 @@ def create_plan(
     duration_days: int | None = None,
     libraries: list[str] | None = None,
     offer_after_trial: bool = False,
+    hours: int | None = None,
+    rate_cents: int | None = None,
+    cut_sharing: bool = False,
+    let_finish: bool = False,
+    max_streams: int | None = None,
 ) -> Plan:
     if plan_type not in PLAN_TYPES:
         plan_type = "paid"
@@ -104,7 +128,8 @@ def create_plan(
         active=True,
         libraries=_libs_json(libraries),
     )
-    _apply_type(plan, plan_type, price_cents, duration_months, duration_days)
+    _apply_type(plan, plan_type, price_cents, duration_months, duration_days, hours, rate_cents)
+    _apply_rules(plan, cut_sharing, let_finish, max_streams)
     plan.offer_after_trial = offer_after_trial and plan.is_paid
     session.add(plan)
     session.commit()
@@ -112,12 +137,19 @@ def create_plan(
     return plan
 
 
-def _current_type(plan: Plan) -> str:
+def _apply_rules(plan: Plan, cut_sharing: bool, let_finish: bool, max_streams) -> None:
+    metered = plan.metering is not None
+    plan.cut_sharing = cut_sharing and metered
+    plan.let_finish = let_finish and metered
+    plan.max_streams = min(max_streams or 0, MAX_STREAMS) or None
+
+
+def type_of(plan: Plan) -> str:
     if plan.is_trial:
         return "trial"
     if plan.is_unlimited:
         return "family_friends"
-    return "paid"
+    return plan.metering or "paid"
 
 
 def update_plan(
@@ -131,15 +163,22 @@ def update_plan(
     active: bool,
     libraries: list[str] | None = None,
     offer_after_trial: bool = False,
+    hours: int | None = None,
+    rate_cents: int | None = None,
+    cut_sharing: bool = False,
+    let_finish: bool = False,
+    max_streams: int | None = None,
 ) -> Plan:
-    if _current_type(plan) == "paid" and not (duration_months or duration_days):
+    plan_type = type_of(plan)  # fixed after creation
+    if plan_type == "paid" and not (duration_months or duration_days):
         raise PlanNoDuration()  # before touching the session-bound plan
+    # First: it refuses before changing anything.
+    _apply_type(plan, plan_type, price_cents, duration_months, duration_days, hours, rate_cents)
     if name.strip():
         plan.name = name.strip()
     plan.active = active
     plan.libraries = _libs_json(libraries)
-    # Type is fixed after creation; re-apply type-specific fields.
-    _apply_type(plan, _current_type(plan), price_cents, duration_months, duration_days)
+    _apply_rules(plan, cut_sharing, let_finish, max_streams)
     plan.offer_after_trial = offer_after_trial and plan.is_paid
     session.add(plan)
     session.commit()

@@ -5,7 +5,32 @@ All notable changes to AccessFlow are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2027-01-01
+
+> **Back up the database before updating**: this version changes it, and older versions don't start on it afterwards.
+
+### Added
+
+- API for automations, scripts and AI assistants (Settings > API, off by default): people, subscriptions, who has to pay, who to remove, invites, plans, libraries, reports, payments, activity log and jobs. It also does what the pages do: payments, plans, access, libraries, notes, labels, reminders, invites. Each program gets its own key, with a name and an optional expiry, shown once and revocable at any time. A key is read only unless you choose otherwise; removing people and sending broadcasts need a separate choice. A payment sent twice by a program is recorded once. See the [API page](docs/API.md).
+- MCP server at `/api/v1/mcp`: AI assistants such as Claude can answer questions about your users and, if the key allows it, act for you.
+- Activity log and user history: what was done through the API says with which key.
+- Appreciation: a page that says, from 0 to 100, how much what is on the server is appreciated, in all and by library, with the trend over the last months. It also lists who hasn't been watching for a while, with their plan and whether they pay; nobody is written to or removed because of it. It needs Tautulli or Tracearr (Settings > Viewings): AccessFlow reads them once a day, never changes anything there, and keeps only the results and the date of each person's last viewing. See the [guide](docs/GUIDE.md#appreciation).
+- Anyone can be left out of the appreciation from their page: an account used by a program, or a relative who rarely watches.
+- User page: when they last watched something, if Tautulli or Tracearr is connected.
+- Plans by the hour and on credit: people pay for what they watch. AccessFlow asks Plex once a minute what is playing and counts only the time a video is really playing, only for people on these plans, without storing what they watch. They are told when a fifth is left, at half an hour and at the end; then, as the plan says, every video is stopped with a message, or the libraries are taken away too. A credit plan has a price per hour, which can be different for one person. Trials can have hours too. Stopping a video needs Plex Pass. See the [guide](docs/GUIDE.md#hours-and-credit).
+- Home page: admins and managers see who has finished the hours or credit, and whether they asked to renew.
+- Plans: a limit of videos played at the same time. The newest one over it is stopped with a message (needs Plex Pass).
+- Give time: days, hours or credit for free, to one person or to everybody picked in the users list, with a preview of the new dates, a reason and an optional message. Reports don't count it as income.
+
+### Changed
+
+- Payments: the list opens much faster with thousands of payments.
+- Plans page: names are no longer cut in the list, and the form for a new plan is shorter.
+
+### Fixed
+
+- Users page: with long names the whole page was wider than the screen.
+- Emails: in the dark theme the text of the button could hardly be read.
 
 ## [1.9.10] - 2026-12-24
 

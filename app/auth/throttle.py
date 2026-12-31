@@ -20,6 +20,8 @@ WINDOW_SECONDS = 15 * 60  # counting window for those failures
 LOCK_STEPS = (5, 10, 15, 30, 60, 120, 240)  # minutes, one step per lock in a row
 FORGET_SECONDS = 24 * 3600  # quiet this long -> escalation starts over
 PLEX_MAX_HITS = 20        # anonymous Plex sign-in requests per IP per window
+API_MAX_HITS = 120        # API requests per key per API_WINDOW_SECONDS
+API_WINDOW_SECONDS = 60
 
 
 @dataclass
@@ -33,6 +35,7 @@ class _State:
 
 _BUCKETS: dict[str, _State] = {}
 _PLEX: dict[str, tuple[int, float]] = {}  # ip -> (hits, window start)
+_API: dict[int, tuple[int, float]] = {}  # key id -> (hits, window start)
 _LOCK = threading.Lock()
 
 
@@ -91,30 +94,59 @@ def ip_locked(ip: str) -> int | None:
         return _remaining(_BUCKETS.get(ip_key), now)
 
 
+def _fail(key: str, now: float) -> int | None:
+    """Count one failure on `key`; remaining lock seconds, if any. Caller holds _LOCK."""
+    st = _BUCKETS.get(key)
+    if st is None or now - st.last >= FORGET_SECONDS:
+        st = _BUCKETS[key] = _State(first=now)
+    if now - st.first >= WINDOW_SECONDS:  # stale window -> restart count
+        st.fails, st.first = 0, now
+    st.fails += 1
+    st.last = now
+    if st.fails >= MAX_FAILS:
+        step = LOCK_STEPS[min(st.level, len(LOCK_STEPS) - 1)]
+        st.until = now + step * 60
+        st.level += 1
+        st.fails, st.first = 0, now
+    return _remaining(st, now)
+
+
 def register_failure(username: str, ip: str) -> int | None:
     """Record one failed attempt against both keys. Returns remaining lock
     seconds if a key is locked after this failure, else None."""
     now = time.monotonic()
-    locked_for: int | None = None
     with _LOCK:
         _prune(now)
-        for k in _keys(username, ip):
-            st = _BUCKETS.get(k)
-            if st is None or now - st.last >= FORGET_SECONDS:
-                st = _BUCKETS[k] = _State(first=now)
-            if now - st.first >= WINDOW_SECONDS:  # stale window -> restart count
-                st.fails, st.first = 0, now
-            st.fails += 1
-            st.last = now
-            if st.fails >= MAX_FAILS:
-                step = LOCK_STEPS[min(st.level, len(LOCK_STEPS) - 1)]
-                st.until = now + step * 60
-                st.level += 1
-                st.fails, st.first = 0, now
-            rem = _remaining(st, now)
-            if rem is not None:
-                locked_for = rem if locked_for is None else max(locked_for, rem)
-    return locked_for
+        locks = [_fail(k, now) for k in _keys(username, ip)]
+    return max((s for s in locks if s is not None), default=None)
+
+
+def api_wrong_key(ip: str) -> tuple[int | None, bool]:
+    """Count one wrong API key from this IP -> (remaining lock seconds or None,
+    whether the lock starts now). A bucket of its own: a broken script must not
+    lock its network out of the sign-in page. While locked, nothing is counted."""
+    now = time.monotonic()
+    key = f"api:{ip or 'unknown'}"
+    with _LOCK:
+        _prune(now)
+        if (left := _remaining(_BUCKETS.get(key), now)) is not None:
+            return left, False
+        left = _fail(key, now)
+        return left, left is not None
+
+
+def api_rate_limited(key_id: int) -> int | None:
+    """Count one request with this API key. Seconds to wait once over
+    API_MAX_HITS, else None."""
+    now = time.monotonic()
+    with _LOCK:
+        count, first = _API.get(key_id, (0, now))
+        if now - first >= API_WINDOW_SECONDS:
+            count, first = 0, now
+        _API[key_id] = (count + 1, first)
+        if count + 1 > API_MAX_HITS:
+            return int(API_WINDOW_SECONDS - (now - first)) + 1
+    return None
 
 
 def plex_rate_limited(ip: str) -> int | None:

@@ -1,0 +1,23 @@
+{% import "settings/_ui.html" as ui %}
+{% call ui.card(_("Viewings"), _("Who watched last and when, and how much the contents are appreciated. AccessFlow reads it once a day from the program that already records it: it doesn't change anything there, and doesn't keep who watched what.")) %}
+<form method="post" action="/settings/viewings" autocomplete="off">
+  {% call ui.row(_("Read from"), _("Tracearr from version 2.7.")) %}
+  <select name="source" class="form-input">
+    {% for value, label in [('', _("Nothing (off)")), ('tautulli', 'Tautulli'), ('tracearr', 'Tracearr')] %}
+    <option value="{{ value }}"{% if viewings.chosen == value %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  {% endcall %}
+  {% call ui.row(_("Address"), _("As AccessFlow reaches it from its container.")) %}
+  <input name="url" type="url" value="{{ viewings.url }}" placeholder="http://192.168.1.10:8181" class="form-input">
+  {% endcall %}
+  {% call ui.row(_("API key"), _("Tautulli: Settings > Web Interface. Tracearr: Settings > Data & API > API. It is stored encrypted.")) %}
+  <input name="api_key" type="password" autocomplete="new-password" placeholder="{{ '••••• ' + _('(set)') if viewings.key_set else '' }}" class="form-input">
+  {% endcall %}
+  <footer class="set-card__foot">
+    {% if viewings.key_set and viewings.chosen %}<a href="/appreciation" class="btn-outline no-underline">{{ _("Open Appreciation") }}</a>{% endif %}
+    <button type="submit" class="btn-primary">{{ _("Save and test") }}</button>
+  </footer>
+</form>
+{% endcall %}
+{{ ui.result(viewings_test) }}

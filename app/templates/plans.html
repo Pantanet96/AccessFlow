@@ -1,4 +1,38 @@
 {% extends "base.html" %}
+{% from "_help.html" import metered_help, at_end_help, streams_help, plex_pass with context %}
+{#- What a plan does by itself on Plex. `p` = None and `form` = '' for the new one,
+    where data-pum shows only what its type has. -#}
+{% macro rules(p, form) %}
+{% set id = p.id if p else 'new' %}
+{% set at = ('form="' ~ form ~ '"')|safe if form else '' %}
+{% if not p or p.metering %}
+<fieldset data-pum="hours credit" class="m-0 min-w-0 border-0 p-0 flex flex-col gap-2 text-sm text-on-surface">
+  <legend class="p-0 pb-1 text-on-surface-variant"><span class="help-host inline-flex items-center gap-1.5 font-medium">{{ _("When nothing is left") }} {{ at_end_help('atEnd-' ~ id) }} {{ plex_pass() }}</span></legend>
+  <label class="flex items-start gap-2 cursor-pointer">
+    <input {{ at }} type="radio" name="at_end" value="stop" {% if not (p and p.cut_sharing) %}checked{% endif %} class="mt-0.5 h-4 w-4 flex-none accent-primary">
+    <span>{{ _("Stop every video with a message, the libraries stay") }}</span></label>
+  <label class="flex items-start gap-2 cursor-pointer">
+    <input {{ at }} type="radio" name="at_end" value="cut" {% if p and p.cut_sharing %}checked{% endif %} class="mt-0.5 h-4 w-4 flex-none accent-primary">
+    <span>{{ _("Stop the video and take the libraries away") }}</span></label>
+  <label class="flex items-start gap-2 cursor-pointer">
+    <input {{ at }} type="checkbox" name="let_finish" value="true" {% if p and p.let_finish %}checked{% endif %} class="mt-0.5 h-4 w-4 flex-none accent-primary">
+    <span>{{ _("Let them finish what they are watching") }}</span></label>
+</fieldset>
+{% endif %}
+{% endmacro %}
+{#- In the row of the new plan the "Plex Pass" is under the field, unless the screen
+    is wide enough: a second line of label would push the field down. -#}
+{% macro streams(p, form) %}
+{% set id = p.id if p else 'new' %}
+{% set at = ('form="' ~ form ~ '"')|safe if form else '' %}
+<div class="help-host flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+  <span class="inline-flex items-center gap-1.5"><label for="maxStreams-{{ id }}">{{ _("Streams at the same time") }}</label> {{ streams_help('streams-' ~ id) }}
+    <span class="{{ 'inline-flex' if p else 'hidden min-[1850px]:inline-flex' }}">{{ plex_pass() }}</span></span>
+  <input {{ at }} id="maxStreams-{{ id }}" name="max_streams" type="number" min="1" max="99" value="{{ p.max_streams or '' if p else '' }}" placeholder="{{ _('No limit') }}"
+         class="w-full {{ 'sm:max-w-[12rem]' if p }} rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+  {% if not p %}<span class="inline-flex min-[1850px]:hidden">{{ plex_pass() }}</span>{% endif %}
+</div>
+{% endmacro %}
 {% block title %}{{ _("Plans") }}{% endblock %}
 {% block content %}
 <h2 class="text-2xl font-bold text-on-surface flex items-center gap-gap-sm mb-gap-lg">
@@ -25,34 +59,49 @@
         <input name="name" required
                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </label>
-      <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-        {{ _("Type") }}
-        <select name="plan_type" onchange="pumType(this.value)"
-                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+      <div class="help-host flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+        <span class="inline-flex items-center gap-1.5"><label for="planType">{{ _("Type") }}</label> {{ metered_help('metered-new') }}</span>
+        <select id="planType" name="plan_type" onchange="pumType(this.value)"
+                class="grow rounded-lg border border-outline-variant bg-surface-container pl-2 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
           <option value="paid">{{ pgettext("plan type", "Paid") }}</option>
+          <option value="hours">{{ _("By the hour") }}</option>
+          <option value="credit">{{ _("Credit") }}</option>
           <option value="trial">Trial</option>
           <option value="family_friends">Family &amp; Friends</option>
         </select>
-      </label>
+      </div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gap-md">
-      <label data-pum="paid" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-        {{ _("Price") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gap-md">
+      <label data-pum="hours trial" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+        {{ _("Hours of viewing") }}
+        <input name="hours" type="number" min="1" max="10000" placeholder="0" aria-describedby="hoursHint"
+               class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+        <small id="hoursHint" data-pum="trial" class="font-normal">{{ _("Empty = no limit of hours, only of days") }}</small>
+      </label>
+      <label data-pum="credit" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+        {{ _("Price per hour") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}
+        <input name="rate" type="number" step="0.01" min="0" placeholder="0.25"
+               class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+      </label>
+      <label data-pum="paid hours credit" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+        <span><span data-pum="paid hours">{{ _("Price") }}</span><span data-pum="credit">{{ _("Credit of a top-up") }}</span>{% if currency_code() %} ({{ currency_code() }}){% endif %}</span>
         <input name="price" type="number" step="0.01" min="0" value="0"
                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </label>
-      <label data-pum="paid" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+      <label data-pum="paid hours credit" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
         {{ _("Duration — months") }}
         <input name="duration_months" type="number" min="0" placeholder="0"
                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </label>
-      <label data-pum="paid trial" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
+      <label data-pum="paid hours credit trial" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
         {{ _("Duration — days") }}
         <input name="duration_days" type="number" min="0" placeholder="0"
                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </label>
+      {{ streams(None, '') }}
     </div>
-    <label data-pum="paid" class="flex items-start gap-2 text-sm text-on-surface cursor-pointer">
+    {{ rules(None, '') }}
+    <label data-pum="paid hours credit" class="flex items-start gap-2 text-sm text-on-surface cursor-pointer">
       <input type="checkbox" name="offer_after_trial" value="true" class="mt-0.5 h-4 w-4 flex-none accent-primary">
       <span>{{ _("Show its price in the end-of-trial messages") }}</span>
     </label>
@@ -83,9 +132,9 @@
 <table class="responsive w-full border-collapse text-left text-sm">
   <thead>
     <tr class="border-b border-outline-variant bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
-      <th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Name") }}</th><th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Type") }}</th><th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Price") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}</th>
-      <th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Months") }}</th><th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Days") }}</th>
-      <th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Libraries") }}</th><th class="whitespace-nowrap px-3 py-2.5 font-semibold">{{ _("Active") }}</th><th class="px-3 py-2.5"></th>
+      <th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Name") }}</th><th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Type") }}</th><th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Price") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}</th>
+      <th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Months") }}</th><th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Days") }}</th>
+      <th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Libraries") }}</th><th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Hours and streams") }}</th><th class="whitespace-nowrap px-2 py-2.5 font-semibold">{{ _("Active") }}</th><th class="px-2 py-2.5"></th>
     </tr>
   </thead>
   <tbody>
@@ -93,19 +142,21 @@
     {% set is_paid = not p.is_unlimited and not p.is_trial %}
     <tr class="border-b border-outline-variant last:border-0 transition-colors hover:bg-surface-container-high/30">
       <form method="post" action="/plans/{{ p.id }}/edit" id="edit-{{ p.id }}"></form>
-      <td data-label="{{ _('Name') }}" class="px-3 py-2 align-middle">
+      <td data-label="{{ _('Name') }}" class="px-2 py-2 align-middle">
         <input form="edit-{{ p.id }}" name="name" value="{{ p.name }}"
-               class="w-full rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+               class="w-full md:min-w-[8rem] rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </td>
-      <td data-label="{{ _('Type') }}" class="whitespace-nowrap px-3 py-2 align-middle">
-        {% if p.is_unlimited %}<span class="badge badge--cancelled">F&amp;F</span>
+      <td data-label="{{ _('Type') }}" class="whitespace-nowrap px-2 py-2 align-middle">
+        {% if plan_types[p.id] == 'hours' %}<span class="badge badge--active">{{ _("By the hour") }}</span>
+        {% elif plan_types[p.id] == 'credit' %}<span class="badge badge--active">{{ _("Credit") }}</span>
+        {% elif p.is_unlimited %}<span class="badge badge--cancelled">F&amp;F</span>
         {% elif p.is_trial %}<span class="badge badge--suspended">Trial</span>
         {% else %}<span class="badge badge--active">{{ pgettext("plan type", "Paid") }}</span>{% endif %}
       </td>
-      <td data-label="{{ _('Price') }}{% if currency_code() %} ({{ currency_code() }}){% endif %}" class="px-3 py-2 align-middle">
+      <td data-label="{{ _('Price') }}{% if currency_code() %} ({{ currency_code() }}){% endif %}" class="px-2 py-2 align-middle">
         <div class="min-w-0"><input form="edit-{{ p.id }}" name="price" type="number" step="0.01" min="0"
                  value="{{ '%.2f' % (p.price_cents / 100) }}" {% if not is_paid %}readonly{% endif %}
-                 class="w-full rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if not is_paid %}cursor-not-allowed opacity-50{% endif %}">
+                 class="w-full md:min-w-[4rem] rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if not is_paid %}cursor-not-allowed opacity-50{% endif %}">
         {% if is_paid %}
         <label class="mt-1.5 flex items-center gap-1.5 text-xs text-on-surface-variant cursor-pointer" title="{{ _('Show its price in the end-of-trial messages') }}">
           <input form="edit-{{ p.id }}" type="checkbox" name="offer_after_trial" value="true" {% if p.offer_after_trial %}checked{% endif %} class="h-4 w-4 flex-none accent-primary"> {{ _("In end-of-trial messages") }}
@@ -113,17 +164,17 @@
         {% endif %}
         </div>
       </td>
-      <td data-label="{{ _('Months') }}" class="px-3 py-2 align-middle plan-extra">
+      <td data-label="{{ _('Months') }}" class="px-2 py-2 align-middle plan-extra">
         <input form="edit-{{ p.id }}" name="duration_months" type="number" min="0"
                  value="{{ p.duration_months or '' }}" {% if not is_paid %}readonly{% endif %}
-                 class="w-full rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if not is_paid %}cursor-not-allowed opacity-50{% endif %}">
+                 class="w-full md:min-w-[4rem] rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if not is_paid %}cursor-not-allowed opacity-50{% endif %}">
       </td>
-      <td data-label="{{ _('Days') }}" class="px-3 py-2 align-middle plan-extra">
+      <td data-label="{{ _('Days') }}" class="px-2 py-2 align-middle plan-extra">
         <input form="edit-{{ p.id }}" name="duration_days" type="number" min="0"
                  value="{{ p.duration_days or '' }}" {% if p.is_unlimited %}readonly{% endif %}
-                 class="w-full rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if p.is_unlimited %}cursor-not-allowed opacity-50{% endif %}">
+                 class="w-full md:min-w-[4rem] rounded-md border border-outline-variant bg-surface-container-low px-2 py-1.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors {% if p.is_unlimited %}cursor-not-allowed opacity-50{% endif %}">
       </td>
-      <td data-label="{{ _('Libraries') }}" class="px-3 py-2 align-middle">
+      <td data-label="{{ _('Libraries') }}" class="px-2 py-2 align-middle">
         {% if sections %}
         <details>
           <summary class="lib-sum">{% if plan_libs[p.id] %}{{ plan_libs[p.id]|length }} {{ _("libraries") }}{% else %}{{ _("No libraries") }}{% endif %}</summary>
@@ -138,14 +189,31 @@
         </details>
         {% else %}<span class="text-on-surface-variant">—</span>{% endif %}
       </td>
-      <td data-label="{{ _('Active') }}" class="px-3 py-2 align-middle">
+      <td data-label="{{ _('Hours and streams') }}" class="px-2 py-2 align-middle plan-extra">
+        <details>
+          <summary class="lib-sum">{{ [_("%(h)d h") % {'h': p.hours} if p.hours, (p.rate_cents | euros) ~ "/h" if p.rate_cents, _("max %(n)d streams") % {'n': p.max_streams} if p.max_streams] | select | join(" · ") or _("No limits") }}</summary>
+          <div class="mt-2 flex min-w-[15rem] flex-col gap-gap-md rounded-lg border border-outline-variant p-3">
+            {% if plan_types[p.id] in ('hours', 'trial') %}
+            <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">{{ _("Hours of viewing") }}
+              <input form="edit-{{ p.id }}" name="hours" type="number" min="1" max="10000" value="{{ p.hours or '' }}" {% if p.is_trial %}placeholder="{{ _('No limit') }}"{% else %}required{% endif %}
+                     class="rounded-lg border border-outline-variant bg-surface-container px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"></label>
+            {% elif p.rate_cents %}
+            <label class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">{{ _("Price per hour") }}{% if currency_code() %} ({{ currency_code() }}){% endif %}
+              <input form="edit-{{ p.id }}" name="rate" type="number" step="0.01" min="0.01" required value="{{ '%.2f' % (p.rate_cents / 100) }}"
+                     class="rounded-lg border border-outline-variant bg-surface-container px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"></label>
+            {% endif %}
+            {{ rules(p, 'edit-' ~ p.id) }}{{ streams(p, 'edit-' ~ p.id) }}
+          </div>
+        </details>
+      </td>
+      <td data-label="{{ _('Active') }}" class="px-2 py-2 align-middle">
         <label class="toggle-switch">
           <input form="edit-{{ p.id }}" name="active" type="checkbox" {% if p.active %}checked{% endif %} class="toggle-switch__input peer">
           <span class="toggle-switch__track"></span>
           <span class="toggle-switch__thumb"></span>
         </label>
       </td>
-      <td data-label="" class="px-3 py-2 align-middle plan-extra"><div class="row-actions">
+      <td data-label="" class="px-2 py-2 align-middle plan-extra"><div class="row-actions md:flex-col md:items-stretch md:gap-1 md:text-center">
         <button form="edit-{{ p.id }}" type="submit" class="btn-sm inline-flex items-center gap-1 rounded-lg bg-primary-container font-semibold text-on-primary transition-colors hover:bg-primary">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
           {{ _("Save") }}
@@ -180,6 +248,7 @@
       el.style.display = el.getAttribute('data-pum').split(' ').includes(t) ? '' : 'none';
     });
   }
-  pumType('paid');
+  // Not 'paid': going back to the page, the browser keeps what was chosen.
+  pumType(document.getElementById('planType').value);
 </script>
 {% endblock %}

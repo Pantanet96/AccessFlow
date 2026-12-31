@@ -15,7 +15,9 @@ from sqlmodel import Session, select
 
 from app import runtime_config
 from app.models import AppUser, Plan, TempLibrary, local_date, utcnow
-from app.services import audit, job_runs, overseerr_service, plex_service, settings_store
+from app.services import (
+    audit, job_runs, meter, overseerr_service, plex_service, settings_store,
+)
 from app.services.subscriptions import (
     create_subscription, friends_plan, get_current_subscription,
 )
@@ -410,13 +412,20 @@ def reconcile_all(session: Session, now: datetime | None = None) -> int:
         # ponytail: O(trial users) API calls/day, fine for a personal server.
         if plan is not None and plan.is_trial:
             _ov_enable(session, user)
-        if sub.expiry_at is None:
+        if plan is not None and plan.metering:
+            # Hours and credit are paid beforehand, without a grace, and the
+            # plan says what happens at the end (streams.py, every minute).
+            # Here in case it could not then.
+            if not plan.cut_sharing or sub.finishing or not meter.over(plan, sub, now):
+                continue
+        elif sub.expiry_at is None:
             continue
         # The grace is time to pay: none for who said they won't renew.
         grace = 0 if sub.wont_renew else user.grace_days
         # Whole days: access lasts through the expiry day (plus the grace),
         # whatever the hour stored with it.
-        if local_date(now) > local_date(sub.expiry_at) + timedelta(days=grace):
+        if (plan is not None and plan.metering) or (
+                local_date(now) > local_date(sub.expiry_at) + timedelta(days=grace)):
             if suspend(session, user):
                 suspended += 1
                 audit.record(session, None, "suspend_access", "app_user", user.id)
