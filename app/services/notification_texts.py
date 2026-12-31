@@ -215,12 +215,13 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Si vous souhaitez continuer, écrivez à {{ contact_name|tg }}\\."
         ),
         ("user_time_over", "email_subject"): (
-            "{% if credit %}Votre crédit est épuisé{% else %}Vos heures sont épuisées{% endif %}"
+            "{% if credit %}Vous avez utilisé tout votre crédit sur {% else %}"
+            "Vous avez utilisé toutes vos minutes de visionnage sur {% endif %}{{ server_name }}"
         ),
         ("user_time_over", "email_html"): (
             "<p>Bonjour {{ name|e }},</p>"
-            '{{ notice("Votre crédit est épuisé." if credit else "Les heures de votre formule '
-            'sont épuisées.", "stop") }}'
+            '{{ notice(("Vous avez utilisé tout votre crédit sur " if credit else '
+            '"Vous avez utilisé toutes vos minutes de visionnage sur ") ~ server_name ~ ".", "stop") }}'
             '{{ facts("Formule", plan_name) }}'
             "{% if offers %}<p>Voici les prix :{% for o in offers %}<br>• {{ o.name|e }}: "
             "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
@@ -228,8 +229,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Ouvrir " ~ brand) }}'
         ),
         ("user_time_over", "telegram"): (
-            "🚫 Bonjour {{ name|tg }}, {% if credit %}votre crédit est épuisé{% else %}les heures "
-            "de votre formule sont épuisées{% endif %}\\."
+            "🚫 Bonjour {{ name|tg }}, {% if credit %}vous avez utilisé tout votre crédit sur {% else %}"
+            "vous avez utilisé toutes vos minutes de visionnage sur {% endif %}"
+            "*{{ server_name|tg }}*\\."
             "{% if offers +%}\nVoici les prix :{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
             "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
             "Si vous souhaitez continuer, écrivez à {{ contact_name|tg }}\\."
@@ -541,13 +543,13 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Wenn du weitermachen möchtest, schreib {{ contact_name|tg }}\\."
         ),
         ("user_time_over", "email_subject"): (
-            "{% if credit %}Dein Guthaben ist aufgebraucht{% else %}Deine Stunden sind "
-            "aufgebraucht{% endif %}"
+            "{% if credit %}Du hast dein ganzes Guthaben auf {% else %}"
+            "Du hast alle deine Sehminuten auf {% endif %}{{ server_name }} verbraucht"
         ),
         ("user_time_over", "email_html"): (
             "<p>Hallo {{ name|e }},</p>"
-            '{{ notice("Dein Guthaben ist aufgebraucht." if credit else "Die Stunden deines '
-            'Tarifs sind aufgebraucht.", "stop") }}'
+            '{{ notice(("Du hast dein ganzes Guthaben auf " if credit else '
+            '"Du hast alle deine Sehminuten auf ") ~ server_name ~ " verbraucht.", "stop") }}'
             '{{ facts("Tarif", plan_name) }}'
             "{% if offers %}<p>Das sind die Preise:{% for o in offers %}<br>• {{ o.name|e }}: "
             "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
@@ -555,8 +557,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, brand ~ " öffnen") }}'
         ),
         ("user_time_over", "telegram"): (
-            "🚫 Hallo {{ name|tg }}, {% if credit %}dein Guthaben ist aufgebraucht{% else %}die "
-            "Stunden deines Tarifs sind aufgebraucht{% endif %}\\."
+            "🚫 Hallo {{ name|tg }}, {% if credit %}du hast dein ganzes Guthaben auf {% else %}"
+            "du hast alle deine Sehminuten auf {% endif %}"
+            "*{{ server_name|tg }}* verbraucht\\."
             "{% if offers +%}\nDas sind die Preise:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
             "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
             "Wenn du weitermachen möchtest, schreib {{ contact_name|tg }}\\."
@@ -865,12 +868,13 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Si quieres continuar, escribe a {{ contact_name|tg }}\\."
         ),
         ("user_time_over", "email_subject"): (
-            "{% if credit %}Tu crédito se ha agotado{% else %}Tus horas se han agotado{% endif %}"
+            "{% if credit %}Has consumido todo el crédito en {% else %}"
+            "Has consumido todos los minutos de visualización en {% endif %}{{ server_name }}"
         ),
         ("user_time_over", "email_html"): (
             "<p>Hola, {{ name|e }},</p>"
-            '{{ notice("Tu crédito se ha agotado." if credit else "Las horas de tu plan se han '
-            'agotado.", "stop") }}'
+            '{{ notice(("Has consumido todo el crédito en " if credit else '
+            '"Has consumido todos los minutos de visualización en ") ~ server_name ~ ".", "stop") }}'
             '{{ facts("Plan", plan_name) }}'
             "{% if offers %}<p>Estos son los precios:{% for o in offers %}<br>• {{ o.name|e }}: "
             "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
@@ -878,8 +882,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("user_time_over", "telegram"): (
-            "🚫 Hola, {{ name|tg }}, {% if credit %}tu crédito se ha agotado{% else %}las horas "
-            "de tu plan se han agotado{% endif %}\\."
+            "🚫 Hola, {{ name|tg }}, {% if credit %}has consumido todo el crédito en {% else %}"
+            "has consumido todos los minutos de visualización en {% endif %}"
+            "*{{ server_name|tg }}*\\."
             "{% if offers +%}\nEstos son los precios:{% for o in offers +%}\n• {{ o.name|tg }}: "
             "*{{ o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
             "Si quieres continuar, escribe a {{ contact_name|tg }}\\."
@@ -1190,12 +1195,13 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             "Se quiser continuar, escreva a {{ contact_name|tg }}\\."
         ),
         ("user_time_over", "email_subject"): (
-            "{% if credit %}O seu crédito terminou{% else %}As suas horas terminaram{% endif %}"
+            "{% if credit %}Utilizou todo o crédito em {% else %}"
+            "Utilizou todos os minutos de visualização em {% endif %}{{ server_name }}"
         ),
         ("user_time_over", "email_html"): (
             "<p>Olá {{ name|e }},</p>"
-            '{{ notice("O seu crédito terminou." if credit else "As horas do seu plano '
-            'terminaram.", "stop") }}'
+            '{{ notice(("Utilizou todo o crédito em " if credit else '
+            '"Utilizou todos os minutos de visualização em ") ~ server_name ~ ".", "stop") }}'
             '{{ facts("Plano", plan_name) }}'
             "{% if offers %}<p>Estes são os preços:{% for o in offers %}<br>• {{ o.name|e }}: "
             "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
@@ -1203,8 +1209,9 @@ TEXTS: dict[str, dict[tuple[str, str], str]] = {
             '{{ button(site_url, "Abrir " ~ brand) }}'
         ),
         ("user_time_over", "telegram"): (
-            "🚫 Olá {{ name|tg }}, {% if credit %}o seu crédito terminou{% else %}as horas do seu "
-            "plano terminaram{% endif %}\\."
+            "🚫 Olá {{ name|tg }}, {% if credit %}utilizou todo o crédito em {% else %}"
+            "utilizou todos os minutos de visualização em {% endif %}"
+            "*{{ server_name|tg }}*\\."
             "{% if offers +%}\nEstes são os preços:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
             "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
             "Se quiser continuar, escreva a {{ contact_name|tg }}\\."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 10:33+0100\n"
+"POT-Creation-Date: 2026-12-31 15:12+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1478,7 +1478,7 @@ msgstr "1 mes"
 msgid "%(n)d months"
 msgstr "%(n)d meses"
 
-#: app/services/notifications.py:823
+#: app/services/notifications.py:829
 #: app/templates/subscriptions/detail.html:166 app/templates/users/_ui.html:77
 #: app/templates/users/list.html:165
 msgid "Unlimited"
@@ -1532,22 +1532,28 @@ msgstr ""
 "La restauración falló y la base de datos anterior sigue en uso. Los "
 "detalles están en el registro del contenedor."
 
-#: app/services/streams.py:31
+#: app/services/streams.py:33
 #, python-format
-msgid "The hours of your plan are finished. Write to %(name)s to go on."
-msgstr "Se han acabado las horas de tu plan. Escribe a %(name)s para continuar."
+msgid ""
+"You have used all your viewing minutes on %(server)s. Write to %(name)s "
+"to go on."
+msgstr ""
+"Has consumido todos los minutos de visualización en %(server)s. Escribe a"
+" %(name)s para continuar."
 
-#: app/services/streams.py:32
+#: app/services/streams.py:35
 #, python-format
-msgid "Your credit is finished. Write to %(name)s to go on."
-msgstr "Se ha acabado tu crédito. Escribe a %(name)s para continuar."
+msgid "You have used all your credit on %(server)s. Write to %(name)s to go on."
+msgstr ""
+"Has consumido todo el crédito en %(server)s. Escribe a %(name)s para "
+"continuar."
 
-#: app/services/streams.py:34
+#: app/services/streams.py:37
 #, python-format
 msgid "Your subscription has expired. Write to %(name)s to go on."
 msgstr "Tu suscripción ha caducado. Escribe a %(name)s para continuar."
 
-#: app/services/streams.py:35
+#: app/services/streams.py:38
 #, python-format
 msgid "Your plan allows %(n)d stream(s) at the same time."
 msgstr "Reproducciones simultáneas que permite tu plan: %(n)d."
@@ -1589,11 +1595,15 @@ msgstr "Eliminar"
 msgid "What does it mean?"
 msgstr "¿Qué significa?"
 
-#: app/templates/_help.html:12
+#: app/templates/_help.html:14
+msgid "Plex Pass feature"
+msgstr "Función de Plex Pass"
+
+#: app/templates/_help.html:18
 msgid "By the hour and credit"
 msgstr "Por horas y con crédito"
 
-#: app/templates/_help.html:13
+#: app/templates/_help.html:19
 msgid ""
 "Pay for what is watched: an amount of hours, or a credit used up at a "
 "price per hour. Once a minute AccessFlow asks Plex who is watching and "
@@ -1606,17 +1616,17 @@ msgstr ""
 "de verdad, y solo para estas personas. Dos vídeos a la vez cuentan el "
 "doble. Lo que miran no se guarda."
 
-#: app/templates/_help.html:14
+#: app/templates/_help.html:20
 msgid "The duration is the time to use them in; for credit it can be left empty."
 msgstr ""
 "La duración es el tiempo para usarlos; para el crédito se puede dejar "
 "vacía."
 
-#: app/templates/_help.html:19 app/templates/plans.html:10
+#: app/templates/_help.html:25 app/templates/plans.html:10
 msgid "When nothing is left"
 msgstr "Cuando no queda nada"
 
-#: app/templates/_help.html:20
+#: app/templates/_help.html:26
 msgid ""
 "Plex Pass is needed on the server to stop a stream. Without it, only "
 "taking the libraries away works."
@@ -1624,7 +1634,7 @@ msgstr ""
 "Para detener una reproducción hace falta Plex Pass en el servidor. Sin "
 "él, solo funciona quitar las bibliotecas."
 
-#: app/templates/_help.html:21
+#: app/templates/_help.html:27
 msgid ""
 "With the first choice they still see the libraries, but every video is "
 "stopped within a minute. Some apps don't show the message: the video just"
@@ -1634,11 +1644,11 @@ msgstr ""
 "detiene en menos de un minuto. Algunas aplicaciones no muestran el "
 "mensaje: el vídeo simplemente se para."
 
-#: app/templates/_help.html:26 app/templates/plans.html:23
+#: app/templates/_help.html:32 app/templates/plans.html:23
 msgid "Streams at the same time"
 msgstr "Reproducciones simultáneas"
 
-#: app/templates/_help.html:27
+#: app/templates/_help.html:33
 msgid ""
 "The newest stream over the limit is stopped with a message, within a "
 "couple of minutes. Paused videos and music don't count."
@@ -1647,7 +1657,7 @@ msgstr ""
 "mensaje, en un par de minutos. Los vídeos en pausa y la música no "
 "cuentan."
 
-#: app/templates/_help.html:28
+#: app/templates/_help.html:34
 msgid ""
 "Plex Pass is needed on the server. If Tracearr already has a rule for "
 "this, keep only one of the two."
@@ -1655,11 +1665,11 @@ msgstr ""
 "Hace falta Plex Pass en el servidor. Si Tracearr ya tiene una regla para "
 "esto, deja solo una de las dos."
 
-#: app/templates/_help.html:33 app/templates/subscriptions/detail.html:459
+#: app/templates/_help.html:39 app/templates/subscriptions/detail.html:459
 msgid "Leave out of Appreciation"
 msgstr "Excluir de la Acogida"
 
-#: app/templates/_help.html:34
+#: app/templates/_help.html:40
 msgid ""
 "If ticked, they don't count in the appreciation score and don't appear in"
 " \"Not watching for a while\". Useful for accounts used by a program, or "
@@ -1669,7 +1679,7 @@ msgstr ""
 "miran desde hace tiempo\". Útil para cuentas que usa un programa, o para "
 "quien mira poco, como un familiar."
 
-#: app/templates/_help.html:35
+#: app/templates/_help.html:41
 msgid "Nothing else changes. The score is updated at the next reading."
 msgstr "Lo demás no cambia. La nota se actualiza en la próxima lectura."
 

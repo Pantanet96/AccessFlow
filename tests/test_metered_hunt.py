@@ -18,7 +18,7 @@ from tests.test_metered import (  # noqa: F401 - fixtures
 def ends(session, clock, sub, left=30):
     sub.balance = left
     session.commit()
-    minutes(session, clock, 2)
+    minutes(session, clock, 3)
     session.refresh(sub)
     assert sub.status == SubscriptionStatus.expired
 
@@ -58,7 +58,7 @@ def test_over_by_date_does_not_speak_of_hours(db_session, boss, clock, plex):  #
     plex.playing = [stream(ann)]
     minutes(db_session, clock, 1)
     (_id, text), = plex.stopped
-    assert "hours" not in text and "expired" in text
+    assert "minutes" not in text and "expired" in text
 
 
 def test_a_payment_while_plex_answers_is_not_undone(db_session, boss, clock, plex, told, monkeypatch):  # noqa: F811
@@ -181,7 +181,7 @@ def test_pausing_for_days_is_not_finishing(db_session, boss, clock, plex):  # no
     plex.playing = [stream(ann, paused=True)]
     sub.expiry_at = utcnow() - timedelta(days=3)
     db_session.commit()
-    minutes(db_session, clock, 1)
+    minutes(db_session, clock, 2)
     db_session.refresh(ann)
     assert plex.stopped and ann.access_suspended
 
@@ -258,3 +258,68 @@ def test_payments_gifts_and_minutes_at_once(db_session, boss, clock, plex, told)
     assert not failed
     db_session.expire_all()
     assert db_session.get(Subscription, sub_id).balance == (20 + 12 + 12 * 20) * H - 39 * 60
+
+
+@pytest.mark.parametrize("late", [0, 59])  # seconds after the reading before
+def test_nobody_gets_less_than_they_paid_for(db_session, boss, clock, plex, late):  # noqa: F811
+    ann, sub = on(db_session, boss, hours_plan(db_session))
+    sub.balance = 3 * 60
+    db_session.commit()
+    streams.watch(db_session)
+    started = clock["t"] + late
+    plex.playing = [stream(ann)]
+    while not plex.stopped:
+        minutes(db_session, clock, 1)
+    assert 3 * 60 <= clock["t"] - started <= 4 * 60
+
+
+def test_readings_a_second_short_do_not_give_a_minute_more(db_session, boss, clock, plex):  # noqa: F811
+    ann, sub = on(db_session, boss, hours_plan(db_session))
+    sub.balance = 3 * 60
+    db_session.commit()
+    streams.watch(db_session)
+    plex.playing = [stream(ann)]
+    minutes(db_session, clock, 1, step=59)
+    minutes(db_session, clock, 2)
+    db_session.refresh(sub)
+    assert sub.balance == 0 and not plex.stopped
+    minutes(db_session, clock, 1)
+    assert plex.stopped
+
+
+def test_the_message_is_seen_before_the_libraries_go(db_session, boss, clock, plex):  # noqa: F811
+    """On the real Plex: taken away at once, the player froze without a word."""
+    ann, sub = on(db_session, boss, hours_plan(db_session, cut_sharing=True))
+    plex.playing = [stream(ann)]
+    ends(db_session, clock, sub)
+    assert len(plex.stopped) == 1 and not plex.unshared
+    plex.playing = [stream(ann, 2)]  # they try again: no second wait
+    minutes(db_session, clock, 1)
+    db_session.refresh(ann)
+    assert len(plex.stopped) == 2 and len(plex.unshared) == 1 and ann.access_suspended
+
+
+def test_nobody_watching_or_no_plex_pass_the_libraries_go_at_once(db_session, boss, clock, plex, monkeypatch):  # noqa: F811
+    ann, sub = on(db_session, boss, hours_plan(db_session, cut_sharing=True))
+    sub.balance = 0
+    db_session.commit()
+
+    def refuses(*_a):
+        raise plex_service.PlexPassNeeded("no")
+    monkeypatch.setattr(plex_service, "stop_stream", refuses)
+    plex.playing = [stream(ann)]
+    minutes(db_session, clock, 1)
+    assert len(plex.unshared) == 1
+
+
+@pytest.mark.parametrize("locale", ["it", "en", "fr", "de", "es", "pt"])
+@pytest.mark.parametrize("credit", [True, False])
+def test_the_end_says_on_which_server(db_session, locale, credit):
+    from app.services import notification_templates as nt, push_texts
+
+    ctx = {**nt.SAMPLE_CTX, "credit": credit, "server_name": "casa_di <Leo>"}
+    subject, html, _plain = nt.render_email(db_session, "user_time_over", locale, ctx)
+    assert "casa_di <Leo>" in subject
+    assert "casa_di &lt;Leo&gt;" in html and "<Leo>" not in html
+    assert r"casa\_di" in nt.render_telegram(db_session, "user_time_over", locale, ctx)
+    assert "casa_di <Leo>" in push_texts.payload("user_time_over", locale, ctx)["body"]

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_help.html" import metered_help, at_end_help, streams_help with context %}
+{% from "_help.html" import metered_help, at_end_help, streams_help, plex_pass with context %}
 {#- What a plan does by itself on Plex. `p` = None and `form` = '' for the new one,
     where data-pum shows only what its type has. -#}
 {% macro rules(p, form) %}
@@ -7,7 +7,7 @@
 {% set at = ('form="' ~ form ~ '"')|safe if form else '' %}
 {% if not p or p.metering %}
 <fieldset data-pum="hours credit" class="m-0 min-w-0 border-0 p-0 flex flex-col gap-2 text-sm text-on-surface">
-  <legend class="p-0 text-on-surface-variant"><span class="help-host inline-flex items-center gap-1.5 font-medium">{{ _("When nothing is left") }} {{ at_end_help('atEnd-' ~ id) }}</span></legend>
+  <legend class="p-0 text-on-surface-variant"><span class="help-host inline-flex items-center gap-1.5 font-medium">{{ _("When nothing is left") }} {{ at_end_help('atEnd-' ~ id) }} {{ plex_pass() }}</span></legend>
   <label class="flex items-start gap-2 cursor-pointer">
     <input {{ at }} type="radio" name="at_end" value="stop" {% if not (p and p.cut_sharing) %}checked{% endif %} class="mt-0.5 h-4 w-4 flex-none accent-primary">
     <span>{{ _("Stop every video with a message, the libraries stay") }}</span></label>
@@ -20,7 +20,7 @@
 </fieldset>
 {% endif %}
 <div class="help-host flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-  <span class="inline-flex items-center gap-1.5"><label for="maxStreams-{{ id }}">{{ _("Streams at the same time") }}</label> {{ streams_help('streams-' ~ id) }}</span>
+  <span class="inline-flex items-center gap-1.5"><label for="maxStreams-{{ id }}">{{ _("Streams at the same time") }}</label> {{ streams_help('streams-' ~ id) }} {{ plex_pass() }}</span>
   <input {{ at }} id="maxStreams-{{ id }}" name="max_streams" type="number" min="1" max="99" value="{{ p.max_streams or '' if p else '' }}" placeholder="{{ _('No limit') }}"
          class="w-full sm:max-w-[12rem] rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
 </div>

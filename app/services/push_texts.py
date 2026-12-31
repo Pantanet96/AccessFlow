@@ -21,9 +21,11 @@ _TEXTS = {
         "time_low": ("Poco tempo rimasto",
             "Ti restano {time_left} di visione."),
         "credit_over": ("Credito finito",
-            "Il tuo credito è finito: ricarica per continuare."),
-        "hours_over": ("Ore finite",
-            "Le ore del tuo piano sono finite: rinnova per continuare."),
+            "Hai consumato tutto il credito su {server_name}: "
+            "ricarica per continuare."),
+        "hours_over": ("Minuti finiti",
+            "Hai consumato tutti i minuti di visualizzazione su {server_name}: "
+            "rinnova per continuare."),
         "user_topup_paid": ("Ricarica confermata",
             "Le ore o il credito sono stati aggiunti: sono nella tua pagina."),
         "user_gift": ("Un regalo per te", "Hai del tempo in più, gratis: è nella tua pagina."),
@@ -52,9 +54,11 @@ _TEXTS = {
         "time_low": ("Running low",
             "You have {time_left} of viewing left."),
         "credit_over": ("Credit finished",
-            "Your credit is finished: top up to go on."),
-        "hours_over": ("Hours finished",
-            "The hours of your plan are finished: renew to go on."),
+            "You have used all your credit on {server_name}: "
+            "top up to go on."),
+        "hours_over": ("Minutes finished",
+            "You have used all your viewing minutes on {server_name}: "
+            "renew to go on."),
         "user_topup_paid": ("Top-up confirmed",
             "The hours or credit have been added: see your page."),
         "user_gift": ("A gift for you", "You have more time, for free: see your page."),
@@ -84,9 +88,11 @@ _TEXTS = {
         "time_low": ("Bientôt épuisé",
             "Il vous reste {time_left} de visionnage."),
         "credit_over": ("Crédit épuisé",
-            "Votre crédit est épuisé : rechargez-le pour continuer."),
-        "hours_over": ("Heures épuisées",
-            "Les heures de votre formule sont épuisées : renouvelez-la pour continuer."),
+            "Vous avez utilisé tout votre crédit sur {server_name} : "
+            "rechargez-le pour continuer."),
+        "hours_over": ("Minutes épuisées",
+            "Vous avez utilisé toutes vos minutes de visionnage sur {server_name} : "
+            "renouvelez pour continuer."),
         "user_topup_paid": ("Recharge confirmée",
             "Les heures ou le crédit ont été ajoutés : voir votre page."),
         "user_gift": ("Un cadeau pour vous", "Vous avez du temps en plus, gratuitement : voir votre page."),
@@ -118,9 +124,11 @@ _TEXTS = {
         "time_low": ("Bald aufgebraucht",
             "Du kannst noch {time_left} schauen."),
         "credit_over": ("Guthaben aufgebraucht",
-            "Dein Guthaben ist aufgebraucht: Lade es auf, um weiterzumachen."),
-        "hours_over": ("Stunden aufgebraucht",
-            "Die Stunden deines Tarifs sind aufgebraucht: Verlängere ihn, um weiterzumachen."),
+            "Du hast dein ganzes Guthaben auf {server_name} verbraucht: "
+            "Lade es auf, um weiterzumachen."),
+        "hours_over": ("Minuten aufgebraucht",
+            "Du hast alle deine Sehminuten auf {server_name} verbraucht: "
+            "Verlängere, um weiterzumachen."),
         "user_topup_paid": ("Aufladung bestätigt",
             "Die Stunden oder das Guthaben wurden hinzugefügt: siehe deine Seite."),
         "user_gift": ("Ein Geschenk für dich", "Du hast mehr Zeit, kostenlos: siehe deine Seite."),
@@ -150,9 +158,11 @@ _TEXTS = {
         "time_low": ("Queda poco",
             "Te quedan {time_left} de visualización."),
         "credit_over": ("Crédito agotado",
-            "Tu crédito se ha agotado: recárgalo para continuar."),
-        "hours_over": ("Horas agotadas",
-            "Las horas de tu plan se han agotado: renueva para continuar."),
+            "Has consumido todo el crédito en {server_name}: "
+            "recárgalo para continuar."),
+        "hours_over": ("Minutos agotados",
+            "Has consumido todos los minutos de visualización en {server_name}: "
+            "renueva para continuar."),
         "user_topup_paid": ("Recarga confirmada",
             "Las horas o el crédito se han añadido: míralo en tu página."),
         "user_gift": ("Un regalo para ti", "Tienes más tiempo, gratis: míralo en tu página."),
@@ -182,9 +192,11 @@ _TEXTS = {
         "time_low": ("Resta pouco",
             "Restam-lhe {time_left} de visualização."),
         "credit_over": ("Crédito terminado",
-            "O seu crédito terminou: carregue-o para continuar."),
-        "hours_over": ("Horas terminadas",
-            "As horas do seu plano terminaram: renove para continuar."),
+            "Utilizou todo o crédito em {server_name}: "
+            "carregue-o para continuar."),
+        "hours_over": ("Minutos terminados",
+            "Utilizou todos os minutos de visualização em {server_name}: "
+            "renove para continuar."),
         "user_topup_paid": ("Carregamento confirmado",
             "As horas ou o crédito foram adicionados: veja na sua página."),
         "user_gift": ("Um presente para si", "Tem mais tempo, grátis: veja na sua página."),

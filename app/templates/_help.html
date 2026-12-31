@@ -8,6 +8,12 @@
 </span>
 {%- endmacro %}
 
+{#- Next to the "?" of what Plex only does with a subscription. -#}
+{% macro plex_pass() -%}
+<span class="inline-flex items-center gap-1 rounded-full border border-outline-variant px-2 py-0.5 text-xs font-medium text-on-surface-variant whitespace-nowrap">
+  <svg class="h-3 w-3 flex-none" viewBox="0 0 24 24" fill="#e5a00d" aria-hidden="true"><path d="M11.643 0H4.68l7.679 12L4.68 24h6.963l7.677-12z"/></svg>{{ _("Plex Pass feature") }}</span>
+{%- endmacro %}
+
 {% macro metered_help(id) -%}
 {% call help(id, _("By the hour and credit")) %}
 <span>{{ _("Pay for what is watched: an amount of hours, or a credit used up at a price per hour. Once a minute AccessFlow asks Plex who is watching and counts only the time a video is really playing, for these people alone. Two videos at once count twice. What they watch is not stored.") | branded }}</span>

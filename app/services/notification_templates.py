@@ -45,7 +45,7 @@ TYPES: dict[str, list[str]] = {
     "user_renewal_paid": ["name", "plan_name", "expiry_date", "periods", "amount_eur"],
     "user_time_low": ["name", "plan_name", "left", "credit", "expiry_date", "contact_name", "offers"],
     "user_time_over": ["name", "plan_name", "left", "credit", "expiry_date", "contact_name",
-                       "offers"],
+                       "server_name", "offers"],
     "user_topup_paid": ["name", "plan_name", "left", "expiry_date", "periods", "amount_eur"],
     "user_gift": ["name", "plan_name", "gift", "reason", "expiry_date", "left"],
     "user_library_given": ["name", "libraries", "expiry_date", "days"],
@@ -105,6 +105,7 @@ SAMPLE_CTX = {
     "left": "3 h 20 min",
     "time_left": "3 h 20 min",
     "credit": False,
+    "server_name": "Plex Casa",
     "gift": "7 days",
     "reason": "Server down on 15/07",
     "public_url": "https://seerr.example.com",
@@ -705,21 +706,23 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         "If you want to go on, write to {{ contact_name|tg }}\\.",
     ),
     ("user_time_over", "email_subject"): _d(
-        "{% if credit %}Il tuo credito è finito{% else %}Le tue ore sono finite{% endif %}",
-        "{% if credit %}Your credit is finished{% else %}Your hours are finished{% endif %}",
+        "{% if credit %}Hai consumato tutto il credito su {% else %}"
+        "Hai consumato tutti i minuti di visualizzazione su {% endif %}{{ server_name }}",
+        "{% if credit %}You have used all your credit on {% else %}"
+        "You have used all your viewing minutes on {% endif %}{{ server_name }}",
     ),
     ("user_time_over", "email_html"): _d(
         "<p>Ciao {{ name|e }},</p>"
-        '{{ notice("Il tuo credito è finito." if credit else "Le ore del tuo piano sono '
-        'finite.", "stop") }}'
+        '{{ notice(("Hai consumato tutto il credito su " if credit else '
+        '"Hai consumato tutti i minuti di visualizzazione su ") ~ server_name ~ ".", "stop") }}'
         '{{ facts("Piano", plan_name) }}'
         "{% if offers %}<p>Questi sono i prezzi:{% for o in offers %}<br>• {{ o.name|e }}: "
         "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
         "<p>Se vuoi continuare, scrivi a {{ contact_name|e }}.</p>"
         '{{ button(site_url, "Apri " ~ brand) }}',
         "<p>Hello {{ name|e }},</p>"
-        '{{ notice("Your credit is finished." if credit else "The hours of your plan are '
-        'finished.", "stop") }}'
+        '{{ notice(("You have used all your credit on " if credit else '
+        '"You have used all your viewing minutes on ") ~ server_name ~ ".", "stop") }}'
         '{{ facts("Plan", plan_name) }}'
         "{% if offers %}<p>These are the prices:{% for o in offers %}<br>• {{ o.name|e }}: "
         "<strong>{{ o.amount_eur|money }}</strong>{% endfor %}</p>{% endif %}"
@@ -727,13 +730,15 @@ DEFAULTS: dict[tuple[str, str], dict[str, str]] = {
         '{{ button(site_url, "Open " ~ brand) }}',
     ),
     ("user_time_over", "telegram"): _d(
-        "🚫 Ciao {{ name|tg }}, {% if credit %}il tuo credito è finito{% else %}le ore del "
-        "tuo piano sono finite{% endif %}\\."
+        "🚫 Ciao {{ name|tg }}, {% if credit %}hai consumato tutto il credito su {% else %}"
+        "hai consumato tutti i minuti di visualizzazione su {% endif %}"
+        "*{{ server_name|tg }}*\\."
         "{% if offers +%}\nQuesti sono i prezzi:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
         "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
         "Se vuoi continuare, scrivi a {{ contact_name|tg }}\\.",
-        "🚫 Hi {{ name|tg }}, {% if credit %}your credit is finished{% else %}the hours of "
-        "your plan are finished{% endif %}\\."
+        "🚫 Hi {{ name|tg }}, {% if credit %}you have used all your credit on {% else %}"
+        "you have used all your viewing minutes on {% endif %}"
+        "*{{ server_name|tg }}*\\."
         "{% if offers +%}\nThese are the prices:{% for o in offers +%}\n• {{ o.name|tg }}: *{{ "
         "o.amount_eur|tgmoney }}*{% endfor %}{% endif +%}\n"
         "If you want to go on, write to {{ contact_name|tg }}\\.",
