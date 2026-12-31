@@ -1122,9 +1122,12 @@
      text is placed under: this way it never leaves a phone's screen. */
   .help-host { position: relative; }
   .help { @apply inline-flex flex-none; }
+  /* As tall as the text next to it, so that it stays in its line; the finger gets
+     more room than what is seen. */
   .help__btn {
-    @apply inline-flex h-6 w-6 items-center justify-center rounded-full border border-outline-variant bg-transparent
+    @apply relative inline-flex h-4 w-4 items-center justify-center rounded-full border border-outline-variant bg-transparent
            p-0 text-xs font-bold leading-none text-on-surface-variant cursor-help
+           after:absolute after:-inset-1.5 after:content-['']
            hover:text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
   .help__box {

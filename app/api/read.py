@@ -80,6 +80,7 @@ def overview(caller: Annotated[Caller, Depends(require_key)], session: Db) -> s.
         people={state: states.count(state) for state in STATES},
         to_collect=len(collect),
         to_collect_cents=sum(r["amount_cents"] for r in collect),
+        hours_or_credit_finished=len(board["finished"]),
         pending_renewals=len(board["pending"]),
         pending_renewals_cents=sum(r["renewal"].amount_cents for r in board["pending"]),
         to_remove=len(board["to_remove"]),

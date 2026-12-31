@@ -7,7 +7,7 @@
 {% set at = ('form="' ~ form ~ '"')|safe if form else '' %}
 {% if not p or p.metering %}
 <fieldset data-pum="hours credit" class="m-0 min-w-0 border-0 p-0 flex flex-col gap-2 text-sm text-on-surface">
-  <legend class="p-0 text-on-surface-variant"><span class="help-host inline-flex items-center gap-1.5 font-medium">{{ _("When nothing is left") }} {{ at_end_help('atEnd-' ~ id) }} {{ plex_pass() }}</span></legend>
+  <legend class="p-0 pb-1 text-on-surface-variant"><span class="help-host inline-flex items-center gap-1.5 font-medium">{{ _("When nothing is left") }} {{ at_end_help('atEnd-' ~ id) }} {{ plex_pass() }}</span></legend>
   <label class="flex items-start gap-2 cursor-pointer">
     <input {{ at }} type="radio" name="at_end" value="stop" {% if not (p and p.cut_sharing) %}checked{% endif %} class="mt-0.5 h-4 w-4 flex-none accent-primary">
     <span>{{ _("Stop every video with a message, the libraries stay") }}</span></label>
@@ -19,10 +19,18 @@
     <span>{{ _("Let them finish what they are watching") }}</span></label>
 </fieldset>
 {% endif %}
+{% endmacro %}
+{#- In the row of the new plan the "Plex Pass" is under the field, unless the screen
+    is wide enough: a second line of label would push the field down. -#}
+{% macro streams(p, form) %}
+{% set id = p.id if p else 'new' %}
+{% set at = ('form="' ~ form ~ '"')|safe if form else '' %}
 <div class="help-host flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
-  <span class="inline-flex items-center gap-1.5"><label for="maxStreams-{{ id }}">{{ _("Streams at the same time") }}</label> {{ streams_help('streams-' ~ id) }} {{ plex_pass() }}</span>
+  <span class="inline-flex items-center gap-1.5"><label for="maxStreams-{{ id }}">{{ _("Streams at the same time") }}</label> {{ streams_help('streams-' ~ id) }}
+    <span class="{{ 'inline-flex' if p else 'hidden min-[1850px]:inline-flex' }}">{{ plex_pass() }}</span></span>
   <input {{ at }} id="maxStreams-{{ id }}" name="max_streams" type="number" min="1" max="99" value="{{ p.max_streams or '' if p else '' }}" placeholder="{{ _('No limit') }}"
-         class="w-full sm:max-w-[12rem] rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+         class="w-full {{ 'sm:max-w-[12rem]' if p }} rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+  {% if not p %}<span class="inline-flex min-[1850px]:hidden">{{ plex_pass() }}</span>{% endif %}
 </div>
 {% endmacro %}
 {% block title %}{{ _("Plans") }}{% endblock %}
@@ -54,7 +62,7 @@
       <div class="help-host flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
         <span class="inline-flex items-center gap-1.5"><label for="planType">{{ _("Type") }}</label> {{ metered_help('metered-new') }}</span>
         <select id="planType" name="plan_type" onchange="pumType(this.value)"
-                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
+                class="grow rounded-lg border border-outline-variant bg-surface-container pl-2 pr-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
           <option value="paid">{{ pgettext("plan type", "Paid") }}</option>
           <option value="hours">{{ _("By the hour") }}</option>
           <option value="credit">{{ _("Credit") }}</option>
@@ -63,7 +71,7 @@
         </select>
       </div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gap-md">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gap-md">
       <label data-pum="hours trial" class="flex flex-col gap-1 text-sm font-medium text-on-surface-variant">
         {{ _("Hours of viewing") }}
         <input name="hours" type="number" min="1" max="10000" placeholder="0" aria-describedby="hoursHint"
@@ -90,6 +98,7 @@
         <input name="duration_days" type="number" min="0" placeholder="0"
                class="rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors">
       </label>
+      {{ streams(None, '') }}
     </div>
     {{ rules(None, '') }}
     <label data-pum="paid hours credit" class="flex items-start gap-2 text-sm text-on-surface cursor-pointer">
@@ -193,7 +202,7 @@
               <input form="edit-{{ p.id }}" name="rate" type="number" step="0.01" min="0.01" required value="{{ '%.2f' % (p.rate_cents / 100) }}"
                      class="rounded-lg border border-outline-variant bg-surface-container px-2 py-2 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"></label>
             {% endif %}
-            {{ rules(p, 'edit-' ~ p.id) }}
+            {{ rules(p, 'edit-' ~ p.id) }}{{ streams(p, 'edit-' ~ p.id) }}
           </div>
         </details>
       </td>

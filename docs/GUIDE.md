@@ -199,6 +199,10 @@ channels the person accepts. Their own page shows what is left.
 **Let them finish what they are watching** waits for the end of that film or episode, and doesn't
 count it; for a day and a half at most, so a film left paused doesn't hold the door open. In both cases the subscription is expired, so the person is in Collect as usual.
 
+**Who has finished** is at the top of the home page, for admins and for the person's manager:
+name, plan, since when, and whether they asked to renew. They leave the list when they renew or
+are given more. No message is sent to the staff.
+
 Good to know:
 
 - **Stopping a video needs Plex Pass** on the server's account. Without it only taking the

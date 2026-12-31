@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 15:12+0100\n"
+"POT-Creation-Date: 2026-12-31 15:35+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -2763,19 +2763,19 @@ msgstr "%(p)s por hora"
 msgid "Expires on"
 msgstr "Expira em"
 
-#: app/templates/index.html:84 app/templates/index.html:222
-#: app/templates/index.html:307 app/templates/invites/_expiry.html:2
+#: app/templates/index.html:84 app/templates/index.html:241
+#: app/templates/index.html:326 app/templates/invites/_expiry.html:2
 #, python-format
 msgid "%(d)d day(s) left"
 msgstr "%(d)d dia(s) restante(s)"
 
-#: app/templates/index.html:85 app/templates/index.html:224
-#: app/templates/index.html:307 app/templates/invites/_expiry.html:2
+#: app/templates/index.html:85 app/templates/index.html:243
+#: app/templates/index.html:326 app/templates/invites/_expiry.html:2
 msgid "Expires today"
 msgstr "Expira hoje"
 
-#: app/templates/index.html:86 app/templates/index.html:225
-#: app/templates/index.html:268
+#: app/templates/index.html:86 app/templates/index.html:244
+#: app/templates/index.html:287
 #, python-format
 msgid "Expired %(d)d day(s) ago"
 msgstr "Expirou há %(d)d dia(s)"
@@ -2869,89 +2869,114 @@ msgid "Background jobs with problems"
 msgstr "Tarefas automáticas com problemas"
 
 #: app/templates/index.html:201
-msgid "Pending payment confirmations"
-msgstr "Pagamentos por confirmar"
+msgid "Minutes or credit finished"
+msgstr "Minutos ou crédito terminados"
 
-#: app/templates/index.html:217
-msgid "To collect (expiring or overdue)"
-msgstr "A cobrar (a expirar ou em atraso)"
+#: app/templates/index.html:203
+msgid "They can watch again as soon as they renew."
+msgstr "Poderão voltar a ver assim que renovarem."
 
-#: app/templates/index.html:223 app/templates/requests.html:41
-msgid "Finished"
-msgstr "Esgotado"
+#: app/templates/index.html:208
+msgid "Credit finished"
+msgstr "Crédito terminado"
 
-#: app/templates/index.html:235
-msgid "Paid but still suspended"
-msgstr "Pago mas ainda suspenso"
+#: app/templates/index.html:208
+msgid "Minutes finished"
+msgstr "Minutos terminados"
 
-#: app/templates/index.html:245
-#, python-format
-msgid "Removed from the Plex server: %(n)d."
-msgstr "Removidos do servidor Plex: %(n)d."
+#: app/templates/index.html:209
+msgid "today"
+msgstr "hoje"
 
-#: app/templates/index.html:246
-#, python-format
-msgid "Plex did not respond: still to remove %(n)d. Try again later."
-msgstr "O Plex não respondeu: ainda por remover %(n)d. Tente mais tarde."
+#: app/templates/index.html:210
+msgid "Renewal requested"
+msgstr "Renovação pedida"
 
-#: app/templates/index.html:251
-msgid "To remove from the server"
-msgstr "A remover do servidor"
-
-#: app/templates/index.html:253
-msgid "They no longer see any library, but they are still among your Plex users."
-msgstr ""
-"Já não veem nenhuma biblioteca, mas continuam entre os utilizadores do "
-"seu Plex."
-
-#: app/templates/index.html:254
-msgid "Their page and history stay here, and they can come back."
-msgstr "A página e o histórico ficam aqui, e podem voltar."
-
-#: app/templates/index.html:257
-msgid "Remove the selected people from the Plex server?"
-msgstr "Remover as pessoas selecionadas do servidor Plex?"
-
-#: app/templates/index.html:259
-msgid "Select all"
-msgstr "Selecionar todos"
-
-#: app/templates/index.html:267 app/templates/reports.html:207
-#: app/templates/requests.html:49 app/templates/subscriptions/detail.html:114
+#: app/templates/index.html:210 app/templates/index.html:286
+#: app/templates/reports.html:207 app/templates/requests.html:49
+#: app/templates/subscriptions/detail.html:114
 #: app/templates/subscriptions/detail.html:145
 #: app/templates/subscriptions/detail.html:147 app/templates/users/_ui.html:88
 msgid "Won't renew"
 msgstr "Não renova"
 
-#: app/templates/index.html:267
+#: app/templates/index.html:220
+msgid "Pending payment confirmations"
+msgstr "Pagamentos por confirmar"
+
+#: app/templates/index.html:236
+msgid "To collect (expiring or overdue)"
+msgstr "A cobrar (a expirar ou em atraso)"
+
+#: app/templates/index.html:242 app/templates/requests.html:41
+msgid "Finished"
+msgstr "Esgotado"
+
+#: app/templates/index.html:254
+msgid "Paid but still suspended"
+msgstr "Pago mas ainda suspenso"
+
+#: app/templates/index.html:264
+#, python-format
+msgid "Removed from the Plex server: %(n)d."
+msgstr "Removidos do servidor Plex: %(n)d."
+
+#: app/templates/index.html:265
+#, python-format
+msgid "Plex did not respond: still to remove %(n)d. Try again later."
+msgstr "O Plex não respondeu: ainda por remover %(n)d. Tente mais tarde."
+
+#: app/templates/index.html:270
+msgid "To remove from the server"
+msgstr "A remover do servidor"
+
+#: app/templates/index.html:272
+msgid "They no longer see any library, but they are still among your Plex users."
+msgstr ""
+"Já não veem nenhuma biblioteca, mas continuam entre os utilizadores do "
+"seu Plex."
+
+#: app/templates/index.html:273
+msgid "Their page and history stay here, and they can come back."
+msgstr "A página e o histórico ficam aqui, e podem voltar."
+
+#: app/templates/index.html:276
+msgid "Remove the selected people from the Plex server?"
+msgstr "Remover as pessoas selecionadas do servidor Plex?"
+
+#: app/templates/index.html:278
+msgid "Select all"
+msgstr "Selecionar todos"
+
+#: app/templates/index.html:286
 msgid "Trial over"
 msgstr "Experiência terminada"
 
-#: app/templates/index.html:267
+#: app/templates/index.html:286
 msgid "Not renewed"
 msgstr "Não renovado"
 
-#: app/templates/index.html:274
+#: app/templates/index.html:293
 msgid "Remove from the server"
 msgstr "Remover do servidor"
 
-#: app/templates/index.html:300
+#: app/templates/index.html:319
 msgid "Invites not accepted yet"
 msgstr "Convites ainda não aceites"
 
-#: app/templates/index.html:306
+#: app/templates/index.html:325
 msgid "Invited on"
 msgstr "Convidado em"
 
-#: app/templates/index.html:307 app/templates/invites/_expiry.html:2
+#: app/templates/index.html:326 app/templates/invites/_expiry.html:2
 msgid "Expires at the next daily check"
 msgstr "Expira na próxima verificação diária"
 
-#: app/templates/index.html:319
+#: app/templates/index.html:338
 msgid "Without active subscription"
 msgstr "Sem subscrição ativa"
 
-#: app/templates/index.html:328
+#: app/templates/index.html:347
 msgid "Go to management"
 msgstr "Ir para a gestão"
 
@@ -3190,7 +3215,7 @@ msgstr "Preço"
 
 #: app/templates/plans.html:79
 msgid "Credit of a top-up"
-msgstr "Crédito de um carregamento"
+msgstr "Crédito carregado"
 
 #: app/templates/plans.html:84
 msgid "Duration — months"
