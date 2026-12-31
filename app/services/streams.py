@@ -3,7 +3,8 @@
 Asks Plex who is playing only while somebody has such a plan. What was watched
 is never stored, only how much is left; nothing at all is stored about anybody
 else. A minute seen playing counts as a minute, so what is counted is right on
-average, and time while AccessFlow is off is not counted.
+average; the end comes a minute later, so that nobody gets less. Time while
+AccessFlow is off is not counted.
 """
 import json
 import logging
@@ -116,8 +117,12 @@ def _one(session, user, sub, plan, mine, elapsed) -> None:
             or user.access_suspended):
         return
     if plan.metering:
+        had = sub.balance
         _charge(session, sub, plan, sum(s.video and not s.paused for s in mine) * elapsed)
-        if meter.over(plan, sub, utcnow()):
+        # The first minute was counted whole, however late they had started: at the
+        # end they get one more, or they would see less than what they paid for.
+        last_minute = bool(had) and meter.used_up(plan, sub) and sub.balance_step != meter.OVER
+        if meter.over(plan, sub, utcnow()) and not last_minute:
             _crowded.discard(user.id)
             _ended(session, user, sub, plan, mine)
             return

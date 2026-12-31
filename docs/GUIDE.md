@@ -175,7 +175,8 @@ A **trial** can have hours too, besides the days: whichever ends first ends it.
 
 **How it counts.** Once a minute AccessFlow asks the Plex server what is playing and takes the
 minutes off. Only video that is really playing counts: not while it is paused, and not music. Two
-videos at the same time count twice. If AccessFlow or Plex is off, that time is not counted.
+videos at the same time count twice. If AccessFlow or Plex is off, that time is not counted. When
+nothing is left they get one more minute, so nobody sees less than what they paid for.
 
 **Who is counted.** Only people with one of these plans. If nobody has one (or a limit of streams,
 below) Plex is not asked at all. What is kept is how much is left and how much there was after the
@@ -192,7 +193,7 @@ channels the person accepts. Their own page shows what is left.
 
 | When nothing is left | What they see |
 |---|---|
-| Stop every video with a message, the libraries stay | They still browse Plex, but each video is stopped within a minute |
+| Stop every video with a message, the libraries stay | They still browse Plex, but each video is stopped within a minute or two |
 | Stop the video and take the libraries away | The libraries disappear until they pay or you give them more |
 
 **Let them finish what they are watching** waits for the end of that film or episode, and doesn't

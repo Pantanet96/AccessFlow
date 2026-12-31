@@ -312,6 +312,8 @@ def test_finished_every_stream_is_stopped_and_the_libraries_stay(db_session, bos
     plex.playing = [stream(ann)]
     streams.watch(db_session)
     assert not plex.stopped
+    minutes(db_session, clock, 1)  # nothing left, and a last minute as a present
+    assert not plex.stopped and not told
     minutes(db_session, clock, 1)
     db_session.refresh(sub), db_session.refresh(ann)
     assert [s for s, _ in plex.stopped] == ["s1"] and "hours of your plan" in plex.stopped[0][1]
@@ -336,7 +338,7 @@ def test_finished_the_libraries_go_too(db_session, boss, clock, plex, told):
     ann, sub = _almost(db_session, boss, credit_plan(db_session, cut_sharing=True))
     plex.playing = [stream(ann)]
     streams.watch(db_session)
-    minutes(db_session, clock, 1)
+    minutes(db_session, clock, 2)
     db_session.refresh(ann)
     assert plex.stopped and plex.unshared == [ann.plex_email] and ann.access_suspended
     assert "credit" in told[0][1]

@@ -18,7 +18,7 @@ from tests.test_metered import (  # noqa: F401 - fixtures
 def ends(session, clock, sub, left=30):
     sub.balance = left
     session.commit()
-    minutes(session, clock, 2)
+    minutes(session, clock, 3)
     session.refresh(sub)
     assert sub.status == SubscriptionStatus.expired
 
@@ -258,3 +258,16 @@ def test_payments_gifts_and_minutes_at_once(db_session, boss, clock, plex, told)
     assert not failed
     db_session.expire_all()
     assert db_session.get(Subscription, sub_id).balance == (20 + 12 + 12 * 20) * H - 39 * 60
+
+
+@pytest.mark.parametrize("late", [0, 59])  # seconds after the reading before
+def test_nobody_gets_less_than_they_paid_for(db_session, boss, clock, plex, late):  # noqa: F811
+    ann, sub = on(db_session, boss, hours_plan(db_session))
+    sub.balance = 3 * 60
+    db_session.commit()
+    streams.watch(db_session)
+    started = clock["t"] + late
+    plex.playing = [stream(ann)]
+    while not plex.stopped:
+        minutes(db_session, clock, 1)
+    assert 3 * 60 <= clock["t"] - started <= 4 * 60
