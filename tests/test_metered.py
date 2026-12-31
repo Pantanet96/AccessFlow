@@ -316,11 +316,11 @@ def test_finished_every_stream_is_stopped_and_the_libraries_stay(db_session, bos
     assert not plex.stopped and not told
     minutes(db_session, clock, 1)
     db_session.refresh(sub), db_session.refresh(ann)
-    assert [s for s, _ in plex.stopped] == ["s1"] and "hours of your plan" in plex.stopped[0][1]
+    assert [s for s, _ in plex.stopped] == ["s1"] and "all your viewing minutes on" in plex.stopped[0][1]
     assert sub.balance == 0 and sub.status == SubscriptionStatus.expired
     assert local_date(sub.expiry_at) == local_date(utcnow())
     assert not ann.access_suspended and not plex.unshared
-    assert [s for _t, s, _x in told] == ["Your hours are finished"]
+    assert [s for _t, s, _x in told] == ["You have used all your viewing minutes on Plex"]
     # They try again: stopped again, told once, one line in the log.
     for n in (2, 3):
         plex.playing = [stream(ann, n)]
@@ -407,7 +407,7 @@ def test_notices_once_each(db_session, boss, clock, plex, told):
     streams.watch(db_session)
     minutes(db_session, clock, 60)
     subjects = [s for _t, s, _x in told]
-    assert subjects == ["4 hours plan: 48 min left", "4 hours plan: 30 min left", "Your hours are finished"]
+    assert subjects == ["4 hours plan: 48 min left", "4 hours plan: 30 min left", "You have used all your viewing minutes on Plex"]
 
 
 def test_the_manual_end_does_not_wait_for_the_reminders(db_session, boss, clock, plex, told):
@@ -418,7 +418,7 @@ def test_the_manual_end_does_not_wait_for_the_reminders(db_session, boss, clock,
     notifications.run_expiry_scan(db_session)
     assert not told  # "expires today" would be wrong
     assert notifications.notify_expiry_manual(db_session, sub) == 1
-    assert told[0][1] == "Your hours are finished"
+    assert told[0][1] == "You have used all your viewing minutes on Plex"
 
 
 # ---- Plex Pass and Plex away ----

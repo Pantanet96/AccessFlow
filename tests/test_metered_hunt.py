@@ -58,7 +58,7 @@ def test_over_by_date_does_not_speak_of_hours(db_session, boss, clock, plex):  #
     plex.playing = [stream(ann)]
     minutes(db_session, clock, 1)
     (_id, text), = plex.stopped
-    assert "hours" not in text and "expired" in text
+    assert "minutes" not in text and "expired" in text
 
 
 def test_a_payment_while_plex_answers_is_not_undone(db_session, boss, clock, plex, told, monkeypatch):  # noqa: F811
@@ -310,3 +310,16 @@ def test_nobody_watching_or_no_plex_pass_the_libraries_go_at_once(db_session, bo
     plex.playing = [stream(ann)]
     minutes(db_session, clock, 1)
     assert len(plex.unshared) == 1
+
+
+@pytest.mark.parametrize("locale", ["it", "en", "fr", "de", "es", "pt"])
+@pytest.mark.parametrize("credit", [True, False])
+def test_the_end_says_on_which_server(db_session, locale, credit):
+    from app.services import notification_templates as nt, push_texts
+
+    ctx = {**nt.SAMPLE_CTX, "credit": credit, "server_name": "casa_di <Leo>"}
+    subject, html, _plain = nt.render_email(db_session, "user_time_over", locale, ctx)
+    assert "casa_di <Leo>" in subject
+    assert "casa_di &lt;Leo&gt;" in html and "<Leo>" not in html
+    assert r"casa\_di" in nt.render_telegram(db_session, "user_time_over", locale, ctx)
+    assert "casa_di <Leo>" in push_texts.payload("user_time_over", locale, ctx)["body"]

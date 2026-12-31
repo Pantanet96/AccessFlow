@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  AccessFlow\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-31 14:56+0100\n"
+"POT-Creation-Date: 2026-12-31 15:12+0100\n"
 "PO-Revision-Date: 2026-12-22 12:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt\n"
@@ -1478,7 +1478,7 @@ msgstr "1 mês"
 msgid "%(n)d months"
 msgstr "%(n)d meses"
 
-#: app/services/notifications.py:823
+#: app/services/notifications.py:829
 #: app/templates/subscriptions/detail.html:166 app/templates/users/_ui.html:77
 #: app/templates/users/list.html:165
 msgid "Unlimited"
@@ -1534,20 +1534,24 @@ msgstr ""
 
 #: app/services/streams.py:33
 #, python-format
-msgid "The hours of your plan are finished. Write to %(name)s to go on."
-msgstr "As horas do seu plano acabaram. Escreva a %(name)s para continuar."
+msgid ""
+"You have used all your viewing minutes on %(server)s. Write to %(name)s "
+"to go on."
+msgstr ""
+"Utilizou todos os minutos de visualização em %(server)s. Escreva a "
+"%(name)s para continuar."
 
-#: app/services/streams.py:34
+#: app/services/streams.py:35
 #, python-format
-msgid "Your credit is finished. Write to %(name)s to go on."
-msgstr "O seu crédito acabou. Escreva a %(name)s para continuar."
+msgid "You have used all your credit on %(server)s. Write to %(name)s to go on."
+msgstr "Utilizou todo o crédito em %(server)s. Escreva a %(name)s para continuar."
 
-#: app/services/streams.py:36
+#: app/services/streams.py:37
 #, python-format
 msgid "Your subscription has expired. Write to %(name)s to go on."
 msgstr "A sua subscrição expirou. Escreva a %(name)s para continuar."
 
-#: app/services/streams.py:37
+#: app/services/streams.py:38
 #, python-format
 msgid "Your plan allows %(n)d stream(s) at the same time."
 msgstr "Reproduções simultâneas permitidas pelo seu plano: %(n)d."

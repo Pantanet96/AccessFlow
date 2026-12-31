@@ -259,6 +259,11 @@ def contact_name(session: Session, user: AppUser) -> str:
     return contact.real_name if contact else branding.app_name()
 
 
+def server_name() -> str:
+    """The Plex server as the user sees it in their app."""
+    return runtime_config.plex_config()["server_name"] or "Plex"
+
+
 def _expiry_ctx(session: Session, user: AppUser, plan: Plan, exp: str, days: int) -> dict:
     """Context shared by the expiry messages of plans and trials (send + content
     preview)."""
@@ -293,6 +298,7 @@ def _time_ctx(session: Session, user: AppUser, plan: Plan, sub: Subscription) ->
         "credit": plan.metering == "credit",
         "expiry_date": local_date(sub.expiry_at).isoformat() if sub.expiry_at else "",
         "contact_name": contact_name(session, user),
+        "server_name": server_name(),
     }
 
 

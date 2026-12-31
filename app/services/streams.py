@@ -30,8 +30,9 @@ NO_PASS_FOR = 86400    # Plex Pass is missing even when there is nobody to stop
 FINISH_WITHIN = timedelta(hours=36)  # from the end: a film left paused is not being finished
 
 OVER_TEXT = {
-    "hours": N_("The hours of your plan are finished. Write to %(name)s to go on."),
-    "credit": N_("Your credit is finished. Write to %(name)s to go on."),
+    "hours": N_("You have used all your viewing minutes on %(server)s. "
+                "Write to %(name)s to go on."),
+    "credit": N_("You have used all your credit on %(server)s. Write to %(name)s to go on."),
 }
 EXPIRED_TEXT = N_("Your subscription has expired. Write to %(name)s to go on.")
 LIMIT_TEXT = N_("Your plan allows %(n)d stream(s) at the same time.")
@@ -188,7 +189,7 @@ def _ended(session, user, sub, plan, mine) -> None:
         session.add(sub)
         session.commit()
     text = translate(OVER_TEXT[plan.metering] if used_up else EXPIRED_TEXT, user.locale) % {
-        "name": notifications.contact_name(session, user)}
+        "name": notifications.contact_name(session, user), "server": notifications.server_name()}
     stopped = _stop(session, user, [s for s in mine if s.key not in spared], text, "over")
     if plan.cut_sharing and not still:
         # Without the libraries the player is no longer authorized: it freezes and
