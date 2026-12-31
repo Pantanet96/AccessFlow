@@ -171,7 +171,7 @@
     <span class="material-symbols-outlined text-primary-container" aria-hidden="true">checklist</span>
     {{ _("To do") }}
   </h2>
-  {% if not (worklist.pending or worklist.to_collect or worklist.paid_suspended or worklist.no_sub or worklist.invites or worklist.to_remove or job_alerts) %}
+  {% if not (worklist.finished or worklist.pending or worklist.to_collect or worklist.paid_suspended or worklist.no_sub or worklist.invites or worklist.to_remove or job_alerts) %}
   <p class="flex items-center gap-gap-sm text-on-surface-variant">
     <span class="material-symbols-outlined text-status-active" aria-hidden="true">task_alt</span>
     {{ _("All clear — nothing needs attention.") }}
@@ -189,6 +189,25 @@
       <li class="py-2"><a class="text-primary no-underline hover:underline" href="/settings?group=jobs">{{ _(it.label) }}</a>
         <small class="text-on-surface-variant">{{ it.last_run.at | datetime }}</small>
         {% with problems = it.last_run.problems %}{% include "_job_problems.html" %}{% endwith %}</li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endif %}
+
+  {% if worklist.finished %}
+  <article class="cinematic-shadow mb-gap-md rounded-xl border-l-4 border-status-expired bg-surface-container p-gap-md">
+    <h3 class="mb-1 flex items-center gap-gap-sm text-base font-semibold text-on-surface">
+      <span class="material-symbols-outlined text-status-expired" aria-hidden="true">timer_off</span>
+      {{ _("Minutes or credit finished") }} ({{ worklist.finished|length }})
+    </h3>
+    <p class="m-0 mb-gap-sm text-sm text-on-surface-variant">{{ _("They can watch again as soon as they renew.") }}</p>
+    <ul class="m-0 list-none divide-y divide-outline-variant p-0">
+      {% for it in worklist.finished %}
+      <li class="py-2 break-words"><a class="text-primary no-underline hover:underline" href="/users/{{ it.user.id }}/subscription">{{ it.user.real_name }}</a>
+        — {{ it.plan.name }}
+        <small class="block text-on-surface-variant">{{ _("Credit finished") if it.plan.metering == 'credit' else _("Minutes finished") }}
+          {%- if it.days_left is not none %} · {% if it.days_left < 0 %}{{ it.sub.expiry_at | date }}{% else %}{{ _("today") }}{% endif %}{% endif %}
+          {%- if it.renewal %} · {{ _("Renewal requested") }}{% elif it.sub.wont_renew %} · {{ _("Won't renew") }}{% endif %}</small></li>
       {% endfor %}
     </ul>
   </article>

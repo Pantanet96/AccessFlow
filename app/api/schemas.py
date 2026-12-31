@@ -53,6 +53,7 @@ class Overview(BaseModel):
     people: dict[str, int] = Field(description="How many in each state, see /users")
     to_collect: int = Field(description="Paid plans expiring within 7 days or overdue")
     to_collect_cents: int
+    hours_or_credit_finished: int = Field(description="People who used up the hours or credit of their plan")
     pending_renewals: int = Field(description="Renewals waiting for their payment")
     pending_renewals_cents: int
     to_remove: int = Field(description="Subscription over, still members of the Plex server, usually with no library any more: see /removals")

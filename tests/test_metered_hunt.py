@@ -323,3 +323,50 @@ def test_the_end_says_on_which_server(db_session, locale, credit):
     assert "casa_di &lt;Leo&gt;" in html and "<Leo>" not in html
     assert r"casa\_di" in nt.render_telegram(db_session, "user_time_over", locale, ctx)
     assert "casa_di <Leo>" in push_texts.payload("user_time_over", locale, ctx)["body"]
+
+
+def _home(client, login_as, who):
+    client.cookies.set("locale", "en")
+    login_as(client, who.id)
+    return " ".join(client.get("/").text.split())
+
+
+def test_who_has_finished_is_on_the_home_page(client, db_session, login_as, boss, clock, plex, told):  # noqa: F811
+    from app.models import Role
+    from app.services.worklist import build_worklist
+
+    def staff(name, role=Role.moderator):
+        u = AppUser(real_name=name, role=role)
+        db_session.add(u)
+        db_session.commit()
+        return u
+
+    theirs, other, admin = staff("Theirs"), staff("Other"), staff("Adm", Role.admin)
+    ann, sub = on(db_session, boss, hours_plan(db_session))
+    bob = person(db_session, "Bob")
+    actions.set_plan(db_session, boss, bob, credit_plan(db_session))
+    for u in (ann, bob):
+        u.manager_id = theirs.id
+    db_session.commit()
+    assert build_worklist(db_session, boss)["finished"] == []
+    plex.playing = [stream(ann)]
+    ends(db_session, clock, sub)
+
+    for viewer in (boss, admin, theirs):
+        board = build_worklist(db_session, viewer)
+        assert [r["user"].id for r in board["finished"]] == [ann.id]
+        assert board["to_collect"] == []  # said once
+    assert build_worklist(db_session, other)["finished"] == []
+
+    page = _home(client, login_as, theirs)
+    assert "Minutes or credit finished (1)" in page
+    assert "Minutes finished" in page and "Renewal requested" not in page
+    assert "Minutes or credit finished" not in _home(client, login_as, other)
+
+    db_session.refresh(sub)
+    renewal = svc.create_renewal(db_session, sub, actor_id=None, collected_by=None)
+    board = build_worklist(db_session, boss)
+    assert board["finished"][0]["renewal"].id == renewal.id and len(board["pending"]) == 1
+    assert "Renewal requested" in _home(client, login_as, theirs)
+    actions.pay_renewal(db_session, boss, renewal, "cash")
+    assert build_worklist(db_session, boss)["finished"] == []
