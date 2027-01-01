@@ -31,7 +31,7 @@ Invite someone from the portal, give them a plan (free, trial or timed), get a r
 
 - **Invites** — send the Plex invite and a guide email from the portal; unaccepted ones expire after 30 days and the share is withdrawn
 - **Plans and expiry** — free, trial and custom timed plans; each plan sets which libraries the user can see
-- **Hours and credit** — plans paid by what is watched: AccessFlow counts the time on Plex, warns before it ends and stops the video when it is over (stopping needs Plex Pass)
+- **Hours and credit** — plans paid by what is watched: AccessFlow counts the time on Plex, warns before it ends and stops the video when it is over (stopping needs Plex Pass); the dashboard lists who has finished
 - **Simultaneous streams** — a limit for each plan
 - **Time for free** — give days, hours or credit to one person or to everybody, with a preview
 - **Automatic reminders** — expiry notices via email, Telegram and push, on a configurable schedule
@@ -41,19 +41,29 @@ Invite someone from the portal, give them a plan (free, trial or timed), get a r
 - **API and AI assistants** — an [API](docs/API.md) with read only or read and write keys, and an MCP server for assistants such as Claude
 - **Multiple managers** — several admins or moderators can each look after their own users
 - **Secure login** — optional two-step verification (TOTP), login lockout, password rules
-- **Also** — Telegram bot, reports, audit log, nightly backups, 4 themes, translatable UI
+- **Also** — Telegram bot, reports, audit log, nightly backups, 4 themes, six languages (English, Italian, French, German, Spanish, Portuguese)
 
 ## Screenshots
 
 | Dashboard | Users |
 |---|---|
-| ![Dashboard](docs/screenshots/Index.png) | ![Users](docs/screenshots/Users.png) |
+| ![Dashboard: who has finished the hours, payments to confirm and to collect](docs/screenshots/Index.png) | ![Users, with plan, expiry and manager](docs/screenshots/Users.png) |
+
+| Plans | Appreciation |
+|---|---|
+| ![Plans: by time, by the hour and on credit](docs/screenshots/Plans.png) | ![Appreciation: the score of the server and of each library](docs/screenshots/Appreciation.png) |
 
 | Collect | Reports |
 |---|---|
-| ![Collect](docs/screenshots/Requests.png) | ![Reports](docs/screenshots/Reports.png) |
+| ![Collect: who has to pay](docs/screenshots/Requests.png) | ![Reports: earnings and plans](docs/screenshots/Reports.png) |
+
+On the phone: what a user sees, the dashboard, a user's page.
+
+![AccessFlow on a phone](docs/screenshots/Phone.png)
 
 Four themes (Rame, Inchiostro, Muschio, Neon), switchable from Settings, along with your own name and logo.
+
+![The four themes](docs/screenshots/Themes.png)
 
 ## Quick start
 
@@ -64,11 +74,13 @@ docker compose up -d
 
 App at `http://localhost:8000`, meant to sit behind your reverse proxy. The image is `pantanet96/accessflow` on Docker Hub; on Unraid use the [Community Applications template](docs/UNRAID.md).
 
-Upgrade with `docker compose pull && docker compose up -d`.
+To upgrade, first make a backup and download it (Settings → Backup and restore), then run `docker compose pull && docker compose up -d`.
+
+> **Coming from 1.x?** Version 2.0 changes the database, and older versions don't start on it afterwards. With a backup you can [go back](docs/GUIDE.md#going-back-to-an-older-version).
 
 ## Documentation
 
-Roles, plans, workflows, deploy details, security, configuration, background jobs, translations and local development are in the **[full guide](docs/GUIDE.md)**. Security details: [docs/SECURITY.md](docs/SECURITY.md). Getting your notification emails delivered (SPF/DKIM/DMARC): [docs/EMAIL_DELIVERABILITY.md](docs/EMAIL_DELIVERABILITY.md).
+Roles, plans, workflows, deploy details, security, configuration, background jobs, backups, translations and local development are in the **[full guide](docs/GUIDE.md)**. API and MCP server: [docs/API.md](docs/API.md). Security details: [docs/SECURITY.md](docs/SECURITY.md). Getting your notification emails delivered (SPF/DKIM/DMARC): [docs/EMAIL_DELIVERABILITY.md](docs/EMAIL_DELIVERABILITY.md).
 
 ## Star history
 

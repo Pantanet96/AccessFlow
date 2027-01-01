@@ -1,6 +1,6 @@
 # Security notes
 
-Details behind the summary in the [README](../README.md#security).
+Details behind the summary in the [guide](GUIDE.md#security).
 
 ## Reporting a vulnerability
 

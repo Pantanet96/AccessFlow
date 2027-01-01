@@ -40,4 +40,6 @@ Without this the app won't mark session cookies `Secure` and won't trust `X-Forw
 
 ## Upgrading
 
-**Docker tab → check for updates**, or just re-pull `pantanet96/accessflow:latest` and restart the container. The SQLite DB in `/data` (mapped to appdata) survives updates; nightly backups also land there.
+Make a backup first and download it (Settings → Backup and restore): some versions, such as 2.0.0, change the database and older ones don't start on it afterwards ([how to go back](GUIDE.md#going-back-to-an-older-version)).
+
+Then **Docker tab → check for updates**, or just re-pull `pantanet96/accessflow:latest` and restart the container. The SQLite DB in `/data` (mapped to appdata) survives updates; nightly backups also land there.
