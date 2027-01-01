@@ -13,7 +13,7 @@ uvicorn app.main:app --reload
 pytest
 ```
 
-See the [README](README.md#local-development) for the full local development guide.
+See the [guide](docs/GUIDE.md#local-development) for the full local development guide.
 
 ## Making a change
 

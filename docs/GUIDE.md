@@ -5,11 +5,26 @@ Full reference. For the short version see the [README](../README.md).
 ## Contents
 
 - [How it works](#how-it-works)
+  - [Roles](#roles)
+  - [Plans](#plans)
+  - [Typical workflows](#typical-workflows)
+  - [Hours and credit](#hours-and-credit)
+  - [Streams at the same time](#streams-at-the-same-time)
+  - [Push notifications](#push-notifications)
+  - [Appreciation](#appreciation)
+  - [Other automations](#other-automations)
 - [Deploy](#deploy)
+  - [Upgrading](#upgrading)
+  - [Unraid](#unraid)
 - [Security](#security)
 - [Configuration](#configuration)
+  - [Your own name and logo](#your-own-name-and-logo)
+  - [API for other programs](#api-for-other-programs)
+  - [Identity shown to Plex](#identity-shown-to-plex)
 - [Background workers](#background-workers)
 - [Backups](#backups)
+  - [Restoring a backup](#restoring-a-backup)
+  - [Going back to an older version](#going-back-to-an-older-version)
 - [Notification emails](#notification-emails)
 - [i18n](#i18n)
 - [Local development](#local-development)
@@ -22,8 +37,10 @@ owes me and when" by hand.
 
 ### Roles
 
-- **SuperAdmin** — full access, local login (username/password). Configures the system.
-- **Admin** — manages users, plans, reports, settings.
+- **SuperAdmin** — full access, local login (username/password). The only one who changes the
+  settings and creates plans.
+- **Admin** — manages all the users: invites, plan of each one, renewals, libraries, removal. Sees
+  the reports.
 - **Moderator** — manages *only the users assigned to them* (their "clients") and
   collects their payments. Cannot touch free plans or global settings.
 - **User** — sees only their own subscription.
@@ -315,9 +332,17 @@ volumes:
   appdata:
 ```
 
-**Upgrading**: `docker compose pull && docker compose up -d`.
-
 > The image honors `X-Forwarded-Proto` (`--proxy-headers`), so behind an HTTPS proxy URLs come out as `https`.
+
+### Upgrading
+
+1. Settings → Backup and restore: make a backup and download it.
+2. `docker compose pull && docker compose up -d`.
+
+The database is updated by itself at the first start. If the [changelog](../CHANGELOG.md) of the
+version says "Back up the database before updating", as 2.0.0 does, older versions don't start on
+it afterwards: the backup is the only way to
+[go back](#going-back-to-an-older-version).
 
 ### Unraid
 
@@ -447,11 +472,11 @@ docker compose up -d
 
 ### Going back to an older version
 
-When the changelog of a version mentions a migration, the older versions no longer start on
-the updated database (`Can't locate revision` in the log). So **make a backup before updating**.
+When the changelog of a version says "Back up the database before updating" (or, before 2.0.0,
+mentions a migration), the older versions no longer start on the updated database (`Can't locate revision` in the log). So **make a backup before updating**.
 To go back, restore that backup by hand with the steps above (the app can't: it would update it again) and start the older version, setting its
-tag (e.g. `pantanet96/accessflow:1.8.7`) instead of `latest`. What was recorded after the backup
-is lost. Without a migration in between, changing the tag is enough.
+tag (e.g. `pantanet96/accessflow:1.9.10`, the last one before 2.0.0) instead of `latest`. What was recorded after the backup
+is lost. If no version in between changes the database, changing the tag is enough.
 
 ### After a restore
 
@@ -530,7 +555,7 @@ The Docker build compiles the catalogs automatically.
 
 ```bash
 python -m venv .venv
-. .venv/Scripts/activate          # Windows: .venv\Scripts\activate
+. .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt   # prod deps + pytest (prod uses requirements.txt)
 export DATABASE_PATH=./data/app.db   # avoids the container's /data path
 uvicorn app.main:app --reload
